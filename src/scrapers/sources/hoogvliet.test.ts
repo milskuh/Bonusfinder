@@ -1,0 +1,128 @@
+// Unit tests for the Hoogvliet scraper's pure helpers. Run with `npm test`.
+// No network: the promotion periods are inline fixtures shaped like the real
+// hoogvliet.nl /aanbiedingen `__NEXT_DATA__` (props.pageProps.promotionPeriods).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Category } from "@prisma/client";
+import {
+  extractPeriods,
+  mapHoogvlietCategory,
+  parseHvDate,
+  parsePeriods,
+  priceNumbers,
+  type HvPeriod,
+} from "./hoogvliet";
+
+const PERIOD: HvPeriod = {
+  weekNr: "2026-45",
+  validFrom: "2026-11-04 00:00:00",
+  validTo: "2026-11-10 23:59:59",
+  groups: [
+    {
+      slug: "gratis-bezorging",
+      name: "Gratis bezorging",
+      items: [
+        {
+          sku: "26992462",
+          name: "Lu, LiGa, Belvita, Tuc, Milka, Cote d'Or of Philadelphia",
+          discount_label: "Bij 12.50 gratis bezorging",
+          price_range: { minimum_price: { regular_price: { value: 0.93 }, final_price: { value: 0.93 } } },
+          promotion_meta_data: { actietype: "gsk" },
+        },
+      ],
+    },
+    {
+      slug: "koffie-thee",
+      name: "Koffie, thee",
+      items: [
+        {
+          sku: "202645100",
+          name: "Pure gold oploskoffie",
+          display_name: "Pure gold oploskoffie",
+          brand: { value: "Douwe Egberts" },
+          thumbnail: { url: "https://static.hoogvliet.nl/ecom/promoties/2026-45/202645100.jpg" },
+          discount_label: "per pot",
+          discount_label_bottom: 6.99,
+          meta_original_price: { value: "9.29" },
+          meta_promotion_price: { value: "6.99" },
+          promotion_meta_data: {
+            valid_from: "2026-11-04 00:00:00.000",
+            valid_to: "2026-11-10 23:59:00.000",
+            promotie_beschrijving: "Potten van 200 gram",
+            actietype: "ACTIE",
+          },
+          categories: [{ name: "Koffie, thee" }],
+        },
+      ],
+    },
+    {
+      slug: "huishouden",
+      name: "Huishouden",
+      items: [
+        {
+          sku: "202645200",
+          name: "Ariel, Lenor of Vanish",
+          discount_label: "1 + 1 Gratis",
+          meta_original_price: { value: "9.90 - 41.98" },
+          meta_promotion_price: { value: "4.95 - 20.99" },
+          promotion_meta_data: { promotie_beschrijving: "Alle soorten", actietype: "1 + 1 Gratis" },
+          categories: [{ name: "Huishouden" }],
+        },
+      ],
+    },
+  ],
+};
+
+test("priceNumbers: strings, ranges and numbers", () => {
+  assert.deepEqual(priceNumbers("4.50 - 5.69"), [4.5, 5.69]);
+  assert.deepEqual(priceNumbers("1,99"), [1.99]);
+  assert.deepEqual(priceNumbers(2.89), [2.89]);
+  assert.deepEqual(priceNumbers(0), []);
+  assert.deepEqual(priceNumbers(null), []);
+});
+
+test("parseHvDate: naive values are local, Z/+00 values are UTC", () => {
+  assert.equal(parseHvDate("2026-11-04 00:00:00.000")!.getTime(), new Date(2026, 10, 4).getTime());
+  assert.equal(parseHvDate("2026-11-10T23:00:00.000000Z")!.toISOString(), "2026-11-10T23:00:00.000Z");
+  assert.equal(parseHvDate("2026-11-04 00:00:00+00")!.toISOString(), "2026-11-04T00:00:00.000Z");
+  assert.equal(parseHvDate(""), null);
+});
+
+test("mapHoogvlietCategory: section → Category, promo sections → null", () => {
+  assert.equal(mapHoogvlietCategory("Kaas, vleeswaren, tapas"), Category.KAAS);
+  assert.equal(mapHoogvlietCategory("Slijterij"), Category.ALCOHOL);
+  assert.equal(mapHoogvlietCategory("Nieuw bij Hoogvliet"), null);
+  assert.equal(mapHoogvlietCategory(undefined), null);
+});
+
+test("parsePeriods: skips free delivery, prefixes brand, keeps multi-buy as offerText", () => {
+  const offers = parsePeriods([PERIOD]);
+  assert.equal(offers.length, 2);
+
+  const [coffee, ariel] = offers;
+  assert.equal(coffee.name, "Douwe Egberts Pure gold oploskoffie");
+  assert.equal(coffee.salePrice, 6.99);
+  assert.equal(coffee.originalPrice, 9.29);
+  assert.equal(coffee.discountPercent, 25);
+  assert.equal(coffee.contentAmount, 0.2);
+  assert.equal(coffee.contentUnit, "kg");
+  assert.equal(coffee.deepLink, "https://hoogvliet.nl/aanbiedingen/202645100");
+  assert.equal(coffee.validFrom.getTime(), new Date(2026, 10, 4).getTime());
+  assert.equal(coffee.validUntil.getTime(), new Date(2026, 10, 10, 23, 59).getTime());
+
+  // 1+1 gratis: lowest per-unit promo price, no synthetic percentage.
+  assert.equal(ariel.salePrice, 4.95);
+  assert.equal(ariel.discountPercent, null);
+  assert.equal(ariel.offerText, "1 + 1 Gratis");
+  assert.equal(ariel.category, Category.HUISHOUDEN);
+  // No item-level dates → falls back to the period window.
+  assert.equal(ariel.validUntil.getTime(), new Date(2026, 10, 10, 23, 59, 59).getTime());
+});
+
+test("extractPeriods reads __NEXT_DATA__ and fails loudly without it", () => {
+  const html = `<html><script id="__NEXT_DATA__" type="application/json">${JSON.stringify({
+    props: { pageProps: { promotionPeriods: [PERIOD] } },
+  })}</script></html>`;
+  assert.equal(extractPeriods(html).length, 1);
+  assert.throws(() => extractPeriods("<html></html>"), /__NEXT_DATA__/);
+});

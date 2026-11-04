@@ -204,7 +204,7 @@ Vomar's optional Tier-3 step, which sends folder page images to the Anthropic AP
 
 | Store | Source & technique |
 |---|---|
-| **Hoogvliet** | Digital **folder** (Publitas): folder ids → per-spread `hotspots_data.json` → `/aanbiedingen/<id>` product pages parsed with cheerio. Takes the two newest folders so an early next-week folder is caught. |
+| **Hoogvliet** | `hoogvliet.nl/aanbiedingen` (Next.js): one request, reads `__NEXT_DATA__` → `promotionPeriods` → section groups of deals. Every period is read, so next week's deals appear once Hoogvliet fills them in. (Until Oct 2026 this was the hoogvliet.com Publitas folder + product pages.) |
 | **Albert Heijn** | Public mobile **Bonus API**: anonymous bearer token → `bonuspage` metadata + section endpoints. Requires header `x-application: AHWEBSHOP`. Promotion-centric (nullable `salePrice`); next period gated behind `nextPeriodVisibleFrom` (a Friday). |
 | **Jumbo** | Weekly ad inlined in page HTML as `__NUXT_DATA__` (devalue-encoded); parsed directly, no API. |
 | **Aldi** | Weekly ad inlined as Next.js `apiData` in the page payload. |

@@ -28,6 +28,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: write # only for the keep-alive step below
 
 jobs:
   scrape:
@@ -53,3 +54,12 @@ jobs:
         run: npm ci # postinstall runs `prisma generate`
       - name: Scrape all stores → prod DB
         run: npm run db:scrape
+      # GitHub disables scheduled workflows after 60 days without a commit
+      # ("disabled_inactivity"), which silently stopped this job in Oct 2026.
+      # Re-enabling it via the API on every run resets that timer.
+      - name: Keep the schedule alive
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daily-scrape.yml/enable"

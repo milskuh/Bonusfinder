@@ -1,43 +1,31 @@
 // src/scrapers/sources/hoogvliet.ts
-// Scraper for Hoogvliet, driven by the weekly digital FOLDER (the leaflet), so
-// we capture *all* advertised deals — not just the online-orderable subset the
-// webshop's promotion endpoint surfaces.
+// Scraper for Hoogvliet, driven by the offers overview page on hoogvliet.nl.
 //
-// The folder is a Publitas publication embedded at
-//   https://folder.hoogvliet.com/folder_<year>_<week>/
-// Its per-spread `hotspots_data.json` lists clickable "spots", each linking to a
-// deal's product page: https://www.hoogvliet.com/aanbiedingen/<articleId>.
-// We collect every article id from the hotspots, then fetch each product page
-// and parse the deal from its server-rendered HTML.
+// Hoogvliet moved from hoogvliet.com (Intershop + a Publitas folder) to a Next.js
+// site on hoogvliet.nl in autumn 2026; the old product pages now redirect there
+// and no longer carry the `.promotionProductTile` markup we used to parse. The
+// new /aanbiedingen page server-renders its full promotion list into
+// `__NEXT_DATA__` → props.pageProps.promotionPeriods: one entry per promo week,
+// each with section groups ("Kaas, vleeswaren, tapas", …) holding the deals with
+// prices, labels, pack descriptions and validity. One request yields every deal
+// (folder + webshop), so we no longer walk the folder or fetch product pages.
 //
-// Hoogvliet publishes NEXT week's folder a few days before the current one ends,
-// so both are live on /folder at once (its promo week runs Wed–Tue). We scrape
-// the two newest folders — the current week and, when available, next week (which
-// carries a future validFrom) — so "next week" deals show ahead of rollover.
-// Anything already past its validity (e.g. a stale folder still linked) is
-// dropped. See offer-plan.ts / persist.ts for how the two weeks coexist in the DB.
+// Hoogvliet publishes NEXT week's period a few days before the current one ends
+// (its promo week runs Wed–Tue; see `visibleFrom`). Until then that period is
+// present but empty. We read every period, so "next week" deals show up as soon as
+// Hoogvliet fills them in, and drop anything already past its validity. See
+// offer-plan.ts / persist.ts for how the two weeks coexist in the DB.
 //
-// robots.txt: this approach only touches ALLOWED paths — `/aanbiedingen/<id>`
-// product pages and the Publitas folder JSON. It never hits the Disallowed
-// `/INTERSHOP/` webshop endpoints. We stay gentle regardless: one request at a
-// time, a 1–2s delay (REQUEST_DELAY_MS) and a realistic desktop user-agent.
-//
-// Plain HTTP is enough (no headless browser): both hosts serve these responses
-// without a bot challenge. Parsing uses cheerio; price→discount normalisation
-// lives in ../normalize.
-import * as cheerio from "cheerio";
+// robots.txt: /aanbiedingen is allowed; we never hit the Disallowed /INTERSHOP/
+// paths. Plain HTTP is enough (no bot challenge); a realistic desktop user-agent.
+import { Category } from "@prisma/client";
 import { categorize } from "../categorize";
 import { normalizePrice } from "../normalize";
 import type { ScrapedOffer, Scraper } from "../types";
 
-const ORIGIN = "https://www.hoogvliet.com";
-const FOLDER_ORIGIN = "https://folder.hoogvliet.com";
+const ORIGIN = "https://hoogvliet.nl";
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
-const REQUEST_DELAY_MS = 1500; // polite pause between requests (1–2s).
-const MAX_SPREADS = 60; // safety cap when walking folder spreads.
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // --- Polite HTTP ------------------------------------------------------------
 
@@ -49,23 +37,49 @@ async function httpText(url: string): Promise<string> {
   return res.text();
 }
 
-async function httpJson<T>(url: string): Promise<T> {
-  return JSON.parse(await httpText(url)) as T;
-}
+// --- Source shapes (only the fields we read) --------------------------------
+
+type HvItem = {
+  sku?: string;
+  name?: string;
+  display_name?: string;
+  brand?: { value?: string } | null;
+  thumbnail?: { url?: string } | null;
+  discount_label?: string | null;
+  discount_label_bottom?: number | string | null;
+  meta_original_price?: { value?: string } | null;
+  meta_promotion_price?: { value?: string } | null;
+  price_range?: {
+    minimum_price?: {
+      regular_price?: { value?: number };
+      final_price?: { value?: number };
+    };
+  } | null;
+  promotion_meta_data?: {
+    valid_from?: string;
+    valid_to?: string;
+    promotie_beschrijving?: string;
+    actietype?: string;
+  } | null;
+  categories?: { name?: string }[] | null;
+};
+
+export type HvPeriod = {
+  weekNr?: string;
+  validFrom?: string;
+  validTo?: string;
+  groups?: { slug?: string; name?: string; items?: HvItem[] }[];
+};
 
 // --- Pure parsing helpers (exported for testing) ---------------------------
 
-const DUTCH_MONTHS: Record<string, number> = {
-  januari: 0, februari: 1, maart: 2, april: 3, mei: 4, juni: 5,
-  juli: 6, augustus: 7, september: 8, oktober: 9, november: 10, december: 11,
-};
-
-/** Extract euro amounts from a price blob, tolerating the "2. 09" split markup. */
-export function priceNumbers(text: string | null): number[] {
-  if (!text) return [];
+/** Extract euro amounts from a price blob, e.g. "4.50 - 5.69" → [4.5, 5.69]. */
+export function priceNumbers(text: string | number | null | undefined): number[] {
+  if (text == null) return [];
+  if (typeof text === "number") return Number.isFinite(text) && text > 0 ? [text] : [];
   const compact = text.replace(/\s+/g, "");
   const matches = compact.match(/\d+[.,]\d{2}/g) ?? [];
-  return matches.map((m) => parseFloat(m.replace(",", ".")));
+  return matches.map((m) => parseFloat(m.replace(",", "."))).filter((n) => n > 0);
 }
 
 /** Parse a pack size out of the description, normalised to kg / l / stuk. */
@@ -91,60 +105,104 @@ export function parseContent(description: string | null): {
 }
 
 /**
- * Parse the product page's validity line, e.g.
- * "Aanbieding is geldig van 29 juli t/m 04 augustus", into a date window. The
- * year is inferred; a Dec→Jan wrap rolls the end date into the next year.
+ * Parse a Hoogvliet timestamp. Item-level dates are naive local times
+ * ("2026-11-04 00:00:00.000"); period-level ones are sometimes UTC
+ * ("2026-11-10T23:00:00.000000Z", "… +00"). Naive values are read as local time.
  */
-export function parseValidity(text: string | null, today = new Date()): { validFrom: Date; validUntil: Date } {
-  const m = text?.match(/(\d{1,2})\s+([a-z]+)\s+t\/?m\s+(\d{1,2})\s+([a-z]+)/i);
-  if (!m) {
-    return { validFrom: today, validUntil: new Date(today.getTime() + 7 * 864e5) };
-  }
-  const [, d1, mo1, d2, mo2] = m;
-  const year = today.getFullYear();
-  const from = new Date(year, DUTCH_MONTHS[mo1.toLowerCase()] ?? 0, Number(d1), 0, 0, 0);
-  let until = new Date(year, DUTCH_MONTHS[mo2.toLowerCase()] ?? 0, Number(d2), 23, 59, 59);
-  if (until < from) until = new Date(year + 1, until.getMonth(), until.getDate(), 23, 59, 59);
-  return { validFrom: from, validUntil: until };
+export function parseHvDate(s: string | null | undefined): Date | null {
+  const m = s?.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+  if (!m) return null;
+  const [y, mo, d, h, mi, sec] = m.slice(1).map((v) => Number(v ?? 0));
+  return /(?:Z|[+-]00(?::?00)?)$/i.test(s!.trim())
+    ? new Date(Date.UTC(y, mo - 1, d, h, mi, sec))
+    : new Date(y, mo - 1, d, h, mi, sec);
 }
 
 /**
- * Parse a Hoogvliet product/offer page into a ScrapedOffer. Returns null if the
- * page isn't a usable promotion (no deal tile or no sale price).
+ * Map Hoogvliet's section label to a category — used only as a fallback when the
+ * name is inconclusive. Never fed to categorize() as a hint: labels like
+ * "Kaas, vleeswaren, tapas" hold several keywords ("vlees" inside "vleeswaren").
+ * (Same trap as the PLUS/Dirk/AH section maps.)
  */
-export function parseDeal(html: string, articleId: string, today = new Date()): ScrapedOffer | null {
-  const $ = cheerio.load(html);
-  const tile = $(".promotionProductTile").first();
-  if (tile.length === 0) return null;
+export function mapHoogvlietCategory(label: string | null | undefined): Category | null {
+  switch ((label ?? "").trim()) {
+    case "Aardappelen, groente, fruit": return Category.GROENTE;
+    case "Vlees, vis, vegetarisch": return Category.VLEES;
+    case "Kaas, vleeswaren, tapas": return Category.KAAS;
+    case "Verse maaltijden, salades": return Category.HOUDBAAR;
+    case "Zuivel, eieren, boter": return Category.ZUIVEL;
+    case "Diepvries": return Category.DIEPVRIES;
+    case "Bakkerij": return Category.BROOD_BANKET;
+    case "Ontbijt, broodbeleg": return Category.ONTBIJT;
+    case "Frisdrank, sappen": return Category.DRANKEN;
+    case "Koffie, thee": return Category.KOFFIE;
+    case "Bier, wijn":
+    case "Slijterij": return Category.ALCOHOL;
+    case "Chips, zoutjes, noten":
+    case "Koek, snoep, chocolade": return Category.SNACKS_SNOEP;
+    case "Pasta, rijst, oliën, wereldkeuken": return Category.PASTA_RIJST;
+    case "Soepen, conserven, sauzen, kruiden": return Category.HOUDBAAR;
+    case "Huishouden": return Category.HUISHOUDEN;
+    case "Huisdier": return Category.HUISDIER;
+    case "Gezondheid, drogisterij":
+    case "Baby, kind": return Category.DROGISTERIJ;
+    default: return null; // "Nieuw bij Hoogvliet", "Voordeelpakkers", "Bloemen, planten", …
+  }
+}
 
-  const txt = (sel: { text(): string }) => sel.text().replace(/\s+/g, " ").trim() || null;
-  const name = txt(tile.find("h1").first());
-  if (!name) return null;
-  const description = txt(tile.find("h1").first().next());
-  const offerText = txt($(".promotion-short-title").first());
+/**
+ * Map one promotion item to a ScrapedOffer. Returns null for items that aren't a
+ * shopping deal: free-delivery promos ("gsk", "Bij 12.50 gratis bezorging") and
+ * anything without a usable name or sale price.
+ */
+export function parseItem(item: HvItem, period: HvPeriod, section: string | null): ScrapedOffer | null {
+  const meta = item.promotion_meta_data ?? {};
+  const offerText = item.discount_label?.replace(/\s+/g, " ").trim() || null;
+  if (meta.actietype === "gsk" || /gratis bezorging/i.test(offerText ?? "")) return null;
 
-  const saleNums = [...new Set(tile.find(".non-strikethrough").map((_, e) => $(e).text()).get().flatMap(priceNumbers))];
+  const core = (item.display_name || item.name || "").replace(/\s+/g, " ").trim();
+  const brand = (item.brand?.value ?? "").trim();
+  const name = brand && !core.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${core}` : core;
+  if (!name || !item.sku) return null;
+
+  const minPrice = item.price_range?.minimum_price;
+  const saleNums = [
+    ...priceNumbers(item.discount_label_bottom),
+    ...priceNumbers(item.meta_promotion_price?.value),
+  ];
+  if (saleNums.length === 0) saleNums.push(...priceNumbers(minPrice?.final_price?.value));
   if (saleNums.length === 0) return null;
   const salePrice = Math.min(...saleNums);
-  const origNums = priceNumbers(txt(tile.find(".strikethrough").first()));
+
+  const origNums = priceNumbers(item.meta_original_price?.value);
   const originalPrice = origNums.length ? Math.min(...origNums) : null;
-
   const price = normalizePrice({ salePrice, originalPrice, offerText });
-  const { contentAmount, contentUnit } = parseContent(description);
-  const { validFrom, validUntil } = parseValidity(txt($(".pdp-date-range").first()), today);
 
-  const imgSrc =
-    $('img[data-image-src*="/ACT/"]').first().attr("data-image-src") ||
-    $('img[src*="/ACT/"]').first().attr("src") ||
-    null;
+  const description = meta.promotie_beschrijving?.replace(/\s+/g, " ").trim() || null;
+  // The description ("Potten van 200 gram") usually names the size; produce often
+  // only has it in the label ("per 1000 gram").
+  const { contentAmount, contentUnit } = parseContent([description, offerText].filter(Boolean).join(" "));
+
+  const validFrom = parseHvDate(meta.valid_from) ?? parseHvDate(period.validFrom) ?? new Date();
+  const validUntil =
+    parseHvDate(meta.valid_to) ??
+    parseHvDate(period.validTo) ??
+    new Date(validFrom.getTime() + 7 * 864e5);
+
+  const label = item.categories?.[0]?.name ?? section;
+  const byName = categorize(name, [description]);
+  const category =
+    byName !== Category.HOUDBAAR && byName !== Category.OVERIG
+      ? byName
+      : mapHoogvlietCategory(label) ?? byName;
 
   return {
     name,
     brand: null,
-    category: categorize(name, [description]),
-    subcategory: null,
-    imageUrl: imgSrc ? new URL(imgSrc, ORIGIN).toString() : null,
-    deepLink: `${ORIGIN}/aanbiedingen/${articleId}`,
+    category,
+    subcategory: label ?? null,
+    imageUrl: item.thumbnail?.url ?? null,
+    deepLink: `${ORIGIN}/aanbiedingen/${item.sku}`,
     salePrice: price.salePrice,
     originalPrice: price.originalPrice,
     discountPercent: price.discountPercent,
@@ -156,123 +214,52 @@ export function parseDeal(html: string, articleId: string, today = new Date()): 
   };
 }
 
-/** Spread path labels for a folder: "1", "2-3", "4-5", … for `spreadCount` spreads. */
-export function spreadLabels(spreadCount: number): string[] {
-  const labels = ["1"];
-  for (let k = 2; k <= spreadCount; k++) labels.push(`${2 * (k - 1)}-${2 * (k - 1) + 1}`);
-  return labels;
+/** Pull the promotion periods out of the /aanbiedingen page's `__NEXT_DATA__`. */
+export function extractPeriods(html: string): HvPeriod[] {
+  const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) throw new Error("Hoogvliet /aanbiedingen has no __NEXT_DATA__ (structure may have changed).");
+  const periods = JSON.parse(m[1])?.props?.pageProps?.promotionPeriods;
+  if (!Array.isArray(periods)) throw new Error("Hoogvliet __NEXT_DATA__ has no promotionPeriods.");
+  return periods as HvPeriod[];
 }
 
-// --- Discovery --------------------------------------------------------------
-
-/**
- * Pick the newest folder ids (e.g. ["folder_2026_32", "folder_2026_31"]) from the
- * folder landing page. The page mixes the current folder with next week's — and
- * the occasional stale reference — using both dash and underscore forms, so we
- * collect every "folder<sep>YEAR<sep>WEEK", dedupe, sort by (year, week) newest
- * first, and take the top `limit`. That yields the current + upcoming week when
- * both are published (and excludes older stale references, which have lower week
- * numbers). Ids are returned in the underscore form the folder.hoogvliet.com host
- * uses. A stale folder that still sneaks in is dropped later by the validity
- * filter in scrape().
- */
-export function pickFolderIds(html: string, limit = 2): string[] {
+/** Every deal across all periods, deduped per (sku, week). */
+export function parsePeriods(periods: HvPeriod[]): ScrapedOffer[] {
   const seen = new Set<string>();
-  const weeks: { year: number; week: number }[] = [];
-  for (const m of html.matchAll(/folder[-_](\d{4})[-_](\d{1,2})/g)) {
-    const key = `${m[1]}_${m[2]}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    weeks.push({ year: Number(m[1]), week: Number(m[2]) });
-  }
-  return weeks
-    .sort((a, b) => b.year - a.year || b.week - a.week)
-    .slice(0, limit)
-    .map((w) => `folder_${w.year}_${w.week}`);
-}
-
-type Hotspot = { type?: string; url?: string };
-
-/** Collect every distinct offer article id from the folder's hotspots. */
-async function collectArticleIds(folderId: string): Promise<string[]> {
-  const spreads = await httpJson<unknown[]>(`${FOLDER_ORIGIN}/${folderId}/spreads.json?page=1`);
-  const count = Array.isArray(spreads) ? Math.min(spreads.length, MAX_SPREADS) : MAX_SPREADS;
-
-  const ids = new Set<string>();
-  let firstRequest = true;
-  for (const label of spreadLabels(count)) {
-    if (!firstRequest) await sleep(REQUEST_DELAY_MS);
-    firstRequest = false;
-    try {
-      const hotspots = await httpJson<Hotspot[]>(
-        `${FOLDER_ORIGIN}/${folderId}/page/${label}/hotspots_data.json?page=1`,
-      );
-      for (const h of hotspots) {
-        const id = h.url?.match(/\/aanbiedingen\/(\d+)/)?.[1];
-        if (id) ids.add(id);
-      }
-    } catch {
-      // Some spreads have no hotspots layer (recipe/ad pages) → skip.
-    }
-  }
-  return [...ids];
-}
-
-// --- Orchestration ----------------------------------------------------------
-
-/** Scrape one folder's deals. Bails early if the folder is clearly stale (its
- *  first parsed deal is already expired), to avoid fetching a whole old leaflet. */
-async function scrapeFolder(folderId: string, now: Date): Promise<ScrapedOffer[]> {
-  const articleIds = await collectArticleIds(folderId);
-  if (process.env.SCRAPE_DEBUG) console.error(`  [hoogvliet] ${folderId}: ${articleIds.length} deals`);
-
   const offers: ScrapedOffer[] = [];
-  for (const id of articleIds) {
-    await sleep(REQUEST_DELAY_MS);
-    try {
-      const html = await httpText(`${ORIGIN}/aanbiedingen/${id}`);
-      const offer = parseDeal(html, id);
-      if (!offer) {
-        if (process.env.SCRAPE_DEBUG) console.error(`  [hoogvliet] ${id}: no parseable deal, skipped`);
-        continue;
+  for (const period of periods) {
+    for (const group of period.groups ?? []) {
+      for (const item of group.items ?? []) {
+        const key = `${period.weekNr}:${item.sku}`;
+        if (seen.has(key)) continue;
+        const offer = parseItem(item, period, group.name ?? null);
+        if (!offer) continue;
+        seen.add(key);
+        offers.push(offer);
       }
-      offers.push(offer);
-      // Stale-folder guard: if the very first deal is already past its validity,
-      // this is an old folder still linked on /folder — stop, don't fetch the rest.
-      if (offers.length === 1 && offer.validUntil < now) {
-        if (process.env.SCRAPE_DEBUG) console.error(`  [hoogvliet] ${folderId}: stale (expired), skipping rest`);
-        break;
-      }
-    } catch (err) {
-      if (process.env.SCRAPE_DEBUG) console.error(`  [hoogvliet] ${id}: ${(err as Error).message}`);
     }
   }
   return offers;
 }
 
+// --- Orchestration ----------------------------------------------------------
+
 async function scrape(): Promise<ScrapedOffer[]> {
   const now = new Date();
-  const folderIds = pickFolderIds(await httpText(`${ORIGIN}/folder`));
-  if (folderIds.length === 0) throw new Error("Could not find any folder id on /folder.");
-  if (process.env.SCRAPE_DEBUG) console.error(`  [hoogvliet] folders: ${folderIds.join(", ")}`);
-
-  // Scrape each folder independently so one bad/unpublished folder (e.g. an
-  // announced-but-404 upcoming week) doesn't sink the run.
-  const all: ScrapedOffer[] = [];
-  for (const folderId of folderIds) {
-    try {
-      all.push(...(await scrapeFolder(folderId, now)));
-    } catch (err) {
-      if (process.env.SCRAPE_DEBUG) console.error(`  [hoogvliet] ${folderId} failed: ${(err as Error).message}`);
+  const periods = extractPeriods(await httpText(`${ORIGIN}/aanbiedingen`));
+  if (process.env.SCRAPE_DEBUG) {
+    for (const p of periods) {
+      const n = (p.groups ?? []).reduce((acc, g) => acc + (g.items?.length ?? 0), 0);
+      console.error(`  [hoogvliet] period ${p.weekNr}: ${n} items`);
     }
   }
 
-  // Drop anything already past its validity (a stale folder still linked on
-  // /folder); current + upcoming offers are kept and coexist in the DB.
-  const offers = all.filter((o) => o.validUntil >= now);
-  if (process.env.SCRAPE_DEBUG) console.error(`  [hoogvliet] ${offers.length} offers across ${folderIds.length} folder(s)`);
+  // Drop anything already past its validity; current + upcoming offers are kept
+  // and coexist in the DB.
+  const offers = parsePeriods(periods).filter((o) => o.validUntil >= now);
+  if (process.env.SCRAPE_DEBUG) console.error(`  [hoogvliet] ${offers.length} offers`);
   if (offers.length === 0) {
-    throw new Error(`No deals found in Hoogvliet folders [${folderIds.join(", ")}] (structure may have changed).`);
+    throw new Error("No deals found on Hoogvliet /aanbiedingen (structure may have changed).");
   }
   return offers;
 }
