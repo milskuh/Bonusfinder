@@ -17,11 +17,19 @@ on:
     # GitHub cron is ALWAYS UTC with no DST support, so 02:00 local is a moving
     # UTC target: 00:00 UTC = 02:00 CEST (summer) / 01:00 CET (winter). We run at
     # 00:00 UTC and accept the 1h-early winter drift (still deep night). See
-    # DAILY_SCRAPE.md §4. Note: GitHub scheduled runs can be delayed 5–15+ min.
-    - cron: "0 0 * * *"
+    # DAILY_SCRAPE.md §4.
+    #
+    # GitHub delays (and sometimes drops) scheduled runs under load, worst at the
+    # top of the hour: in Nov 2026 the 00:00 run started 4–8h late and on
+    # Wed 2 Dec not at all by noon, leaving Hoogvliet (weekly rollover Tue→Wed
+    # midnight) empty for half a day. So we run at off-peak minutes and add two
+    # catch-up runs; the ingest is idempotent, so extra runs are harmless.
+    - cron: "17 0 * * *"
+    - cron: "17 6 * * *"
+    - cron: "17 12 * * *"
   workflow_dispatch: {}
 
-# A run must never overlap the next day's run (the scrape can take ~10+ min).
+# A run must never overlap another (the scrape can take ~10+ min).
 concurrency:
   group: daily-scrape
   cancel-in-progress: false
