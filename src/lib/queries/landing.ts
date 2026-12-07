@@ -129,8 +129,31 @@ async function loadLanding(scope: Scope): Promise<LandingData> {
   };
 }
 
-/** Current-offer counts per store, per category and per store × category. */
-export function getBrowseCounts() {
+type BrowseCounts = {
+  byStore: Map<string, number>;
+  byCategory: Map<Category, number>;
+  /** Key: `${storeSlug}|${category}`. */
+  byStoreCategory: Map<string, number>;
+};
+
+/**
+ * Current-offer counts per store, per category and per store × category.
+ * During `next build` (home and /aanbiedingen are prerendered) a database error
+ * gives empty counts instead of failing the deploy: the pages then list their
+ * links without numbers until the next ISR refresh. At runtime an error still
+ * throws, so ISR keeps serving the last good page.
+ */
+export async function getBrowseCounts(): Promise<BrowseCounts> {
+  try {
+    return await browseCounts();
+  } catch (err) {
+    if (process.env.NEXT_PHASE !== "phase-production-build") throw err;
+    console.warn("getBrowseCounts: database unavailable during build, rendering without counts");
+    return { byStore: new Map(), byCategory: new Map(), byStoreCategory: new Map() };
+  }
+}
+
+function browseCounts(): Promise<BrowseCounts> {
   return cached("landing:browse", TTL_MS, async () => {
     const now = new Date();
     const rows = await db.$queryRaw<Array<{ slug: string; category: Category; count: number }>>`

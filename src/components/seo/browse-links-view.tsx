@@ -88,7 +88,7 @@ export function BrowseLinksView({
             <li key={s.href}>
               <Link href={s.href} prefetch={false} className={chip}>
                 {s.name} {locale === "en" ? "deals" : s.dealWord}
-                <span className="tabular-nums text-muted-foreground">{s.count}</span>
+                {s.count > 0 && <span className="tabular-nums text-muted-foreground">{s.count}</span>}
               </Link>
             </li>
           ))}
@@ -104,7 +104,7 @@ export function BrowseLinksView({
             <li key={c.href}>
               <Link href={c.href} prefetch={false} className={chip}>
                 {categoryLabel(c.category, locale)}
-                <span className="tabular-nums text-muted-foreground">{c.count}</span>
+                {c.count > 0 && <span className="tabular-nums text-muted-foreground">{c.count}</span>}
               </Link>
             </li>
           ))}
