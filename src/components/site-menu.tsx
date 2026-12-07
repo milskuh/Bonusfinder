@@ -1,0 +1,266 @@
+"use client";
+
+// Main navigation in the header: every supermarket page (/albert-heijn …) and
+// every category page (/alcohol …), plus the overview. Desktop shows two
+// dropdowns, mobile a menu button with the same links. The links are always in
+// the HTML (the panels are only hidden), so crawlers find every page from any
+// page. Links don't prefetch: a burst of page prefetches overloads the database.
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useLang } from "@/components/language-provider";
+import { categoryLabel } from "@/lib/categories";
+import {
+  CATEGORY_PAGES,
+  STORE_PAGES,
+  categoryPath,
+  storePath,
+} from "@/lib/seo";
+
+/** Store logos in /public/logos, by database slug. */
+export const STORE_LOGOS: Record<string, string> = {
+  ah: "/logos/ah.svg",
+  jumbo: "/logos/jumbo.png",
+  lidl: "/logos/lidl.svg",
+  aldi: "/logos/aldi.svg",
+  dirk: "/logos/dirk.svg",
+  plus: "/logos/plus.svg",
+  hoogvliet: "/logos/hoogvliet.png",
+  dekamarkt: "/logos/deka.png",
+  gall: "/logos/gall.jpg",
+};
+
+const TEXT = {
+  nl: {
+    nav: "Hoofdmenu",
+    stores: "Supermarkten",
+    categories: "Categorieën",
+    all: "Alle aanbiedingen",
+    allStores: "Alle supermarkten en categorieën",
+    menu: "Menu",
+    close: "Menu sluiten",
+  },
+  en: {
+    nav: "Main menu",
+    stores: "Supermarkets",
+    categories: "Categories",
+    all: "All deals",
+    allStores: "All supermarkets and categories",
+    menu: "Menu",
+    close: "Close menu",
+  },
+} as const;
+
+type Panel = "stores" | "categories" | null;
+
+const linkClass =
+  "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground transition-colors hover:bg-accent";
+
+function StoreLinks({ onPick }: { onPick: () => void }) {
+  const { locale } = useLang();
+  return (
+    <ul className="grid grid-cols-1 gap-0.5 sm:grid-cols-3">
+      {STORE_PAGES.map((s) => (
+        <li key={s.urlSlug}>
+          <Link
+            href={storePath(s)}
+            prefetch={false}
+            onClick={onPick}
+            className={linkClass}
+          >
+            {STORE_LOGOS[s.dbSlug] && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={STORE_LOGOS[s.dbSlug]}
+                alt=""
+                width={24}
+                height={24}
+                loading="lazy"
+                className="h-6 w-6 shrink-0 rounded bg-white object-contain p-0.5 ring-1 ring-border"
+              />
+            )}
+            <span>
+              {s.name} {locale === "en" ? "deals" : s.dealWord}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CategoryLinks({ onPick }: { onPick: () => void }) {
+  const { locale } = useLang();
+  const pages = [...CATEGORY_PAGES].sort((a, b) =>
+    categoryLabel(a.category, locale).localeCompare(
+      categoryLabel(b.category, locale),
+      locale,
+    ),
+  );
+  return (
+    <ul className="grid grid-cols-2 gap-0.5 sm:grid-cols-4">
+      {pages.map((c) => (
+        <li key={c.urlSlug}>
+          <Link
+            href={categoryPath(c)}
+            prefetch={false}
+            onClick={onPick}
+            className={linkClass}
+          >
+            {categoryLabel(c.category, locale)}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 20 20"
+      className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
+      fill="currentColor"
+    >
+      <path d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" />
+    </svg>
+  );
+}
+
+export function SiteMenu() {
+  const { locale } = useLang();
+  const text = TEXT[locale];
+  const pathname = usePathname();
+  const [panel, setPanel] = useState<Panel>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const close = () => {
+    setPanel(null);
+    setMobileOpen(false);
+  };
+
+  // Close on navigation, on Escape and on a click outside the menu.
+  useEffect(close, [pathname]);
+  useEffect(() => {
+    if (!panel && !mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const onClick = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node))
+        close();
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClick);
+    };
+  }, [panel, mobileOpen]);
+
+  const trigger = (p: Exclude<Panel, null>, label: string) => (
+    <button
+      type="button"
+      aria-expanded={panel === p}
+      aria-controls={`site-menu-${p}`}
+      onClick={() => setPanel(panel === p ? null : p)}
+      className={`inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-foreground ${
+        panel === p ? "bg-accent text-foreground" : "text-muted-foreground"
+      }`}
+    >
+      {label}
+      <Chevron open={panel === p} />
+    </button>
+  );
+
+  const dropdown =
+    "absolute inset-x-0 top-full z-50 border-b bg-background shadow-lg";
+
+  return (
+    <div ref={rootRef} className="flex items-center">
+      {/* Desktop */}
+      <nav aria-label={text.nav} className="hidden items-center gap-1 md:flex">
+        {trigger("stores", text.stores)}
+        {trigger("categories", text.categories)}
+        <Link
+          href="/aanbiedingen"
+          prefetch={false}
+          className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        >
+          {text.all}
+        </Link>
+        <div
+          id="site-menu-stores"
+          hidden={panel !== "stores"}
+          className={dropdown}
+        >
+          <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+            <StoreLinks onPick={close} />
+          </div>
+        </div>
+        <div
+          id="site-menu-categories"
+          hidden={panel !== "categories"}
+          className={dropdown}
+        >
+          <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+            <CategoryLinks onPick={close} />
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobile */}
+      <button
+        type="button"
+        aria-expanded={mobileOpen}
+        aria-controls="site-menu-mobile"
+        aria-label={mobileOpen ? text.close : text.menu}
+        onClick={() => setMobileOpen(!mobileOpen)}
+        className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"
+      >
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          className="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+        >
+          {mobileOpen ? (
+            <path d="M6 6l12 12M18 6L6 18" />
+          ) : (
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          )}
+        </svg>
+      </button>
+      <nav
+        id="site-menu-mobile"
+        aria-label={text.nav}
+        hidden={!mobileOpen}
+        className={`${dropdown} max-h-[calc(100dvh-4rem)] overflow-y-auto md:hidden`}
+      >
+        <div className="space-y-4 px-4 py-4">
+          <section>
+            <p className="mb-1 px-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {text.stores}
+            </p>
+            <StoreLinks onPick={close} />
+          </section>
+          <section>
+            <p className="mb-1 px-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {text.categories}
+            </p>
+            <CategoryLinks onPick={close} />
+          </section>
+          <Link
+            href="/aanbiedingen"
+            prefetch={false}
+            onClick={close}
+            className={`${linkClass} font-medium`}
+          >
+            {text.allStores}
+          </Link>
+        </div>
+      </nav>
+    </div>
+  );
+}

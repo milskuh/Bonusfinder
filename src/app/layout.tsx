@@ -15,6 +15,7 @@ import { nlNL } from "@clerk/localizations";
 import { shadcn } from "@clerk/ui/themes";
 import { Providers } from "./providers";
 import { HeaderNav } from "@/components/header-nav";
+import { SiteMenu } from "@/components/site-menu";
 import { SiteFooter } from "@/components/site-footer";
 import { CookieConsent } from "@/components/cookie-consent";
 import { LogoMarqueeBackground } from "@/components/logo-marquee-background";
@@ -85,7 +86,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Providers>
             {/* Opaque background so the fixed logo backdrop doesn't show through
                 the top bar — the logos stay in the gutters below it. */}
-            <header className="flex items-center justify-between border-b bg-background px-4 py-3 sm:px-6">
+            <header className="relative z-40 flex items-center justify-between gap-2 border-b bg-background px-4 py-3 sm:px-6">
+              <div className="flex items-center gap-2 lg:gap-6">
               <Link
                 href="/"
                 aria-label={`${APP_NAME} home`}
@@ -121,6 +123,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   className="hidden h-9 w-auto dark:sm:block"
                 />
               </Link>
+              <SiteMenu />
+              </div>
               <HeaderNav />
             </header>
             {children}
