@@ -58,22 +58,29 @@ export interface OfferPlan {
 const PRICE_EPSILON = 0.005;
 
 /**
- * ISO-8601 week key ("2026-W32") for a date, computed from its local date parts.
+ * ISO-8601 week key ("2026-W32") for a date, from its calendar day in Dutch time.
  * Two offers whose validity starts in the same ISO week belong to the same weekly
  * ad; used to scope offer matching so re-scraping one week can't clobber another.
+ *
+ * Dutch time, not the machine's: offers that start at Dutch midnight are stored as
+ * 23:00 (or 22:00) UTC the day before, so on a UTC machine (CI) a Monday ad read
+ * as Sunday, fell in the previous week, missed its existing row and was inserted
+ * a second time.
  */
 export function isoWeekKey(date: Date): string {
-  // Copy at local midnight, then shift to the Thursday of this ISO week — the day
-  // that decides which ISO year/week the whole week belongs to (Mon=0 … Sun=6).
-  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const dayNum = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - dayNum + 3);
-  const isoYear = d.getFullYear();
+  const [y, m, day] = date
+    .toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" })
+    .split("-")
+    .map(Number);
+  // Shift to the Thursday of this ISO week — the day that decides which ISO
+  // year/week the whole week belongs to (Mon=0 … Sun=6). UTC math, no DST.
+  const d = new Date(Date.UTC(y, m - 1, day));
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + 3);
+  const isoYear = d.getUTCFullYear();
   // The Thursday of ISO week 1 is the Thursday in the week containing Jan 4.
-  const firstThursday = new Date(isoYear, 0, 4);
-  firstThursday.setDate(firstThursday.getDate() - ((firstThursday.getDay() + 6) % 7) + 3);
-  // round() absorbs the ±1h a DST change between the two dates could introduce.
-  const week = 1 + Math.round((d.getTime() - firstThursday.getTime()) / (7 * 864e5));
+  const firstThursday = new Date(Date.UTC(isoYear, 0, 4));
+  firstThursday.setUTCDate(firstThursday.getUTCDate() - ((firstThursday.getUTCDay() + 6) % 7) + 3);
+  const week = 1 + (d.getTime() - firstThursday.getTime()) / (7 * 864e5);
   return `${isoYear}-W${String(week).padStart(2, "0")}`;
 }
 

@@ -144,6 +144,35 @@ test("isoWeekKey groups by ISO-8601 week and handles the year boundary", () => {
   assert.equal(isoWeekKey(new Date("2025-12-29")), "2026-W01"); // Mon rolls into 2026
 });
 
+test("isoWeekKey reads the day in Dutch time, whatever the machine's timezone", () => {
+  // Monday 00:00 in the Netherlands is Sunday 23:00 UTC (winter) or 22:00 UTC
+  // (summer): still the Monday's week, not the Sunday's.
+  assert.equal(isoWeekKey(new Date("2026-12-06T23:00:00Z")), "2026-W50");
+  assert.equal(isoWeekKey(new Date("2026-07-26T22:00:00Z")), "2026-W31");
+  // Sunday 23:59:59 Dutch time stays in its own week.
+  assert.equal(isoWeekKey(new Date("2026-12-13T22:59:59Z")), "2026-W50");
+});
+
+test("a row stored with UTC dates is updated, not duplicated, by the same offer in Dutch dates", () => {
+  // AH rows from before its dates moved to Dutch time start at 00:00 UTC; the
+  // same deal now arrives starting at 23:00 UTC the day before.
+  const dutch = write("p1", 3.5, {
+    validFrom: new Date("2026-12-06T23:00:00Z"),
+    validUntil: new Date("2026-12-13T22:59:59Z"),
+  });
+  const plan = buildOfferPlan(
+    [existing("o1", "p1", 3.5, new Date("2026-12-07T00:00:00Z"))],
+    [dutch],
+    new Date("2026-12-07T12:00:00Z"),
+  );
+
+  assert.deepEqual(
+    plan.updates.map((u) => u.id),
+    ["o1"],
+  );
+  assert.deepEqual(plan.creates, []);
+});
+
 test("a next-week offer for a product with a current-week row is a create, not an update", () => {
   // Same product, different ISO week → the current-week row is NOT overwritten.
   const plan = buildOfferPlan([existing("o1", "p1", 1.99)], [write("p1", 2.49, WK32)], NOW);
