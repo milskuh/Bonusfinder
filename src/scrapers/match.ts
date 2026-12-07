@@ -38,7 +38,9 @@ export function patternMatches(p: Pattern, tokens: readonly string[], nameNorm: 
     case "word":
       return tokens.includes(p.text);
     case "prefix":
-      return tokens.some((t) => t.startsWith(p.text) && !(p.except ?? []).includes(t));
+      // `except` entries are prefixes too, so one entry covers a word's inflections
+      // and compounds ("visser" also excludes "vissershoed", "vissersstoeltje").
+      return tokens.some((t) => t.startsWith(p.text) && !(p.except ?? []).some((e) => t.startsWith(e)));
     case "phrase":
       return nameNorm.includes(p.text);
   }
@@ -48,7 +50,7 @@ export function patternMatches(p: Pattern, tokens: readonly string[], nameNorm: 
 
 /** Whole-token match (`word("ui")` matches "rode ui" but not "uitsmijter"). */
 export const word = (text: string): Pattern => ({ kind: "word", text });
-/** Compound-friendly prefix (`prefix("kip")` matches "kipfilet"), minus `except` tokens. */
+/** Compound-friendly prefix (`prefix("kip")` matches "kipfilet"), minus tokens starting with an `except` entry. */
 export const prefix = (text: string, except?: readonly string[]): Pattern => ({
   kind: "prefix",
   text,

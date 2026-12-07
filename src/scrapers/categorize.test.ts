@@ -4,7 +4,25 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Category } from "@prisma/client";
-import { categorize } from "./categorize";
+import { categorize, RULES, NON_FOOD_RULES } from "./categorize";
+
+// --- Guard: no bare short prefixes. A prefix of 3 letters or fewer with no `except`
+//     list swallows unrelated words — prefix("ei") filed "After Eight", "AH Uit Eigen
+//     Keuken" and "Eindejaarswijnen" under Eieren. Use word(), add an `except` list,
+//     or (if you checked the catalogue) add the stem to the allowlist with a reason.
+const SHORT_PREFIX_ALLOWLIST = new Set([
+  "kip", // only "kips" (a meat-spread brand) collides, and that is meat too
+  "mie", // no collisions in the catalogue
+  "tuc", // brand
+  "7up", // brand
+]);
+test("no rule uses a bare prefix of 3 letters or fewer", () => {
+  const offenders = [...RULES, ...NON_FOOD_RULES]
+    .flatMap((r) => [...r.patterns, ...(r.unless ?? [])].map((p) => ({ p, category: r.category })))
+    .filter(({ p }) => p.kind === "prefix" && p.text.length <= 3 && !p.except?.length && !SHORT_PREFIX_ALLOWLIST.has(p.text))
+    .map(({ p, category }) => `${category}: prefix("${p.text}")`);
+  assert.deepEqual(offenders, []);
+});
 
 // --- VEGETARISCH: must win over VLEES / VIS / GROENTE despite the animal words
 //     embedded in these product names. ---

@@ -40,7 +40,8 @@ type Rule = { category: Category; patterns: readonly Pattern[]; unless?: readonl
 // "eitjes" in a sweet's name is a flavour or shape, not dairy or eggs) and by
 // SNACKS_SNOEP, where these names land once the guards let them through.
 const CONFECTIONERY: readonly Pattern[] = [
-  prefix("chocola"), prefix("melkchocola"), prefix("puurchocola"), prefix("reep"), prefix("repen"),
+  // "reep" minus "reepjes" (meat/veg strips: "spekreepjes", "Slagers kwaliteit reepjes").
+  prefix("chocola"), prefix("melkchocola"), prefix("puurchocola"), prefix("reep", ["reepjes"]), prefix("repen"),
   prefix("bonbon"), prefix("praline"), prefix("truffel"), prefix("paasei"),
   // Chocolate letters ("Verkade letters melk"). Whole words only, so "lettersoep" stays soup.
   word("letter"), word("letters"),
@@ -52,7 +53,7 @@ const CONFECTIONERY: readonly Pattern[] = [
 
 // --- Tier 2: ordered food (and general) keyword rules -----------------------
 // First rule with a matching pattern decides the category, so order is priority.
-const RULES: readonly Rule[] = [
+export const RULES: readonly Rule[] = [
   // Vegetarian / vegan FIRST: these deliberately imitate meat/fish ("vegetarische
   // kipstukjes", plant "tonijn"), so their names carry VLEES/VIS/GROENTE words.
   // Running first (with a deliberately TIGHT list) routes them here, not into the
@@ -60,23 +61,26 @@ const RULES: readonly Rule[] = [
   {
     category: Category.VEGETARISCH,
     patterns: [
-      prefix("vegetarisch"), prefix("vegan"), prefix("veggie"), prefix("vleesvervang"),
+      prefix("vegetarisch"), prefix("vegan"), prefix("veggie"), prefix("vleesvervang"), word("vega"),
       prefix("tofu"), prefix("tempeh"), prefix("seitan"), prefix("quorn"), prefix("falafel"),
       // NL substitute brands whose names carry no veg/vegan word.
       prefix("vivera"), phrase("garden gourmet"), prefix("beyond"), prefix("goodbite"), prefix("schouten"),
     ],
+    // "vega" is a whole word ("Kips vega", "Go Vega!"), but also a Rioja label.
+    unless: [phrase("familia vega")],
   },
   // Fish before meat, so "vissticks"/"tonijn" never fall into VLEES.
   {
     category: Category.VIS,
     patterns: [
       // "vis" is collision-prone ("Vision", "visite") → prefix minus those.
-      prefix("vis", ["vision", "visie", "visite", "viscose", "visagie"]),
+      // "visser" covers the Lidl "vissershoed"/"vissersstoeltje" (clothing, a chair).
+      prefix("vis", ["vision", "visie", "visite", "viscose", "visagie", "visser"]),
       prefix("zalm"), prefix("tonijn"), prefix("haring"), prefix("makreel"), prefix("kabeljauw"),
       prefix("pangasius"), prefix("garnaal"), prefix("garnalen"), prefix("mossel"), prefix("scampi"),
       prefix("kibbeling"), prefix("lekkerbek"), prefix("sushi"), prefix("surimi"), prefix("paling"),
       prefix("forel"), prefix("schol"), prefix("pilchard"), prefix("ansjovis"), prefix("zeevruchten"),
-      prefix("vissticks"), prefix("krab"),
+      prefix("vissticks"), prefix("krab", ["krabpaal", "krabmeubel", "krabton"]), // cat scratching posts
     ],
   },
   // Meat / poultry.
@@ -88,10 +92,13 @@ const RULES: readonly Rule[] = [
       // (the Hamka's snack) and "hamster" (a pet); "hamburger" still matches VLEES.
       prefix("vlees"), prefix("kip"), prefix("kipfilet"), prefix("gehakt"), phrase("worst"),
       prefix("rundvlees"), prefix("varkens"), prefix("varkensvlees"), prefix("biefstuk"),
-      prefix("schnitzel"), prefix("hamburger"), prefix("speklap"), prefix("spek"), prefix("shoarma"),
+      // "spekkoek" is an Indonesian layer cake, not bacon.
+      prefix("schnitzel"), prefix("hamburger"), prefix("speklap"), prefix("spek", ["spekkoek"]), prefix("shoarma"),
+      prefix("katenspek"), prefix("ontbijtspek"), prefix("jamon"), prefix("cervelaat"), prefix("wijncervelaat"),
+      prefix("slager"), prefix("cabanossi"), // butcher-quality meat; GROENTE's "sla" used to claim it
       prefix("kalkoen"), prefix("saucijs"), prefix("saucijzen"), prefix("slavink"), prefix("gehaktbal"),
       prefix("spareribs"), prefix("bacon"), prefix("ham", ["hamkas", "hamster"]), prefix("beenham"),
-      prefix("achterham"), prefix("salami"), phrase("cordon bleu"), prefix("runder"), prefix("lamsvlees"),
+      prefix("achterham"), phrase("salami"), phrase("cordon bleu"), prefix("runder"), prefix("lamsvlees"),
       prefix("drumstick"), prefix("kipdij"), prefix("kippenpoot"), phrase("karbonade"), prefix("buikspek"),
       prefix("chipolata"), prefix("kabanos"), prefix("chorizo"), word("pate"), prefix("hotdog"),
       phrase("pulled pork"), phrase("corned beef"),
@@ -107,10 +114,13 @@ const RULES: readonly Rule[] = [
     category: Category.ALCOHOL,
     patterns: [
       // "*bier" is a suffix compound ("craftbier", "witbier", "bokbier") → phrase.
-      phrase("bier"), prefix("pils"), prefix("pilsener"), prefix("radler"), prefix("wijn"),
-      word("rose"), prefix("prosecco"), prefix("cava"), prefix("champagne"), prefix("mousserend"),
+      // "wijn" minus the glassware/bottles/vine leaves; "*wijnen" is a suffix compound
+      // ("eindejaarswijnen", "kerstwijnen") → phrase. "rum" minus the Rummo pasta brand.
+      phrase("bier"), prefix("pils"), prefix("pilsener"), prefix("radler"),
+      prefix("wijn", ["wijngla", "wijnfles", "wijnblad", "wijnrek", "wijnkoel"]), phrase("wijnen"),
+      word("rose"), prefix("prosecco"), prefix("cava", ["caval"]), prefix("champagne"), prefix("mousserend"),
       prefix("wodka"), prefix("vodka"), prefix("whisky"), prefix("whiskey"), prefix("bourbon"),
-      prefix("rum"), prefix("likeur"), word("gin"), prefix("jenever"), prefix("vieux"),
+      prefix("rum", ["rummo"]), prefix("likeur", ["likeurgla"]), word("gin"), prefix("jenever"), prefix("vieux"),
       prefix("cognac"), prefix("brandy"), prefix("vermout"), prefix("vermouth"), prefix("tequila"),
       prefix("sherry"), word("port"), prefix("aperitief"), prefix("gedistilleerd"),
       // Spirit/mixer phrases + brands that carry a soft-drink word but are alcohol.
@@ -122,10 +132,11 @@ const RULES: readonly Rule[] = [
   {
     category: Category.SODA,
     patterns: [
-      prefix("cola"), phrase("coca-cola"), prefix("pepsi"), prefix("fanta"), prefix("sprite"),
+      // "fanta" minus fantasy/fantasia/fantasie; "monster" minus the Monstera houseplant.
+      prefix("cola"), phrase("coca-cola"), prefix("pepsi"), prefix("fanta", ["fantas"]), prefix("sprite"),
       prefix("7up"), phrase("seven up"), prefix("frisdrank"), prefix("sinas"), prefix("cassis"),
       prefix("tonic"), phrase("bitter lemon"), phrase("ginger ale"), prefix("energydrink"),
-      phrase("energy drink"), phrase("red bull"), prefix("monster"), phrase("aa drink"),
+      phrase("energy drink"), phrase("red bull"), prefix("monster", ["monstera"]), phrase("aa drink"),
       prefix("dubbelfris"), phrase("royal club"), prefix("rivella"), prefix("sourcy"),
       phrase("spa fruit"), phrase("ice tea"), prefix("icetea"), prefix("lipton"), phrase("fuze tea"),
       prefix("limonade"), prefix("ranja"), prefix("siroop"),
@@ -148,16 +159,39 @@ const RULES: readonly Rule[] = [
   {
     category: Category.DRANKEN,
     patterns: [
-      prefix("sap"), prefix("jus"), prefix("juice"), prefix("smoothie"), word("water"),
-      word("spa"), prefix("bronwater"), prefix("thee"), prefix("drank"),
+      // "sap" minus Bombay Sapphire, the Sapinca elixirs, "piel de sapo" melon and a
+      // toy "sapbar"; "jus" whole word (not "Just"); "thee" minus tea lights/glasses/pots.
+      prefix("sap", ["sapphire", "sapinca", "sapo", "sapbar"]), word("jus"), prefix("juice"),
+      prefix("smoothie"), word("water"), word("spa"), prefix("bronwater"),
+      prefix("thee", ["theelicht", "theegla", "theepot"]), prefix("ijsthee"), prefix("drank", ["drankdispenser"]),
+      prefix("eiwitshake"),
     ],
   },
-  // Eggs before dairy, so "eieren" doesn't fall into ZUIVEL. Chocolate eggs
-  // ("Chocolade eitjes melk") are sweets, not eggs.
+  // Eggs before dairy, so "eieren" doesn't fall into ZUIVEL. WHOLE WORDS ONLY: a
+  // bare prefix("ei") claimed every Dutch word starting with "ei" — "eigen" (AH Uit
+  // Eigen Keuken), "eiwit" (protein bars), "eiken"/"Eichen" (brands), "Eindejaarswijnen",
+  // even "After Eight". Egg compounds are mostly something else: "eierkoeken"/
+  // "eierwafels" are bakery (BROOD_BANKET). Chocolate eggs ("Chocolade eitjes melk")
+  // are sweets; the boter-kaas-en-eieren game is caught by the non-food gate.
   {
     category: Category.EIEREN,
-    patterns: [prefix("eieren"), prefix("ei"), prefix("eitje"), prefix("eitjes"), prefix("scharrelei"), prefix("scharreleieren")],
+    patterns: [
+      word("ei"), word("eieren"), word("eitje"), word("eitjes"),
+      prefix("scharrelei"), prefix("kippenei"), prefix("eierdoos"),
+    ],
     unless: CONFECTIONERY,
+  },
+  // Cheese BEFORE dairy: ZUIVEL's prefix("room") otherwise claims "roomkaas" and
+  // "roombrie" before KAAS ever sees them.
+  {
+    category: Category.KAAS,
+    patterns: [
+      // No bare "gouda" (the "Gouda's Glorie" sauce line); real Gouda carries
+      // "kaas"/"belegen". No "goudse" either (it would swallow "Goudse stroopwafels").
+      prefix("kaas"), prefix("kaasplak"), prefix("mozzarella"), prefix("brie"), prefix("camembert"),
+      prefix("geraspte"), prefix("parmezaan"), prefix("feta"), prefix("roomkaas"), prefix("smeerkaas"),
+      prefix("milner"), prefix("belegen"), prefix("strooikaas"), prefix("roombrie"), prefix("babybel"),
+    ],
   },
   // Dairy (no eggs), in two steps. First the unambiguous dairy words, including
   // chocolate milk and chocolate desserts: Chocolademelk is a milk drink sold in the
@@ -165,8 +199,14 @@ const RULES: readonly Rule[] = [
   {
     category: Category.ZUIVEL,
     patterns: [
-      prefix("yoghurt"), prefix("yoghurtdrink"), prefix("kwark"), prefix("vla"),
-      prefix("room"), prefix("slagroom"), prefix("boter"), prefix("roomboter"), prefix("margarine"),
+      // "vla" minus "vlaai" (bakery), "vlam*" (flames, tosti brand), "vlaams", "vlag";
+      // Friesche Vlag is a dairy brand, so it gets its own phrase.
+      prefix("yoghurt"), prefix("yoghurtdrink"), prefix("kwark", ["kwarktaart", "kwarkbol"]),
+      prefix("vla", ["vlaai", "vlam", "vlaams", "vlag"]), phrase("friesche vlag"),
+      prefix("room", ["roomijs", "roomboterappel", "roomboterkoek", "roombotercroissant", "roombotercake", "roomboterrozijn"]),
+      prefix("slagroom", ["slagroomijs"]), prefix("boter", ["boterkoek", "boterwafel", "botergalet", "boterbiscuit"]),
+      prefix("roomboter", ["roomboterappel", "roomboterkoek", "roombotercroissant", "roombotercake", "roomboterrozijn"]),
+      prefix("margarine"),
       prefix("karnemelk"), prefix("chocomel"), prefix("fristi"), prefix("optimel"), prefix("danio"),
       prefix("kefir"), prefix("toetje"), prefix("pudding"),
       prefix("chocolademelk"), prefix("chocoladevla"), prefix("chocoladepudding"),
@@ -177,28 +217,23 @@ const RULES: readonly Rule[] = [
   // chocolate sprinkles flavour ("Hagelslag melk" → ONTBIJT).
   {
     category: Category.ZUIVEL,
-    patterns: [prefix("melk")],
+    patterns: [prefix("melk", ["melkopschuimer"])], // a milk frother is an appliance
     unless: [...CONFECTIONERY, prefix("hagelslag")],
-  },
-  {
-    category: Category.KAAS,
-    patterns: [
-      // No bare "gouda" (the "Gouda's Glorie" sauce line); real Gouda carries
-      // "kaas"/"belegen". No "goudse" either (it would swallow "Goudse stroopwafels").
-      prefix("kaas"), prefix("kaasplak"), prefix("mozzarella"), prefix("brie"), prefix("camembert"),
-      prefix("geraspte"), prefix("parmezaan"), prefix("feta"), prefix("roomkaas"), prefix("smeerkaas"),
-      prefix("milner"), prefix("belegen"), prefix("strooikaas"),
-    ],
   },
   {
     category: Category.BROOD_BANKET,
     patterns: [
       // "*brood" is a suffix compound ("volkorenbrood", "tijgerbrood", "casinobrood")
       // → phrase, so the very common bread compounds don't fall through to OVERIG.
-      phrase("brood"), prefix("bolletjes"), prefix("croissant"), prefix("gebak"),
+      // "gebak" minus "gebakken" (fried/baked anything: "gebakken uitjes").
+      phrase("brood"), prefix("bolletjes"), prefix("croissant"), prefix("gebak", ["gebakken"]),
       prefix("taart"), prefix("cake"), prefix("koekje"), prefix("banket"), prefix("bakkerij"),
       prefix("pistolet"), prefix("beschuit"), prefix("crackers"), prefix("muffin"), prefix("donut"),
       prefix("appeltaart"), prefix("vlaai"), prefix("oliebol"),
+      // Bakery compounds whose first part is a dairy/egg word that earlier rules used to claim.
+      prefix("eierkoek"), prefix("eierwafel"), prefix("kwarktaart"), prefix("kwarkbol"),
+      prefix("roomboterappel"), prefix("roomboterkoek"), prefix("roombotercroissant"),
+      prefix("roombotercake"), prefix("roomboterrozijn"), prefix("boterkoek"), prefix("spekkoek"),
     ],
   },
   // Fruit before vegetables.
@@ -218,8 +253,10 @@ const RULES: readonly Rule[] = [
     category: Category.GROENTE,
     patterns: [
       // "ui" (onion) is a WHOLE WORD: word-start wrongly hit "Uiltje"/"uitsmijter".
-      // "*peen" is a suffix (bospeen/waspeen/winterpeen) → phrase.
-      prefix("groente"), prefix("aardappel"), prefix("tomaat"), prefix("komkommer"), prefix("sla"),
+      // "*peen" is a suffix (bospeen/waspeen/winterpeen) → phrase. "sla" minus
+      // "slager(s)" (butcher-quality meat), Slazenger (clothing), "slaap"/"slapen".
+      prefix("groente"), prefix("aardappel"), prefix("tomaat"), prefix("komkommer"),
+      prefix("sla", ["slag", "slaz", "slaap", "slap", "slab", "slacentrifuge"]),
       prefix("ijsbergsla"), prefix("ijsberg"), prefix("kropsla"), prefix("salade"), prefix("paprika"),
       word("ui"), prefix("uien"), prefix("wortel"), prefix("broccoli"), prefix("champignon"),
       prefix("spinazie"), prefix("courgette"), prefix("bloemkool"), prefix("prei"), prefix("boon"),
@@ -233,15 +270,16 @@ const RULES: readonly Rule[] = [
     category: Category.ONTBIJT,
     patterns: [
       prefix("ontbijt"), prefix("muesli"), prefix("cornflakes"), prefix("cruesli"), prefix("hagelslag"),
-      prefix("pindakaas"), prefix("jam"), prefix("havermout"), prefix("brinta"), prefix("ontbijtkoek"),
+      prefix("pindakaas"), prefix("jam", ["jameson", "james", "jamon"]), prefix("havermout"), prefix("brinta"), prefix("ontbijtkoek"),
       prefix("vlokken"), prefix("granola"),
     ],
   },
   {
     category: Category.DIEPVRIES,
     patterns: [
-      prefix("diepvries"), prefix("pizza"), prefix("ijs", ["ijscrusher", "ijsmaker", "ijsmachine"]),
-      prefix("roomijs"), prefix("magnum"), phrase("ben & jerry"), prefix("frites"), prefix("friet"),
+      prefix("diepvries"), prefix("pizza", ["pizzawagen"]),
+      prefix("ijs", ["ijscrusher", "ijsmaker", "ijsmachine", "ijskrabber", "ijspegel", "ijskristal", "ijslands"]),
+      prefix("roomijs"), prefix("slagroomijs"), prefix("magnum"), phrase("ben & jerry"), prefix("frites"), prefix("friet"),
       prefix("diepvriespizza"), prefix("loempia"),
     ],
   },
@@ -258,6 +296,10 @@ const RULES: readonly Rule[] = [
       // Well-known crisp/snack brands whose names carry no generic snack word.
       prefix("cheetos"), prefix("wokkels"), prefix("bugles"), prefix("hamka"), prefix("doritos"),
       prefix("lays"), prefix("pringles"), prefix("nibbits"),
+      // Candy brand (was HUISDIER via "kat"); protein bars and butter biscuits whose
+      // first part ("eiwit", "boter") used to send them to EIEREN / ZUIVEL.
+      prefix("katja"), prefix("eiwitreep"), prefix("eiwitrepen"),
+      prefix("boterwafel"), prefix("botergalet"), prefix("boterbiscuit"),
     ],
   },
   {
@@ -290,7 +332,9 @@ const RULES: readonly Rule[] = [
   {
     category: Category.HUISDIER,
     patterns: [
-      prefix("hondenvoer"), prefix("kattenvoer"), prefix("hond"), prefix("kat"), prefix("dierenvoer"),
+      // "kat" is a whole word or the "katten*" compounds: a bare prefix hit Katja
+      // (candy), katenspek (meat), katoen (cotton) and katjang (peanut sauce).
+      prefix("hondenvoer"), prefix("kattenvoer"), prefix("hond"), word("kat"), prefix("katten"), prefix("dierenvoer"),
       prefix("whiskas"), prefix("felix"), prefix("pedigree"), prefix("kattenbak"), prefix("brokjes"),
       prefix("huisdier"), prefix("frolic"),
     ],
@@ -299,8 +343,8 @@ const RULES: readonly Rule[] = [
   {
     category: Category.PASTA_RIJST,
     patterns: [
-      prefix("pasta"), prefix("spaghetti"), prefix("penne"), prefix("macaroni"), prefix("lasagne"),
-      prefix("tagliatelle"), prefix("fusilli"), prefix("rijst"), prefix("risotto"), prefix("noedels"),
+      prefix("pasta"), prefix("spaghetti"), prefix("penne", ["pennen"]), prefix("macaroni"), prefix("lasagne"),
+      prefix("tagliatelle"), prefix("fusilli"), prefix("rijst", ["rijstkoker"]), prefix("risotto"), prefix("noedels"),
       prefix("noodles"), prefix("mie"), prefix("bami"), prefix("nasi"), prefix("couscous"),
       prefix("quinoa"), prefix("wereldkeuken"), prefix("wrap"), prefix("wraps"), prefix("tortilla"),
       prefix("taco"),
@@ -313,8 +357,11 @@ const RULES: readonly Rule[] = [
       // "olijfolie") → phrase. Earlier rules still win ("kippensoep" → VLEES); the
       // "oliebol" pastry is caught by BROOD_BANKET before "olie" is seen.
       phrase("saus"), phrase("soep"), prefix("conserven"), phrase("olie"), prefix("azijn"),
-      prefix("kruiden"), prefix("bouillon"), prefix("meel"), prefix("suiker"), prefix("ketchup"),
-      prefix("mayonaise"), prefix("curry"), prefix("blik"), prefix("pot"),
+      // "suiker" minus "suikervrij(e)" (sugar-free sweets/drinks); "pot" minus potted
+      // plants and potting soil ("potroos", "potmaat", "potgrond") and "potato".
+      prefix("kruiden"), prefix("bouillon"), prefix("meel"), prefix("suiker", ["suikervrij"]), prefix("ketchup"),
+      prefix("mayonaise"), prefix("curry"), prefix("blik"),
+      prefix("pot", ["potmaat", "potroos", "potgrond", "potchrysant", "potplant", "potato", "potlood"]),
     ],
   },
 ];
@@ -324,7 +371,7 @@ const RULES: readonly Rule[] = [
 // (`koekenpan`, not bare `pan`) so a food name can't over-match. Every token here
 // is justified by a fixture row (categorize.fixtures.ts); add a token → run the
 // fixtures → if a control row breaks, the token is too broad.
-const NON_FOOD_RULES: readonly Rule[] = [
+export const NON_FOOD_RULES: readonly Rule[] = [
   {
     category: Category.BABY_KIND,
     patterns: [word("waterwipes"), word("wipes"), word("billendoekjes"), word("luiers")],
@@ -343,6 +390,12 @@ const NON_FOOD_RULES: readonly Rule[] = [
       word("crusher"), word("ijscrusher"), word("slushymaker"), word("telescopisch"),
       word("telescopische"),
     ],
+  },
+  // Toys and games: no category of their own, so OVERIG — but stop here, before the
+  // food words in their names ("boter-kaas-en-eieren") are read as groceries.
+  {
+    category: Category.OVERIG,
+    patterns: [phrase("boter-kaas-en-eieren"), word("speelgoed"), prefix("eiersorteerspel")],
   },
 ];
 
