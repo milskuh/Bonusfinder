@@ -102,6 +102,10 @@ poort `6543` met `?pgbouncer=true&connection_limit=1`. Op poort `5432` (session 
 houdt elke instance een eigen databaseverbinding vast, en dan kan veel MCP-verkeer de
 verbindingen van de site opmaken.
 
+**Functies draaien in Dublin (`dub1`).** `vercel.json` zet de regio vast naast de database
+(Supabase `eu-west-1`, Ierland). Zonder die instelling draaien ze in `iad1` (Washington) en
+gaat elke query over de Atlantische Oceaan.
+
 ## SEO-pagina's
 
 Naast de MCP heeft de site indexeerbare pagina's per winkel en per categorie. De MCP
