@@ -43,3 +43,6 @@ CATEGORIZATION_FIX.md
 # load test scripts + findings (local-only, never ship)
 /loadtest/
 STRESS_FINDINGS.md
+
+# weekly home scrape logs (scripts/weekly-scrape.mjs)
+/logs/

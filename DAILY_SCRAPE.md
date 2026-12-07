@@ -223,3 +223,30 @@ npm run db:recategorize
 
 Trigger the real job by hand: GitHub → Actions → "Daily scrape" → **Run workflow**
 (`workflow_dispatch`).
+
+## 11. Weekly home scrape (Hoogvliet + Gall)
+
+GitHub Actions can't reach these two stores: Hoogvliet's bot check ("Client
+Challenge", since Dec 2026) and Gall's firewall block datacenter IPs. The nightly
+job treats them as best-effort and keeps their last offers, so they need a run
+from a home connection once a week. Hoogvliet's promo week starts on
+**Wednesday** and next week's offers appear only shortly before, so run it
+Wednesday morning.
+
+- **Windows:** double-click `weekly-scrape.cmd` in the project folder.
+- **Any OS:** `npm run scrape:weekly` (add `-- --dry` to scrape without saving).
+
+It pulls the latest code (skipped when there are local changes), installs
+dependencies when needed, scrapes both stores, saves a log in `logs/` and ends
+with one line per store. If a store says it was blocked by the bot check, run it
+again later that day.
+
+**Setting up another computer** (e.g. a laptop), once:
+
+1. Install [Node.js](https://nodejs.org) (24) and [Git](https://git-scm.com).
+2. `git clone https://github.com/milskuh/Bonusfinder.git`
+3. Copy `.env` from the project folder on the main PC into the new folder. It
+   holds the database passwords: move it with a USB stick or similar, never via
+   GitHub, chat or email.
+4. Run it once as above. The first run installs dependencies and takes a few
+   minutes.
