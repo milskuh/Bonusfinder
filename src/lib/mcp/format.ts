@@ -5,7 +5,7 @@
 // unless passed in — unit-tested in format.test.ts like timeframe.ts.
 import { Category } from "@prisma/client";
 import { SITE_URL } from "@/lib/config";
-import { categoryPageFor, categoryPath, clampQuery, storeByDbSlug, storePath } from "@/lib/seo";
+import { clampQuery, filterPath } from "@/lib/seo";
 import type { Timeframe } from "@/lib/validation/filters";
 
 // ---------------------------------------------------------------------------
@@ -157,12 +157,17 @@ export interface FeedLinkParams {
  * timeframe. UTM tags let GA4 attribute visits that come from an AI assistant.
  */
 export function feedLink({ q, supermarket, category, timeframe }: FeedLinkParams): string {
+  // The clean page for the filter (/albert-heijn, /alcohol, /albert-heijn/alcohol);
+  // a filter without one (OVERIG) goes on "/" as query parameters.
+  const path = filterPath(supermarket ? [supermarket] : [], category ? [category] : []);
   const sp = new URLSearchParams();
   if (q) sp.set("q", clampQuery(q));
-  if (supermarket) sp.set("supermarkets", supermarket);
-  if (category) sp.set("categories", category);
+  if (path == null) {
+    if (supermarket) sp.set("supermarkets", supermarket);
+    if (category) sp.set("categories", category);
+  }
   if (timeframe === "upcoming") sp.set("timeframe", "upcoming");
-  return `${SITE_URL}/?${sp.toString()}${sp.size ? "&" : ""}${UTM}`;
+  return `${SITE_URL}${path ?? "/"}?${sp.toString()}${sp.size ? "&" : ""}${UTM}`;
 }
 
 /**
@@ -184,24 +189,10 @@ export function offerLink(
 const UTM = "utm_source=mcp&utm_medium=assistant";
 
 /**
- * The best page for a listing: the indexable landing page when the filter is
- * exactly one store or one category for this week (/aanbiedingen/albert-heijn,
- * /aanbiedingen/categorie/vlees), otherwise the filtered feed.
+ * The page for a listing: the store/category page (/albert-heijn,
+ * /albert-heijn/alcohol) with the search term and week as query parameters.
  */
-export function listingLink(p: FeedLinkParams): string {
-  const current = p.timeframe !== "upcoming";
-  if (current && !p.q) {
-    if (p.supermarket && !p.category) {
-      const page = storeByDbSlug(p.supermarket);
-      if (page) return `${SITE_URL}${storePath(page)}?${UTM}`;
-    }
-    if (p.category && !p.supermarket) {
-      const page = categoryPageFor(p.category);
-      if (page) return `${SITE_URL}${categoryPath(page)}?${UTM}`;
-    }
-  }
-  return feedLink(p);
-}
+export const listingLink = (p: FeedLinkParams): string => feedLink(p);
 
 // ---------------------------------------------------------------------------
 // Scraped text

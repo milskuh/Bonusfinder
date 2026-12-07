@@ -78,7 +78,18 @@ async function fetchOffers(query: OffersQuery, page: number): Promise<OffersResp
   return res.json();
 }
 
-export function useOffers(query: OffersQuery = {}, options?: { enabled?: boolean }) {
+export function useOffers(
+  query: OffersQuery = {},
+  options?: {
+    enabled?: boolean;
+    /**
+     * First page rendered on the server for exactly this query. Seeds the cache
+     * so the offers are in the HTML and don't refetch on load. Only pass it while
+     * `query` is the one it was fetched for.
+     */
+    initialPage?: OffersResponse;
+  },
+) {
   return useInfiniteQuery({
     // Key over all filters + sort (but NOT page): changing any filter yields a
     // new key, so the infinite query resets and refetches from page 1.
@@ -91,5 +102,8 @@ export function useOffers(query: OffersQuery = {}, options?: { enabled?: boolean
     // Lets a caller (e.g. the hero, which runs two mutually-exclusive query
     // branches) keep the inactive branch from fetching. Defaults to on.
     enabled: options?.enabled ?? true,
+    ...(options?.initialPage && {
+      initialData: { pages: [options.initialPage], pageParams: [1] },
+    }),
   });
 }

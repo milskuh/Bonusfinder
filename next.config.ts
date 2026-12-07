@@ -21,6 +21,18 @@ const nextConfig: NextConfig = {
   // with an onError fallback — so nothing goes through the image optimizer. A
   // wildcard here would turn /_next/image into an open proxy for any host. If a
   // remote next/image is ever added, allowlist only that specific host below.
+  // The store and category pages moved from /aanbiedingen/<winkel> and
+  // /aanbiedingen/categorie/<categorie> to /<winkel> and /<categorie>; the old
+  // URLs are indexed, so they redirect permanently. Order matters: the category
+  // rules must come before the store rule.
+  async redirects() {
+    return [
+      { source: "/aanbiedingen/categorie/bier-wijn", destination: "/alcohol", permanent: true },
+      { source: "/aanbiedingen/categorie/:categorie", destination: "/:categorie", permanent: true },
+      { source: "/aanbiedingen/categorie", destination: "/aanbiedingen", permanent: true },
+      { source: "/aanbiedingen/:winkel", destination: "/:winkel", permanent: true },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

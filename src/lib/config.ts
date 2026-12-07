@@ -4,22 +4,27 @@
  */
 export const APP_NAME = "Bonusfinder";
 
-/**
- * Homepage / default `<title>` — the brand name alone ("Bonusfinder") carries no
- * search keywords, so the landing page gets a keyword-rich title instead. Inner
- * pages keep the `%s · Bonusfinder` template (see layout.tsx). ~59 chars keeps it
- * under Google's ~60-char desktop truncation.
- */
-export const APP_TITLE_DEFAULT =
-  "Bonusfinder – Supermarktaanbiedingen & bonussen op één plek";
+/** Separator between a page title and the brand: a plain pipe, no dashes. */
+export const TITLE_SEPARATOR = " | ";
+
+/** Google cuts titles off at roughly 60 characters on desktop. */
+export const TITLE_MAX = 60;
+
+/** Google's snippet shows roughly 155 characters of a meta description. */
+export const DESCRIPTION_MAX = 155;
 
 /**
- * Meta description — kept to ~155 chars (Google's snippet width) and stocked with
- * the terms people actually search (supermarktaanbiedingen, bonuskortingen, store
- * names) so Google shows this instead of scraping the on-page nav labels.
+ * Homepage / default `<title>`. Leads with the target keyword ("supermarkt
+ * aanbiedingen") and ends with the brand; 59 characters, under TITLE_MAX.
+ */
+export const APP_TITLE_DEFAULT = "Supermarkt aanbiedingen deze week vergelijken | Bonusfinder";
+
+/**
+ * Homepage meta description. The first sentence opens with the target keyword,
+ * then the store names people search for; at most DESCRIPTION_MAX characters.
  */
 export const APP_DESCRIPTION =
-  "Vergelijk alle supermarktaanbiedingen en bonuskortingen van Albert Heijn, Jumbo, Lidl, Aldi, Dirk en meer — gebundeld op één plek en dagelijks bijgewerkt.";
+  "Supermarkt aanbiedingen van deze week op één plek: de AH bonus en alle acties van Jumbo, Lidl, Aldi, Dirk, PLUS en meer. Vergelijk prijzen en bespaar.";
 
 /**
  * Canonical, absolute site origin (no trailing slash). Drives `metadataBase`,

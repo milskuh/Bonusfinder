@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Loader2, Search, X } from "lucide-react";
-import { useOffers } from "@/hooks/use-offers";
+import { useOffers, type OffersResponse } from "@/hooks/use-offers";
+import { filterPath } from "@/lib/seo";
+import { feedHeading } from "@/lib/feed-heading";
 import { useSupermarkets } from "@/hooks/use-supermarkets";
 import type { OfferSort, Timeframe } from "@/lib/validation/filters";
 import { categoryLabel, sortCategoriesByLabel } from "@/lib/categories";
@@ -29,6 +31,10 @@ const TIMEFRAMES: { value: Timeframe; labelKey: TKey }[] = [
 
 const PAGE_SIZE = 24;
 
+/** Same items in the same order (filter lists are tiny). */
+const sameList = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((v, i) => v === b[i]);
+
 function OfferSkeleton() {
   // Mirrors the compact <OfferCard> geometry (padding + type scale) so the grid
   // doesn't jump when real cards replace the skeletons on first paint.
@@ -48,14 +54,32 @@ function OfferSkeleton() {
   );
 }
 
-export function OffersFeed() {
+export interface OffersFeedProps {
+  /** Store filter the page opens with (database slugs), e.g. ["ah"] on /albert-heijn. */
+  initialSupermarkets?: string[];
+  /** Category filter the page opens with, e.g. ["ALCOHOL"] on /alcohol. */
+  initialCategories?: string[];
+  /**
+   * The first page of that filter (newest first, this week), fetched on the
+   * server so the offers are in the HTML for search engines and AI crawlers.
+   */
+  initialPage?: OffersResponse;
+}
+
+export function OffersFeed({
+  initialSupermarkets = [],
+  initialCategories = [],
+  initialPage,
+}: OffersFeedProps = {}) {
   const { t, locale } = useLang();
   // Filter chips read alphabetically in whichever language is active.
   const orderedCategories = useMemo(() => sortCategoriesByLabel(locale), [locale]);
   const [sort, setSort] = useState<OfferSort>("newest");
   const [timeframe, setTimeframe] = useState<Timeframe>("current");
-  const [categories, setCategories] = useState<string[]>([]);
-  const [supermarkets, setSupermarkets] = useState<string[]>([]);
+  // Props are identical on the server and the client, so seeding state from them
+  // can't cause a hydration mismatch (unlike reading the URL during render).
+  const [categories, setCategories] = useState<string[]>(initialCategories);
+  const [supermarkets, setSupermarkets] = useState<string[]>(initialSupermarkets);
   // Mobile-only: the store chips live behind a collapsible "Winkels" disclosure
   // so they don't add a permanent panel above the fold. Always expanded at lg
   // (the desktop sidebar), where this flag is ignored.
@@ -70,9 +94,11 @@ export function OffersFeed() {
   const [query, setQuery] = useState("");
   const firstSyncRef = useRef(true);
 
-  // Hydrate the active filters from the URL once, so a shared/refreshed link
-  // keeps its search term, categories and stores. Read post-mount (not a lazy
-  // initializer) to avoid an SSR vs. client hydration mismatch. Multi-value
+  // Hydrate the active filters from the URL's query once, so a shared/refreshed
+  // link keeps its search term, sort and week. A single store/category comes
+  // from the path (the page passes it in as props); the supermarkets/categories
+  // params still work for multi-select views and old links. Read post-mount (not
+  // a lazy initializer) to avoid an SSR vs. client hydration mismatch. Multi-value
   // params are comma-separated, matching parseOfferFilters on the server.
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
@@ -102,11 +128,16 @@ export function OffersFeed() {
     return () => clearTimeout(id);
   }, [rawQuery]);
 
-  // Mirror the active filters (search term, categories, stores) to the URL so a
-  // filtered view is shareable and survives refresh — via the history API, which
-  // avoids forcing the Suspense boundary that useSearchParams would require. The
-  // infinite query resets on its own because these are part of its query key.
-  // Multi-value params are comma-separated, matching parseOfferFilters. Skip the
+  // Mirror the active filters to the URL so a filtered view is shareable and
+  // survives refresh — via the history API, which avoids forcing the Suspense
+  // boundary that useSearchParams would require. The infinite query resets on
+  // its own because these are part of its query key.
+  //
+  // One store and/or one category become a clean path (/albert-heijn,
+  // /alcohol, /albert-heijn/alcohol: the pages that render the same feed on a
+  // refresh); several stores or categories fall back to ?supermarkets= /
+  // ?categories= on "/". Search, week and sort stay query parameters: they
+  // reorder or narrow the same page rather than make a new one. Skip the
   // initial mount so we don't rewrite the URL before hydration.
   useEffect(() => {
     if (firstSyncRef.current) {
@@ -118,15 +149,19 @@ export function OffersFeed() {
       if (value) params.set(key, value);
       else params.delete(key);
     };
+    const path = filterPath(supermarkets, categories);
     sync("q", query);
-    sync("categories", categories.join(","));
-    sync("supermarkets", supermarkets.join(","));
+    sync("categories", path == null ? categories.join(",") : "");
+    sync("supermarkets", path == null ? supermarkets.join(",") : "");
     // Only 'upcoming' is written; 'current' is the default, so it stays out of the URL.
     sync("timeframe", timeframe === "upcoming" ? "upcoming" : "");
     // Only a non-default sort is written; 'newest' is the default, so it stays out of the URL.
     sync("sort", sort === "newest" ? "" : sort);
     const qs = params.toString();
-    window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+    const target = `${path ?? "/"}${qs ? `?${qs}` : ""}`;
+    if (target !== window.location.pathname + window.location.search) {
+      window.history.replaceState(window.history.state, "", target);
+    }
   }, [query, categories, supermarkets, timeframe, sort]);
 
   // When the active filters change, jump back to the top. With infinite scroll
@@ -148,18 +183,34 @@ export function OffersFeed() {
     data,
     isPending,
     isError,
-    error,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useOffers({
-    q: query,
-    sort,
-    timeframe,
-    categories,
-    supermarkets,
-    pageSize: PAGE_SIZE,
-  });
+  } = useOffers(
+    {
+      q: query,
+      sort,
+      timeframe,
+      categories,
+      supermarkets,
+      pageSize: PAGE_SIZE,
+    },
+    {
+      // The server-rendered first page belongs to the page's own filter only.
+      initialPage:
+        !query &&
+        sort === "newest" &&
+        timeframe === "current" &&
+        sameList(categories, initialCategories) &&
+        sameList(supermarkets, initialSupermarkets)
+          ? initialPage
+          : undefined,
+    },
+  );
+
+  // H1 + subtitle follow the filter: "Albert Heijn bonus deze week" on
+  // /albert-heijn, and the same text when you pick AH on the home page.
+  const heading = feedHeading(supermarkets, categories, locale, timeframe);
 
   // Flatten all fetched pages into one list, de-duplicating by id. Offset
   // pagination can repeat a row across a page boundary (rows sharing a sort key,
@@ -193,24 +244,37 @@ export function OffersFeed() {
         ? t("offers.emptySearch")
         : t("offers.empty");
 
-  // Infinite scroll: load the next page when the sentinel below the grid nears
-  // the viewport. rootMargin pre-fetches ~a screen early so scrolling stays
-  // smooth. The effect re-runs when hasNextPage/isFetchingNextPage change, which
-  // is also when the sentinel (un)mounts, so the observer always tracks it.
+  // Infinite scroll: load the next page when the sentinel below the grid is
+  // within ~a screen of the viewport, so scrolling stays smooth. The page has
+  // content below the feed (store/category links), so a fast scroll or the End
+  // key can jump right past the sentinel; an IntersectionObserver only fires
+  // when the sentinel crosses the viewport edge, so it would then never load
+  // again. A scroll check also loads while the sentinel is just above the
+  // viewport (up to two screens), without loading every page for a reader who
+  // is far down in the footer. The effect re-runs when hasNextPage /
+  // isFetchingNextPage change (also when the sentinel (un)mounts).
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = sentinelRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting && hasNextPage && !isFetchingNextPage) {
-          fetchNextPage();
-        }
-      },
-      { rootMargin: "600px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
+    if (!el || !hasNextPage || isFetchingNextPage) return;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const top = el.getBoundingClientRect().top;
+      const vh = window.innerHeight;
+      if (top < vh + 600 && top > -2 * vh) fetchNextPage();
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   // Scroll-reveal fallback. Where CSS scroll-driven animations are supported
@@ -339,8 +403,8 @@ export function OffersFeed() {
     <section ref={sectionRef} className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-8">
       <header className={`${styles.panel} ${styles.header} ${styles.reveal} mb-4 sm:mb-6`}>
         <div className={styles.headerText}>
-          <h1 className={styles.headerTitle}>{t("offers.title")}</h1>
-          <p className={styles.headerSubtitle}>{t("offers.subtitle")}</p>
+          <h1 className={styles.headerTitle}>{heading?.title ?? t("offers.title")}</h1>
+          <p className={styles.headerSubtitle}>{heading?.subtitle ?? t("offers.subtitle")}</p>
         </div>
         {/* Live count — quiet muted text (green dot + tabular label), reuses the
             real active-offer total; hidden until the first page resolves. */}
@@ -588,7 +652,7 @@ export function OffersFeed() {
             <h2 className="sr-only">{t("offers.results")}</h2>
             {isError ? (
               <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-8 text-center text-sm text-destructive">
-                {(error as Error).message}
+                {t("offers.loadError")}
               </div>
             ) : !isPending && offers.length === 0 ? (
               <div className="px-4 py-12 text-center text-sm text-muted-foreground">

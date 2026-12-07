@@ -55,12 +55,12 @@ test("promo patterns match the label spellings found in the data", () => {
   assert.ok(!matches("% korting", "Op=Op"));
 });
 
-test("feed links carry the site's filter params", () => {
+test("feed links use the clean store/category path plus the site's params", () => {
   const url = new URL(feedLink({ q: "kipfilet", supermarket: "ah", category: Category.VLEES, timeframe: "upcoming" }));
   assert.equal(url.origin, "https://bonusfinder.nu");
   assert.equal(url.searchParams.get("q"), "kipfilet");
-  assert.equal(url.searchParams.get("supermarkets"), "ah");
-  assert.equal(url.searchParams.get("categories"), "VLEES");
+  assert.equal(url.pathname, "/albert-heijn/vlees");
+  assert.equal(url.searchParams.get("supermarkets"), null);
   assert.equal(url.searchParams.get("timeframe"), "upcoming");
   // "current" is the site's default and stays out of the URL.
   assert.equal(new URL(feedLink({ timeframe: "current" })).searchParams.get("timeframe"), null);
@@ -74,7 +74,7 @@ test("offer links point at next week only for offers that haven't started", () =
   assert.equal(current.searchParams.get("timeframe"), null);
   assert.equal(next.searchParams.get("timeframe"), "upcoming");
   assert.equal(current.searchParams.get("q"), "Hollandse sperziebonen");
-  assert.equal(current.searchParams.get("supermarkets"), "dekamarkt");
+  assert.equal(current.pathname, "/dekamarkt");
 });
 
 test("every offer gets a price note, and only published numbers appear in it", () => {
@@ -95,18 +95,22 @@ test("every offer gets a price note, and only published numbers appear in it", (
   assert.equal(discountFromText("1+1 gratis"), null);
 });
 
-test("single-filter listings link to the landing pages", () => {
+test("listings link to the clean store/category pages", () => {
   assert.equal(
     listingLink({ supermarket: "ah", timeframe: "current" }),
-    "https://bonusfinder.nu/aanbiedingen/albert-heijn?utm_source=mcp&utm_medium=assistant",
+    "https://bonusfinder.nu/albert-heijn?utm_source=mcp&utm_medium=assistant",
   );
   assert.equal(
     listingLink({ category: Category.SODA }),
-    "https://bonusfinder.nu/aanbiedingen/categorie/frisdrank?utm_source=mcp&utm_medium=assistant",
+    "https://bonusfinder.nu/frisdrank?utm_source=mcp&utm_medium=assistant",
   );
-  // Anything narrower or next week falls back to the filtered feed.
-  assert.ok(listingLink({ supermarket: "ah", q: "kaas" }).startsWith("https://bonusfinder.nu/?q=kaas"));
-  assert.ok(listingLink({ supermarket: "ah", timeframe: "upcoming" }).includes("timeframe=upcoming"));
+  assert.equal(
+    listingLink({ supermarket: "ah", category: Category.ALCOHOL }),
+    "https://bonusfinder.nu/albert-heijn/alcohol?utm_source=mcp&utm_medium=assistant",
+  );
+  // Search term and week stay query parameters on the clean path.
+  assert.ok(listingLink({ supermarket: "ah", q: "kaas" }).startsWith("https://bonusfinder.nu/albert-heijn?q=kaas&"));
+  assert.ok(listingLink({ supermarket: "ah", timeframe: "upcoming" }).startsWith("https://bonusfinder.nu/albert-heijn?timeframe=upcoming&"));
   assert.equal(listingLink({ category: Category.OVERIG }), "https://bonusfinder.nu/?categories=OVERIG&utm_source=mcp&utm_medium=assistant");
 });
 

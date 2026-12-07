@@ -18,7 +18,7 @@ import { HeaderNav } from "@/components/header-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { CookieConsent } from "@/components/cookie-consent";
 import { LogoMarqueeBackground } from "@/components/logo-marquee-background";
-import { APP_NAME, APP_TITLE_DEFAULT, APP_DESCRIPTION, SITE_URL } from "@/lib/config";
+import { APP_NAME, APP_TITLE_DEFAULT, APP_DESCRIPTION, SITE_URL, TITLE_SEPARATOR } from "@/lib/config";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   title: {
     default: APP_TITLE_DEFAULT,
-    template: `%s · ${APP_NAME}`,
+    template: `%s${TITLE_SEPARATOR}${APP_NAME}`,
   },
   description: APP_DESCRIPTION,
   applicationName: APP_NAME,
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   // injects their <link> tags automatically — none are declared here. The
   // manifest carries the 192/512 install icons + brand theme colour.
   openGraph: {
-    title: APP_NAME,
+    title: APP_TITLE_DEFAULT,
     description: APP_DESCRIPTION,
     siteName: APP_NAME,
     type: "website",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: APP_NAME,
+    title: APP_TITLE_DEFAULT,
     description: APP_DESCRIPTION,
   },
 };
@@ -88,7 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <header className="flex items-center justify-between border-b bg-background px-4 py-3 sm:px-6">
               <Link
                 href="/"
-                aria-label={`${APP_NAME} — home`}
+                aria-label={`${APP_NAME} home`}
                 className="inline-flex shrink-0 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
               >
                 {/* Below sm: icon only (its green tile reads on any background). */}

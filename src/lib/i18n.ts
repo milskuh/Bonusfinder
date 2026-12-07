@@ -29,6 +29,7 @@ const DICT = {
     "offers.emptySearch": "Geen aanbiedingen gevonden voor deze zoekopdracht.",
     "offers.emptyUpcoming": "De aanbiedingen voor volgende week zijn nog niet bekend — kom later terug.",
     "offers.end": "Geen aanbiedingen meer",
+    "offers.loadError": "Kon de aanbiedingen niet laden. Probeer het zo opnieuw.",
     "offers.results": "Resultaten",
     "timeframe.label": "Periode",
     "timeframe.current": "Deze week",
@@ -122,6 +123,7 @@ const DICT = {
     "offers.emptySearch": "No deals found for this search.",
     "offers.emptyUpcoming": "Next week's deals aren't published yet — check back later.",
     "offers.end": "No more offers",
+    "offers.loadError": "Could not load the deals. Please try again shortly.",
     "offers.results": "Results",
     "timeframe.label": "Timeframe",
     "timeframe.current": "This week",
@@ -210,11 +212,17 @@ export function t(locale: Locale, key: TKey, params?: Record<string, string | nu
   return s;
 }
 
-/** Short date in the viewer's locale, e.g. "4 aug" (nl) / "4 Aug" (en). */
+/**
+ * Short date in the viewer's locale, e.g. "4 aug" (nl) / "4 Aug" (en). Always
+ * in Dutch time: offers run on Dutch calendar days, and the server (UTC) and the
+ * browser must print the same day or the server-rendered offer cards mismatch
+ * on hydration.
+ */
 export function formatShortDate(locale: Locale, date: Date): string {
   return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "nl-NL", {
     day: "numeric",
     month: "short",
+    timeZone: "Europe/Amsterdam",
   }).format(date);
 }
 

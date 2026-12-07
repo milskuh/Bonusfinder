@@ -9,9 +9,9 @@ import { breadcrumbLd } from "@/lib/structured-data";
 export const revalidate = 1800;
 
 export const metadata: Metadata = {
-  title: "Alle supermarktaanbiedingen per supermarkt en categorie",
+  title: { absolute: "Alle supermarkt aanbiedingen per winkel en categorie" },
   description:
-    "Bekijk de aanbiedingen van deze week per supermarkt (AH bonus, Jumbo, Lidl, Aldi, Dirk, PLUS en meer) of per categorie, zoals vlees, zuivel, koffie en bier.",
+    "Alle supermarkt aanbiedingen van deze week, per winkel (AH bonus, Jumbo, Lidl, Aldi, Dirk, PLUS en meer) of per categorie, zoals vlees, koffie en bier.",
   alternates: { canonical: "/aanbiedingen" },
 };
 

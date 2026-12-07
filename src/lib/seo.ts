@@ -1,9 +1,45 @@
 // src/lib/seo.ts
-// URL slugs + copy for the indexable landing pages (/aanbiedingen/<winkel> and
-// /aanbiedingen/categorie/<categorie>). One source of truth so the pages, the
-// sitemap, llms.txt and the MCP server's links all agree. DB-free.
+// URL slugs + copy for the indexable feed pages: /<winkel> (/albert-heijn),
+// /<categorie> (/alcohol) and /<winkel>/<categorie> (/albert-heijn/alcohol).
+// One source of truth so the pages, the feed's URL sync, the sitemap, llms.txt
+// and the MCP server's links all agree. DB-free, so client code can use it too.
 import { Category } from "@prisma/client";
-import { SITE_URL } from "@/lib/config";
+import { APP_NAME, DESCRIPTION_MAX, SITE_URL, TITLE_MAX, TITLE_SEPARATOR } from "@/lib/config";
+
+// ---------------------------------------------------------------------------
+// Meta title + description
+// ---------------------------------------------------------------------------
+
+/**
+ * The first candidate that fits in TITLE_MAX characters, with " | Bonusfinder"
+ * added when that still fits. Candidates go from most to least keyword-rich.
+ * Use the result as `title: { absolute }` so the layout template doesn't add the
+ * brand a second time.
+ */
+export function metaTitle(...candidates: string[]): string {
+  for (const c of candidates) {
+    const branded = `${c}${TITLE_SEPARATOR}${APP_NAME}`;
+    if (branded.length <= TITLE_MAX) return branded;
+    if (c.length <= TITLE_MAX) return c;
+  }
+  return candidates[candidates.length - 1];
+}
+
+/**
+ * Sentences joined up to DESCRIPTION_MAX characters. The first part is always
+ * kept (it carries the keyword). A later part may be an array of alternatives,
+ * longest first: the first one that still fits is used, and a part with no
+ * alternative that fits is left out.
+ */
+export function metaDescription(first: string, ...rest: Array<string | string[]>): string {
+  let out = first;
+  for (const part of rest) {
+    const options = Array.isArray(part) ? part : [part];
+    const fit = options.find((o) => o && `${out} ${o}`.length <= DESCRIPTION_MAX);
+    if (fit) out = `${out} ${fit}`;
+  }
+  return out;
+}
 
 // ---------------------------------------------------------------------------
 // Supermarkets
@@ -12,15 +48,17 @@ import { SITE_URL } from "@/lib/config";
 export interface StorePage {
   /** Supermarket.slug in the database. */
   dbSlug: string;
-  /** Path segment: /aanbiedingen/<urlSlug>. Spelled the way people search. */
+  /** Path segment: /<urlSlug>. Spelled the way people search. */
   urlSlug: string;
   name: string;
-  /** What the store calls its weekly deals ("bonus" at AH) — used in H1/title. */
+  /** What the store calls its weekly deals ("bonus" at AH), used in the H1. */
   dealWord: string;
+  /** The phrase people search for this store's deals, when it isn't "<name> aanbiedingen". */
+  searchPhrase?: string;
 }
 
 export const STORE_PAGES: StorePage[] = [
-  { dbSlug: "ah", urlSlug: "albert-heijn", name: "Albert Heijn", dealWord: "bonus" },
+  { dbSlug: "ah", urlSlug: "albert-heijn", name: "Albert Heijn", dealWord: "bonus", searchPhrase: "AH bonus" },
   { dbSlug: "jumbo", urlSlug: "jumbo", name: "Jumbo", dealWord: "aanbiedingen" },
   { dbSlug: "lidl", urlSlug: "lidl", name: "Lidl", dealWord: "aanbiedingen" },
   { dbSlug: "aldi", urlSlug: "aldi", name: "Aldi", dealWord: "aanbiedingen" },
@@ -34,7 +72,7 @@ export const STORE_PAGES: StorePage[] = [
 export const storeByUrlSlug = (s: string) => STORE_PAGES.find((p) => p.urlSlug === s);
 export const storeByDbSlug = (s: string) => STORE_PAGES.find((p) => p.dbSlug === s);
 
-export const storePath = (p: StorePage) => `/aanbiedingen/${p.urlSlug}`;
+export const storePath = (p: StorePage) => `/${p.urlSlug}`;
 
 // ---------------------------------------------------------------------------
 // Categories
@@ -64,11 +102,11 @@ export const CATEGORY_PAGES: CategoryPage[] = [
   { category: Category.KOFFIE, urlSlug: "koffie", noun: "koffie", label: "Koffie" },
   { category: Category.SODA, urlSlug: "frisdrank", noun: "frisdrank", label: "Frisdrank" },
   { category: Category.DRANKEN, urlSlug: "dranken", noun: "dranken", label: "Dranken" },
-  { category: Category.ALCOHOL, urlSlug: "bier-wijn", noun: "bier, wijn en sterke drank", label: "Bier, wijn & alcohol" },
+  { category: Category.ALCOHOL, urlSlug: "alcohol", noun: "bier, wijn en sterke drank", label: "Alcohol" },
   { category: Category.PASTA_RIJST, urlSlug: "pasta-rijst", noun: "pasta en rijst", label: "Pasta & rijst" },
   { category: Category.SNACKS_SNOEP, urlSlug: "snacks-snoep", noun: "snacks en snoep", label: "Snacks & snoep" },
   { category: Category.DIEPVRIES, urlSlug: "diepvries", noun: "diepvries", label: "Diepvries" },
-  { category: Category.ONTBIJT, urlSlug: "ontbijt", noun: "ontbijt en broodbeleg", label: "Ontbijt & beleg" },
+  { category: Category.ONTBIJT, urlSlug: "ontbijt", noun: "ontbijt en broodbeleg", label: "Ontbijt" },
   { category: Category.HOUDBAAR, urlSlug: "houdbaar", noun: "houdbare producten", label: "Houdbaar" },
   { category: Category.DROGISTERIJ, urlSlug: "drogisterij", noun: "drogisterij", label: "Drogisterij" },
   { category: Category.HUISHOUDEN, urlSlug: "huishouden", noun: "huishoudartikelen", label: "Huishouden" },
@@ -79,7 +117,27 @@ export const CATEGORY_PAGES: CategoryPage[] = [
 export const categoryByUrlSlug = (s: string) => CATEGORY_PAGES.find((p) => p.urlSlug === s);
 export const categoryPageFor = (c: Category) => CATEGORY_PAGES.find((p) => p.category === c);
 
-export const categoryPath = (p: CategoryPage) => `/aanbiedingen/categorie/${p.urlSlug}`;
+export const categoryPath = (p: CategoryPage) => `/${p.urlSlug}`;
+
+/** One store's deals in one category: /albert-heijn/alcohol. */
+export const storeCategoryPath = (s: StorePage, c: CategoryPage) => `/${s.urlSlug}/${c.urlSlug}`;
+
+/**
+ * The clean path for a feed filter (store slugs as in the database, Category
+ * values): "/" for no filter, /<winkel>, /<categorie> or /<winkel>/<categorie>
+ * for at most one of each. Null when the filter has no page of its own (several
+ * stores or categories, or OVERIG): the feed then uses query parameters.
+ */
+export function filterPath(supermarkets: readonly string[], categories: readonly string[]): string | null {
+  if (supermarkets.length > 1 || categories.length > 1) return null;
+  const store = supermarkets[0] ? storeByDbSlug(supermarkets[0]) : undefined;
+  const category = categories[0] ? CATEGORY_PAGES.find((p) => p.category === categories[0]) : undefined;
+  if ((supermarkets[0] && !store) || (categories[0] && !category)) return null;
+  if (store && category) return storeCategoryPath(store, category);
+  if (store) return storePath(store);
+  if (category) return categoryPath(category);
+  return "/";
+}
 
 export const absoluteUrl = (path: string) => `${SITE_URL}${path}`;
 
@@ -100,14 +158,20 @@ export function clampQuery(q: string): string {
   return (lastSpace > 20 ? cut.slice(0, lastSpace) : cut).trim();
 }
 
-/** The feed filtered to one store and/or category (relative URL). */
+/**
+ * The feed filtered to one store and/or category (relative URL): the clean path
+ * for the filter, plus the search term as ?q=.
+ */
 export function feedPath(f: { supermarket?: string; category?: Category; q?: string }): string {
+  const path = filterPath(f.supermarket ? [f.supermarket] : [], f.category ? [f.category] : []);
   const sp = new URLSearchParams();
   if (f.q) sp.set("q", clampQuery(f.q));
-  if (f.supermarket) sp.set("supermarkets", f.supermarket);
-  if (f.category) sp.set("categories", f.category);
+  if (path == null) {
+    if (f.supermarket) sp.set("supermarkets", f.supermarket);
+    if (f.category) sp.set("categories", f.category);
+  }
   const qs = sp.toString();
-  return qs ? `/?${qs}` : "/";
+  return `${path ?? "/"}${qs ? `?${qs}` : ""}`;
 }
 
 /** Calendar day in Dutch time, YYYY-MM-DD. */

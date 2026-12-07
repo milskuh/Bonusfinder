@@ -1,30 +1,30 @@
 // src/lib/queries/landing.ts
-// Data for the indexable landing pages (/aanbiedingen/<winkel>,
-// /aanbiedingen/categorie/<categorie>) and the home page's browse links. The
-// offer grid reuses getOffers() — the exact query behind the feed — so a landing
-// page shows the same deals, ordering and "beste deal" badges as the site. The
-// small aggregates (counts, dates, extremes) feed the intro text, FAQ and
-// structured data. Everything is cached like the feed.
+// Data for the store/category feed pages (/albert-heijn, /alcohol,
+// /albert-heijn/alcohol) and the browse links. The first page comes from
+// getOffers() with the feed's own default query (newest first, this week, 24
+// per page), so it seeds the interactive feed and puts the offers in the HTML.
+// The small aggregates (counts, dates, extremes) feed the FAQ and structured
+// data. Everything is cached like the feed.
 import type { Category } from "@prisma/client";
 import { db } from "@/lib/db";
 import { cached } from "@/lib/cache";
 import { getOffers } from "./offers";
 import { timeframeWhere } from "./timeframe";
 import { dayNL, endDayNL } from "@/lib/seo";
-import type { OfferListItem } from "@/hooks/use-offers";
+import type { OfferListItem, OffersResponse } from "@/hooks/use-offers";
 
 const TTL_MS = 120_000;
-/** Offers shown on a landing page; the full, filterable list is one click away. */
-export const LANDING_OFFERS = 48;
+/** Must match PAGE_SIZE in offers-feed.tsx: the first page seeds the feed's cache. */
+export const FEED_PAGE_SIZE = 24;
 
 interface Scope {
   supermarket?: string; // Supermarket.slug
   category?: Category;
 }
 
-/** getOffers rows → the JSON shape client components (OfferCard) expect. */
-function toListItems(items: unknown): OfferListItem[] {
-  return JSON.parse(JSON.stringify(items)) as OfferListItem[];
+/** getOffers result → the JSON shape /api/offers returns (Decimals as strings). */
+function toResponse(page: unknown): OffersResponse {
+  return JSON.parse(JSON.stringify(page)) as OffersResponse;
 }
 
 const scopeWhere = (s: Scope) => ({
@@ -43,6 +43,8 @@ function mode(values: string[]): string | null {
 }
 
 export interface LandingData {
+  /** First feed page (newest first): seeds the feed and the structured data. */
+  firstPage: OffersResponse;
   offers: OfferListItem[];
   total: number;
   upcomingTotal: number;
@@ -69,9 +71,9 @@ async function loadLanding(scope: Scope): Promise<LandingData> {
         supermarkets: scope.supermarket ? [scope.supermarket] : undefined,
         categories: scope.category ? [scope.category] : undefined,
         timeframe: "current",
-        sort: "discount",
+        sort: "newest",
         page: 1,
-        pageSize: LANDING_OFFERS,
+        pageSize: FEED_PAGE_SIZE,
       }),
       db.offer.count({ where: { ...timeframeWhere("upcoming", now), ...scopeWhere(scope) } }),
       db.offer.findMany({ where: current, select: { validFrom: true, validUntil: true }, take: 2000 }),
@@ -102,8 +104,10 @@ async function loadLanding(scope: Scope): Promise<LandingData> {
   });
   const storeById = new Map(stores.map((s) => [s.id, s]));
 
+  const firstPage = toResponse(page);
   return {
-    offers: toListItems(page.items),
+    firstPage,
+    offers: firstPage.items,
     total: page.total,
     upcomingTotal,
     usualFrom: mode(windows.map((w) => dayNL(w.validFrom))),
@@ -125,7 +129,7 @@ async function loadLanding(scope: Scope): Promise<LandingData> {
   };
 }
 
-/** Current-offer counts per store and per category, for the home page's browse links. */
+/** Current-offer counts per store, per category and per store × category. */
 export function getBrowseCounts() {
   return cached("landing:browse", TTL_MS, async () => {
     const now = new Date();
@@ -137,10 +141,13 @@ export function getBrowseCounts() {
       GROUP BY 1, 2`;
     const byStore = new Map<string, number>();
     const byCategory = new Map<Category, number>();
+    /** Key: `${storeSlug}|${category}`. */
+    const byStoreCategory = new Map<string, number>();
     for (const r of rows) {
       byStore.set(r.slug, (byStore.get(r.slug) ?? 0) + r.count);
       byCategory.set(r.category, (byCategory.get(r.category) ?? 0) + r.count);
+      byStoreCategory.set(`${r.slug}|${r.category}`, r.count);
     }
-    return { byStore, byCategory };
+    return { byStore, byCategory, byStoreCategory };
   });
 }
