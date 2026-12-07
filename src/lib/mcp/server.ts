@@ -241,11 +241,13 @@ export function createBonusfinderMcpServer(): McpServer {
       description:
         "Bereken voor een boodschappenlijst de totaalprijs per supermarkt op basis van de aanbiedingen van deze (of volgende) week, en welke supermarkt het goedkoopst is. " +
         "Per winkel zie je het totaal, hoeveel items er in de aanbieding zijn, welk product en welke actie is gekozen en wat er ontbreekt. Ook de goedkoopste combinatie als je bij meerdere winkels haalt. " +
+        "Een goedkoopste supermarkt wordt alleen genoemd als die alle items in de aanbieding heeft; anders is goedkoopste_supermarkt leeg en staat in meeste_items welke winkels de meeste items hebben. " +
         "Per item kiest het de goedkoopste passende aanbieding in elke winkel; gebruik dus korte, specifieke productnamen en geef per item een categorie mee. Normale (niet-actie) prijzen zijn niet bekend. " +
         "Gebruik dit voor 'waar doe ik deze week het goedkoopst boodschappen?' of 'welke supermarkt is het voordeligst voor melk, eieren, kipfilet en koffie?'. " +
         "Elke regel heeft een link naar de aanbieding op bonusfinder.nu.\n\n" +
         "EN: For a shopping list, total up the price per supermarket using this (or next) week's deals and find the cheapest store. " +
         "Shows per store the total, how many items are on offer, which product and promotion was picked and what is missing, plus the cheapest split across several stores. " +
+        "A cheapest store is only named when it has every item on offer; otherwise goedkoopste_supermarkt is null and meeste_items lists the stores with the most items. " +
         "Picks the cheapest matching deal per item per store, so use short, specific product names and give each item a category. Regular (non-promotional) prices are not known. Every line links to the deal on bonusfinder.nu.",
       inputSchema: {
         items: z

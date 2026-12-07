@@ -25,6 +25,7 @@ import type { Timeframe } from "@/lib/validation/filters";
 import {
   PROMO_PATTERNS,
   categoryKey,
+  cheapestStoreVerdict,
   cleanText,
   contentLabel,
   discountFromText,
@@ -132,6 +133,22 @@ const FROM_SQL = Prisma.sql`
   FROM "Offer" o
   JOIN "Product" p ON p.id = o."productId"
   JOIN "Supermarket" s ON s.id = o."supermarketId"`;
+
+/**
+ * The offers matching `where`, one row per deal: the same product at the same
+ * store with the same price and label counts once (its newest row). The ingest
+ * can hold such a deal twice, e.g. when a scraper's date format changes mid-week,
+ * and an assistant would otherwise list it twice and count it in the total.
+ * Aliased `o`, so ORDER BY clauses written against "Offer" o still apply.
+ */
+function dealsSql(where: Prisma.Sql): Prisma.Sql {
+  return Prisma.sql`(
+    SELECT DISTINCT ON (o."productId", o."supermarketId", o."salePrice", o."offerText") o.*
+    ${FROM_SQL}
+    WHERE ${where}
+    ORDER BY o."productId", o."supermarketId", o."salePrice", o."offerText", o."createdAt" DESC
+  ) o`;
+}
 
 // ---------------------------------------------------------------------------
 // Offer shape
@@ -264,17 +281,18 @@ async function searchOffersFromDb(input: SearchOffersInput, now: Date) {
   // One query: filter, rank, page, and the total via a window count.
   const rows = await bounded(db.$queryRaw<Array<{ id: string; total: number }>>(Prisma.sql`
     SELECT o.id, count(*) OVER()::int AS total
-    ${FROM_SQL}
-    WHERE ${whereSql({
-      timeframe,
-      now,
-      q: query,
-      mode: query && broadAllowed(query) ? "breed" : "exact",
-      promo: input.promo,
-      supermarket: input.supermarket,
-      category: input.category,
-      onlyPriced: input.onlyPriced,
-    })}
+    FROM ${dealsSql(
+      whereSql({
+        timeframe,
+        now,
+        q: query,
+        mode: query && broadAllowed(query) ? "breed" : "exact",
+        promo: input.promo,
+        supermarket: input.supermarket,
+        category: input.category,
+        onlyPriced: input.onlyPriced,
+      }),
+    )}
     ORDER BY ${SEARCH_ORDER[input.sort]}
     LIMIT ${input.limit}
   `));
@@ -313,8 +331,7 @@ export function compareProduct(input: CompareProductInput, now = new Date()) {
 async function compareIds(input: CompareProductInput, timeframe: Timeframe, now: Date, mode: MatchMode) {
   const rows = await bounded(db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT o.id
-    ${FROM_SQL}
-    WHERE ${whereSql({ timeframe, now, q: input.product, mode, category: input.category })}
+    FROM ${dealsSql(whereSql({ timeframe, now, q: input.product, mode, category: input.category }))}
     ORDER BY o."pricePerUnit" ASC NULLS LAST, o."salePrice" ASC NULLS LAST, o.id
     LIMIT ${COMPARE_LIMIT}
   `));
@@ -510,32 +527,31 @@ async function priceList(input: ShoppingListInput, now: Date) {
   // The optimiser orders stores by total alone, which ranks a store that has one
   // item cheap above one that has the whole list. For "where do I shop" the
   // store that covers the most items wins first, then the lower total.
-  const perStore = [...result.singleStore.perStore]
-    .sort((a, b) => b.coverage.covered - a.coverage.covered || a.totalCents - b.totalCents)
-    .map((p) => {
-      const have = new Set(p.lines.map((l) => l.productId));
-      return {
-        supermarkt: p.supermarket.name,
-        supermarkt_id: p.supermarket.slug,
-        totaal: fromCents(p.totalCents),
-        items_gevonden: `${p.coverage.covered} van ${p.coverage.total}`,
-        regels: p.lines.map((l) =>
-          lineFor(l.productId, p.supermarket.slug, l.quantity, l.unitPriceCents, l.lineTotalCents),
-        ),
-        ontbreekt: lines.filter((l) => !have.has(l.productId)).map((l) => l.product.name),
-        winkelpagina: listingLink({ supermarket: p.supermarket.slug, timeframe }),
-      };
-    });
-
-  const best = perStore[0];
+  const ranked = [...result.singleStore.perStore].sort(
+    (a, b) => b.coverage.covered - a.coverage.covered || a.totalCents - b.totalCents,
+  );
+  const perStore = ranked.map((p) => {
+    const have = new Set(p.lines.map((l) => l.productId));
+    return {
+      supermarkt: p.supermarket.name,
+      supermarkt_id: p.supermarket.slug,
+      totaal: fromCents(p.totalCents),
+      items_gevonden: `${p.coverage.covered} van ${p.coverage.total}`,
+      regels: p.lines.map((l) =>
+        lineFor(l.productId, p.supermarket.slug, l.quantity, l.unitPriceCents, l.lineTotalCents),
+      ),
+      ontbreekt: lines.filter((l) => !have.has(l.productId)).map((l) => l.product.name),
+      winkelpagina: listingLink({ supermarket: p.supermarket.slug, timeframe }),
+    };
+  });
 
   return {
     week: input.week,
     aantal_items: result.itemCount,
     items_met_prijs: result.pricedItemCount,
-    goedkoopste_supermarkt: best
-      ? { supermarkt: best.supermarkt, totaal: best.totaal, items_gevonden: best.items_gevonden }
-      : null,
+    ...cheapestStoreVerdict(
+      ranked.map((p) => ({ supermarkt: p.supermarket.name, totaal: fromCents(p.totalCents), ...p.coverage })),
+    ),
     per_supermarkt: perStore,
     goedkoopste_combinatie: {
       uitleg: "Elk item bij de winkel waar het het goedkoopst in de aanbieding is.",

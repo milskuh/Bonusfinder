@@ -272,6 +272,47 @@ export function isoDateNL(d: Date): string {
   return d.toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
 }
 
+// ---------------------------------------------------------------------------
+// Shopping list
+// ---------------------------------------------------------------------------
+
+export interface StoreTotal {
+  supermarkt: string;
+  totaal: number;
+  covered: number;
+  total: number;
+}
+
+/**
+ * The verdict for "where is this list cheapest", from stores already ranked by
+ * coverage, then total. A store only counts as cheapest when it has every item:
+ * if none does, each store's total covers different products, so the lowest
+ * total says nothing (one cheap cheese would "beat" a store with the milk). Then
+ * there is no winner, only the stores that have the most items.
+ */
+export function cheapestStoreVerdict(ranked: StoreTotal[]) {
+  const best = ranked[0];
+  if (!best) return { goedkoopste_supermarkt: null };
+  const found = (s: StoreTotal) => `${s.covered} van ${s.total}`;
+  if (best.covered === best.total) {
+    return {
+      goedkoopste_supermarkt: { supermarkt: best.supermarkt, totaal: best.totaal, items_gevonden: found(best) },
+    };
+  }
+  return {
+    goedkoopste_supermarkt: null,
+    meeste_items: {
+      items_gevonden: found(best),
+      supermarkten: ranked.filter((s) => s.covered === best.covered).map((s) => s.supermarkt),
+    },
+    geen_complete_winkel:
+      "Geen supermarkt heeft alle items in de aanbieding, dus de totalen per winkel gaan over " +
+      "verschillende producten en wijzen geen goedkoopste winkel aan. Gebruik goedkoopste_combinatie " +
+      "of vergelijk per_supermarkt op items_gevonden. / No store has every item on offer, so the " +
+      "per-store totals cover different products and don't pick a cheapest store.",
+  };
+}
+
 /** "1.5 l" from contentAmount/contentUnit, or null when either is missing. */
 export function contentLabel(
   amount: { toString(): string } | null,

@@ -7,6 +7,7 @@ import {
   SUPERMARKET_SLUGS,
   categoryFromInput,
   categoryKey,
+  cheapestStoreVerdict,
   cleanText,
   MAX_TEXT,
   clampQuery,
@@ -140,4 +141,36 @@ test("scraped text is cleaned before it reaches the assistant", () => {
   assert.equal(long.length, MAX_TEXT);
   assert.ok(long.endsWith("…"));
   assert.equal(cleanText("Café crème 1+1 GRATIS"), "Café crème 1+1 GRATIS");
+});
+
+test("cheapestStoreVerdict names a store only when it has every item", () => {
+  const full = cheapestStoreVerdict([
+    { supermarkt: "Jumbo", totaal: 7.5, covered: 3, total: 3 },
+    { supermarkt: "Dirk", totaal: 1.69, covered: 1, total: 3 },
+  ]);
+  assert.deepEqual(full, {
+    goedkoopste_supermarkt: { supermarkt: "Jumbo", totaal: 7.5, items_gevonden: "3 van 3" },
+  });
+
+  // Nobody has the whole list: the €1,69 store only has the cheese, so it isn't
+  // "cheapest". Report the stores tied on most items instead.
+  const partial = cheapestStoreVerdict([
+    { supermarkt: "Dirk", totaal: 1.69, covered: 1, total: 3 },
+    { supermarkt: "Hoogvliet", totaal: 1.69, covered: 1, total: 3 },
+    { supermarkt: "Lidl", totaal: 4.99, covered: 1, total: 3 },
+  ]);
+  assert.equal(partial.goedkoopste_supermarkt, null);
+  assert.deepEqual(partial.meeste_items, {
+    items_gevonden: "1 van 3",
+    supermarkten: ["Dirk", "Hoogvliet", "Lidl"],
+  });
+  assert.ok(partial.geen_complete_winkel);
+
+  const mostItems = cheapestStoreVerdict([
+    { supermarkt: "AH", totaal: 9, covered: 2, total: 3 },
+    { supermarkt: "Dirk", totaal: 1.69, covered: 1, total: 3 },
+  ]);
+  assert.deepEqual(mostItems.meeste_items?.supermarkten, ["AH"]);
+
+  assert.deepEqual(cheapestStoreVerdict([]), { goedkoopste_supermarkt: null });
 });
