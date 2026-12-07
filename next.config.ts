@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
       { source: "/aanbiedingen/categorie/:categorie", destination: "/:categorie", permanent: true },
       { source: "/aanbiedingen/categorie", destination: "/aanbiedingen", permanent: true },
       { source: "/aanbiedingen/:winkel", destination: "/:winkel", permanent: true },
+      // The old category slug, also when it arrives via the generic rule above
+      // (seen on Vercel: /aanbiedingen/categorie/bier-wijn went to /bier-wijn).
+      { source: "/bier-wijn", destination: "/alcohol", permanent: true },
     ];
   },
   async headers() {
