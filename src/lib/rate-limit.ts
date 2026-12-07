@@ -19,8 +19,10 @@ import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
 // Per-minute allowances. Reads can legitimately burst (infinite-feed pagination);
-// mutations are per-user and cheaper to abuse.
-export const LIMITS = { read: 200, mutation: 60 } as const;
+// mutations are per-user and cheaper to abuse. `mcp` is per client IP on /mcp;
+// `mcpShared` is for the published egress ranges of AI platforms (Anthropic's,
+// for Claude), where one IP carries many users — see src/lib/mcp/guard.ts.
+export const LIMITS = { read: 200, mutation: 60, mcp: 60, mcpShared: 600 } as const;
 export type RateLimitKind = keyof typeof LIMITS;
 const WINDOW_MS = 60_000;
 
@@ -42,6 +44,8 @@ const upstashLimiters: Record<RateLimitKind, Ratelimit> | null = (() => {
   return {
     read: make(LIMITS.read, "rl:read"),
     mutation: make(LIMITS.mutation, "rl:mut"),
+    mcp: make(LIMITS.mcp, "rl:mcp"),
+    mcpShared: make(LIMITS.mcpShared, "rl:mcpsh"),
   };
 })();
 

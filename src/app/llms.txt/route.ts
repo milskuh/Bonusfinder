@@ -1,0 +1,38 @@
+// /llms.txt — a plain-text map of the site for AI assistants and LLM crawlers
+// (llmstxt.org convention): what Bonusfinder is, its most useful pages, and the
+// MCP endpoint for live data. Built from the same slug lists as the sitemap.
+import { APP_DESCRIPTION, SITE_URL } from "@/lib/config";
+import { CATEGORY_PAGES, STORE_PAGES, categoryPath, storePath } from "@/lib/seo";
+
+export const revalidate = 86400;
+
+export function GET(): Response {
+  const lines = [
+    "# Bonusfinder",
+    "",
+    `> ${APP_DESCRIPTION}`,
+    "",
+    "Bonusfinder.nu verzamelt drie keer per dag de supermarktaanbiedingen (bonus, folderacties, 1+1 gratis, kortingen) van Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt en Gall & Gall, met prijs, korting en geldigheid.",
+    "",
+    "## Live data voor AI-assistenten",
+    "",
+    `- [MCP-server](${SITE_URL}/mcp): remote MCP (Streamable HTTP), zonder login. Tools: zoek_aanbiedingen, vergelijk_product, goedkoopste_winkel_voor_lijst.`,
+    "",
+    "## Aanbiedingen per supermarkt",
+    "",
+    ...STORE_PAGES.map((s) => `- [${s.name} ${s.dealWord} deze week](${SITE_URL}${storePath(s)})`),
+    "",
+    "## Aanbiedingen per categorie",
+    "",
+    ...CATEGORY_PAGES.map((c) => `- [${c.label} aanbiedingen](${SITE_URL}${categoryPath(c)})`),
+    "",
+    "## Overig",
+    "",
+    `- [Alle aanbiedingen, doorzoekbaar en filterbaar](${SITE_URL}/)`,
+    `- [Privacybeleid](${SITE_URL}/privacy)`,
+    "",
+  ];
+  return new Response(lines.join("\n"), {
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+  });
+}

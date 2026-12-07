@@ -9,7 +9,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/sign-in", "/sign-up", "/basket", "/favorites"],
+      // /mcp is the machine endpoint for AI assistants, not a page.
+      disallow: ["/api/", "/mcp", "/sign-in", "/sign-up", "/basket", "/favorites"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

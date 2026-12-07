@@ -1,0 +1,40 @@
+// /aanbiedingen — hub page linking every store and category landing page. Also
+// the middle crumb of their breadcrumbs.
+import type { Metadata } from "next";
+import { BrowseLinks } from "@/components/seo/browse-links";
+import { JsonLd } from "@/components/seo/json-ld";
+import styles from "@/components/offers/offers-feed.module.css";
+import { breadcrumbLd } from "@/lib/structured-data";
+
+export const revalidate = 1800;
+
+export const metadata: Metadata = {
+  title: "Alle supermarktaanbiedingen per supermarkt en categorie",
+  description:
+    "Bekijk de aanbiedingen van deze week per supermarkt (AH bonus, Jumbo, Lidl, Aldi, Dirk, PLUS en meer) of per categorie, zoals vlees, zuivel, koffie en bier.",
+  alternates: { canonical: "/aanbiedingen" },
+};
+
+export default function AanbiedingenHub() {
+  return (
+    <main className="py-4 sm:py-8">
+      <JsonLd
+        data={breadcrumbLd([
+          { name: "Bonusfinder", path: "/" },
+          { name: "Aanbiedingen", path: "/aanbiedingen" },
+        ])}
+      />
+      <div className="mx-auto mb-4 max-w-6xl px-3 sm:mb-6 sm:px-6">
+        <header className={`${styles.panel} ${styles.header}`}>
+          <div className={styles.headerText}>
+            <h1 className={styles.headerTitle}>Supermarktaanbiedingen per winkel en categorie</h1>
+            <p className={styles.headerSubtitle}>
+              Kies een supermarkt of een productcategorie om alle aanbiedingen van deze week te zien.
+            </p>
+          </div>
+        </header>
+      </div>
+      <BrowseLinks withAbout />
+    </main>
+  );
+}

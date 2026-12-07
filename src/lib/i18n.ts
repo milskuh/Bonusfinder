@@ -19,7 +19,7 @@ const DICT = {
     "theme.light": "licht",
     "theme.dark": "donker",
     "theme.system": "systeem",
-    "offers.title": "Aanbiedingen",
+    "offers.title": "Supermarktaanbiedingen",
     "offers.subtitle": "Alle supermarktbonussen op één plek.",
     "offers.count": "{n} actieve aanbiedingen",
     "offers.activePill": "{n} actief",
@@ -100,7 +100,9 @@ const DICT = {
     "consent.accept": "Accepteren",
     "consent.decline": "Weigeren",
     "footer.cookieSettings": "Cookie-instellingen",
+    "footer.privacy": "Privacybeleid",
     "footer.tagline": "Alle supermarktaanbiedingen op één plek.",
+    "consent.more": "Lees ons privacybeleid",
   },
   en: {
     "nav.favorites": "Favorites",
@@ -110,7 +112,7 @@ const DICT = {
     "theme.light": "light",
     "theme.dark": "dark",
     "theme.system": "system",
-    "offers.title": "Deals",
+    "offers.title": "Supermarket deals",
     "offers.subtitle": "All supermarket deals in one place.",
     "offers.count": "{n} active deals",
     "offers.activePill": "{n} active",
@@ -191,7 +193,9 @@ const DICT = {
     "consent.accept": "Accept",
     "consent.decline": "Decline",
     "footer.cookieSettings": "Cookie settings",
+    "footer.privacy": "Privacy policy",
     "footer.tagline": "All supermarket deals in one place.",
+    "consent.more": "Read our privacy policy",
   },
 } as const;
 

@@ -1,0 +1,107 @@
+// src/lib/structured-data.ts
+// schema.org builders for the landing pages and home page. Pure functions of the
+// page data, so what the structured data says always matches the visible text
+// (Google requires that for FAQ and Product markup).
+import { APP_NAME, APP_DESCRIPTION, SITE_URL } from "@/lib/config";
+import { endDayNL } from "@/lib/seo";
+import type { OfferListItem } from "@/hooks/use-offers";
+
+type Json = Record<string, unknown>;
+
+export interface Crumb {
+  name: string;
+  path: string;
+}
+
+export function breadcrumbLd(crumbs: Crumb[]): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((c, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: c.name,
+      item: `${SITE_URL}${c.path}`,
+    })),
+  };
+}
+
+export function faqLd(faq: Array<{ q: string; a: string }>): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+}
+
+/**
+ * The page as a CollectionPage whose main entity is the list of deals shown.
+ * Only offers with a published price become Product/Offer items — an Offer
+ * without a price is invalid markup.
+ */
+export function offerListLd(opts: {
+  name: string;
+  description: string;
+  path: string;
+  offers: OfferListItem[];
+  offerUrl: (o: OfferListItem) => string;
+}): Json {
+  const priced = opts.offers.filter((o) => o.salePrice != null).slice(0, 30);
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: opts.name,
+    description: opts.description,
+    url: `${SITE_URL}${opts.path}`,
+    inLanguage: "nl-NL",
+    isPartOf: { "@type": "WebSite", name: APP_NAME, url: SITE_URL },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: priced.length,
+      itemListElement: priced.map((o, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: {
+          "@type": "Product",
+          name: o.product.name,
+          ...(o.product.brand && { brand: { "@type": "Brand", name: o.product.brand } }),
+          ...(o.product.imageUrl?.startsWith("https://") && { image: o.product.imageUrl }),
+          offers: {
+            "@type": "Offer",
+            price: Number(o.salePrice).toFixed(2),
+            priceCurrency: "EUR",
+            validFrom: o.validFrom,
+            priceValidUntil: endDayNL(new Date(o.validUntil)),
+            url: opts.offerUrl(o),
+            seller: { "@type": "Organization", name: o.supermarket.name },
+          },
+        },
+      })),
+    },
+  };
+}
+
+/** Site-wide identity for the home page. */
+export function siteLd(): Json[] {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: APP_NAME,
+      url: SITE_URL,
+      description: APP_DESCRIPTION,
+      inLanguage: "nl-NL",
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: APP_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}/brand/bonusfinder-icon-512.png`,
+    },
+  ];
+}

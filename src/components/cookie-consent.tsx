@@ -6,6 +6,7 @@
 // consent is "granted" — before that no gtag script, cookie, or /collect request
 // fires at all. Declining persists so the banner stays dismissed.
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { useLang } from "@/components/language-provider";
 
@@ -61,7 +62,12 @@ export function CookieConsent() {
       className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-4 py-4 shadow-lg backdrop-blur sm:px-6"
     >
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 sm:flex-row sm:gap-4">
-        <p className="text-sm text-muted-foreground">{t("consent.message")}</p>
+        <p className="text-sm text-muted-foreground">
+          {t("consent.message")}{" "}
+          <Link href="/privacy" className="font-medium text-foreground underline underline-offset-2">
+            {t("consent.more")}
+          </Link>
+        </p>
         <div className="flex shrink-0 gap-2">
           <button
             onClick={() => choose("denied")}

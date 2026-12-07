@@ -22,41 +22,52 @@
 
 type Entry = { value: Promise<unknown>; expiresAt: number };
 
-const store = new Map<string, Entry>();
-const MAX_ENTRIES = 500;
+export type CachedFn = <T>(key: string, ttlMs: number, fn: () => Promise<T>) => Promise<T>;
 
-let lastSweep = 0;
-function sweep(now: number): void {
-  if (now - lastSweep < 60_000) return;
-  lastSweep = now;
-  for (const [key, entry] of store) {
-    if (entry.expiresAt <= now) store.delete(key);
+/**
+ * Build an independent cache with its own entry cap. The site uses the default
+ * instance below; the public MCP endpoint gets its own small one
+ * (src/lib/mcp/queries.ts) so a burst of unique assistant queries can't evict
+ * the feed's hot entries.
+ */
+export function createCache(maxEntries: number): CachedFn {
+  const store = new Map<string, Entry>();
+  let lastSweep = 0;
+
+  function sweep(now: number): void {
+    if (now - lastSweep < 60_000) return;
+    lastSweep = now;
+    for (const [key, entry] of store) {
+      if (entry.expiresAt <= now) store.delete(key);
+    }
   }
+
+  return function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T> {
+    const now = Date.now();
+    sweep(now);
+
+    const hit = store.get(key);
+    if (hit && hit.expiresAt > now) return hit.value as Promise<T>;
+
+    const promise = fn();
+    // Don't let a failed call poison the cache: drop it so the next request retries.
+    promise.catch(() => {
+      const current = store.get(key);
+      if (current && current.value === promise) store.delete(key);
+    });
+
+    // Bound growth: Map preserves insertion order, so the first key is the oldest.
+    if (store.size >= maxEntries) {
+      const oldest = store.keys().next().value;
+      if (oldest !== undefined) store.delete(oldest);
+    }
+    store.set(key, { value: promise, expiresAt: now + ttlMs });
+    return promise;
+  };
 }
 
 /**
  * Return `fn()`'s result for `key`, reusing a cached (or still in-flight) result
  * while it's within `ttlMs`. Never caches a rejected promise.
  */
-export function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T> {
-  const now = Date.now();
-  sweep(now);
-
-  const hit = store.get(key);
-  if (hit && hit.expiresAt > now) return hit.value as Promise<T>;
-
-  const promise = fn();
-  // Don't let a failed call poison the cache: drop it so the next request retries.
-  promise.catch(() => {
-    const current = store.get(key);
-    if (current && current.value === promise) store.delete(key);
-  });
-
-  // Bound growth: Map preserves insertion order, so the first key is the oldest.
-  if (store.size >= MAX_ENTRIES) {
-    const oldest = store.keys().next().value;
-    if (oldest !== undefined) store.delete(oldest);
-  }
-  store.set(key, { value: promise, expiresAt: now + ttlMs });
-  return promise;
-}
+export const cached: CachedFn = createCache(500);
