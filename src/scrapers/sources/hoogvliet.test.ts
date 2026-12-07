@@ -126,3 +126,10 @@ test("extractPeriods reads __NEXT_DATA__ and fails loudly without it", () => {
   assert.equal(extractPeriods(html).length, 1);
   assert.throws(() => extractPeriods("<html></html>"), /__NEXT_DATA__/);
 });
+
+test("extractPeriods names the bot-protection page instead of blaming the layout", () => {
+  const challenge = `<!doctype html><html lang="en"><head>
+    <link href="/_fs-ch-1T1wmsGaOgGaSxcX/assets/styles.css" rel="stylesheet" />
+    <title>Client Challenge</title></head><body><noscript>JavaScript is disabled</noscript></body></html>`;
+  assert.throws(() => extractPeriods(challenge), /Client Challenge/);
+});

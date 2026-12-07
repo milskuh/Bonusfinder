@@ -37,6 +37,12 @@ export const CATEGORY_FIXTURES: readonly CategoryFixture[] = [
   { name: "Bombay Sapphire & Tonic", expected: "ALCOHOL", note: "name-only: 'bombay sapphire'" },
   { name: "Gin Tonic", expected: "ALCOHOL", note: "name-only: 'gin' word + 'gin tonic' phrase" },
 
+  // --- Chocolate with a "melk" flavour label landed in ZUIVEL (2026-12-07) --------
+  { name: "Melk- of witte chocolade", expected: "SNACKS_SNOEP", note: "Aldi; was Zuivel: 'melk'" },
+  { name: "Verkade letters melk", expected: "SNACKS_SNOEP", note: "Hoogvliet; was Zuivel: 'melk'" },
+  { name: "Tony's Filled Repen of Melk Popcorn Reep", expected: "SNACKS_SNOEP", note: "Jumbo; was Zuivel: 'melk'" },
+  { name: "Chocolademelk", expected: "ZUIVEL", note: "a milk drink, not a sweet (like Chocomel)" },
+
   // --- Control rows: currently-correct classifications a refactor must not break --
   { name: "Kipfilet naturel", expected: "VLEES" },
   { name: "Rundergehakt 500 gram", expected: "VLEES" },

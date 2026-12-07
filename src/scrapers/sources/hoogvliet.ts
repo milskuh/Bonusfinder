@@ -214,9 +214,22 @@ export function parseItem(item: HvItem, period: HvPeriod, section: string | null
   };
 }
 
+/**
+ * Since Dec 2026 hoogvliet.nl sometimes answers a plain HTTP request with a
+ * short "Client Challenge" page (bot protection that needs a real browser
+ * running JavaScript) instead of the offers. From GitHub Actions' datacenter IPs
+ * it does so on most requests.
+ */
+export function isBotChallenge(html: string): boolean {
+  return /<title>\s*Client Challenge\s*<\/title>/i.test(html) || html.includes("/_fs-ch-");
+}
+
 /** Pull the promotion periods out of the /aanbiedingen page's `__NEXT_DATA__`. */
 export function extractPeriods(html: string): HvPeriod[] {
   const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m && isBotChallenge(html)) {
+    throw new Error("Hoogvliet served its bot-protection \"Client Challenge\" page instead of the offers.");
+  }
   if (!m) throw new Error("Hoogvliet /aanbiedingen has no __NEXT_DATA__ (structure may have changed).");
   const periods = JSON.parse(m[1])?.props?.pageProps?.promotionPeriods;
   if (!Array.isArray(periods)) throw new Error("Hoogvliet __NEXT_DATA__ has no promotionPeriods.");

@@ -126,6 +126,39 @@ test("suffix-compound meat/cheese/veg reach their real bucket, not OVERIG", () =
   assert.notEqual(categorize("Kastanjechampignons"), Category.VLEES);
 });
 
+// --- Regression (2026-12-07): "melk" is also the milk-chocolate flavour, so a
+//     filter on ZUIVEL for "melk" returned chocolate. ---
+test("chocolate and sweets with a 'melk' flavour land in SNACKS_SNOEP, not ZUIVEL", () => {
+  assert.equal(categorize("Melk- of witte chocolade"), Category.SNACKS_SNOEP); // Aldi
+  assert.equal(categorize("Verkade letters melk"), Category.SNACKS_SNOEP); // Hoogvliet
+  assert.equal(categorize("Tony's Filled Repen of Melk Popcorn Reep"), Category.SNACKS_SNOEP); // Jumbo
+  assert.equal(categorize("Letters melk 65 gram"), Category.SNACKS_SNOEP); // no brand, no "chocolade"
+  assert.equal(categorize("Melkchocolade reep"), Category.SNACKS_SNOEP);
+  assert.equal(categorize("Bonbons melk"), Category.SNACKS_SNOEP);
+  assert.equal(categorize("Milka melk"), Category.SNACKS_SNOEP);
+  assert.equal(categorize("Chocolade eitjes melk"), Category.SNACKS_SNOEP); // not EIEREN either
+});
+
+test("real milk stays in ZUIVEL", () => {
+  assert.equal(categorize("Halfvolle melk"), Category.ZUIVEL);
+  assert.equal(categorize("Volle melk"), Category.ZUIVEL);
+  assert.equal(categorize("Karnemelk"), Category.ZUIVEL);
+  assert.equal(categorize("Melk halfvol 1 liter"), Category.ZUIVEL);
+  // Chocolate MILK is a dairy drink from the dairy aisle, like Chocomel: ZUIVEL.
+  // Only chocolate as a sweet (bar, letters, bonbons) goes to SNACKS_SNOEP.
+  assert.equal(categorize("Chocolademelk"), Category.ZUIVEL);
+  assert.equal(categorize("Campina chocolademelk vol"), Category.ZUIVEL);
+  assert.equal(categorize("Chocoladevla"), Category.ZUIVEL); // dairy dessert
+});
+
+test("chocolate sprinkles with a 'melk' flavour stay breakfast, not dairy", () => {
+  assert.equal(categorize("Hagelslag melk"), Category.ONTBIJT);
+});
+
+test("'letter' is a whole word, so letter soup is still soup", () => {
+  assert.equal(categorize("Lettersoep"), Category.HOUDBAAR);
+});
+
 test("name-first: a name keyword beats a hint from an earlier-priority rule", () => {
   // A clean cheese name stays KAAS even if a hint mentions an earlier category.
   assert.equal(categorize("Jong belegen plakken", ["Vlees, vis & vega"]), Category.KAAS);

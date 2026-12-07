@@ -51,7 +51,14 @@ const minOffersFor = (slug: string) => MIN_OFFERS[slug] ?? DEFAULT_MIN_OFFERS;
 // a non-zero exit code — the run still goes green on the strict stores. Every
 // other store remains fatal-on-failure. Refresh Gall manually (`db:scrape gall`)
 // from a residential IP when needed.
-const BEST_EFFORT = new Set<string>(["gall"]);
+//
+// Hoogvliet joined this list in Dec 2026: hoogvliet.nl now puts a JavaScript
+// "Client Challenge" (bot protection) in front of /aanbiedingen, which a plain
+// HTTP scraper can't pass. From CI it gets the challenge on nearly every run,
+// which turned the whole nightly red from 5 Dec on. Its live offers stay until
+// they pass their validity date; refresh with `db:scrape hoogvliet` when it lets
+// requests through.
+const BEST_EFFORT = new Set<string>(["gall", "hoogvliet"]);
 
 async function main() {
   const args = process.argv.slice(2);
