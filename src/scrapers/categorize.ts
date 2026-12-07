@@ -31,7 +31,24 @@
 import { Category } from "@prisma/client";
 import { normalizeName, tokenize, patternMatches, word, prefix, phrase, type Pattern } from "./match";
 
-type Rule = { category: Category; patterns: readonly Pattern[] };
+// `unless`: the rule is skipped when any of these patterns matches, so the name
+// falls through to the later rules. Use it when a rule's keyword doubles as a
+// variant label elsewhere ("melk" is also the milk-chocolate flavour).
+type Rule = { category: Category; patterns: readonly Pattern[]; unless?: readonly Pattern[] };
+
+// Chocolate and other sweets. Shared by the EIEREN/ZUIVEL guards (a "melk" or
+// "eitjes" in a sweet's name is a flavour or shape, not dairy or eggs) and by
+// SNACKS_SNOEP, where these names land once the guards let them through.
+const CONFECTIONERY: readonly Pattern[] = [
+  prefix("chocola"), prefix("melkchocola"), prefix("puurchocola"), prefix("reep"), prefix("repen"),
+  prefix("bonbon"), prefix("praline"), prefix("truffel"), prefix("paasei"),
+  // Chocolate letters ("Verkade letters melk"). Whole words only, so "lettersoep" stays soup.
+  word("letter"), word("letters"),
+  // Chocolate brands that sell "melk" variants with no generic sweets word in the name.
+  word("tonys"), prefix("chocolonely"), prefix("verkade"), prefix("milka"), prefix("droste"),
+  phrase("cote dor"), prefix("lindt"), prefix("leonidas"), prefix("toblerone"), prefix("kitkat"),
+  phrase("kit kat"), prefix("ferrero"), prefix("maltesers"),
+];
 
 // --- Tier 2: ordered food (and general) keyword rules -----------------------
 // First rule with a matching pattern decides the category, so order is priority.
@@ -135,20 +152,33 @@ const RULES: readonly Rule[] = [
       word("spa"), prefix("bronwater"), prefix("thee"), prefix("drank"),
     ],
   },
-  // Eggs before dairy, so "eieren" doesn't fall into ZUIVEL.
+  // Eggs before dairy, so "eieren" doesn't fall into ZUIVEL. Chocolate eggs
+  // ("Chocolade eitjes melk") are sweets, not eggs.
   {
     category: Category.EIEREN,
     patterns: [prefix("eieren"), prefix("ei"), prefix("eitje"), prefix("eitjes"), prefix("scharrelei"), prefix("scharreleieren")],
+    unless: CONFECTIONERY,
   },
-  // Dairy (no eggs).
+  // Dairy (no eggs), in two steps. First the unambiguous dairy words, including
+  // chocolate milk and chocolate desserts: Chocolademelk is a milk drink sold in the
+  // dairy aisle (like Chocomel, already here), not a sweet.
   {
     category: Category.ZUIVEL,
     patterns: [
-      prefix("melk"), prefix("yoghurt"), prefix("yoghurtdrink"), prefix("kwark"), prefix("vla"),
+      prefix("yoghurt"), prefix("yoghurtdrink"), prefix("kwark"), prefix("vla"),
       prefix("room"), prefix("slagroom"), prefix("boter"), prefix("roomboter"), prefix("margarine"),
       prefix("karnemelk"), prefix("chocomel"), prefix("fristi"), prefix("optimel"), prefix("danio"),
       prefix("kefir"), prefix("toetje"), prefix("pudding"),
+      prefix("chocolademelk"), prefix("chocoladevla"), prefix("chocoladepudding"),
     ],
+  },
+  // Then plain "melk", unless the name is a sweet: "melk" is also the milk-chocolate
+  // flavour ("Verkade letters melk", "Tony's ... Melk Popcorn Reep") and the
+  // chocolate sprinkles flavour ("Hagelslag melk" → ONTBIJT).
+  {
+    category: Category.ZUIVEL,
+    patterns: [prefix("melk")],
+    unless: [...CONFECTIONERY, prefix("hagelslag")],
   },
   {
     category: Category.KAAS,
@@ -219,8 +249,9 @@ const RULES: readonly Rule[] = [
     category: Category.SNACKS_SNOEP,
     patterns: [
       // "koek" is collision-prone → prefix minus the "koekenpan" frying pan.
+      ...CONFECTIONERY,
       prefix("chips"), prefix("zoutjes"), prefix("noten"), prefix("borrelnoot"), prefix("snoep"),
-      prefix("chocolade"), prefix("chocola"), prefix("reep"), prefix("koek", ["koekenpan", "koekpan"]),
+      prefix("koek", ["koekenpan", "koekpan"]),
       prefix("biscuit"), prefix("drop"), prefix("winegum"), prefix("pinda"), prefix("popcorn"),
       prefix("toffee"), phrase("m&m"), prefix("snickers"), prefix("haribo"), prefix("stroopwafel"),
       prefix("tuc"), prefix("cracker"), prefix("oreo"),
@@ -352,7 +383,8 @@ function sourceTrust(
 
 /** First rule in `rules` with a matching pattern, or null. */
 function classify(tokens: readonly string[], nameNorm: string, rules: readonly Rule[]): Category | null {
-  for (const { category, patterns } of rules) {
+  for (const { category, patterns, unless } of rules) {
+    if (unless?.some((p) => patternMatches(p, tokens, nameNorm))) continue;
     for (const p of patterns) {
       if (patternMatches(p, tokens, nameNorm)) return category;
     }
