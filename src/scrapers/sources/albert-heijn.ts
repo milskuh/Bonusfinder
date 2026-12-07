@@ -131,11 +131,52 @@ function mapSectionCategory(section: string | undefined): Category | null {
   }
 }
 
-/** Parse a date-only string ("2026-08-02") as an end-of-day / start-of-day Date. */
-function asDate(s: string | undefined, endOfDay = false): Date | null {
-  if (!s) return null;
-  const d = new Date(`${s}T${endOfDay ? "23:59:59" : "00:00:00"}`);
-  return isNaN(d.getTime()) ? null : d;
+// AH's dates are Dutch calendar days. Reading them in the machine's timezone made
+// an offer end at 23:59:59 UTC on CI, which is 00:59 (winter) or 01:59 (summer)
+// the next day in the Netherlands. Resolve them in Europe/Amsterdam instead, with
+// Intl (the same zone the site formats dates in), so the result doesn't depend on
+// where the scrape runs.
+const NL_PARTS = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Europe/Amsterdam",
+  hourCycle: "h23",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+
+/** How far Amsterdam wall-clock time is ahead of UTC at instant `t` (ms). */
+function amsterdamOffsetMs(t: number): number {
+  const p: Record<string, number> = {};
+  for (const { type, value } of NL_PARTS.formatToParts(new Date(t))) p[type] = Number(value);
+  const wall = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+  return wall - Math.floor(t / 1000) * 1000;
+}
+
+/** The instant the Amsterdam wall clock reads y-mo-d h:mi:s. */
+function amsterdamTime(y: number, mo: number, d: number, h: number, mi: number, s: number): Date {
+  const asUtc = Date.UTC(y, mo - 1, d, h, mi, s);
+  // The first guess can sit on the far side of a DST change; a second pass with
+  // the offset at the guessed instant settles it. (00:00 and 23:59:59 are never
+  // in the skipped or repeated hour, which falls at 02:00–03:00.)
+  const guess = asUtc - amsterdamOffsetMs(asUtc);
+  return new Date(asUtc - amsterdamOffsetMs(guess));
+}
+
+/**
+ * Parse a date-only string ("2026-08-02") as the start (00:00:00) or end
+ * (23:59:59) of that day in Dutch time: 23:00 / 22:59:59 UTC in winter,
+ * 22:00 / 21:59:59 UTC in summer. Null for anything that isn't a real date.
+ */
+export function asDate(s: string | undefined, endOfDay = false): Date | null {
+  const m = s?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const [y, mo, d] = m.slice(1).map(Number);
+  const day = new Date(Date.UTC(y, mo - 1, d));
+  if (day.getUTCMonth() !== mo - 1 || day.getUTCDate() !== d) return null; // e.g. 2026-02-30
+  return endOfDay ? amsterdamTime(y, mo, d, 23, 59, 59) : amsterdamTime(y, mo, d, 0, 0, 0);
 }
 
 /**
