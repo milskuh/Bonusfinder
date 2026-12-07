@@ -51,7 +51,7 @@ export function LandingPage(p: LandingPageProps) {
             <li key={c.path} className="flex items-center gap-1.5">
               {i > 0 && <span aria-hidden>/</span>}
               {i < p.crumbs.length - 1 ? (
-                <Link href={c.path} className="hover:text-foreground hover:underline">
+                <Link prefetch={false} href={c.path} className="hover:text-foreground hover:underline">
                   {c.name}
                 </Link>
               ) : (
@@ -77,7 +77,7 @@ export function LandingPage(p: LandingPageProps) {
             {p.offersHeading}
           </h2>
           {p.total > 0 && (
-            <Link href={p.feedHref} className="text-sm font-medium text-brand hover:underline">
+            <Link prefetch={false} href={p.feedHref} className="text-sm font-medium text-brand hover:underline">
               {p.feedLabel}
             </Link>
           )}
@@ -93,7 +93,7 @@ export function LandingPage(p: LandingPageProps) {
         )}
         {p.total > p.offers.length && (
           <p className="mt-4 text-center">
-            <Link
+            <Link prefetch={false}
               href={p.feedHref}
               className="inline-block rounded-md border px-4 py-2 text-sm font-medium transition-colors hover:bg-accent"
             >
@@ -113,7 +113,7 @@ export function LandingPage(p: LandingPageProps) {
             <ul className="flex flex-wrap gap-2">
               {s.links.map((l) => (
                 <li key={l.href}>
-                  <Link
+                  <Link prefetch={false}
                     href={l.href}
                     className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-accent"
                   >
