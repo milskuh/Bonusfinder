@@ -30,9 +30,11 @@ enum Category {
   BROOD_BANKET
   DRANKEN // sappen, koffie, thee, water (non-alcoholisch)
   ALCOHOL // bier, wijn, sterke drank (Gall & Gall, slijterij)
+  ALCOHOLVRIJ // 0.0% / alcohol-free beer, wine, spirits and their alternatives (D1b)
   SODA // frisdrank / soda
   KOFFIE // koffiebonen, -pads, -capsules, oploskoffie, RTD-koffie
   PASTA_RIJST // pasta, rijst, noedels, wereldkeuken
+  MAALTIJDEN // chilled ready meals, meal kits, fresh soup/pizza, salads (D1)
   SNACKS_SNOEP
   DIEPVRIES
   HOUDBAAR

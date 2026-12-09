@@ -23,8 +23,7 @@
 // robots.txt: api.ah.nl is the app API (not the Disallowed www.ah.nl/data paths)
 // and /bonus itself is crawlable. We stay gentle: sequential, a short delay and
 // a realistic app user-agent.
-import { Category } from "@prisma/client";
-import { categorize } from "../categorize";
+import { decideCategory } from "../decide";
 import type { ScrapedOffer, Scraper } from "../types";
 
 const API = "https://api.ah.nl";
@@ -97,39 +96,6 @@ interface Metadata {
 }
 
 // --- Pure mapping (exported for testing) -----------------------------------
-
-/**
- * Map AH's own bonus-section name to our Category. Used as a fallback: AH deal
- * titles are often just "Alle <brand>" with no category keyword, so the section
- * AH filed the deal under is the most reliable signal when the name yields
- * nothing. A strong keyword in the name still wins (see parseBonusGroup).
- */
-function mapSectionCategory(section: string | undefined): Category | null {
-  switch (section) {
-    case "Groente, aardappelen": return Category.GROENTE;
-    case "Fruit, verse sappen": return Category.FRUIT;
-    case "Vlees":
-    case "Vleeswaren": return Category.VLEES;
-    case "Vis": return Category.VIS;
-    case "Kaas": return Category.KAAS;
-    case "Zuivel, eieren": return Category.ZUIVEL;
-    case "Bakkerij": return Category.BROOD_BANKET;
-    case "Pasta, rijst, wereldkeuken": return Category.PASTA_RIJST;
-    case "Borrel, chips, snacks":
-    case "Koek, snoep, chocolade":
-    case "Tussendoortjes": return Category.SNACKS_SNOEP;
-    case "Ontbijtgranen, beleg": return Category.ONTBIJT;
-    case "Diepvries": return Category.DIEPVRIES;
-    case "Koffie, thee":
-    case "Frisdrank, sappen, water": return Category.DRANKEN;
-    case "Bier, wijn, aperitieven": return Category.ALCOHOL;
-    case "Drogisterij": return Category.DROGISTERIJ;
-    case "Huishouden": return Category.HUISHOUDEN;
-    case "Baby en kind": return Category.BABY_KIND;
-    case "Huisdier": return Category.HUISDIER;
-    default: return null;
-  }
-}
 
 // AH's dates are Dutch calendar days. Reading them in the machine's timezone made
 // an offer end at 23:59:59 UTC on CI, which is 00:59 (winter) or 01:59 (summer)
@@ -205,19 +171,14 @@ export function parseBonusGroup(g: BonusGroup, today = new Date()): ScrapedOffer
   const validUntil =
     asDate(g.validityPeriod?.end ?? g.bonusEndDate, true) ?? new Date(today.getTime() + 7 * 864e5);
 
-  // A strong name keyword wins (e.g. "cola" → SODA). A weak result — HOUDBAAR
-  // (greedy pantry keywords) or OVERIG (no keyword) — defers to the section AH
-  // filed the deal under; with no mapped section we keep the weak result.
-  const byName = categorize(name);
-  const category =
-    byName !== Category.HOUDBAAR && byName !== Category.OVERIG
-      ? byName
-      : mapSectionCategory(g.category) ?? byName;
+  // The section AH filed the deal under, through the taxonomy map (taxonomy.ts).
+  const decided = decideCategory({ store: "ah", name, storeCategory: g.category });
 
   return {
     name,
     brand: null,
-    category,
+    category: decided.category,
+    categorySource: decided.categorySource,
     subcategory: g.category ?? null,
     storeCategory: g.category ?? null,
     description: null,

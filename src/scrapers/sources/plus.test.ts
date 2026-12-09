@@ -5,7 +5,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Category } from "@prisma/client";
 import {
-  mapPlusCategory,
   parsePlusContent,
   parsePlusResponse,
   plusOfferText,
@@ -15,17 +14,6 @@ import {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-// --- mapPlusCategory --------------------------------------------------------
-
-test("mapPlusCategory: aisle → Category, alcohol aisle → ALCOHOL, mixed/non-food → null", () => {
-  assert.equal(mapPlusCategory("Wijn, bier, sterke drank"), Category.ALCOHOL);
-  assert.equal(mapPlusCategory("Aardappelen, groente, fruit"), Category.GROENTE);
-  assert.equal(mapPlusCategory("Diepvries"), Category.DIEPVRIES);
-  assert.equal(mapPlusCategory("Wonen, bloemen, service"), null);
-  assert.equal(mapPlusCategory("Gratis bezorging"), null);
-  assert.equal(mapPlusCategory(undefined), null);
-});
 
 // --- plusOfferText ----------------------------------------------------------
 

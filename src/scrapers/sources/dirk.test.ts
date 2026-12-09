@@ -7,8 +7,6 @@ import {
   parseOriginalPrice,
   parseDirkContent,
   isWeekendLabel,
-  mapDirkSectionCategory,
-  categoryFor,
   parseDutchDate,
   periodFromEndDate,
   weekendWindow,
@@ -84,28 +82,6 @@ test("parseDirkContent multiplies 'N x M unit' packs", () => {
 test("parseDirkContent: no parseable amount → null", () => {
   assert.deepEqual(parseDirkContent("Per stuk"), { contentAmount: null, contentUnit: null });
   assert.deepEqual(parseDirkContent(null), { contentAmount: null, contentUnit: null });
-});
-
-// --- mapDirkSectionCategory + categoryFor -----------------------------------
-
-test("mapDirkSectionCategory maps department headings to Category", () => {
-  assert.equal(mapDirkSectionCategory("Vlees, vis & vega"), Category.VLEES);
-  assert.equal(mapDirkSectionCategory("Diepvries"), Category.DIEPVRIES);
-  assert.equal(mapDirkSectionCategory("Snacks & snoep"), Category.SNACKS_SNOEP);
-  assert.equal(mapDirkSectionCategory("Weekendverwenners"), null); // no clean mapping
-});
-
-test("categoryFor: a name keyword wins over the section", () => {
-  // "zalm" → VIS even though the section says HOUDBAAR.
-  assert.equal(categoryFor("Zalmfilet", null, Category.HOUDBAAR), Category.VIS);
-});
-
-test("categoryFor: falls back to the section when the name has no keyword", () => {
-  assert.equal(categoryFor("Onbekend artikel", null, Category.DIEPVRIES), Category.DIEPVRIES);
-  // A section that maps to real HOUDBAAR (e.g. "Voorraadkast") still lands there.
-  assert.equal(categoryFor("Onbekend artikel", null, Category.HOUDBAAR), Category.HOUDBAAR);
-  // No keyword and no mapped section → OVERIG (the catch-all), not HOUDBAAR.
-  assert.equal(categoryFor("Onbekend artikel", null, null), Category.OVERIG);
 });
 
 // --- validity ---------------------------------------------------------------
@@ -228,12 +204,15 @@ test("parseOffersPage: plain ACTIE (no 'van') has no synthesized discount, and o
   assert.equal(ymd(o.validUntil), "2026-08-04"); // full Wed→Tue period, not the weekend
 });
 
-test("parseOffersPage: the sub-€1 cents case + section-fallback category", () => {
+test("parseOffersPage: the sub-€1 cents case + category stays within the aisle", () => {
   const o = parseOffersPage(FIXTURE, TODAY).find((x) => x.name === "Suikermais")!;
   assert.equal(o.salePrice, 0.49); // NOT 49 — the cents rule
   assert.equal(o.originalPrice, null);
-  // "suikermais" has no category keyword → falls back to the section heading.
-  assert.equal(o.category, Category.GROENTE);
+  // The heading's allowed set (taxonomy.ts); the choice within it is decide.test.ts's job.
+  assert.ok(
+    ([Category.GROENTE, Category.FRUIT, Category.HOUDBAAR] as Category[]).includes(o.category),
+    o.category,
+  );
 });
 
 test("parseOffersPage: ACTIE van X computes a real discount, Op=Op → offerText, multi-pack content", () => {

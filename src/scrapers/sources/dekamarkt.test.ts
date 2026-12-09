@@ -5,8 +5,6 @@ import { Category } from "@prisma/client";
 import {
   parseDekaPrice,
   parseDekaContent,
-  mapDekaSectionCategory,
-  categoryFor,
   parseDutchDate,
   periodFromEndDate,
   parseSingleDayValidity,
@@ -46,25 +44,6 @@ test("parseDekaContent keeps the last number of a range, multiplies 'N x M'", ()
   assert.deepEqual(parseDekaContent("2 x 250 gram"), { contentAmount: 0.5, contentUnit: "kg" });
   assert.deepEqual(parseDekaContent("Per stuk"), { contentAmount: null, contentUnit: null });
   assert.deepEqual(parseDekaContent(null), { contentAmount: null, contentUnit: null });
-});
-
-// --- category ---------------------------------------------------------------
-
-test("mapDekaSectionCategory maps the live headings (and null for mixed aisles)", () => {
-  assert.equal(mapDekaSectionCategory("Dranken, Sap, Koffie & Thee"), Category.DRANKEN);
-  assert.equal(mapDekaSectionCategory("Bier, wijn & gedistilleerd"), Category.ALCOHOL);
-  assert.equal(mapDekaSectionCategory("Vlees(waren), Vis & Vega"), Category.VLEES);
-  assert.equal(mapDekaSectionCategory("Kind & Drogisterij"), Category.DROGISTERIJ);
-  assert.equal(mapDekaSectionCategory("Huishoud & Huisdieren"), Category.HUISHOUDEN);
-  assert.equal(mapDekaSectionCategory("Extra weekend voordeel"), null);
-  assert.equal(mapDekaSectionCategory("Koopjesmarkt"), null);
-});
-
-test("categoryFor: a name keyword wins over the section, else the section fallback", () => {
-  assert.equal(categoryFor("Verse Zalmfilet", null, Category.HOUDBAAR), Category.VIS);
-  assert.equal(categoryFor("Onbekend merk", null, Category.DRANKEN), Category.DRANKEN);
-  // No keyword and no mapped section → OVERIG (the catch-all), not HOUDBAAR.
-  assert.equal(categoryFor("Onbekend merk", null, null), Category.OVERIG);
 });
 
 // --- validity ---------------------------------------------------------------
@@ -169,5 +148,7 @@ test("parseOffersPage: 25% KORTING is a real per-unit cut → keeps its %", () =
   assert.equal(o.salePrice, 1.12);
   assert.equal(o.originalPrice, 1.49);
   assert.equal(o.discountPercent, 25);
-  assert.equal(o.category, Category.KAAS); // "mozzarella"
+  // The fixture files it under "Aardappelen, Groente & Fruit": a keyword
+  // ("mozzarella") can't move a product out of its aisle (taxonomy.ts).
+  assert.equal(o.category, Category.GROENTE);
 });

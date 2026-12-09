@@ -25,8 +25,7 @@
 // discount, exactly as required. A real "25% KORTING" (1.12 vs 1.49) is a genuine
 // per-unit cut and keeps its computed %.
 import * as cheerio from "cheerio";
-import { Category } from "@prisma/client";
-import { categorize } from "../categorize";
+import { decideCategory } from "../decide";
 import { normalizePrice } from "../normalize";
 import type { ScrapedOffer, Scraper } from "../types";
 
@@ -119,69 +118,6 @@ export function parseDekaContent(text: string | null): {
   }
 }
 
-/**
- * Map a DekaMarkt department heading (`section.offers__department > h3`) to our
- * Category. Used only as a FALLBACK when the product name yields no keyword (the
- * AH/Dirk pattern). The raw heading is never fed to categorize() — headings like
- * "Vlees, Vis & Vega" hold several category keywords and would mis-fire. Sections
- * with no clean single category ("Extra weekend voordeel", promo aisles) return
- * null → the item keeps its name-based category.
- */
-export function mapDekaSectionCategory(heading: string | undefined): Category | null {
-  // Keys are the live headings verbatim (lowercased); a couple of plausible
-  // variants are kept alongside. Aisles that mix categories ("Extra weekend
-  // voordeel", "Koopjesmarkt", "Voorraadkast", "Maaltijden…", "Bloemen…") return
-  // null on purpose, so those items keep their name-based category.
-  switch ((heading ?? "").replace(/\s+/g, " ").trim().toLowerCase()) {
-    case "aardappelen, groente & fruit":
-      return Category.GROENTE;
-    case "vlees(waren), vis & vega":
-    case "vlees, vis & vega":
-      return Category.VLEES;
-    case "brood, beleg & koek":
-    case "brood, gebak & koek":
-      return Category.BROOD_BANKET;
-    case "zuivel & kaas":
-    case "zuivel, kaas & eieren":
-      return Category.ZUIVEL;
-    case "kaas":
-      return Category.KAAS;
-    case "dranken, sap, koffie & thee":
-    case "dranken":
-      return Category.DRANKEN;
-    case "bier, wijn & gedistilleerd":
-    case "bier, wijn & sterke drank":
-      return Category.ALCOHOL;
-    case "diepvries":
-      return Category.DIEPVRIES;
-    case "kind & drogisterij":
-    case "drogisterij & baby":
-      return Category.DROGISTERIJ;
-    case "huishoud & huisdieren":
-    case "huishoud & dier":
-      return Category.HUISHOUDEN;
-    case "snacks & snoep":
-    case "snoep, koek & chips":
-      return Category.SNACKS_SNOEP;
-    default:
-      return null;
-  }
-}
-
-/** Category for a card: a name keyword wins; else the section fallback; else OVERIG. */
-export function categoryFor(
-  name: string,
-  addition: string | null,
-  sectionCategory: Category | null,
-): Category {
-  const byName = categorize(name, [addition]);
-  // HOUDBAAR and OVERIG are both "weak" name results: HOUDBAAR keywords are greedy
-  // (e.g. "suiker" hits "suikermais", which is really GROENTE) and OVERIG means no
-  // keyword at all — so a mapped section overrides either. A strong name keyword
-  // (VIS, KAAS, …) always wins; with no mapped section we keep the weak result.
-  if (byName !== Category.HOUDBAAR && byName !== Category.OVERIG) return byName;
-  return sectionCategory ?? byName;
-}
 
 // --- Validity helpers (exported for testing) -------------------------------
 
@@ -288,7 +224,6 @@ export function parseOffersPage(html: string, today = new Date()): ScrapedOffer[
   $("section.offers__department").each((_, sec) => {
     const section = $(sec);
     const heading = section.find("h3").first().text().replace(/\s+/g, " ").trim();
-    const sectionCategory = mapDekaSectionCategory(heading);
 
     section.find("article.product__card[data-product-id]").each((__, node) => {
       const card = $(node);
@@ -310,10 +245,15 @@ export function parseOffersPage(html: string, today = new Date()): ScrapedOffer[
       const singleDay = parseSingleDayValidity(packaging, today);
       const validity = singleDay ?? period;
 
+      // The heading goes through the taxonomy map, never in as keyword text:
+      // "Vlees(waren), Vis & Vega" holds several category words.
+      const decided = decideCategory({ store: "dekamarkt", name, hints: [addition], storeCategory: heading });
+
       const offer: ScrapedOffer = {
         name,
         brand: null,
-        category: categoryFor(name, addition, sectionCategory),
+        category: decided.category,
+        categorySource: decided.categorySource,
         subcategory: heading || null,
         storeCategory: heading || null,
         description: addition,

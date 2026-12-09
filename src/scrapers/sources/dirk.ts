@@ -19,8 +19,8 @@
 // (no `hasEuros`) is €0.49, not €49. Dirk exposes a real "van X.XX" was-price on
 // many cards, so prices flow through the shared normalize.ts (one discount rule).
 import * as cheerio from "cheerio";
-import { Category } from "@prisma/client";
-import { categorize } from "../categorize";
+import { decideCategory } from "../decide";
+import { labelVerdict } from "../taxonomy";
 import { normalizePrice } from "../normalize";
 import type { ScrapedOffer, Scraper } from "../types";
 
@@ -137,55 +137,6 @@ export function parseDirkContent(text: string | null): {
   }
 }
 
-/**
- * Map a Dirk department heading to our Category. Used only as a FALLBACK when the
- * product name yields no keyword (the AH pattern). The raw heading is never fed to
- * categorize() — headings like "Vlees, vis & vega" hold several category keywords
- * and would mis-fire. Sections with no clean mapping (Weekendverwenners,
- * Kanskoopjes…) return null → the item stays on its name-based category.
- */
-export function mapDirkSectionCategory(heading: string | undefined): Category | null {
-  switch ((heading ?? "").replace(/\s+/g, " ").trim()) {
-    case "Aardappelen, groente & fruit":
-      return Category.GROENTE;
-    case "Vlees, vis & vega":
-      return Category.VLEES;
-    case "Brood, beleg & koek":
-      return Category.BROOD_BANKET;
-    case "Zuivel & kaas":
-      return Category.ZUIVEL;
-    case "Dranken, sap, koffie & thee":
-      return Category.DRANKEN;
-    case "Voorraadkast":
-    case "Maaltijden, salades & tapas":
-      return Category.HOUDBAAR;
-    case "Diepvries":
-      return Category.DIEPVRIES;
-    case "Kind & drogisterij":
-      return Category.DROGISTERIJ;
-    case "Huishoud & huisdieren":
-      return Category.HUISHOUDEN;
-    case "Snacks & snoep":
-      return Category.SNACKS_SNOEP;
-    default:
-      return null;
-  }
-}
-
-/** Category for a card: a name keyword wins; else the section fallback; else OVERIG. */
-export function categoryFor(
-  name: string,
-  subtitle: string | null,
-  sectionCategory: Category | null,
-): Category {
-  const byName = categorize(name, [subtitle]);
-  // HOUDBAAR and OVERIG are both "weak" name results: HOUDBAAR keywords are greedy
-  // (e.g. "suiker" hits "suikermais", which is really GROENTE) and OVERIG means no
-  // keyword at all — so a mapped section overrides either. A strong name keyword
-  // (VIS, KAAS, …) always wins; with no mapped section we keep the weak result.
-  if (byName !== Category.HOUDBAAR && byName !== Category.OVERIG) return byName;
-  return sectionCategory ?? byName;
-}
 
 // --- Validity helpers (exported for testing) -------------------------------
 
@@ -275,8 +226,8 @@ export function parseOffersPage(html: string, today = new Date()): ScrapedOffer[
   $("section.department").each((_, sec) => {
     const section = $(sec);
     const heading = section.find("h2").first().text().replace(/\s+/g, " ").trim();
-    const sectionCategory = mapDirkSectionCategory(heading);
-    const mapped = sectionCategory != null;
+    // A card listed under an aisle beats the same card under a promotion group.
+    const mapped = labelVerdict("dirk", heading).kind === "mapped";
 
     section.find("article[data-product-id]").each((__, node) => {
       const art = $(node);
@@ -321,10 +272,15 @@ export function parseOffersPage(html: string, today = new Date()): ScrapedOffer[
 
       const validity = weekend ? weekendWindow(period.validFrom, period.validUntil) : period;
 
+      // The heading goes through the taxonomy map, never in as keyword text:
+      // "Vlees, vis & vega" holds several category words.
+      const decided = decideCategory({ store: "dirk", name, hints: [subtitle], storeCategory: heading });
+
       const offer: ScrapedOffer = {
         name,
         brand: null,
-        category: categoryFor(name, subtitle, sectionCategory),
+        category: decided.category,
+        categorySource: decided.categorySource,
         subcategory: heading || null,
         storeCategory: heading || null,
         description: subtitle,

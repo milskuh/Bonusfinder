@@ -6,7 +6,6 @@ import assert from "node:assert/strict";
 import { Category } from "@prisma/client";
 import {
   extractPeriods,
-  mapHoogvlietCategory,
   parseHvDate,
   parsePeriods,
   priceNumbers,
@@ -86,13 +85,6 @@ test("parseHvDate: naive values are local, Z/+00 values are UTC", () => {
   assert.equal(parseHvDate("2026-11-10T23:00:00.000000Z")!.toISOString(), "2026-11-10T23:00:00.000Z");
   assert.equal(parseHvDate("2026-11-04 00:00:00+00")!.toISOString(), "2026-11-04T00:00:00.000Z");
   assert.equal(parseHvDate(""), null);
-});
-
-test("mapHoogvlietCategory: section → Category, promo sections → null", () => {
-  assert.equal(mapHoogvlietCategory("Kaas, vleeswaren, tapas"), Category.KAAS);
-  assert.equal(mapHoogvlietCategory("Slijterij"), Category.ALCOHOL);
-  assert.equal(mapHoogvlietCategory("Nieuw bij Hoogvliet"), null);
-  assert.equal(mapHoogvlietCategory(undefined), null);
 });
 
 test("parsePeriods: skips free delivery, prefixes brand, keeps multi-buy as offerText", () => {

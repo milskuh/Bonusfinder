@@ -17,9 +17,11 @@ const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
     BROOD_BANKET: "Brood & banket",
     DRANKEN: "Dranken",
     ALCOHOL: "Alcohol",
+    ALCOHOLVRIJ: "Alcoholvrij",
     SODA: "Frisdrank",
     KOFFIE: "Koffie",
     PASTA_RIJST: "Pasta & rijst",
+    MAALTIJDEN: "Maaltijden & salades",
     SNACKS_SNOEP: "Snacks & snoep",
     DIEPVRIES: "Diepvries",
     HOUDBAAR: "Houdbaar",
@@ -42,9 +44,11 @@ const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
     BROOD_BANKET: "Bread & bakery",
     DRANKEN: "Drinks",
     ALCOHOL: "Alcohol",
+    ALCOHOLVRIJ: "Alcohol-free",
     SODA: "Soft drinks",
     KOFFIE: "Coffee",
     PASTA_RIJST: "Pasta & rice",
+    MAALTIJDEN: "Meals & salads",
     SNACKS_SNOEP: "Snacks & sweets",
     DIEPVRIES: "Frozen",
     HOUDBAAR: "Pantry",
@@ -87,7 +91,7 @@ export function sortCategoriesByLabel(locale: Locale): Category[] {
 export const CATEGORY_ORDER: Category[] = sortCategoriesByLabel("nl");
 
 /**
- * The 22 categories bundled into a handful of shopper-facing groups, so the
+ * The 24 categories bundled into a handful of shopper-facing groups, so the
  * filter bar shows ~4 group choices (within working-memory limits) and reveals
  * the fine-grained chips only when a group is opened. `labelKey` resolves through
  * the i18n dictionary (catgroup.*). Every Category appears in exactly one group;
@@ -109,6 +113,7 @@ export const CATEGORY_GROUPS: CategoryGroup[] = [
       Category.EIEREN,
       Category.KAAS,
       Category.BROOD_BANKET,
+      Category.MAALTIJDEN,
       Category.DIEPVRIES,
     ],
   },
@@ -126,7 +131,7 @@ export const CATEGORY_GROUPS: CategoryGroup[] = [
   {
     key: "drinks",
     labelKey: "catgroup.drinks",
-    categories: [Category.DRANKEN, Category.SODA, Category.ALCOHOL],
+    categories: [Category.DRANKEN, Category.SODA, Category.ALCOHOL, Category.ALCOHOLVRIJ],
   },
   {
     key: "nonfood",

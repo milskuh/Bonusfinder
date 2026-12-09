@@ -31,11 +31,10 @@
 // re-scrape in a later week would land the same product in a new week bucket and
 // duplicate it (see offer-plan.ts). We read the end date off `/acties/folders/`
 // and derive validFrom deterministically from it (never from the scrape day), so
-// it never drifts. Category is name-first (categorize()), falling back to Gall's
-// own category path — mostly DRANKEN, which is correct for a liquor store.
+// it never drifts. Category comes from Gall's own category path via the taxonomy
+// map (decide.ts), with name keywords choosing within the aisle.
 import * as cheerio from "cheerio";
-import { Category } from "@prisma/client";
-import { categorize } from "../categorize";
+import { decideCategory } from "../decide";
 import { normalizePrice } from "../normalize";
 import type { ScrapedOffer, Scraper } from "../types";
 
@@ -88,25 +87,6 @@ export interface GallProduct {
   promotionName?: string;
 }
 
-/**
- * Map Gall's top-level category-path segment ("Wijn/…" → "Wijn") to a Category.
- * Used only as a FALLBACK when the product name has no keyword — most Gall names
- * are brand names ("Jameson", "Bacardí") with no drink word. A liquor store is
- * ~entirely alcohol, so unmapped drink segments default to ALCOHOL. The exception
- * is the alcohol-free aisle ("Alcoholvrij"/"Alcoholarm"), which is soft drinks.
- */
-export function mapGallCategory(categoryPath: string | undefined): Category | null {
-  const top = (categoryPath ?? "").split("/")[0].trim().toLowerCase();
-  if (!top) return null;
-  // Non-drink Gall aisles that should NOT be forced into a drink category.
-  if (/cadeau|accessoire|geschenk|glas|boek|waardebon|overig/.test(top)) return null;
-  // Alcohol-free beer/wine/mixers etc. are soft drinks, not ALCOHOL.
-  if (/alcoholvrij|alcoholarm/.test(top)) return Category.SODA;
-  // Everything else on gall.nl is alcohol (wijn, bier, whisky, gin, rum, jenever,
-  // likeur, port, cognac, mixen, premix, cocktail, mousserend, …).
-  return Category.ALCOHOL;
-}
-
 /** Badges that describe a multi-buy mechanic → offerText only, never a synthetic %. */
 function isMultibuyBadge(badge: string | null): boolean {
   if (!badge) return false;
@@ -147,27 +127,18 @@ export function tileToOffer(
   const originalIn = hasPriceCut && !multibuy ? price : null;
   const norm = normalizePrice({ salePrice: saleRaw, originalPrice: originalIn, offerText: badge });
 
-  // Category for a liquor store. Order matters:
-  //  1. Alcohol-free aisle ("alcoholvrij"/"alcoholarm") → SODA, never ALCOHOL,
-  //     even when the name still says "bier"/"wijn" (a 0.0 variant).
-  //  2. A drink keyword in the name wins (wijn→ALCOHOL, cola mixer→SODA, water→DRANKEN).
-  //  3. Else Gall's own aisle decides (ALCOHOL) — this OVERRIDES a food bucket a
-  //     name keyword produced ("STËLZ Mango" is a drink, not FRUIT).
-  //  4. Else (gift/accessory aisle) keep the name's honest bucket.
-  const gallCat = mapGallCategory(dp.category);
-  const byName = categorize(name, [dp.category, dp.brand]);
-  let category: Category;
-  if (gallCat === Category.SODA) category = Category.SODA;
-  else if (byName === Category.ALCOHOL || byName === Category.SODA || byName === Category.DRANKEN) category = byName;
-  else if (gallCat === Category.ALCOHOL) category = Category.ALCOHOL;
-  else category = byName;
+  // Gall's category path goes through the taxonomy map (taxonomy.ts): the drink
+  // aisles allow only drink categories, so a fruit word in "STËLZ Mango" can't
+  // make it FRUIT, and a brand-only name falls back to the aisle's main category.
+  const decided = decideCategory({ store: "gall", name, hints: [dp.brand], storeCategory: dp.category });
 
   const { contentAmount, contentUnit } = parseVariant(dp.variant);
 
   return {
     name,
     brand: dp.brand?.trim() || null,
-    category,
+    category: decided.category,
+    categorySource: decided.categorySource,
     subcategory: dp.category ?? null,
     storeCategory: dp.category ?? null,
     description: null,

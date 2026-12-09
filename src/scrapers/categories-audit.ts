@@ -7,6 +7,7 @@
 //   npm run db:categories:audit -- VLEES      # dump every product in one category
 //   npm run db:categories:audit -- VLEES 50   # …capped at 50 rows
 //   npm run db:categories:audit -- --overrides # list the manual category pins
+//   npm run db:categories:audit -- --unmapped  # store labels on current offers missing from taxonomy.ts
 //
 // When a row looks wrong: if a rule can fix it cleanly, add a fixture + fix the
 // rule; otherwise pin a CategoryOverride. Either way it can never regress.
@@ -17,6 +18,7 @@
 import { Category } from "@prisma/client";
 import { db } from "../lib/db";
 import { categorize } from "./categorize";
+import { labelVerdict } from "./taxonomy";
 
 type Row = {
   name: string;
@@ -83,11 +85,36 @@ async function listOverrides() {
   }
 }
 
+/**
+ * Store labels on current offers (Offer.storeCategory) that taxonomy.ts doesn't
+ * list, with the number of offers under each. Those offers are categorised by
+ * keywords alone until the label is mapped.
+ */
+async function listUnmapped() {
+  const offers = await db.offer.findMany({
+    where: { validUntil: { gte: new Date() }, storeCategory: { not: null } },
+    select: { storeCategory: true, supermarket: { select: { slug: true } } },
+  });
+  const counts = new Map<string, number>();
+  for (const o of offers) {
+    const v = labelVerdict(o.supermarket.slug, o.storeCategory);
+    if (v.kind !== "unknown") continue;
+    const key = `${o.supermarket.slug}: "${o.storeCategory}"`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  console.log(`\n${offers.length} current offers carry a store label; ${counts.size} label(s) not in taxonomy.ts:\n`);
+  for (const [key, n] of [...counts].sort((a, b) => b[1] - a[1])) console.log(`  ${key} (${n} offers)`);
+}
+
 async function main() {
   const [arg, limitArg] = process.argv.slice(2);
 
   if (arg === "--overrides") {
     await listOverrides();
+    return;
+  }
+  if (arg === "--unmapped") {
+    await listUnmapped();
     return;
   }
 

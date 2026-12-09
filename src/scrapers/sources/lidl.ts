@@ -14,7 +14,7 @@
 //
 // Lidl exposes a real was→now price, so — like Hoogvliet and Aldi — prices flow
 // through the shared normalize.ts for the one canonical discount rule.
-import { categorize } from "../categorize";
+import { decideCategory } from "../decide";
 import { normalizePrice } from "../normalize";
 import type { ScrapedOffer, Scraper } from "../types";
 
@@ -199,14 +199,23 @@ export function productToOffer(product: LidlProduct, today = new Date()): Scrape
   const validFrom = unixToDate(product.storeStartDate) ?? today;
   const validUntil = unixToDate(product.storeEndDate) ?? new Date(today.getTime() + 7 * 864e5);
 
+  // The full category path. The coarse analyticsCategory flag ("Food", "F+V") is
+  // not used: Lidl flags toilet paper and dishwasher tablets as "Food".
+  const storeCategory = product.keyfacts?.wonCategoryPrimary?.trim() || null;
+  const decided = decideCategory({
+    store: "lidl",
+    name,
+    hints: [product.price?.packaging?.text],
+    storeCategory,
+  });
+
   return {
     name,
     brand: product.brand?.name?.trim() || null,
-    category: categorize(name, [product.price?.packaging?.text]),
+    category: decided.category,
+    categorySource: decided.categorySource,
     subcategory: null, // Lidl only tags a coarse "Food"/"Nonfood" here
-    // The full category path. The coarse analyticsCategory flag ("Food", "F+V") is
-    // not kept: Lidl flags toilet paper and dishwasher tablets as "Food".
-    storeCategory: product.keyfacts?.wonCategoryPrimary?.trim() || null,
+    storeCategory,
     description: lidlDescriptionText(product.keyfacts?.description),
     imageUrl: image,
     deepLink,

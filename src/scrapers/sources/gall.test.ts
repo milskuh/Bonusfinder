@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { Category } from "@prisma/client";
 import {
   parseVariant,
-  mapGallCategory,
   tileToOffer,
   parseActieEndDate,
   actiePeriod,
@@ -27,18 +26,6 @@ test("parseVariant normalises CL/ML/L to litres and ST to stuk", () => {
   assert.deepEqual(parseVariant("330ML"), { contentAmount: 0.33, contentUnit: "l" });
   assert.deepEqual(parseVariant("1ST"), { contentAmount: 1, contentUnit: "stuk" });
   assert.deepEqual(parseVariant(undefined), { contentAmount: null, contentUnit: null });
-});
-
-// --- mapGallCategory --------------------------------------------------------
-
-test("mapGallCategory: drink aisles → ALCOHOL, alcohol-free → SODA, gifts → null", () => {
-  assert.equal(mapGallCategory("Wijn/Rosé wijn/…"), Category.ALCOHOL);
-  assert.equal(mapGallCategory("Mixen"), Category.ALCOHOL);
-  assert.equal(mapGallCategory("Whisky"), Category.ALCOHOL);
-  assert.equal(mapGallCategory("Alcoholvrij/Alcoholarm"), Category.SODA);
-  assert.equal(mapGallCategory("Cadeau"), null);
-  assert.equal(mapGallCategory("Accessoires"), null);
-  assert.equal(mapGallCategory(""), null);
 });
 
 // --- tileToOffer ------------------------------------------------------------
@@ -68,9 +55,17 @@ test("tileToOffer: '2e halve prijs' badge (discount 0) keeps shelf price, no syn
   assert.equal(o.category, Category.ALCOHOL);
 });
 
-test("tileToOffer: an alcohol-free aisle → SODA, never ALCOHOL (even if the name says bier)", () => {
+test("tileToOffer: the alcohol-free aisle → ALCOHOLVRIJ, never ALCOHOL (even if the name says bier)", () => {
   const o = mk({ name: "Heineken 0.0 bier", id: "8", price: 8.99, discount: 2, category: "Alcoholvrij/Alcoholarm bier" })!;
-  assert.equal(o.category, Category.SODA);
+  assert.equal(o.category, Category.ALCOHOLVRIJ);
+  assert.equal(o.categorySource, "source"); // a single-category aisle decides on its own
+});
+
+test("tileToOffer: a 0.0 version in a mixed aisle → ALCOHOLVRIJ, a brand-only name → the aisle's ALCOHOL", () => {
+  assert.equal(mk({ name: "Hertog Jan 0.0", id: "9", price: 5, discount: 1, category: "Bier/Pils" })!.category, Category.ALCOHOLVRIJ);
+  assert.equal(mk({ name: "Jameson", id: "10", price: 30, discount: 5, category: "Whisky" })!.category, Category.ALCOHOL);
+  // D2: glassware is Overig, whatever drink word the name carries.
+  assert.equal(mk({ name: "Wijnglazen set", id: "11", price: 20, discount: 5, category: "Overig/Glaswerk" })!.category, Category.OVERIG);
 });
 
 test("tileToOffer: '2e fles 50% korting' with a per-unit discount stays multi-buy (no %)", () => {

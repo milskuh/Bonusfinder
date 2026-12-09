@@ -104,6 +104,12 @@ export const RULES: readonly Rule[] = [
       phrase("pulled pork"), phrase("corned beef"),
     ],
   },
+  // Alcohol-free versions (D1b) BEFORE alcohol, so "Heineken 0.0" isn't read as beer.
+  // Low-alcohol ("alcoholarm") stays ALCOHOL.
+  {
+    category: Category.ALCOHOLVRIJ,
+    patterns: [prefix("alcoholvrij"), phrase("0.0"), phrase("0,0")],
+  },
   // Alcohol (beer, wine, spirits) BEFORE the soft drinks, so a mixer named
   // "Gin Tonic" / "Bombay Sapphire & Tonic" / "Hard Lemonade" resolves to ALCOHOL
   // even though it also carries the SODA words "tonic"/"lemonade". "gin" is a whole
@@ -383,19 +389,17 @@ export const NON_FOOD_RULES: readonly Rule[] = [
       word("biodermal"), phrase("vision zonbescherming"),
     ],
   },
+  // Kitchenware, tools, toys and games: no category of their own, so OVERIG (D2:
+  // Huishouden holds consumables only) — but stop here, before the food words in
+  // their names ("koek" in "koekenpan", "boter-kaas-en-eieren") are read as groceries.
   {
-    category: Category.HUISHOUDEN,
+    category: Category.OVERIG,
     patterns: [
       word("koekenpan"), word("steelpan"), word("borstel"), word("waterborstel"), word("spanband"),
       word("crusher"), word("ijscrusher"), word("slushymaker"), word("telescopisch"),
       word("telescopische"),
+      phrase("boter-kaas-en-eieren"), word("speelgoed"), prefix("eiersorteerspel"),
     ],
-  },
-  // Toys and games: no category of their own, so OVERIG — but stop here, before the
-  // food words in their names ("boter-kaas-en-eieren") are read as groceries.
-  {
-    category: Category.OVERIG,
-    patterns: [phrase("boter-kaas-en-eieren"), word("speelgoed"), prefix("eiersorteerspel")],
   },
 ];
 
@@ -445,11 +449,19 @@ function classify(tokens: readonly string[], nameNorm: string, rules: readonly R
   return null;
 }
 
-/** Run the non-food gate then the food rules over one text. */
-function classifyTiered(text: string): Category | null {
+/** Keep only the rules for categories in `allowed` (all rules when null). */
+function within(rules: readonly Rule[], allowed: readonly Category[] | null | undefined): readonly Rule[] {
+  return allowed ? rules.filter((r) => allowed.includes(r.category)) : rules;
+}
+
+/** Run the non-food gate then the food rules over one text, limited to `allowed`. */
+function classifyTiered(text: string, allowed?: readonly Category[] | null): Category | null {
   const nameNorm = normalizeName(text);
   const tokens = tokenize(text);
-  return classify(tokens, nameNorm, NON_FOOD_RULES) ?? classify(tokens, nameNorm, RULES);
+  return (
+    classify(tokens, nameNorm, within(NON_FOOD_RULES, allowed)) ??
+    classify(tokens, nameNorm, within(RULES, allowed))
+  );
 }
 
 /**
@@ -461,34 +473,49 @@ export interface CategorizeOptions {
   source?: string | null;
   /** The source's own section/aisle label for this product, if it carries one. */
   section?: string | null;
+  /**
+   * The categories the store's label allows (taxonomy.ts). Rules for any other
+   * category are skipped, so a keyword can't move a product out of its aisle.
+   */
+  allowed?: readonly Category[] | null;
 }
 
 /**
- * Best-effort category for a scraped product. Precedence:
- *   source-trust (§Tier 0) → non-food gate + food rules on the NAME → the same on
- *   name + hints → OVERIG.
+ * The keyword result, or null when no rule (within `opts.allowed`) matches.
+ * Precedence: source-trust (§Tier 0) → non-food gate + food rules on the NAME →
+ * the same on name + hints.
  *
  * The product NAME is authoritative: if it carries any keyword we classify on it
  * alone, so a broad hint (a brand like "Uiltje", a marketing subtitle mentioning
  * "groente") can't drag a product into the wrong bucket. Only when the name is
  * inconclusive do we fold in the source's hints (brand / pack size / section).
- * Falls back to OVERIG (the catch-all) rather than HOUDBAAR, which is a real pantry
- * category reached via its own keywords.
+ */
+export function categorizeWithin(
+  name: string,
+  hints: (string | null | undefined)[] = [],
+  opts: CategorizeOptions = {},
+): Category | null {
+  const allowed = opts.allowed ?? null;
+  // Tier 0: the source's own signal wins when the caller provides it.
+  const bySource = sourceTrust(normalizeName(name), opts);
+  if (bySource != null && (!allowed || allowed.includes(bySource))) return bySource;
+
+  // Tiers 1–2 on the NAME alone (name-first), then on name + hints.
+  return (
+    classifyTiered(name, allowed) ??
+    classifyTiered([name, ...hints].filter(Boolean).join(" "), allowed)
+  );
+}
+
+/**
+ * Best-effort category for a scraped product: `categorizeWithin`, falling back to
+ * OVERIG (the catch-all) rather than HOUDBAAR, which is a real pantry category
+ * reached via its own keywords.
  */
 export function categorize(
   name: string,
   hints: (string | null | undefined)[] = [],
   opts: CategorizeOptions = {},
 ): Category {
-  // Tier 0: the source's own signal wins when the caller provides it.
-  const bySource = sourceTrust(normalizeName(name), opts);
-  if (bySource != null) return bySource;
-
-  // Tiers 1–2 on the NAME alone (name-first).
-  const byName = classifyTiered(name);
-  if (byName != null) return byName;
-
-  // Fall back to name + hints.
-  const withHints = classifyTiered([name, ...hints].filter(Boolean).join(" "));
-  return withHints ?? Category.OVERIG;
+  return categorizeWithin(name, hints, opts) ?? Category.OVERIG;
 }

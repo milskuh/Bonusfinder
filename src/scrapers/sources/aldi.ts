@@ -18,7 +18,7 @@
 // robots.txt (verified 2026-07-30): aldi.nl Disallows some region pages
 // (/reg-*, /can/, /bal/, /mds/) and filtered/query URLs, but NOT
 // /aanbiedingen.html. One plain GET with a desktop UA is within the rules.
-import { categorize } from "../categorize";
+import { decideCategory } from "../decide";
 import { normalizePrice } from "../normalize";
 import type { ScrapedOffer, Scraper } from "../types";
 
@@ -175,12 +175,21 @@ export function productToOffer(product: AldiProduct, today = new Date()): Scrape
   const validFrom = unixToDate(price?.validFrom) ?? today;
   const validUntil = unixToDate(price?.validUntil) ?? new Date(today.getTime() + 7 * 864e5);
 
+  const storeCategory = aldiStoreCategory(product.hierarchicalCategories);
+  const decided = decideCategory({
+    store: "aldi",
+    name,
+    hints: [product.brandName, product.salesUnit, product.mainCategoryID],
+    storeCategory,
+  });
+
   return {
     name,
     brand: product.brandName?.trim() || null,
-    category: categorize(name, [product.brandName, product.salesUnit, product.mainCategoryID]),
+    category: decided.category,
+    categorySource: decided.categorySource,
     subcategory: product.mainCategoryID ?? null,
-    storeCategory: aldiStoreCategory(product.hierarchicalCategories),
+    storeCategory,
     description: product.shortDescription?.replace(/\s+/g, " ").trim() || null,
     imageUrl: image,
     deepLink,

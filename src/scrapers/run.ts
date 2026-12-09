@@ -5,6 +5,7 @@
 //   npm run db:scrape -- hoogvliet    # run one source by slug
 //   npm run db:scrape -- --dry        # scrape + print a summary, no DB writes
 //
+//   npm run db:scrape -- --dry --dump offers.json   # also write every offer's evidence to a file
 // Flags and slugs can be combined, e.g. `-- hoogvliet --dry`.
 import { hoogvliet } from "./sources/hoogvliet";
 import { albertHeijn } from "./sources/albert-heijn";
@@ -16,7 +17,9 @@ import { dekamarkt } from "./sources/dekamarkt";
 import { gall } from "./sources/gall";
 import { plus } from "./sources/plus";
 import { vomar } from "./sources/vomar";
+import { appendFileSync, writeFileSync } from "node:fs";
 import { persistOffers } from "./persist";
+import { labelVerdict, MAPPED_STORES } from "./taxonomy";
 import type { Scraper } from "./types";
 
 const SCRAPERS: Scraper[] = [hoogvliet, albertHeijn, jumbo, aldi, lidl, dirk, dekamarkt, gall, plus, vomar];
@@ -63,7 +66,11 @@ const BEST_EFFORT = new Set<string>(["gall", "hoogvliet"]);
 async function main() {
   const args = process.argv.slice(2);
   const dry = args.includes("--dry");
-  const slugs = args.filter((a) => !a.startsWith("--"));
+  const dumpAt = args.indexOf("--dump");
+  const dumpPath = dumpAt >= 0 ? args[dumpAt + 1] : undefined;
+  if (dumpAt >= 0 && (!dry || !dumpPath)) throw new Error("--dump <file> needs --dry");
+  const dumped: object[] = [];
+  const slugs = args.filter((a, i) => !a.startsWith("--") && i !== dumpAt + 1);
 
   const selected = slugs.length
     ? SCRAPERS.filter((s) => slugs.includes(s.slug))
@@ -80,6 +87,10 @@ async function main() {
     process.exit(1);
   }
 
+  // Store labels missing from the taxonomy map (taxonomy.ts), per store, with the
+  // number of offers under each: reported so the map gets extended.
+  const unmapped: { store: string; label: string; count: number }[] = [];
+
   // Collected for the end-of-run health summary and the process exit code.
   const threw: string[] = [];
   const staleStores: string[] = [];
@@ -92,6 +103,18 @@ async function main() {
       const offers = await scraper.scrape();
       const secs = ((Date.now() - started) / 1000).toFixed(1);
       console.log(`  Found ${offers.length} offers in ${secs}s.`);
+
+      if (MAPPED_STORES.includes(scraper.slug)) {
+        const counts = new Map<string, number>();
+        for (const o of offers) {
+          const v = labelVerdict(scraper.slug, o.storeCategory);
+          if (v.kind === "unknown") counts.set(v.label, (counts.get(v.label) ?? 0) + 1);
+        }
+        for (const [label, count] of [...counts].sort((a, b) => b[1] - a[1])) {
+          unmapped.push({ store: scraper.slug, label, count });
+          console.log(`  ⚠ Store label not mapped: "${label}" (${count} offers) — add it to taxonomy.ts`);
+        }
+      }
 
       // Freshness gate: a below-floor result is a failed scrape, not an empty
       // ad. Skip persisting it (never let it wipe the store's live offers) and
@@ -112,6 +135,12 @@ async function main() {
       }
 
       if (dry) {
+        dumped.push(
+          ...offers.map((o) => ({
+            store: scraper.slug, name: o.name, brand: o.brand, storeCategory: o.storeCategory,
+            description: o.description, category: o.category, categorySource: o.categorySource ?? null,
+          })),
+        );
         // Categorisation evidence coverage (CATEGORIZATION_REDESIGN.md §4.1).
         const labels = new Set(offers.map((o) => o.storeCategory).filter(Boolean));
         console.log(
@@ -150,6 +179,12 @@ async function main() {
     }
   }
 
+  if (dumpPath) {
+    writeFileSync(dumpPath, JSON.stringify(dumped, null, 1));
+    console.log(`\nWrote ${dumped.length} offers to ${dumpPath}.`);
+  }
+  reportUnmapped(unmapped);
+
   // End-of-run health summary. This is what a human (or the Actions failure
   // email) scans first: green = every selected store returned a healthy ad.
   const problems = [
@@ -167,6 +202,27 @@ async function main() {
     );
   } else {
     console.log(`\n✔ All ${selected.length} store(s) healthy.`);
+  }
+}
+
+/**
+ * List unmapped store labels in the log and, on GitHub Actions, in the job summary.
+ * Not a failure: those offers fall back to keywords until the label is mapped.
+ */
+function reportUnmapped(unmapped: { store: string; label: string; count: number }[]) {
+  if (!unmapped.length) {
+    console.log("\nEvery store label is in the taxonomy map.");
+    return;
+  }
+  console.log(`\n⚠ ${unmapped.length} store label(s) not in the taxonomy map (src/scrapers/taxonomy.ts):`);
+  for (const u of unmapped) console.log(`  ${u.store}: "${u.label}" (${u.count} offers)`);
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+  if (summary) {
+    const rows = unmapped.map((u) => `| ${u.store} | ${u.label.replace(/\|/g, "\\|")} | ${u.count} |`);
+    appendFileSync(
+      summary,
+      ["### Store labels not in the taxonomy map", "", "| Store | Label | Offers |", "|---|---|---|", ...rows, ""].join("\n"),
+    );
   }
 }
 

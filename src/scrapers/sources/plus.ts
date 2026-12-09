@@ -31,8 +31,7 @@
 // "from" price. Multi-buy mechanics ("1+1 GRATIS", "3 VOOR 5.00", "2E HALVE PRIJS")
 // come as a DisplayInfo_Label and go into offerText; normalize.ts then suppresses
 // any synthetic percentage for them, exactly like AH.
-import { Category } from "@prisma/client";
-import { categorize } from "../categorize";
+import { decideCategory } from "../decide";
 import { normalizePrice } from "../normalize";
 import type { ScrapedOffer, Scraper } from "../types";
 
@@ -110,35 +109,6 @@ export interface PlusResponse {
 }
 
 // --- Pure mapping helpers (exported for testing) ---------------------------
-
-/**
- * Map a PLUS category-grid label to our Category. Used only as a FALLBACK when the
- * product name yields no keyword (the AH/Dirk pattern) — the label groups several
- * of our categories ("Vlees, kip, vis, vega"), so a name keyword wins first. The
- * "Wijn, bier, sterke drank" aisle backstops alcohol whose name is only a brand.
- * Non-food/mixed aisles return null so the name (then OVERIG) decides.
- */
-export function mapPlusCategory(label: string | undefined): Category | null {
-  switch ((label ?? "").trim()) {
-    case "Aardappelen, groente, fruit": return Category.GROENTE;
-    case "Vlees, kip, vis, vega": return Category.VLEES;
-    case "Kaas, vleeswaren, tapas": return Category.KAAS;
-    case "Zuivel, eieren, boter": return Category.ZUIVEL;
-    case "Brood, gebak, bakproducten": return Category.BROOD_BANKET;
-    case "Ontbijtgranen, broodbeleg, tussendoor": return Category.ONTBIJT;
-    case "Frisdrank, sappen, koffie, thee": return Category.DRANKEN;
-    case "Wijn, bier, sterke drank": return Category.ALCOHOL;
-    case "Pasta, rijst, internationale keuken": return Category.PASTA_RIJST;
-    case "Soepen, conserven, sauzen, smaakmakers":
-    case "Verse kant-en-klaarmaaltijden": return Category.HOUDBAAR;
-    case "Snoep, koek, chocolade, chips, noten": return Category.SNACKS_SNOEP;
-    case "Diepvries": return Category.DIEPVRIES;
-    case "Baby, drogisterij": return Category.DROGISTERIJ;
-    case "Huishouden": return Category.HUISHOUDEN;
-    case "Huisdier": return Category.HUISDIER;
-    default: return null; // "Wonen, bloemen, service", "Gratis bezorging", …
-  }
-}
 
 /** A euro amount from a PLUS price string ("2.49", "0.0", ""), or null. */
 function money(s: string | undefined): number | null {
@@ -263,16 +233,10 @@ function toOffer(o: {
       ? normalizePrice({ salePrice: sale, originalPrice: original, offerText: offerTextIn })
       : { salePrice: null, originalPrice: null, discountPercent: null, offerText: offerTextIn };
 
-  // Classify by NAME ONLY (the brand is already part of `name`). The PLUS aisle
-  // label is NEVER a categorize() hint: labels like "Kaas, vleeswaren, tapas" hold
-  // several category keywords ("vlees" inside "vleeswaren"), which would mis-route
-  // every cheese/tapas item to VLEES. The label is used only as the fallback below,
-  // via the disambiguated mapPlusCategory(). (Same trap as the Dirk/AH section maps.)
-  const byName = categorize(name);
-  const category =
-    byName !== Category.HOUDBAAR && byName !== Category.OVERIG
-      ? byName
-      : mapPlusCategory(o.categoryLabel) ?? byName;
+  // The aisle label goes through the taxonomy map (taxonomy.ts), never in as
+  // keyword text: "Kaas, vleeswaren, tapas" holds "vlees". Keywords run on the
+  // name only (the brand is already part of it).
+  const decided = decideCategory({ store: "plus", name, storeCategory: o.categoryLabel });
 
   const { contentAmount, contentUnit } = parsePlusContent(o.label, o.variant);
   const { validFrom, validUntil } = plusValidity(o.startDate, o.endDate, o.today);
@@ -280,7 +244,8 @@ function toOffer(o: {
   return {
     name,
     brand: null, // PLUS "Brand" is often a promo grouping ("Alle Knorr") → fold into name, like AH.
-    category,
+    category: decided.category,
+    categorySource: decided.categorySource,
     subcategory: o.categoryLabel ?? null,
     storeCategory: o.categoryLabel ?? null,
     description: null,

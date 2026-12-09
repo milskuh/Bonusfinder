@@ -20,11 +20,12 @@ export interface CategoryFixture {
 
 export const CATEGORY_FIXTURES: readonly CategoryFixture[] = [
   // --- The seven reported misclassifications (see FIX_CATEGORIZATION.md §1) -----
-  { name: "Brabantia Nova koekenpan 28cm", expected: "HUISHOUDEN", note: "was Snacks: 'koek' → koekenpan" },
-  { name: "Nexxt ijscrusher en slushymaker", expected: "HUISHOUDEN", note: "was Diepvries: 'ijs' → ijscrusher" },
+  // Kitchenware and tools are OVERIG since D2 (9 Dec 2026): Huishouden is consumables only.
+  { name: "Brabantia Nova koekenpan 28cm", expected: "OVERIG", note: "was Snacks: 'koek' → koekenpan" },
+  { name: "Nexxt ijscrusher en slushymaker", expected: "OVERIG", note: "was Diepvries: 'ijs' → ijscrusher" },
   { name: "Alle Waterwipes en Happy Earth", expected: "BABY_KIND", note: "was Dranken: 'water' → waterwipes" },
-  { name: "Nexxt Telescopische waterborstel 7 meter", expected: "HUISHOUDEN", note: "was Dranken: 'water' → waterborstel" },
-  { name: "Benson spanband 5 meter", expected: "HUISHOUDEN", note: "was Dranken: 'spa' → spanband" },
+  { name: "Nexxt Telescopische waterborstel 7 meter", expected: "OVERIG", note: "was Dranken: 'water' → waterborstel" },
+  { name: "Benson spanband 5 meter", expected: "OVERIG", note: "was Dranken: 'spa' → spanband" },
   { name: "Alle Cheetos, Hamka's, Bugles en Wokkels 100 gram", expected: "SNACKS_SNOEP", note: "was Vlees: 'ham' → Hamka's" },
   { name: "STELZ Hard Lemonade Strawberry Cassis", source: "gall", expected: "ALCOHOL", note: "was Frisdrank: SODA beat ALCOHOL" },
   { name: "Bombay Sapphire & Tonic", source: "gall", expected: "ALCOHOL", note: "was Frisdrank: 'tonic'" },

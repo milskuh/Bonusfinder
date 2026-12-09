@@ -18,8 +18,7 @@
 //
 // robots.txt: /aanbiedingen is allowed; we never hit the Disallowed /INTERSHOP/
 // paths. Plain HTTP is enough (no bot challenge); a realistic desktop user-agent.
-import { Category } from "@prisma/client";
-import { categorize } from "../categorize";
+import { decideCategory } from "../decide";
 import { normalizePrice } from "../normalize";
 import type { ScrapedOffer, Scraper } from "../types";
 
@@ -118,37 +117,6 @@ export function parseHvDate(s: string | null | undefined): Date | null {
     : new Date(y, mo - 1, d, h, mi, sec);
 }
 
-/**
- * Map Hoogvliet's section label to a category — used only as a fallback when the
- * name is inconclusive. Never fed to categorize() as a hint: labels like
- * "Kaas, vleeswaren, tapas" hold several keywords ("vlees" inside "vleeswaren").
- * (Same trap as the PLUS/Dirk/AH section maps.)
- */
-export function mapHoogvlietCategory(label: string | null | undefined): Category | null {
-  switch ((label ?? "").trim()) {
-    case "Aardappelen, groente, fruit": return Category.GROENTE;
-    case "Vlees, vis, vegetarisch": return Category.VLEES;
-    case "Kaas, vleeswaren, tapas": return Category.KAAS;
-    case "Verse maaltijden, salades": return Category.HOUDBAAR;
-    case "Zuivel, eieren, boter": return Category.ZUIVEL;
-    case "Diepvries": return Category.DIEPVRIES;
-    case "Bakkerij": return Category.BROOD_BANKET;
-    case "Ontbijt, broodbeleg": return Category.ONTBIJT;
-    case "Frisdrank, sappen": return Category.DRANKEN;
-    case "Koffie, thee": return Category.KOFFIE;
-    case "Bier, wijn":
-    case "Slijterij": return Category.ALCOHOL;
-    case "Chips, zoutjes, noten":
-    case "Koek, snoep, chocolade": return Category.SNACKS_SNOEP;
-    case "Pasta, rijst, oliën, wereldkeuken": return Category.PASTA_RIJST;
-    case "Soepen, conserven, sauzen, kruiden": return Category.HOUDBAAR;
-    case "Huishouden": return Category.HUISHOUDEN;
-    case "Huisdier": return Category.HUISDIER;
-    case "Gezondheid, drogisterij":
-    case "Baby, kind": return Category.DROGISTERIJ;
-    default: return null; // "Nieuw bij Hoogvliet", "Voordeelpakkers", "Bloemen, planten", …
-  }
-}
 
 /**
  * Map one promotion item to a ScrapedOffer. Returns null for items that aren't a
@@ -190,16 +158,15 @@ export function parseItem(item: HvItem, period: HvPeriod, section: string | null
     new Date(validFrom.getTime() + 7 * 864e5);
 
   const label = item.categories?.[0]?.name ?? section;
-  const byName = categorize(name, [description]);
-  const category =
-    byName !== Category.HOUDBAAR && byName !== Category.OVERIG
-      ? byName
-      : mapHoogvlietCategory(label) ?? byName;
+  // The section label goes through the taxonomy map (taxonomy.ts), never in as
+  // keyword text: "Kaas, vleeswaren, tapas" holds "vlees".
+  const decided = decideCategory({ store: "hoogvliet", name, hints: [description], storeCategory: label });
 
   return {
     name,
     brand: null,
-    category,
+    category: decided.category,
+    categorySource: decided.categorySource,
     subcategory: label ?? null,
     storeCategory: label ?? null,
     description,
