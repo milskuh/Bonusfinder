@@ -10,8 +10,6 @@ import { JsonLd } from "./json-ld";
 import { LandingExtras } from "./landing-extras";
 import { getBrowseCounts, getLandingData } from "@/lib/queries/landing";
 import { breadcrumbLd, faqLd, offerListLd } from "@/lib/structured-data";
-import { SITE_URL } from "@/lib/config";
-import { feedPath } from "@/lib/seo";
 import {
   landingCrumbs,
   landingDescription,
@@ -30,8 +28,6 @@ export async function FeedLanding({ scope }: { scope: LandingScope }) {
   ]);
   const crumbs = landingCrumbs(scope);
   const faq = landingFaq(scope, data);
-  const offerUrl = (o: { product: { name: string }; supermarket: { slug: string } }) =>
-    `${SITE_URL}${feedPath({ q: o.product.name, supermarket: o.supermarket.slug })}`;
 
   return (
     <main>
@@ -42,7 +38,6 @@ export async function FeedLanding({ scope }: { scope: LandingScope }) {
           description: landingDescription(scope, data),
           path: scopePath(scope),
           offers: data.offers,
-          offerUrl,
         })}
       />
       {faq.nl.length > 0 && <JsonLd data={faqLd(faq.nl)} />}

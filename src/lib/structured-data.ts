@@ -41,22 +41,23 @@ export function faqLd(faq: Array<{ q: string; a: string }>): Json {
 /**
  * The page as a CollectionPage whose main entity is the list of deals shown.
  * Only offers with a published price become Product/Offer items — an Offer
- * without a price is invalid markup.
+ * without a price is invalid markup. Each Offer points at this page: the
+ * canonical URL where the deal is shown (not a search URL).
  */
 export function offerListLd(opts: {
   name: string;
   description: string;
   path: string;
   offers: OfferListItem[];
-  offerUrl: (o: OfferListItem) => string;
 }): Json {
+  const url = `${SITE_URL}${opts.path}`;
   const priced = opts.offers.filter((o) => o.salePrice != null).slice(0, 30);
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: opts.name,
     description: opts.description,
-    url: `${SITE_URL}${opts.path}`,
+    url,
     inLanguage: "nl-NL",
     isPartOf: { "@type": "WebSite", name: APP_NAME, url: SITE_URL },
     mainEntity: {
@@ -76,7 +77,7 @@ export function offerListLd(opts: {
             priceCurrency: "EUR",
             validFrom: o.validFrom,
             priceValidUntil: endDayNL(new Date(o.validUntil)),
-            url: opts.offerUrl(o),
+            url,
             seller: { "@type": "Organization", name: o.supermarket.name },
           },
         },
