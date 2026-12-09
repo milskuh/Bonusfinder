@@ -2,7 +2,8 @@
 // helpers it uses. Run with `npm test`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FAQ_FIRST_SENTENCE_MAX, landingFaq, type LandingScope } from "./landing-copy";
+import { FAQ_FIRST_SENTENCE_MAX, landingDescription, landingFaq, landingMetaTitle, scopePagePath, type LandingScope } from "./landing-copy";
+import { feedPageCount } from "./offers-query";
 import { isLabelName, multiBuyNl, parseMultiBuy, productPhrase } from "./offer-text";
 import { CATEGORY_PAGES, STORE_PAGES, storeByDbSlug, categoryByUrlSlug } from "./seo";
 import type { LandingData } from "./queries/landing";
@@ -34,6 +35,7 @@ function data(over: Partial<LandingData> = {}): LandingData {
       { slug: "aldi", name: "Aldi", count: 12 },
     ],
     byCategory: [],
+    updatedAt: "2026-12-09T13:20:00.000Z",
     ...over,
   };
 }
@@ -151,4 +153,16 @@ test("every page: answers name their subject, have no stars, first sentence with
       assert.doesNotMatch(a, /^(Dit|Het|Deze|Ja|Nee|Nog niet)\b/, a);
     }
   }
+});
+
+test("later pages (?pagina=N) have their own path, title and description", () => {
+  assert.equal(scopePagePath({ store: ah }, 1), "/albert-heijn");
+  assert.equal(scopePagePath({ store: ah, category: groente }, 3), "/albert-heijn/groente?pagina=3");
+  assert.equal(landingMetaTitle({ store: ah }, 2), "AH bonus deze week, pagina 2 | Bonusfinder");
+  assert.ok(landingMetaTitle({ category: groente }, 12).endsWith(", pagina 12 | Bonusfinder"));
+  assert.notEqual(landingMetaTitle({ store: ah }, 2), landingMetaTitle({ store: ah }));
+  const d = landingDescription({ store: ah }, data({ total: 292 }), 13);
+  assert.match(d, /^AH bonus deze week, pagina 13 van 13: aanbiedingen 289 t\/m 292 van de 292\./);
+  assert.ok(d.length <= 160, d);
+  assert.deepEqual([0, 1, 24, 25, 292].map(feedPageCount), [1, 1, 1, 2, 13]);
 });

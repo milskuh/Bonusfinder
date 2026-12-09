@@ -8,7 +8,7 @@ import type { Category } from "@prisma/client";
 import styles from "@/components/offers/offers-feed.module.css";
 import { useLang } from "@/components/language-provider";
 import { categoryLabel } from "@/lib/categories";
-import { SITE_URL } from "@/lib/config";
+import { SCRAPE_FREQUENCY, SITE_URL } from "@/lib/config";
 
 const MCP_URL = `${SITE_URL}/mcp`;
 
@@ -21,7 +21,7 @@ const TEXT = {
     categories: "Aanbiedingen per categorie",
     about: "Over Bonusfinder",
     aboutText:
-      "Bonusfinder verzamelt drie keer per dag alle supermarkt aanbiedingen van Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt en Gall & Gall: de AH bonus, folderacties, 1+1 gratis en andere kortingen. Zo zie je in één overzicht waar je boodschappen deze week het goedkoopst zijn, zonder elke folder door te bladeren.",
+      `Bonusfinder verzamelt ${SCRAPE_FREQUENCY.nl} alle supermarkt aanbiedingen van Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt en Gall & Gall: de AH bonus, folderacties, 1+1 gratis en andere kortingen. Zo zie je in één overzicht waar je boodschappen deze week het goedkoopst zijn, zonder elke folder door te bladeren.`,
     mcpTitle: "Nieuw: supermarkt aanbiedingen opvragen in Claude",
     mcpIntro:
       "Met de Bonusfinder MCP-server stel je je vraag aan je AI-assistent, bijvoorbeeld: “Waar is koffie deze week het goedkoopst?” De assistent zoekt dan live in dezelfde aanbiedingen als deze site en linkt terug naar Bonusfinder.",
@@ -38,7 +38,7 @@ const TEXT = {
     categories: "Deals by category",
     about: "About Bonusfinder",
     aboutText:
-      "Bonusfinder collects all supermarket deals from Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt and Gall & Gall three times a day: the AH bonus, flyer deals, buy-one-get-one-free and other discounts. One overview shows where your groceries are cheapest this week, without leafing through every flyer.",
+      `Bonusfinder collects all supermarket deals from Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt and Gall & Gall ${SCRAPE_FREQUENCY.en}: the AH bonus, flyer deals, buy-one-get-one-free and other discounts. One overview shows where your groceries are cheapest this week, without leafing through every flyer.`,
     mcpTitle: "New: ask Claude about supermarket deals",
     mcpIntro:
       "With the Bonusfinder MCP server you can ask your AI assistant things like “Where is coffee cheapest this week?” The assistant searches the same live deals as this site and links back to Bonusfinder.",

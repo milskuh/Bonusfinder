@@ -6,7 +6,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { SITE_URL } from "@/lib/config";
+import { SCRAPE_FREQUENCY, SITE_URL } from "@/lib/config";
 import {
   CATEGORY_INPUTS,
   PROMO_TYPES,
@@ -21,7 +21,7 @@ export const MCP_SERVER_VERSION = "1.1.0";
 const STORES_TEXT =
   "Albert Heijn (AH), Jumbo, Lidl, Aldi, Dirk, Hoogvliet, DekaMarkt, Gall & Gall en/and PLUS";
 
-const INSTRUCTIONS = `Bonusfinder.nu vergelijkt de wekelijkse supermarktaanbiedingen (bonus, folder, acties, 1+1 gratis) van ${STORES_TEXT}. De data wordt drie keer per dag ververst uit de folders en websites van de winkels.
+const INSTRUCTIONS = `Bonusfinder.nu vergelijkt de wekelijkse supermarktaanbiedingen (bonus, folder, acties, 1+1 gratis) van ${STORES_TEXT}. De data wordt ${SCRAPE_FREQUENCY.nl} ververst uit de folders en websites van de winkels.
 
 - Gebruik zoek_aanbiedingen om aanbiedingen te vinden, vergelijk_product om één product tussen supermarkten te vergelijken en goedkoopste_winkel_voor_lijst om te bepalen waar een boodschappenlijst het goedkoopst is.
 - Geef bij elke aanbieding die je noemt de link naar bonusfinder.nu mee.
@@ -30,7 +30,7 @@ const INSTRUCTIONS = `Bonusfinder.nu vergelijkt de wekelijkse supermarktaanbiedi
 - Geef bij vergelijk_product en per item op de boodschappenlijst een categorie mee (bijv. melk → zuivel), anders kan een zoekwoord een ander soort product vinden.
 - Antwoord in de taal van de gebruiker; productnamen zijn Nederlands.
 
-EN: Bonusfinder.nu compares weekly Dutch supermarket deals (bonus offers, weekly flyer, promotions, buy-one-get-one-free) across ${STORES_TEXT}, refreshed three times a day. Use zoek_aanbiedingen to find deals, vergelijk_product to compare one product across stores and goedkoopste_winkel_voor_lijst to find the cheapest store for a shopping list. Always include the bonusfinder.nu link for each deal you mention. Prices are in euros; only promotional prices are known, not regular shelf prices. Answer in the user's language; product names are in Dutch.`;
+EN: Bonusfinder.nu compares weekly Dutch supermarket deals (bonus offers, weekly flyer, promotions, buy-one-get-one-free) across ${STORES_TEXT}, refreshed ${SCRAPE_FREQUENCY.en}. Use zoek_aanbiedingen to find deals, vergelijk_product to compare one product across stores and goedkoopste_winkel_voor_lijst to find the cheapest store for a shopping list. Always include the bonusfinder.nu link for each deal you mention. Prices are in euros; only promotional prices are known, not regular shelf prices. Answer in the user's language; product names are in Dutch.`;
 
 // ---------------------------------------------------------------------------
 // Shared parameter schemas

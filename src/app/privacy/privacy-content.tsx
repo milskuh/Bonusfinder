@@ -11,7 +11,7 @@
 import Link from "next/link";
 import { useLang } from "@/components/language-provider";
 import { openCookieSettings } from "@/components/cookie-consent";
-import { APP_NAME, OWNER } from "@/lib/config";
+import { APP_NAME, OWNER, PRIVACY_UPDATED } from "@/lib/config";
 
 const CONTROLLER = {
   legalName: OWNER.legalName ?? APP_NAME,
@@ -20,7 +20,11 @@ const CONTROLLER = {
   country: OWNER.country,
 };
 
-const LAST_UPDATED = { nl: "9 december 2026", en: "9 December 2026" };
+const updated = new Date(`${PRIVACY_UPDATED}T12:00:00Z`);
+const LAST_UPDATED = {
+  nl: updated.toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
+  en: updated.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
+};
 
 // Sub-processors the app relies on. Kept in one list so both language versions
 // (and future audits) stay in sync with the actual stack.

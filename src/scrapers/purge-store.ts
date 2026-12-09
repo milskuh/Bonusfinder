@@ -54,7 +54,7 @@ async function main() {
 
   // Deleting the Supermarket cascades to its Offers + PriceHistory (onDelete:
   // Cascade in schema.prisma). Shared Products are intentionally left untouched.
-  await db.supermarket.delete({ where: { id: store.id } });
+  await db.supermarket.delete({ where: { id: store.id }, select: { id: true } });
   console.log(`Deleted "${slug}" + ${offers} offer(s) + ${priceHistory} price-history row(s).`);
 }
 

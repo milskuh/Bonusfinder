@@ -21,18 +21,39 @@ export function noIndexMetadata(title: string): Metadata {
 // ---------------------------------------------------------------------------
 
 /**
- * The first candidate that fits in TITLE_MAX characters, with " | Bonusfinder"
- * added when that still fits. Candidates go from most to least keyword-rich.
- * Use the result as `title: { absolute }` so the layout template doesn't add the
- * brand a second time.
+ * Every title ends in " | Bonusfinder" (one pattern for all pages): the first
+ * candidate that fits in TITLE_MAX characters with the brand, else the last
+ * (shortest) one. Candidates go from most to least keyword-rich. Use the
+ * result as `title: { absolute }` so the layout template doesn't add the brand
+ * a second time.
  */
 export function metaTitle(...candidates: string[]): string {
-  for (const c of candidates) {
-    const branded = `${c}${TITLE_SEPARATOR}${APP_NAME}`;
-    if (branded.length <= TITLE_MAX) return branded;
-    if (c.length <= TITLE_MAX) return c;
-  }
-  return candidates[candidates.length - 1];
+  const branded = (c: string) => `${c}${TITLE_SEPARATOR}${APP_NAME}`;
+  const fit = candidates.find((c) => branded(c).length <= TITLE_MAX);
+  return branded(fit ?? candidates[candidates.length - 1]);
+}
+
+/**
+ * Open Graph for a page: its own og:url, and the site name and locale the
+ * layout's Open Graph would otherwise lose (a page's openGraph replaces the
+ * layout's whole). og:image: `imagePath`, the page's own opengraph-image route
+ * (store and category pages), else the site's (src/app/opengraph-image.tsx).
+ */
+export function openGraphFor(o: {
+  title: string;
+  description: string;
+  path: string;
+  imagePath?: string;
+}): Metadata["openGraph"] {
+  return {
+    title: o.title,
+    description: o.description,
+    url: o.path,
+    siteName: APP_NAME,
+    type: "website",
+    locale: "nl_NL",
+    images: [{ url: o.imagePath ?? "/opengraph-image", width: 1200, height: 630, alt: o.title }],
+  };
 }
 
 /**
@@ -71,7 +92,12 @@ export interface StorePage {
    * (ah.nl/klantenservice/ah-bonus/bonusfolder).
    */
   nextWeekOnline?: { nl: string; en: string };
+  /** The store's own offers page, where the scraper reads them: the page's source line. */
+  offersUrl: string;
 }
+
+/** "https://www.ah.nl/bonus" → "ah.nl/bonus". */
+export const urlLabel = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 export const STORE_PAGES: StorePage[] = [
   {
@@ -81,21 +107,27 @@ export const STORE_PAGES: StorePage[] = [
     dealWord: "bonus",
     searchPhrase: "AH bonus",
     nextWeekOnline: { nl: "vrijdagmiddag rond 13.00 uur", en: "Friday afternoon, around 1 pm" },
+    // The scraper reads AH's app API, the data behind this page.
+    offersUrl: "https://www.ah.nl/bonus",
   },
-  { dbSlug: "jumbo", urlSlug: "jumbo", name: "Jumbo", dealWord: "aanbiedingen" },
-  { dbSlug: "lidl", urlSlug: "lidl", name: "Lidl", dealWord: "aanbiedingen" },
-  { dbSlug: "aldi", urlSlug: "aldi", name: "Aldi", dealWord: "aanbiedingen" },
-  { dbSlug: "dirk", urlSlug: "dirk", name: "Dirk", dealWord: "aanbiedingen" },
-  { dbSlug: "plus", urlSlug: "plus", name: "PLUS", dealWord: "aanbiedingen" },
-  { dbSlug: "hoogvliet", urlSlug: "hoogvliet", name: "Hoogvliet", dealWord: "aanbiedingen" },
-  { dbSlug: "dekamarkt", urlSlug: "dekamarkt", name: "DekaMarkt", dealWord: "aanbiedingen" },
-  { dbSlug: "gall", urlSlug: "gall-en-gall", name: "Gall & Gall", dealWord: "aanbiedingen" },
+  // offersUrl: the pages src/scrapers/sources/* read (Lidl's weekly page has a
+  // new address every week; the scraper finds it from the home page).
+  { dbSlug: "jumbo", urlSlug: "jumbo", name: "Jumbo", dealWord: "aanbiedingen", offersUrl: "https://www.jumbo.com/aanbiedingen/nu" },
+  { dbSlug: "lidl", urlSlug: "lidl", name: "Lidl", dealWord: "aanbiedingen", offersUrl: "https://www.lidl.nl" },
+  { dbSlug: "aldi", urlSlug: "aldi", name: "Aldi", dealWord: "aanbiedingen", offersUrl: "https://www.aldi.nl/aanbiedingen.html" },
+  { dbSlug: "dirk", urlSlug: "dirk", name: "Dirk", dealWord: "aanbiedingen", offersUrl: "https://www.dirk.nl/aanbiedingen" },
+  { dbSlug: "plus", urlSlug: "plus", name: "PLUS", dealWord: "aanbiedingen", offersUrl: "https://www.plus.nl/aanbiedingen" },
+  { dbSlug: "hoogvliet", urlSlug: "hoogvliet", name: "Hoogvliet", dealWord: "aanbiedingen", offersUrl: "https://hoogvliet.nl/aanbiedingen" },
+  { dbSlug: "dekamarkt", urlSlug: "dekamarkt", name: "DekaMarkt", dealWord: "aanbiedingen", offersUrl: "https://www.dekamarkt.nl/aanbiedingen" },
+  { dbSlug: "gall", urlSlug: "gall-en-gall", name: "Gall & Gall", dealWord: "aanbiedingen", offersUrl: "https://www.gall.nl/acties" },
 ];
 
 export const storeByUrlSlug = (s: string) => STORE_PAGES.find((p) => p.urlSlug === s);
 export const storeByDbSlug = (s: string) => STORE_PAGES.find((p) => p.dbSlug === s);
 
 export const storePath = (p: StorePage) => `/${p.urlSlug}`;
+/** A store's offers for next week: /albert-heijn/volgende-week. */
+export const storeNextWeekPath = (p: StorePage) => `${storePath(p)}/volgende-week`;
 
 // ---------------------------------------------------------------------------
 // Categories
@@ -106,9 +138,21 @@ export interface CategoryPage {
   urlSlug: string;
   /** Lower-case noun for running text and titles ("vlees", "frisdrank"). */
   noun: string;
-  /** Heading form ("Vlees", "Brood & banket"). */
+  /** Label form, for chips and breadcrumbs ("Vlees", "Brood & banket"). */
   label: string;
+  /**
+   * The deals as a heading phrase, where "<label> aanbiedingen" isn't proper
+   * Dutch ("Vegetarisch aanbiedingen", "Baby & kind aanbiedingen"). Read it
+   * through dealsPhrase().
+   */
+  deals?: string;
 }
+
+/** "Vlees aanbiedingen", "Vegetarische aanbiedingen", "Aanbiedingen voor baby en kind". */
+export const dealsPhrase = (c: CategoryPage) => c.deals ?? `${c.label} aanbiedingen`;
+
+/** The noun with a capital, to start a heading or sentence ("Vegetarische producten"). */
+export const nounTitle = (c: CategoryPage) => c.noun.charAt(0).toUpperCase() + c.noun.slice(1);
 
 // OVERIG (the uncategorised catch-all) has no page: it's not something anyone
 // searches for and would only be a thin, mixed bag.
@@ -117,24 +161,24 @@ export const CATEGORY_PAGES: CategoryPage[] = [
   { category: Category.FRUIT, urlSlug: "fruit", noun: "fruit", label: "Fruit" },
   { category: Category.VLEES, urlSlug: "vlees", noun: "vlees", label: "Vlees" },
   { category: Category.VIS, urlSlug: "vis", noun: "vis", label: "Vis" },
-  { category: Category.VEGETARISCH, urlSlug: "vegetarisch", noun: "vegetarische producten", label: "Vegetarisch" },
+  { category: Category.VEGETARISCH, urlSlug: "vegetarisch", noun: "vegetarische producten", label: "Vegetarisch", deals: "Vegetarische aanbiedingen" },
   { category: Category.ZUIVEL, urlSlug: "zuivel", noun: "zuivel", label: "Zuivel" },
   { category: Category.EIEREN, urlSlug: "eieren", noun: "eieren", label: "Eieren" },
   { category: Category.KAAS, urlSlug: "kaas", noun: "kaas", label: "Kaas" },
-  { category: Category.BROOD_BANKET, urlSlug: "brood-banket", noun: "brood en banket", label: "Brood & banket" },
+  { category: Category.BROOD_BANKET, urlSlug: "brood-banket", noun: "brood en banket", label: "Brood & banket", deals: "Aanbiedingen voor brood en banket" },
   { category: Category.KOFFIE, urlSlug: "koffie", noun: "koffie", label: "Koffie" },
   { category: Category.SODA, urlSlug: "frisdrank", noun: "frisdrank", label: "Frisdrank" },
   { category: Category.DRANKEN, urlSlug: "dranken", noun: "dranken", label: "Dranken" },
   { category: Category.ALCOHOL, urlSlug: "alcohol", noun: "bier, wijn en sterke drank", label: "Alcohol" },
-  { category: Category.PASTA_RIJST, urlSlug: "pasta-rijst", noun: "pasta en rijst", label: "Pasta & rijst" },
-  { category: Category.SNACKS_SNOEP, urlSlug: "snacks-snoep", noun: "snacks en snoep", label: "Snacks & snoep" },
+  { category: Category.PASTA_RIJST, urlSlug: "pasta-rijst", noun: "pasta en rijst", label: "Pasta & rijst", deals: "Aanbiedingen voor pasta en rijst" },
+  { category: Category.SNACKS_SNOEP, urlSlug: "snacks-snoep", noun: "snacks en snoep", label: "Snacks & snoep", deals: "Aanbiedingen voor snacks en snoep" },
   { category: Category.DIEPVRIES, urlSlug: "diepvries", noun: "diepvries", label: "Diepvries" },
   { category: Category.ONTBIJT, urlSlug: "ontbijt", noun: "ontbijt en broodbeleg", label: "Ontbijt" },
-  { category: Category.HOUDBAAR, urlSlug: "houdbaar", noun: "houdbare producten", label: "Houdbaar" },
+  { category: Category.HOUDBAAR, urlSlug: "houdbaar", noun: "houdbare producten", label: "Houdbaar", deals: "Aanbiedingen voor houdbare producten" },
   { category: Category.DROGISTERIJ, urlSlug: "drogisterij", noun: "drogisterij", label: "Drogisterij" },
-  { category: Category.HUISHOUDEN, urlSlug: "huishouden", noun: "huishoudartikelen", label: "Huishouden" },
-  { category: Category.BABY_KIND, urlSlug: "baby-kind", noun: "baby- en kinderproducten", label: "Baby & kind" },
-  { category: Category.HUISDIER, urlSlug: "huisdier", noun: "dierenvoeding", label: "Huisdier" },
+  { category: Category.HUISHOUDEN, urlSlug: "huishouden", noun: "huishoudartikelen", label: "Huishouden", deals: "Aanbiedingen voor het huishouden" },
+  { category: Category.BABY_KIND, urlSlug: "baby-kind", noun: "baby- en kinderproducten", label: "Baby & kind", deals: "Aanbiedingen voor baby en kind" },
+  { category: Category.HUISDIER, urlSlug: "huisdier", noun: "dierenvoeding", label: "Huisdier", deals: "Aanbiedingen voor huisdieren" },
 ];
 
 export const categoryByUrlSlug = (s: string) => CATEGORY_PAGES.find((p) => p.urlSlug === s);
@@ -151,13 +195,18 @@ export const storeCategoryPath = (s: StorePage, c: CategoryPage) => `/${s.urlSlu
  * for at most one of each. Null when the filter has no page of its own (several
  * stores or categories, or OVERIG): the feed then uses query parameters.
  */
-export function filterPath(supermarkets: readonly string[], categories: readonly string[]): string | null {
+export function filterPath(
+  supermarkets: readonly string[],
+  categories: readonly string[],
+  /** "upcoming" with one store and no category: /albert-heijn/volgende-week. */
+  timeframe?: "current" | "upcoming",
+): string | null {
   if (supermarkets.length > 1 || categories.length > 1) return null;
   const store = supermarkets[0] ? storeByDbSlug(supermarkets[0]) : undefined;
   const category = categories[0] ? CATEGORY_PAGES.find((p) => p.category === categories[0]) : undefined;
   if ((supermarkets[0] && !store) || (categories[0] && !category)) return null;
   if (store && category) return storeCategoryPath(store, category);
-  if (store) return storePath(store);
+  if (store) return timeframe === "upcoming" ? storeNextWeekPath(store) : storePath(store);
   if (category) return categoryPath(category);
   return "/";
 }
@@ -206,7 +255,10 @@ export const dayNL = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "Eur
  * "Sunday 23:59:59" in UTC (= 00:59 Monday in NL), and offers never really end
  * between midnight and 2 am.
  */
-export const endDayNL = (d: Date) => dayNL(new Date(d.getTime() - 2 * 3600_000));
+export const endDayNL = (d: Date) => dayNL(lastValidMoment(d));
+
+/** An offer's end moment moved into its last valid day (see endDayNL), for display. */
+export const lastValidMoment = (d: Date) => new Date(d.getTime() - 2 * 3600_000);
 
 /** "2026-12-14" → "14 december". */
 export function dayLabel(ymd: string): string {
@@ -215,6 +267,44 @@ export function dayLabel(ymd: string): string {
     month: "long",
     timeZone: "Europe/Amsterdam",
   });
+}
+
+/** ISO week number of a YYYY-MM-DD day ("2026-12-07" → 50). */
+export function isoWeek(ymd: string): number {
+  const d = new Date(`${ymd}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + 3); // that week's Thursday
+  const jan4 = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  jan4.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() + 6) % 7) + 3); // week 1's Thursday
+  return 1 + Math.round((d.getTime() - jan4.getTime()) / (7 * 86_400_000));
+}
+
+/**
+ * A run of days: "7 t/m 13 december 2026", "30 november t/m 6 december 2026"
+ * (English: "7–13 December 2026", "30 November – 6 December 2026").
+ */
+export function dayRangeLabel(from: string, until: string, locale: "nl" | "en" = "nl"): string {
+  const a = new Date(`${from}T12:00:00Z`);
+  const b = new Date(`${until}T12:00:00Z`);
+  const month = (d: Date) => d.toLocaleDateString(locale === "en" ? "en-GB" : "nl-NL", { month: "long", timeZone: "UTC" });
+  const to = locale === "en" ? " – " : " t/m ";
+  const [da, ma, ya] = [a.getUTCDate(), month(a), a.getUTCFullYear()];
+  const [db, mb, yb] = [b.getUTCDate(), month(b), b.getUTCFullYear()];
+  if (ya !== yb) return `${da} ${ma} ${ya}${to}${db} ${mb} ${yb}`;
+  if (ma !== mb) return `${da} ${ma}${to}${db} ${mb} ${yb}`;
+  return `${da}${locale === "en" ? "–" : " t/m "}${db} ${mb} ${yb}`;
+}
+
+/** ISO moment → "9 december 2026, 14:35" (Dutch time; English month names for "en"). */
+export function dateTimeLabel(iso: string, locale: "nl" | "en" = "nl"): string {
+  const d = new Date(iso);
+  const date = d.toLocaleDateString(locale === "en" ? "en-GB" : "nl-NL", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Amsterdam",
+  });
+  const time = d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" });
+  return `${date}, ${time}`;
 }
 
 export const euroLabel = (n: number) =>

@@ -5,49 +5,82 @@
 // the FAQ and structured data. Picking a filter in the feed moves the URL
 // between these pages without a reload (offers-feed.tsx).
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PaginationNav } from "./pagination-nav";
+import { HERO_MIN, feedPageCount, heroItems } from "@/lib/offers-query";
+import { storeNextWeekPath } from "@/lib/seo";
 import { OffersFeed } from "@/components/offers/offers-feed";
 import { JsonLd } from "./json-ld";
 import { LandingExtras } from "./landing-extras";
-import { getBrowseCounts, getLandingData } from "@/lib/queries/landing";
+import { getBrowseCounts, getHeroInitial, getLandingData, getLandingFeedPage } from "@/lib/queries/landing";
 import { breadcrumbLd, faqLd, offerListLd } from "@/lib/structured-data";
-import { SITE_URL } from "@/lib/config";
-import { feedPath } from "@/lib/seo";
+import { landingFigures, landingIntro, landingSource } from "@/lib/landing-intro";
 import {
   landingCrumbs,
   landingDescription,
   landingFaq,
   landingLinks,
   landingTitle,
-  scopePath,
+  scopePagePath,
   type LandingScope,
 } from "@/lib/landing-copy";
 
-export async function FeedLanding({ scope }: { scope: LandingScope }) {
+/** `page`: /albert-heijn?pagina=2 and further (404 past the last page). */
+export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; page?: number }) {
   const { store, category } = scope;
-  const [data, counts] = await Promise.all([
-    getLandingData({ supermarket: store?.dbSlug, category: category?.category }),
+  const scopeQuery = { supermarket: store?.dbSlug, category: category?.category };
+  const first = page === 1;
+  const [data, counts, hero, feedPage] = await Promise.all([
+    getLandingData(scopeQuery),
     getBrowseCounts(),
+    // The top-deals strip, the FAQ and the figures belong to the first page.
+    first ? getHeroInitial(scopeQuery) : undefined,
+    first ? undefined : getLandingFeedPage(scopeQuery, page),
   ]);
+  const pageCount = feedPageCount(data.total);
+  if (page > pageCount) notFound();
+  const shown = feedPage ?? data.firstPage;
   const crumbs = landingCrumbs(scope);
-  const faq = landingFaq(scope, data);
-  const offerUrl = (o: { product: { name: string }; supermarket: { slug: string } }) =>
-    `${SITE_URL}${feedPath({ q: o.product.name, supermarket: o.supermarket.slug })}`;
+  const faq = first ? landingFaq(scope, data) : { nl: [], en: [] };
+  const baseIntro = landingIntro(scope, data);
+  const figures = first && baseIntro ? landingFigures(scope, data, counts, baseIntro.week) : undefined;
+  // "Albert Heijn bonus week 50 (…), pagina 2": each page its own H1.
+  const intro =
+    baseIntro && !first
+      ? {
+          ...baseIntro,
+          nl: { ...baseIntro.nl, h1: `${baseIntro.nl.h1}, pagina ${page}` },
+          en: { ...baseIntro.en, h1: `${baseIntro.en.h1}, page ${page}` },
+        }
+      : baseIntro;
+  // The structured data lists the offers whose cards are in the HTML: the
+  // top-deals strip (when it shows) and this page of the grid.
+  const strip = hero
+    ? heroItems({ fresh: hero.fresh?.items, drinks: hero.drinks?.items, filtered: hero.filtered?.items }, !!category)
+    : [];
+  const listed = [...(strip.length >= HERO_MIN ? strip : []), ...shown.items].filter(
+    (o, i, all) => all.findIndex((x) => x.id === o.id) === i,
+  );
+  const pageHrefs = Array.from({ length: pageCount }, (_, i) => scopePagePath(scope, i + 1));
 
   return (
     <main>
       <JsonLd data={breadcrumbLd(crumbs)} />
       <JsonLd
         data={offerListLd({
-          name: landingTitle(scope),
-          description: landingDescription(scope, data),
-          path: scopePath(scope),
-          offers: data.offers,
-          offerUrl,
+          name: first ? landingTitle(scope) : `${landingTitle(scope)}, pagina ${page}`,
+          description: landingDescription(scope, data, page),
+          path: scopePagePath(scope, page),
+          offers: listed,
+          dateModified: data.updatedAt,
         })}
       />
       {faq.nl.length > 0 && <JsonLd data={faqLd(faq.nl)} />}
 
-      <nav aria-label="Kruimelpad" className="mx-auto max-w-6xl px-3 pt-4 text-sm text-muted-foreground sm:px-6">
+      <nav
+        aria-label="Kruimelpad"
+        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 pt-4 text-sm text-muted-foreground sm:px-6"
+      >
         <ol className="flex flex-wrap items-center gap-1.5">
           {crumbs.map((c, i) => (
             <li key={c.path} className="flex items-center gap-1.5">
@@ -64,19 +97,31 @@ export async function FeedLanding({ scope }: { scope: LandingScope }) {
             </li>
           ))}
         </ol>
+        {store && !category && (
+          <Link prefetch={false} href={storeNextWeekPath(store)} className="font-medium text-foreground hover:underline">
+            {store.name} {store.dealWord} volgende week
+          </Link>
+        )}
       </nav>
 
       <OffersFeed
         initialSupermarkets={store ? [store.dbSlug] : []}
         initialCategories={category ? [category.category] : []}
-        initialPage={data.firstPage}
+        initialPage={shown}
+        updatedAt={data.updatedAt}
+        intro={intro}
+        source={landingSource(scope)}
+        heroInitial={hero}
       />
+
+      <PaginationNav current={page} count={pageCount} hrefs={pageHrefs} />
 
       <LandingExtras
         storeSlug={store?.dbSlug}
         category={category?.category}
         sections={landingLinks(scope, counts)}
         faq={faq}
+        figures={figures}
       />
     </main>
   );

@@ -39,48 +39,58 @@ export function faqLd(faq: Array<{ q: string; a: string }>): Json {
 }
 
 /**
- * The page as a CollectionPage whose main entity is the list of deals shown.
- * Only offers with a published price become Product/Offer items — an Offer
- * without a price is invalid markup.
+ * The page as a CollectionPage whose main entity is the list of deals shown:
+ * every offer card in the HTML. Only offers with a published price become
+ * Product/Offer items (an Offer without a price is invalid markup). Each Offer
+ * points at this page: the canonical URL where the deal is shown.
  */
 export function offerListLd(opts: {
   name: string;
   description: string;
   path: string;
   offers: OfferListItem[];
-  offerUrl: (o: OfferListItem) => string;
+  /** When the offers were last fetched (ISO): the time shown as "Laatst bijgewerkt". */
+  dateModified?: string | null;
 }): Json {
-  const priced = opts.offers.filter((o) => o.salePrice != null).slice(0, 30);
+  const url = `${SITE_URL}${opts.path}`;
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: opts.name,
     description: opts.description,
-    url: `${SITE_URL}${opts.path}`,
+    url,
+    ...(opts.dateModified && { dateModified: opts.dateModified }),
     inLanguage: "nl-NL",
     isPartOf: { "@type": "WebSite", name: APP_NAME, url: SITE_URL },
     mainEntity: {
       "@type": "ItemList",
-      numberOfItems: priced.length,
-      itemListElement: priced.map((o, i) => ({
-        "@type": "ListItem",
-        position: i + 1,
-        item: {
-          "@type": "Product",
-          name: o.product.name,
-          ...(o.product.brand && { brand: { "@type": "Brand", name: o.product.brand } }),
-          ...(o.product.imageUrl?.startsWith("https://") && { image: o.product.imageUrl }),
-          offers: {
-            "@type": "Offer",
-            price: Number(o.salePrice).toFixed(2),
-            priceCurrency: "EUR",
-            validFrom: o.validFrom,
-            priceValidUntil: endDayNL(new Date(o.validUntil)),
-            url: opts.offerUrl(o),
-            seller: { "@type": "Organization", name: o.supermarket.name },
-          },
-        },
-      })),
+      // Every offer whose card is on the page. One without a price (a "2e
+      // halve prijs" deal) is listed by name, not as a Product: a Product
+      // needs an Offer with a price.
+      numberOfItems: opts.offers.length,
+      itemListElement: opts.offers.map((o, i) =>
+        o.salePrice == null
+          ? { "@type": "ListItem", position: i + 1, name: o.product.name, url }
+          : {
+              "@type": "ListItem",
+              position: i + 1,
+              item: {
+                "@type": "Product",
+                name: o.product.name,
+                ...(o.product.brand && { brand: { "@type": "Brand", name: o.product.brand } }),
+                ...(o.product.imageUrl?.startsWith("https://") && { image: o.product.imageUrl }),
+                offers: {
+                  "@type": "Offer",
+                  price: Number(o.salePrice).toFixed(2),
+                  priceCurrency: "EUR",
+                  validFrom: o.validFrom,
+                  priceValidUntil: endDayNL(new Date(o.validUntil)),
+                  url,
+                  seller: { "@type": "Organization", name: o.supermarket.name },
+                },
+              },
+            },
+      ),
     },
   };
 }

@@ -9,13 +9,18 @@ import type { Category } from "@prisma/client";
 import styles from "@/components/offers/offers-feed.module.css";
 import { useLang } from "@/components/language-provider";
 import { categoryLabel } from "@/lib/categories";
-import { storeByDbSlug } from "@/lib/seo";
+import { CATEGORY_PAGES, nounTitle, storeByDbSlug } from "@/lib/seo";
 import type { Faq, LinkSection, LinkSectionKind } from "@/lib/landing-copy";
 import type { Locale } from "@/lib/i18n";
 
 const chip =
   "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-accent";
 
+/**
+ * Section headings. `cat` is the category label in the active language; in
+ * Dutch the noun reads better in a heading ("Vegetarische producten per
+ * supermarkt", not "Vegetarisch per supermarkt").
+ */
 function sectionHeading(kind: LinkSectionKind, store: string, cat: string, locale: Locale): string {
   const en = locale === "en";
   switch (kind) {
@@ -39,17 +44,22 @@ export function LandingExtras({
   category,
   sections,
   faq,
+  figures,
 }: {
   storeSlug?: string;
   category?: Category;
   sections: LinkSection[];
   faq: { nl: Faq; en: Faq };
+  /** This week's numbers in two or three sentences (landing-intro.ts). */
+  figures?: { nl: string[]; en: string[] };
 }) {
-  const { locale } = useLang();
+  const { locale, t } = useLang();
   const storeName = storeSlug ? (storeByDbSlug(storeSlug)?.name ?? storeSlug) : "";
-  const catName = category ? categoryLabel(category, locale) : "";
+  const page = category ? CATEGORY_PAGES.find((p) => p.category === category) : undefined;
+  // Headings: the English label, or the Dutch noun ("Vegetarische producten").
+  const catName = !category ? "" : locale === "en" || !page ? categoryLabel(category, locale) : nounTitle(page);
   const items = faq[locale];
-  const cat = catName.toLowerCase();
+  const cat = locale === "en" || !page ? catName.toLowerCase() : page.noun;
   const faqTitle =
     locale === "en"
       ? storeName && cat
@@ -61,8 +71,21 @@ export function LandingExtras({
           ? `Veelgestelde vragen over de ${storeName} aanbiedingen`
           : `Veelgestelde vragen over ${cat} in de aanbieding`;
 
+  // "Albert Heijn in cijfers", "Groente in cijfers", "Groente bij Albert Heijn in cijfers".
+  const figuresSubject = storeName && catName ? `${catName} ${locale === "en" ? "at" : "bij"} ${storeName}` : storeName || catName;
+  const figureLines = figures?.[locale] ?? [];
+
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-3 pb-8 sm:space-y-6 sm:px-6">
+      {figureLines.length > 0 && (
+        <section aria-labelledby="landing-figures" className={styles.panel}>
+          <h2 id="landing-figures" className="mb-3 text-base font-bold tracking-tight sm:text-lg">
+            {t("landing.figures", { subject: figuresSubject })}
+          </h2>
+          <p className="text-sm text-muted-foreground">{figureLines.join(" ")}</p>
+        </section>
+      )}
+
       {sections
         .filter((s) => s.links.length > 0)
         .map((s, i) => (

@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Loader2, Search, X } from "lucide-react";
 import { useOffers, type OffersResponse } from "@/hooks/use-offers";
-import { filterPath } from "@/lib/seo";
-import { feedHeading } from "@/lib/feed-heading";
+import { dateTimeLabel, filterPath } from "@/lib/seo";
+import { feedHeading, feedSectionTitles } from "@/lib/feed-heading";
+import type { LandingIntro } from "@/lib/landing-intro";
+import { FEED_PAGE_SIZE, type HeroInitial } from "@/lib/offers-query";
 import { useSupermarkets } from "@/hooks/use-supermarkets";
 import type { OfferSort, Timeframe } from "@/lib/validation/filters";
 import { categoryLabel, sortCategoriesByLabel } from "@/lib/categories";
@@ -29,7 +31,8 @@ const TIMEFRAMES: { value: Timeframe; labelKey: TKey }[] = [
   { value: "upcoming", labelKey: "timeframe.upcoming" },
 ];
 
-const PAGE_SIZE = 24;
+/** Cards in the widest grid row (xl:grid-cols-4). */
+const FIRST_ROW = 4;
 
 /** Same items in the same order (filter lists are tiny). */
 const sameList = (a: readonly string[], b: readonly string[]) =>
@@ -64,18 +67,37 @@ export interface OffersFeedProps {
    * server so the offers are in the HTML for search engines and AI crawlers.
    */
   initialPage?: OffersResponse;
+  /** When the page's offers were last fetched (ISO), shown under the H1 on the page's own view. */
+  updatedAt?: string | null;
+  /**
+   * The page's H1 with week and dates, and the answer block under it
+   * (landing-intro.ts). Used on the page's own view; a changed filter falls
+   * back to the generic heading.
+   */
+  intro?: LandingIntro | null;
+  /** The store's own offers page, for the source line; null on category pages (several stores). */
+  source?: { href: string; label: string } | null;
+  /** The top-deals strip for the page's own filter, fetched on the server. */
+  heroInitial?: HeroInitial;
+  /** The week the page opens on: "upcoming" on /albert-heijn/volgende-week. */
+  initialTimeframe?: Timeframe;
 }
 
 export function OffersFeed({
   initialSupermarkets = [],
   initialCategories = [],
   initialPage,
+  updatedAt,
+  intro,
+  source,
+  heroInitial,
+  initialTimeframe = "current",
 }: OffersFeedProps = {}) {
   const { t, locale } = useLang();
   // Filter chips read alphabetically in whichever language is active.
   const orderedCategories = useMemo(() => sortCategoriesByLabel(locale), [locale]);
   const [sort, setSort] = useState<OfferSort>("newest");
-  const [timeframe, setTimeframe] = useState<Timeframe>("current");
+  const [timeframe, setTimeframe] = useState<Timeframe>(initialTimeframe);
   // Props are identical on the server and the client, so seeding state from them
   // can't cause a hydration mismatch (unlike reading the URL during render).
   const [categories, setCategories] = useState<string[]>(initialCategories);
@@ -128,6 +150,17 @@ export function OffersFeed({
     return () => clearTimeout(id);
   }, [rawQuery]);
 
+  // The page's own view: the filter and week it opened with, newest first.
+  // Only then do the server-rendered first page and the page's timestamp apply.
+  const pageView =
+    !query &&
+    sort === "newest" &&
+    timeframe === initialTimeframe &&
+    sameList(categories, initialCategories) &&
+    sameList(supermarkets, initialSupermarkets);
+  // ?pagina=N (a later page of a store/category page) only while that view is shown.
+  const startPage = pageView ? (initialPage?.page ?? 1) : 1;
+
   // Mirror the active filters to the URL so a filtered view is shareable and
   // survives refresh — via the history API, which avoids forcing the Suspense
   // boundary that useSearchParams would require. The infinite query resets on
@@ -149,20 +182,22 @@ export function OffersFeed({
       if (value) params.set(key, value);
       else params.delete(key);
     };
-    const path = filterPath(supermarkets, categories);
+    const path = filterPath(supermarkets, categories, timeframe);
     sync("q", query);
     sync("categories", path == null ? categories.join(",") : "");
     sync("supermarkets", path == null ? supermarkets.join(",") : "");
     // Only 'upcoming' is written; 'current' is the default, so it stays out of the URL.
-    sync("timeframe", timeframe === "upcoming" ? "upcoming" : "");
+    // ... unless the path already says it (/albert-heijn/volgende-week).
+    sync("timeframe", timeframe === "upcoming" && !path?.endsWith("/volgende-week") ? "upcoming" : "");
     // Only a non-default sort is written; 'newest' is the default, so it stays out of the URL.
     sync("sort", sort === "newest" ? "" : sort);
+    sync("pagina", startPage > 1 ? String(startPage) : "");
     const qs = params.toString();
     const target = `${path ?? "/"}${qs ? `?${qs}` : ""}`;
     if (target !== window.location.pathname + window.location.search) {
       window.history.replaceState(window.history.state, "", target);
     }
-  }, [query, categories, supermarkets, timeframe, sort]);
+  }, [query, categories, supermarkets, timeframe, sort, startPage]);
 
   // When the active filters change, jump back to the top. With infinite scroll
   // the page grows very tall, so switching filters while scrolled deep would
@@ -193,24 +228,30 @@ export function OffersFeed({
       timeframe,
       categories,
       supermarkets,
-      pageSize: PAGE_SIZE,
+      pageSize: FEED_PAGE_SIZE,
     },
     {
       // The server-rendered first page belongs to the page's own filter only.
-      initialPage:
-        !query &&
-        sort === "newest" &&
-        timeframe === "current" &&
-        sameList(categories, initialCategories) &&
-        sameList(supermarkets, initialSupermarkets)
-          ? initialPage
-          : undefined,
+      initialPage: pageView ? initialPage : undefined,
     },
   );
 
   // H1 + subtitle follow the filter: "Albert Heijn bonus deze week" on
   // /albert-heijn, and the same text when you pick AH on the home page.
-  const heading = feedHeading(supermarkets, categories, locale, timeframe);
+  const pageIntro = pageView && intro ? intro[locale] : null;
+  // Specific headings for the top-deals strip and the grid (week number on
+  // the page's own view).
+  const sectionTitles = feedSectionTitles({
+    supermarkets,
+    categories,
+    locale,
+    timeframe,
+    week: pageView ? intro?.week : null,
+    query,
+  });
+  const heading = pageIntro
+    ? { title: pageIntro.h1, subtitle: pageIntro.answer }
+    : feedHeading(supermarkets, categories, locale, timeframe);
 
   // Flatten all fetched pages into one list, de-duplicating by id. Offset
   // pagination can repeat a row across a page boundary (rows sharing a sort key,
@@ -236,7 +277,8 @@ export function OffersFeed({
   // user isn't running a text search (where a curated strip is noise). It reflects
   // the active store/category filters (see TopDealsHero) and is independent of the
   // grid's sort, so it stays put as filters and sort change rather than vanishing.
-  const showHero = timeframe === "current" && !query;
+  // Not on ?pagina=2 and further: the strip belongs to the first page.
+  const showHero = timeframe === "current" && !query && startPage === 1;
   const emptyMessage =
     timeframe === "upcoming" && noNarrowing
       ? t("offers.emptyUpcoming")
@@ -405,6 +447,28 @@ export function OffersFeed({
         <div className={styles.headerText}>
           <h1 className={styles.headerTitle}>{heading?.title ?? t("offers.title")}</h1>
           <p className={styles.headerSubtitle}>{heading?.subtitle ?? t("offers.subtitle")}</p>
+          {/* When and where from: "Laatst bijgewerkt: <time>. Bron: ah.nl/bonus." */}
+          {pageView && (updatedAt || intro) && (
+            <p className={styles.headerSubtitle}>
+              {updatedAt && (
+                <>
+                  {t("offers.updated")} <time dateTime={updatedAt}>{dateTimeLabel(updatedAt, locale)}</time>.{" "}
+                </>
+              )}
+              {intro &&
+                (source ? (
+                  <>
+                    {t("offers.source")}{" "}
+                    <a href={source.href} rel="noopener" className="underline underline-offset-2">
+                      {source.label}
+                    </a>
+                    .
+                  </>
+                ) : (
+                  t("offers.sourceStores")
+                ))}
+            </p>
+          )}
         </div>
         {/* Live count — quiet muted text (green dot + tabular label), reuses the
             real active-offer total; hidden until the first page resolves. */}
@@ -419,7 +483,18 @@ export function OffersFeed({
       {/* Curated first impression: the biggest discounts for the current view.
           Reflects the active store/category filters (so it doesn't vanish while
           browsing) and collapses itself when there aren't enough real deals. */}
-      {showHero && <TopDealsHero supermarkets={supermarkets} categories={categories} />}
+      {showHero && (
+        <TopDealsHero
+          supermarkets={supermarkets}
+          categories={categories}
+          title={sectionTitles.hero}
+          initial={
+            sameList(categories, initialCategories) && sameList(supermarkets, initialSupermarkets)
+              ? heroInitial
+              : undefined
+          }
+        />
+      )}
 
       <div className="flex flex-col gap-3 sm:gap-6 lg:flex-row lg:gap-8">
         {/* Store filter as a left sidebar panel (multi-select; none selected =
@@ -647,9 +722,11 @@ export function OffersFeed({
           {/* Results panel — holds the loading skeletons, error/empty states, the
               offer grid, and the infinite-scroll footer. */}
           <div className={`${styles.panel} ${styles.reveal}`}>
-            {/* Visually-hidden section heading so the outline goes h1 → h2 →
-                (card) h3 without skipping a level. */}
-            <h2 className="sr-only">{t("offers.results")}</h2>
+            {/* Section heading, so the outline goes h1 → h2 → (card) h3: what
+                the grid holds ("Alle 292 Albert Heijn aanbiedingen"). */}
+            <h2 className="mb-3 text-base font-bold tracking-tight sm:mb-4 sm:text-lg">
+              {sectionTitles.results(total)}
+            </h2>
             {isError ? (
               <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-8 text-center text-sm text-destructive">
                 {t("offers.loadError")}
@@ -674,9 +751,15 @@ export function OffersFeed({
                   : // Each card sits in a reveal wrapper (not the card itself) so
                     // the enter animation's transform can't clash with the card's
                     // own hover-lift transform. h-full keeps cards equal-height.
-                    offers.map((offer) => (
+                    // The first row (up to 4 cards wide) loads its photos right
+                    // away; the very first gets high priority when no top-deals
+                    // strip sits above it. The rest stay lazy.
+                    offers.map((offer, i) => (
                       <div key={offer.id} className={styles.reveal}>
-                        <OfferCard offer={offer} />
+                        <OfferCard
+                          offer={offer}
+                          imagePriority={i === 0 && !showHero ? "high" : i < FIRST_ROW ? "eager" : "lazy"}
+                        />
                       </div>
                     ))}
               </div>

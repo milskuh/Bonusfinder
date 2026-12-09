@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PrivacyContent } from "./privacy-content";
+import { openGraphFor } from "@/lib/seo";
 
 // Public, indexable page (allowed in robots.ts). Title is NL because the site is
 // Dutch-first; the body follows the visitor's NL/EN toggle (privacy-content.tsx).
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   title: "Privacybeleid",
   description,
   alternates: { canonical: "/privacy" },
-  openGraph: { title: "Privacybeleid | Bonusfinder", description, url: "/privacy", type: "website", locale: "nl_NL" },
+  openGraph: openGraphFor({ title: "Privacybeleid | Bonusfinder", description, path: "/privacy" }),
 };
 
 export default function PrivacyPage() {

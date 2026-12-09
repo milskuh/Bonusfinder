@@ -12,16 +12,20 @@ import {
   STORE_PAGES,
   categoryPath,
   dayLabel,
+  dealsPhrase,
   euroLabel,
   listLabel,
   metaDescription,
-  metaTitle,
+  metaTitle as brandedTitle,
+  nounTitle,
   storeCategoryPath,
   storePath,
   type CategoryPage,
   type StorePage,
 } from "@/lib/seo";
 import { multiBuyNl, parseMultiBuy, productPhrase } from "@/lib/offer-text";
+import { SCRAPE_FREQUENCY } from "@/lib/config";
+import { FEED_PAGE_SIZE, feedPageCount } from "@/lib/offers-query";
 
 export interface LandingScope {
   store?: StorePage;
@@ -32,6 +36,10 @@ export type Faq = Array<{ q: string; a: string }>;
 
 export const scopePath = ({ store, category }: LandingScope) =>
   store && category ? storeCategoryPath(store, category) : store ? storePath(store) : categoryPath(category!);
+
+/** Page `n` of a store/category page: /albert-heijn?pagina=2 (page 1 is the plain path). */
+export const scopePagePath = (scope: LandingScope, n: number) =>
+  n > 1 ? `${scopePath(scope)}?pagina=${n}` : scopePath(scope);
 
 /** Combination pages with fewer offers than this are thin: noindex, not in the sitemap. */
 export const MIN_COMBO_OFFERS = 3;
@@ -53,30 +61,52 @@ export function landingTitle(scope: LandingScope): string {
  * aanbiedingen deze week") first, then the brand when it still fits in
  * TITLE_MAX. Use it as `title: { absolute }` so the layout doesn't add the brand twice.
  */
-export function landingMetaTitle({ store, category }: LandingScope): string {
+export function landingMetaTitle({ store, category }: LandingScope, page = 1): string {
+  // Page 2 and further: "…, pagina 2" on every candidate, so each page has its own title.
+  const metaTitle = (...candidates: string[]) =>
+    brandedTitle(...candidates.map((c) => (page > 1 ? `${c}, pagina ${page}` : c)));
   if (store && category) {
     return metaTitle(
-      `${category.label} aanbiedingen bij ${store.name} deze week`,
-      `${category.label} bij ${store.name} deze week`,
-      `${category.label} bij ${store.name}`,
+      `${dealsPhrase(category)} bij ${store.name} deze week`,
+      `${dealsPhrase(category)} bij ${store.name}`,
+      `${nounTitle(category)} bij ${store.name}`,
     );
   }
   if (store) {
     return store.searchPhrase
-      ? metaTitle(`${store.searchPhrase} deze week: alle ${store.name} aanbiedingen`, `${store.searchPhrase} deze week`)
+      ? metaTitle(
+          `${store.searchPhrase} deze week: alle ${store.name} aanbiedingen`,
+          `${store.searchPhrase} deze week: alle aanbiedingen`,
+          `${store.searchPhrase} deze week`,
+        )
       : metaTitle(`${store.name} aanbiedingen en folder deze week`, `${store.name} aanbiedingen deze week`);
   }
-  const keyword = `${category!.label} aanbiedingen deze week`;
+  const keyword = `${dealsPhrase(category!)} deze week`;
   return metaTitle(`${keyword} bij alle supermarkten`, keyword);
 }
 
 /** Meta description, at most DESCRIPTION_MAX characters, keyword first. */
-export function landingDescription(scope: LandingScope, data: LandingData): string {
+export function landingDescription(scope: LandingScope, data: LandingData, page = 1): string {
   const { store, category } = scope;
   const until = data.usualUntil ? `Geldig t/m ${dayLabel(data.usualUntil)}.` : "";
-  const fresh = ["Drie keer per dag bijgewerkt.", "Elke dag bijgewerkt."];
+  const fresh = [`${capitalise(SCRAPE_FREQUENCY.nl)} bijgewerkt.`, "Elke dag bijgewerkt."];
+  if (page > 1) {
+    // "Albert Heijn bonus deze week, pagina 2 van 13: aanbiedingen 25 t/m 48 van de 292."
+    const keyword = store && category
+      ? `${dealsPhrase(category)} bij ${store.name} deze week`
+      : store
+        ? `${store.searchPhrase ?? `${store.name} aanbiedingen`} deze week`
+        : `${dealsPhrase(category!)} deze week`;
+    const from = (page - 1) * FEED_PAGE_SIZE + 1;
+    const to = Math.min(page * FEED_PAGE_SIZE, data.total);
+    return metaDescription(
+      `${keyword}, pagina ${page} van ${feedPageCount(data.total)}: aanbiedingen ${from} t/m ${to} van de ${data.total}.`,
+      until,
+      fresh,
+    );
+  }
   if (store && category) {
-    const keyword = `${category.label} aanbiedingen bij ${store.name} deze week`;
+    const keyword = `${dealsPhrase(category)} bij ${store.name} deze week`;
     return data.total > 0
       ? metaDescription(`${keyword}: ${data.total} acties met prijzen en kortingen op een rij.`, until, fresh)
       : metaDescription(`${keyword} op Bonusfinder: prijzen, kortingen en acties.`, fresh);
@@ -87,7 +117,7 @@ export function landingDescription(scope: LandingScope, data: LandingData): stri
       ? metaDescription(`${keyword}: alle ${data.total} acties met prijzen, kortingen en 1+1 gratis op een rij.`, until, fresh)
       : metaDescription(`${keyword} op Bonusfinder: prijzen, kortingen en acties uit de folder.`, fresh[0]);
   }
-  const keyword = `${category!.label} aanbiedingen deze week`;
+  const keyword = `${dealsPhrase(category!)} deze week`;
   const names = data.byStore.map((s) => s.name);
   const storeList = names.length > 3 ? `${names.slice(0, 3).join(", ")} en meer` : listLabel(names);
   return data.total > 0
@@ -95,7 +125,7 @@ export function landingDescription(scope: LandingScope, data: LandingData): stri
         "Vergelijk prijzen en kortingen van alle supermarkten op één plek.",
         "Vergelijk alle supermarkten op één plek.",
       ])
-    : metaDescription(`${keyword} bij alle supermarkten op één plek.`, "Drie keer per dag bijgewerkt op Bonusfinder.");
+    : metaDescription(`${keyword} bij alle supermarkten op één plek.`, `${capitalise(SCRAPE_FREQUENCY.nl)} bijgewerkt op Bonusfinder.`);
 }
 
 export function landingCrumbs({ store, category }: LandingScope) {
@@ -166,13 +196,13 @@ export function landingFaq(scope: LandingScope, data: LandingData): { nl: Faq; e
       q: category
         ? `Hoeveel aanbiedingen voor ${catNl} heeft ${store.name} deze week?`
         : `Hoeveel aanbiedingen heeft ${store.name} deze week?`,
-      a: `${store.name} heeft deze week ${data.total} aanbiedingen${category ? ` voor ${catNl}` : ""}.${periodNl} Bonusfinder haalt ze drie keer per dag op bij ${store.name}.`,
+      a: `${store.name} heeft deze week ${data.total} aanbiedingen${category ? ` voor ${catNl}` : ""}.${periodNl} Bonusfinder haalt ze ${SCRAPE_FREQUENCY.nl} op bij ${store.name}.`,
     });
     en.push({
       q: category
         ? `How many ${catEn} deals does ${store.name} have this week?`
         : `How many deals does ${store.name} have this week?`,
-      a: `${store.name} has ${data.total} deals${category ? ` on ${catEn}` : ""} this week.${periodEn} Bonusfinder collects them from ${store.name} three times a day.`,
+      a: `${store.name} has ${data.total} deals${category ? ` on ${catEn}` : ""} this week.${periodEn} Bonusfinder collects them from ${store.name} ${SCRAPE_FREQUENCY.en}.`,
     });
   }
 
