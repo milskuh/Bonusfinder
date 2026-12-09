@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { useLang } from "@/components/language-provider";
 import { openCookieSettings } from "@/components/cookie-consent";
-import { APP_NAME } from "@/lib/config";
+import { APP_NAME, OWNER } from "@/lib/config";
 import { categoryLabel } from "@/lib/categories";
 import { CATEGORY_PAGES, STORE_PAGES, categoryPath, storePath } from "@/lib/seo";
 
@@ -22,6 +22,7 @@ const TEXT = {
     overview: "Overzicht per winkel en categorie",
     nextWeek: "Aanbiedingen volgende week",
     ai: "Bonusfinder in je AI-assistent (MCP)",
+    report: "Fout gezien in een aanbieding? Meld het via",
   },
   en: {
     stores: "Deals by supermarket",
@@ -31,6 +32,7 @@ const TEXT = {
     overview: "Overview by store and category",
     nextWeek: "Next week's deals",
     ai: "Bonusfinder in your AI assistant (MCP)",
+    report: "Spotted a mistake in a deal? Let us know at",
   },
 } as const;
 
@@ -109,6 +111,17 @@ export function SiteFooter() {
           </ul>
         </nav>
       </div>
+
+      {/* Shown once OWNER.contactEmail is filled in (config.ts). */}
+      {OWNER.contactEmail && (
+        <p className="mx-auto mt-8 max-w-6xl text-center sm:text-left">
+          {text.report}{" "}
+          <a href={`mailto:${OWNER.contactEmail}`} className={`${link} text-foreground`}>
+            {OWNER.contactEmail}
+          </a>
+          .
+        </p>
+      )}
 
       <p className="mx-auto mt-8 max-w-6xl border-t pt-6 text-center sm:text-left">
         © {new Date().getFullYear()} {APP_NAME}. {t("footer.tagline")}
