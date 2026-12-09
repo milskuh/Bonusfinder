@@ -12,7 +12,7 @@ Gecontroleerd in de code op 9 december 2026:
 
 ### Techniek in het kort
 
-- Next.js 15 (App Router), React 19, Tailwind 4, Prisma op Supabase Postgres, Clerk voor inloggen, Upstash voor rate limiting. Hosting op Vercel; er is geen `vercel.json`: redirects en headers staan in `next.config.ts`.
+- Next.js 15 (App Router), React 19, Tailwind 4, Prisma op Supabase Postgres, Clerk voor inloggen, Upstash voor rate limiting. Hosting op Vercel. `vercel.json` zet alleen de functieregio op `dub1` (Dublin), naast de database in `eu-west-1`; redirects en headers staan in `next.config.ts`.
 - Scrapers in `src/scrapers/`, drie keer per dag via `.github/workflows/daily-scrape.yml`.
 - Een push naar `master` zet productie automatisch live. Werk altijd in een branch.
 
