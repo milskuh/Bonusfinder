@@ -8,7 +8,7 @@ import type { LandingData } from "@/lib/queries/landing";
 import type { LandingScope } from "@/lib/landing-copy";
 import { categoryLabel } from "@/lib/categories";
 import { SCRAPE_FREQUENCY } from "@/lib/config";
-import { dayRangeLabel, dealsPhrase, isoWeek } from "@/lib/seo";
+import { CATEGORY_PAGES, dayRangeLabel, dealsPhrase, isoWeek, urlLabel } from "@/lib/seo";
 import { productPhrase } from "@/lib/offer-text";
 
 /** The answer block's first sentence must fit a search snippet. */
@@ -85,6 +85,94 @@ export function landingIntro(scope: LandingScope, data: LandingData): LandingInt
     nl: { h1: h1Nl, answer: keep(firstNl, discountNl, sourceNl) },
     en: { h1: h1En, answer: keep(firstEn, discountEn, sourceEn) },
   };
+}
+
+/** Current-offer counts across the site (getBrowseCounts). */
+export type SiteCounts = {
+  byStore: Map<string, number>;
+  byCategory: Map<Category, number>;
+  /** Key: `${storeSlug}|${category}`. */
+  byStoreCategory: Map<string, number>;
+};
+
+const pct = (part: number, whole: number) => {
+  const p = Math.round((part / whole) * 100);
+  return p < 1 ? null : p;
+};
+const listNl = (items: string[]) =>
+  items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} en ${items[items.length - 1]}`;
+const listEn = (items: string[]) =>
+  items.length <= 1 ? items.join("") : items.length === 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+
+/**
+ * Two or three sentences with this week's numbers for the page's "in cijfers"
+ * section: where the offers are, and how they compare with the whole site.
+ * Empty when the page has no offers.
+ */
+export function landingFigures(
+  scope: LandingScope,
+  data: LandingData,
+  counts: SiteCounts,
+  week: number,
+): { nl: string[]; en: string[] } {
+  const { store, category } = scope;
+  const nl: string[] = [];
+  const en: string[] = [];
+  if (data.total === 0) return { nl, en };
+  const fmtNl = (x: number) => x.toLocaleString("nl-NL");
+  const fmtEn = (x: number) => x.toLocaleString("en-GB");
+  const siteTotal = [...counts.byStore.values()].reduce((a, b) => a + b, 0);
+  const catEn = (c: Category) => categoryLabel(c, "en").toLowerCase();
+
+  if (store && category) {
+    const catTotal = counts.byCategory.get(category.category) ?? data.total;
+    const ranked = [...counts.byStoreCategory.entries()]
+      .filter(([k, v]) => k.endsWith(`|${category.category}`) && v > 0)
+      .sort((a, b) => b[1] - a[1]);
+    const rank = ranked.findIndex(([k]) => k === `${store.dbSlug}|${category.category}`) + 1;
+    nl.push(`In week ${week} heeft ${store.name} ${fmtNl(data.total)} van de ${fmtNl(catTotal)} aanbiedingen voor ${category.noun} bij alle supermarkten.`);
+    en.push(`${store.name} has ${fmtEn(data.total)} of the ${fmtEn(catTotal)} ${catEn(category.category)} deals at all supermarkets in week ${week}.`);
+    if (rank > 0 && ranked.length > 1) {
+      nl.push(`Daarmee staat ${store.name} op plaats ${rank} van de ${ranked.length} supermarkten met aanbiedingen voor ${category.noun}.`);
+      en.push(`That puts ${store.name} at number ${rank} of the ${ranked.length} supermarkets with ${catEn(category.category)} deals.`);
+    }
+  } else if (store) {
+    const top = data.byCategory
+      .map((r) => ({ page: CATEGORY_PAGES.find((p) => p.category === r.category), count: r.count }))
+      .filter((r): r is { page: (typeof CATEGORY_PAGES)[number]; count: number } => !!r.page)
+      .slice(0, 3);
+    if (top.length > 0) {
+      // Category labels, not nouns: "bier, wijn en sterke drank" in a list reads as three items.
+      nl.push(`De meeste ${store.name} aanbiedingen in week ${week} zijn in de categorieën ${listNl(top.map((r) => `${categoryLabel(r.page.category, "nl").toLowerCase()} (${fmtNl(r.count)})`))}.`);
+      en.push(`Most ${store.name} deals in week ${week} are in ${listEn(top.map((r) => `${catEn(r.page.category)} (${fmtEn(r.count)})`))}.`);
+    }
+    const share = siteTotal > 0 ? pct(data.total, siteTotal) : null;
+    if (share) {
+      nl.push(`Met ${fmtNl(data.total)} aanbiedingen heeft ${store.name} ${share}% van alle ${fmtNl(siteTotal)} aanbiedingen die deze week op Bonusfinder staan.`);
+      en.push(`With ${fmtEn(data.total)} deals, ${store.name} has ${share}% of all ${fmtEn(siteTotal)} deals on Bonusfinder this week.`);
+    }
+  } else if (category) {
+    const [first, ...rest] = data.byStore;
+    const k = data.byStore.length;
+    nl.push(`In week ${week} zijn ${fmtNl(data.total)} aanbiedingen voor ${category.noun} actief bij ${k} ${k === 1 ? "supermarkt" : "supermarkten"}; ${first.name} heeft er ${fmtNl(first.count)}.`);
+    en.push(`In week ${week}, ${fmtEn(data.total)} ${catEn(category.category)} deals are running at ${k} ${k === 1 ? "supermarket" : "supermarkets"}; ${first.name} has ${fmtEn(first.count)} of them.`);
+    const next = rest.slice(0, 2);
+    if (next.length > 0) {
+      nl.push(`Daarna volgen ${listNl(next.map((s) => `${s.name} (${fmtNl(s.count)})`))}.`);
+      en.push(`${listEn(next.map((s) => `${s.name} (${fmtEn(s.count)})`))} come next.`);
+    }
+    const share = siteTotal > 0 ? pct(data.total, siteTotal) : null;
+    if (share) {
+      nl.push(`Aanbiedingen voor ${category.noun} zijn ${share}% van alle ${fmtNl(siteTotal)} aanbiedingen deze week.`);
+      en.push(`${capitalise(catEn(category.category))} deals are ${share}% of all ${fmtEn(siteTotal)} deals this week.`);
+    }
+  }
+  return { nl, en };
+}
+
+/** Where the page's offers come from: the store's own offers page, or the stores in general. */
+export function landingSource(scope: LandingScope): { href: string; label: string } | null {
+  return scope.store ? { href: scope.store.offersUrl, label: urlLabel(scope.store.offersUrl) } : null;
 }
 
 function capitalise(s: string): string {

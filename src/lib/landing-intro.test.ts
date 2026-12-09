@@ -2,7 +2,7 @@
 // the week/date helpers they use. Run with `npm test`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { INTRO_FIRST_SENTENCE_MAX, landingIntro } from "./landing-intro";
+import { INTRO_FIRST_SENTENCE_MAX, landingFigures, landingIntro, landingSource } from "./landing-intro";
 import { CATEGORY_PAGES, STORE_PAGES, categoryByUrlSlug, dateTimeLabel, dayRangeLabel, isoWeek, storeByDbSlug } from "./seo";
 import type { LandingScope } from "./landing-copy";
 import type { LandingData } from "./queries/landing";
@@ -100,4 +100,25 @@ test("every page: first sentence within the limit, names the subject, no raw dat
       assert.ok(answer.includes("1.234") || answer.includes("1,234"), answer);
     }
   }
+});
+
+test("figures: numbers per page, the subject named, no vague openers", () => {
+  const counts = {
+    byStore: new Map([["ah", 292], ["dirk", 300], ["jumbo", 160]]),
+    byCategory: new Map([[groente.category, 70]]),
+    byStoreCategory: new Map([["ah|GROENTE", 14], ["dirk|GROENTE", 17], ["plus|GROENTE", 12]]),
+  } as Parameters<typeof landingFigures>[2];
+  const store = landingFigures({ store: ah }, data({ byCategory: [{ category: groente.category, count: 14 }] }), counts, 50);
+  assert.equal(store.nl[0], "De meeste Albert Heijn aanbiedingen in week 50 zijn in de categorieën groente (14).");
+  assert.equal(store.nl[1], "Met 292 aanbiedingen heeft Albert Heijn 39% van alle 752 aanbiedingen die deze week op Bonusfinder staan.");
+  const cat = landingFigures({ category: groente }, data({ total: 70 }), counts, 50);
+  assert.equal(cat.nl[0], "In week 50 zijn 70 aanbiedingen voor groente actief bij 2 supermarkten; Dirk heeft er 17.");
+  const combo = landingFigures({ store: ah, category: groente }, data({ total: 14 }), counts, 50);
+  assert.equal(combo.nl[1], "Daarmee staat Albert Heijn op plaats 2 van de 3 supermarkten met aanbiedingen voor groente.");
+  for (const f of [store, cat, combo]) {
+    for (const line of [...f.nl, ...f.en]) assert.ok(!/^(Dit|Het|Deze)\b/.test(line), line);
+  }
+  assert.deepEqual(landingFigures({ store: ah }, data({ total: 0 }), counts, 50), { nl: [], en: [] });
+  assert.deepEqual(landingSource({ store: ah }), { href: "https://www.ah.nl/bonus", label: "ah.nl/bonus" });
+  assert.equal(landingSource({ category: groente }), null);
 });

@@ -75,6 +75,8 @@ export interface OffersFeedProps {
    * back to the generic heading.
    */
   intro?: LandingIntro | null;
+  /** The store's own offers page, for the source line; null on category pages (several stores). */
+  source?: { href: string; label: string } | null;
 }
 
 export function OffersFeed({
@@ -83,6 +85,7 @@ export function OffersFeed({
   initialPage,
   updatedAt,
   intro,
+  source,
 }: OffersFeedProps = {}) {
   const { t, locale } = useLang();
   // Filter chips read alphabetically in whichever language is active.
@@ -433,9 +436,26 @@ export function OffersFeed({
         <div className={styles.headerText}>
           <h1 className={styles.headerTitle}>{heading?.title ?? t("offers.title")}</h1>
           <p className={styles.headerSubtitle}>{heading?.subtitle ?? t("offers.subtitle")}</p>
-          {pageView && updatedAt && (
+          {/* When and where from: "Laatst bijgewerkt: <time>. Bron: ah.nl/bonus." */}
+          {pageView && (updatedAt || intro) && (
             <p className={styles.headerSubtitle}>
-              {t("offers.updated")} <time dateTime={updatedAt}>{dateTimeLabel(updatedAt, locale)}</time>
+              {updatedAt && (
+                <>
+                  {t("offers.updated")} <time dateTime={updatedAt}>{dateTimeLabel(updatedAt, locale)}</time>.{" "}
+                </>
+              )}
+              {intro &&
+                (source ? (
+                  <>
+                    {t("offers.source")}{" "}
+                    <a href={source.href} rel="noopener" className="underline underline-offset-2">
+                      {source.label}
+                    </a>
+                    .
+                  </>
+                ) : (
+                  t("offers.sourceStores")
+                ))}
             </p>
           )}
         </div>

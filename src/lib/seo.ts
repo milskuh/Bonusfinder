@@ -92,7 +92,12 @@ export interface StorePage {
    * (ah.nl/klantenservice/ah-bonus/bonusfolder).
    */
   nextWeekOnline?: { nl: string; en: string };
+  /** The store's own offers page, where the scraper reads them: the page's source line. */
+  offersUrl: string;
 }
+
+/** "https://www.ah.nl/bonus" → "ah.nl/bonus". */
+export const urlLabel = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 export const STORE_PAGES: StorePage[] = [
   {
@@ -102,15 +107,19 @@ export const STORE_PAGES: StorePage[] = [
     dealWord: "bonus",
     searchPhrase: "AH bonus",
     nextWeekOnline: { nl: "vrijdagmiddag rond 13.00 uur", en: "Friday afternoon, around 1 pm" },
+    // The scraper reads AH's app API, the data behind this page.
+    offersUrl: "https://www.ah.nl/bonus",
   },
-  { dbSlug: "jumbo", urlSlug: "jumbo", name: "Jumbo", dealWord: "aanbiedingen" },
-  { dbSlug: "lidl", urlSlug: "lidl", name: "Lidl", dealWord: "aanbiedingen" },
-  { dbSlug: "aldi", urlSlug: "aldi", name: "Aldi", dealWord: "aanbiedingen" },
-  { dbSlug: "dirk", urlSlug: "dirk", name: "Dirk", dealWord: "aanbiedingen" },
-  { dbSlug: "plus", urlSlug: "plus", name: "PLUS", dealWord: "aanbiedingen" },
-  { dbSlug: "hoogvliet", urlSlug: "hoogvliet", name: "Hoogvliet", dealWord: "aanbiedingen" },
-  { dbSlug: "dekamarkt", urlSlug: "dekamarkt", name: "DekaMarkt", dealWord: "aanbiedingen" },
-  { dbSlug: "gall", urlSlug: "gall-en-gall", name: "Gall & Gall", dealWord: "aanbiedingen" },
+  // offersUrl: the pages src/scrapers/sources/* read (Lidl's weekly page has a
+  // new address every week; the scraper finds it from the home page).
+  { dbSlug: "jumbo", urlSlug: "jumbo", name: "Jumbo", dealWord: "aanbiedingen", offersUrl: "https://www.jumbo.com/aanbiedingen/nu" },
+  { dbSlug: "lidl", urlSlug: "lidl", name: "Lidl", dealWord: "aanbiedingen", offersUrl: "https://www.lidl.nl" },
+  { dbSlug: "aldi", urlSlug: "aldi", name: "Aldi", dealWord: "aanbiedingen", offersUrl: "https://www.aldi.nl/aanbiedingen.html" },
+  { dbSlug: "dirk", urlSlug: "dirk", name: "Dirk", dealWord: "aanbiedingen", offersUrl: "https://www.dirk.nl/aanbiedingen" },
+  { dbSlug: "plus", urlSlug: "plus", name: "PLUS", dealWord: "aanbiedingen", offersUrl: "https://www.plus.nl/aanbiedingen" },
+  { dbSlug: "hoogvliet", urlSlug: "hoogvliet", name: "Hoogvliet", dealWord: "aanbiedingen", offersUrl: "https://hoogvliet.nl/aanbiedingen" },
+  { dbSlug: "dekamarkt", urlSlug: "dekamarkt", name: "DekaMarkt", dealWord: "aanbiedingen", offersUrl: "https://www.dekamarkt.nl/aanbiedingen" },
+  { dbSlug: "gall", urlSlug: "gall-en-gall", name: "Gall & Gall", dealWord: "aanbiedingen", offersUrl: "https://www.gall.nl/acties" },
 ];
 
 export const storeByUrlSlug = (s: string) => STORE_PAGES.find((p) => p.urlSlug === s);

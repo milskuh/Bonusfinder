@@ -44,13 +44,16 @@ export function LandingExtras({
   category,
   sections,
   faq,
+  figures,
 }: {
   storeSlug?: string;
   category?: Category;
   sections: LinkSection[];
   faq: { nl: Faq; en: Faq };
+  /** This week's numbers in two or three sentences (landing-intro.ts). */
+  figures?: { nl: string[]; en: string[] };
 }) {
-  const { locale } = useLang();
+  const { locale, t } = useLang();
   const storeName = storeSlug ? (storeByDbSlug(storeSlug)?.name ?? storeSlug) : "";
   const page = category ? CATEGORY_PAGES.find((p) => p.category === category) : undefined;
   // Headings: the English label, or the Dutch noun ("Vegetarische producten").
@@ -68,8 +71,21 @@ export function LandingExtras({
           ? `Veelgestelde vragen over de ${storeName} aanbiedingen`
           : `Veelgestelde vragen over ${cat} in de aanbieding`;
 
+  // "Albert Heijn in cijfers", "Groente in cijfers", "Groente bij Albert Heijn in cijfers".
+  const figuresSubject = storeName && catName ? `${catName} ${locale === "en" ? "at" : "bij"} ${storeName}` : storeName || catName;
+  const figureLines = figures?.[locale] ?? [];
+
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-3 pb-8 sm:space-y-6 sm:px-6">
+      {figureLines.length > 0 && (
+        <section aria-labelledby="landing-figures" className={styles.panel}>
+          <h2 id="landing-figures" className="mb-3 text-base font-bold tracking-tight sm:text-lg">
+            {t("landing.figures", { subject: figuresSubject })}
+          </h2>
+          <p className="text-sm text-muted-foreground">{figureLines.join(" ")}</p>
+        </section>
+      )}
+
       {sections
         .filter((s) => s.links.length > 0)
         .map((s, i) => (

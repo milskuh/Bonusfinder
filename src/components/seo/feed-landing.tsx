@@ -10,7 +10,7 @@ import { JsonLd } from "./json-ld";
 import { LandingExtras } from "./landing-extras";
 import { getBrowseCounts, getLandingData } from "@/lib/queries/landing";
 import { breadcrumbLd, faqLd, offerListLd } from "@/lib/structured-data";
-import { landingIntro } from "@/lib/landing-intro";
+import { landingFigures, landingIntro, landingSource } from "@/lib/landing-intro";
 import {
   landingCrumbs,
   landingDescription,
@@ -29,6 +29,8 @@ export async function FeedLanding({ scope }: { scope: LandingScope }) {
   ]);
   const crumbs = landingCrumbs(scope);
   const faq = landingFaq(scope, data);
+  const intro = landingIntro(scope, data);
+  const figures = intro ? landingFigures(scope, data, counts, intro.week) : undefined;
 
   return (
     <main>
@@ -68,7 +70,8 @@ export async function FeedLanding({ scope }: { scope: LandingScope }) {
         initialCategories={category ? [category.category] : []}
         initialPage={data.firstPage}
         updatedAt={data.updatedAt}
-        intro={landingIntro(scope, data)}
+        intro={intro}
+        source={landingSource(scope)}
       />
 
       <LandingExtras
@@ -76,6 +79,7 @@ export async function FeedLanding({ scope }: { scope: LandingScope }) {
         category={category?.category}
         sections={landingLinks(scope, counts)}
         faq={faq}
+        figures={figures}
       />
     </main>
   );
