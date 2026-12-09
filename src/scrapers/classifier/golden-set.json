@@ -1,0 +1,3116 @@
+{
+ "version": 1,
+ "labelledAgainst": "CATEGORIZATION_REDESIGN.md Appendix A, approved 2026-12-09",
+ "reviewed": "2026-12-09",
+ "items": [
+  {
+   "productId": "cmx8abf3u00120j32nt06tu2x",
+   "name": "Alle Stormhoek of Sol y Nieve witte wijnen",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Bier, wijn, aperitieven",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmtp92zoa000p4xy9dp4nswld",
+   "name": "Alle Douwe Egberts Excellent",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Koffie, thee",
+   "expected": "KOFFIE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx8aar3j00030j323wh7tihy",
+   "name": "Alle Blue Band en Croma vloeibaar 450 ml en wikkels",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Zuivel, eieren",
+   "expected": "ZUIVEL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cms609u7c00a0vtp4hnfms7ps",
+   "name": "Alle Coca-Cola of Fanta 8-packs 250 ml",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Frisdrank, sappen, water",
+   "expected": "SODA",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cms609lep008fvtp4zi9aqukx",
+   "name": "Chiquita Ready to eat en Later lekker bananen",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Fruit, verse sappen",
+   "expected": "FRUIT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsv92chy000d6hvpt8gznc6j",
+   "name": "Alle Dr. Oetker Suprema",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Diepvries",
+   "expected": "DIEPVRIES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cms609qsl009evtp4kjgwmgng",
+   "name": "AH Petit Patisserie banket",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Bakkerij",
+   "expected": "BROOD_BANKET",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmtckic9k000d2byduw538vch",
+   "name": "Alle De Vegetarische Slager*",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Vegetarisch, vegan en plantaardig",
+   "expected": "VEGETARISCH",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmtwelgnc00h042yg3oue7wat",
+   "name": "Alle Lay's Gourmet",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Borrel, chips, snacks",
+   "expected": "SNACKS_SNOEP",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsizqzyv0019vtvgrzu2x18i",
+   "name": "Alle Honig droge mixen*",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Pasta, rijst, wereldkeuken",
+   "expected": "HOUDBAAR",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx8abjxl001b0j32go1ha83y",
+   "name": "AH Kabeljauwfilet",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Vis",
+   "expected": "VIS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cms609mcb008lvtp43nq4h6m6",
+   "name": "Alle AH Verse soepen 500 gram",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Maaltijden, salades",
+   "expected": "MAALTIJDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmw4hvjdl000p4eafmmey7c0y",
+   "name": "AH Goudse plakken",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Kaas",
+   "expected": "KAAS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmtckivkh001u2byd3svm076z",
+   "name": "Alle A-merk haarverzorging en -styling",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Drogisterij",
+   "expected": "DROGISTERIJ",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cms609zur00b1vtp4ohfrlxqm",
+   "name": "Alle Dreft handafwas 350-520 ml",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Huishouden",
+   "expected": "HUISHOUDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx8aatjj00060j32wuf016a5",
+   "name": "Alle Wicky drinkpakjes",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Frisdrank, sappen, water",
+   "expected": "DRANKEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmt2ehnzt001ryytvtfaia575",
+   "name": "Online only: Pampers grootverpakking",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Baby en kind",
+   "expected": "BABY_KIND",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmudk1tp200022grt4nnaije6",
+   "name": "AH Ovenspecialiteiten",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Vlees",
+   "expected": "VLEES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmv0hrxrk00034csvkchml7o0",
+   "name": "Alle AH Soep verspakketten",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Groente, aardappelen",
+   "expected": "GROENTE",
+   "unsure": true,
+   "origin": "sample",
+   "note": "Fresh vegetables cut for soup; could count as a meal kit (Maaltijden)"
+  },
+  {
+   "productId": "cmxbivipd00010jwlgjm9kx2o",
+   "name": "OP=OP SINT",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Extra online aanbiedingen",
+   "expected": "OVERIG",
+   "unsure": true,
+   "origin": "sample",
+   "note": "Promo banner with no product information; Overig as the not-sure default"
+  },
+  {
+   "productId": "cmx9h0gt100050j2fc1q6r67n",
+   "name": "Kerstwijnen 2 euro korting",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Bier, wijn, aperitieven",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmugfb1me00142gxsmk7aya2l",
+   "name": "Alle Starbucks capsules voor Nespresso 10 stuks",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Koffie, thee",
+   "expected": "KOFFIE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsizqzi4000wvtvger7b8jik",
+   "name": "Alle Mona",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Zuivel, eieren",
+   "expected": "ZUIVEL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cms609uns00a3vtp4mwrzg9s8",
+   "name": "Coca-Cola en Fanta 250 ml",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Frisdrank, sappen, water",
+   "expected": "SODA",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmwojbbbl00051q2m2sbuj611",
+   "name": "Alle AH Frambozen van de versafdeling",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Fruit, verse sappen",
+   "expected": "FRUIT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx8ab7oc000r0j32nwo7mwgz",
+   "name": "Alle Hertog 750-900 ml",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Diepvries",
+   "expected": "DIEPVRIES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx8ab2b4000m0j323u7ganrh",
+   "name": "Alle LU mini-crackers",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Borrel, chips, snacks",
+   "expected": "SNACKS_SNOEP",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx8ab9j8000t0j32j7w9c6f6",
+   "name": "Alle Ritter Sport repen",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Koek, snoep, chocolade",
+   "expected": "SNACKS_SNOEP",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmssvqrd6001d6hzit37r6xe2",
+   "name": "Alle Grand'Italia",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Pasta, rijst, wereldkeuken",
+   "expected": "PASTA_RIJST",
+   "unsure": true,
+   "origin": "sample",
+   "note": "Grand'Italia sells pasta and pasta sauces; offer may cover both"
+  },
+  {
+   "productId": "cmssw517b00pm6hzi6p7oe0al",
+   "name": "Alle Rio Mare",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Vis",
+   "expected": "HOUDBAAR",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx1dtsx2001721x3ta5viz23",
+   "name": "Holie's Granola Protein Nuts, Low Carb Crunch en Muesli Chocolate",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "ONTBIJT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmssw4hj000oa6hzihl33jy3f",
+   "name": "Melkunie Pap",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "ZUIVEL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbiybq5000z0jwlopb0uo82",
+   "name": "Jumbo's falafel pikant",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "VEGETARISCH",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsl3gvdm0072vtpo99a6c80w",
+   "name": "Diverse wijnen",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx1du50c001v21x3l7b6f54v",
+   "name": "Alle Jumbo's verse noedelsoepen",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "MAALTIJDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbixr4a000i0jwlcdzl1q03",
+   "name": "Maltesers, Celebrations of M&M's",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "SNACKS_SNOEP",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx1dtk8m000t21x3ycofvign",
+   "name": "Dash water",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "DRANKEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx1dty0f001j21x3r60tzp20",
+   "name": "Alle Catherdral City cheddar",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "KAAS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbiyl7l00190jwlzyf6lhrz",
+   "name": "Jumbo aardappelen",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "GROENTE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbiyc4v00100jwlbuj49vox",
+   "name": "Jumbo IJslandse gerookte zalm",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "VIS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxdoetky00bf0j4sd54fiktf",
+   "name": "Kipreepjes of flakes",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "VLEES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbiy8gd000u0jwli7rl0b01",
+   "name": "Jumbo boerenbrood meerzaden",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "BROOD_BANKET",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmu9a9uc0001942ydfeurjyw9",
+   "name": "Jumbo Goudse kaas plakken",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "KAAS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsdbjqk4002avtokqbl6rcpi",
+   "name": "Alle Lenor",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": "Huishouden",
+   "expected": "HUISHOUDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx1dtjed000r21x3i5m3rc74",
+   "name": "Red Bull Editions",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "SODA",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx1dtcck000e21x3v4sh58h4",
+   "name": "Pampers duo verpakkingen",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "BABY_KIND",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbixt5t000j0jwllqt7rkh1",
+   "name": "Jumbo's amandelpasta",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "HOUDBAAR",
+   "unsure": true,
+   "origin": "sample",
+   "note": "Almond paste: baking ingredient (Houdbaar) or a sandwich spread (Ontbijt)"
+  },
+  {
+   "productId": "cmx1dtlmz000w21x3ijyfmov8",
+   "name": "Alle Pickwick Instant Lattes",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "DRANKEN",
+   "unsure": true,
+   "origin": "sample",
+   "note": "Pickwick instant tea lattes: tea (Dranken), not coffee"
+  },
+  {
+   "productId": "cmsl3h04w0082vtposu2gtm3m",
+   "name": "Pitloze witte druiven",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "FRUIT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbixtz9000l0jwlflb4z05u",
+   "name": "Jumbo's pindakaas",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "ONTBIJT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbiy5x4000s0jwl3eu3uczm",
+   "name": "Campina roomboter",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "ZUIVEL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmujb0i7t001d2gs93axrbi73",
+   "name": "Valess vleesvervangers",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "VEGETARISCH",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsri7uum001mvt0ouhlzpgag",
+   "name": "Stëlz",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx8mzs5q001o0j26p2g3m44v",
+   "name": "Heinz Pastasauzen",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": "Sauzen, soepen, conserven, smaakmakers",
+   "expected": "HOUDBAAR",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbixwx9000n0jwlz706m5qz",
+   "name": "Jumbo's truffel mayonaise",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "HOUDBAAR",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx1dtjyk000s21x3x3ks8q4a",
+   "name": "Spa Active",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "DRANKEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx1dtxgb001i21x3brp25p08",
+   "name": "Paturain rambol of Chavroux vijgen",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "KAAS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbiylmd001a0jwl9ek02bmb",
+   "name": "Jumbo waspeen",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "GROENTE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbiydcz00110jwl67s5h622",
+   "name": "Jumbo zalmblokjes, -flakes of -snippers",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": null,
+   "expected": "VIS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmti59n6c00372brg9cu2ppdw",
+   "name": "Kipfilet",
+   "brand": null,
+   "store": "jumbo",
+   "storeLabel": "Vlees(waren), Vis & Vega",
+   "expected": "VLEES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmswoc2tj000y6hukvj0fqcdm",
+   "name": "Spitskool",
+   "brand": null,
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "GROENTE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj4ff600880jwlgw92v5x8",
+   "name": "Milbona Goudse belegen stuk 48+",
+   "brand": "Milbona",
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "KAAS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj461q007r0jwlvabc6htq",
+   "name": "Chinese kool",
+   "brand": null,
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "GROENTE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmw26lm3x01uivtxouwxsih49",
+   "name": "Nautica Gerookte zalm",
+   "brand": "Nautica",
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "VIS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj4l8e008l0jwlccn4eo6b",
+   "name": "Voorgebakken verse friet",
+   "brand": "chef select",
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "GROENTE",
+   "unsure": true,
+   "origin": "sample",
+   "note": "Chilled pre-fried \"verse\" fries, not frozen: Groente (potatoes) or Diepvries?"
+  },
+  {
+   "productId": "cmxbj4ny6008p0jwlols6fg56",
+   "name": "Gerardus bier blond",
+   "brand": null,
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj4hqw008c0jwlpdhmz9pc",
+   "name": "Sondey Belgische boterwafels",
+   "brand": "Sondey",
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "SNACKS_SNOEP",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj4hcy008b0jwlbeqv5or6",
+   "name": "Tastino Roomboter croissants",
+   "brand": "Tastino",
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "BROOD_BANKET",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj4cmt00820jwluc9lc38v",
+   "name": "Bellarom Koffiecapsules viola",
+   "brand": "Bellarom",
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "KOFFIE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmw7b8ame005m4ewkg3wf92mz",
+   "name": "Zwagerman Gelderse rookworst",
+   "brand": "Zwagerman",
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "VLEES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmw26llvf01ugvtxo6lci91n3",
+   "name": "Floralys Toiletpapier 3-laags",
+   "brand": "Floralys",
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "HUISHOUDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj4meb008n0jwlqztbu7a5",
+   "name": "Donuts à la crème brûlée",
+   "brand": null,
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "BROOD_BANKET",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmwhcabiw00ak4y46wc188cjs",
+   "name": "Kiwi gold",
+   "brand": null,
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "FRUIT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj47zj007u0jwl8d0c19uu",
+   "name": "Bio aardappels kruimig",
+   "brand": null,
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "GROENTE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj4ft400890jwlp2592w67",
+   "name": "Milbona Plakken belegen Gouda kaas 48+",
+   "brand": "Milbona",
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "KAAS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj4jap008g0jwlqwd6w9ef",
+   "name": "Kerstster XXL",
+   "brand": null,
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "OVERIG",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj4f1800870jwl6k3upkud",
+   "name": "John West tonijnstukken",
+   "brand": null,
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "HOUDBAAR",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj4p45008r0jwld4ntmpb5",
+   "name": "Gerardus winterbier",
+   "brand": null,
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmw7b7ybp00504ewkgmhxu1mr",
+   "name": "Croky chips",
+   "brand": null,
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "SNACKS_SNOEP",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj4ab5007y0jwl5pk5f58l",
+   "name": "Vlaaitje met gele room",
+   "brand": null,
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "BROOD_BANKET",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj4g72008a0jwlj4c4tcbj",
+   "name": "Zwagerman Gegrilde beenham",
+   "brand": "Zwagerman",
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "VLEES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj4deo00830jwlbo1kp8qu",
+   "name": "W5 All-in-1 vaatwastabletten",
+   "brand": "W5",
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "HUISHOUDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmw26lktp01u7vtxod8za1ndd",
+   "name": "Pompoenpitbroodje",
+   "brand": null,
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "BROOD_BANKET",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj45ns007q0jwl929sxqju",
+   "name": "Avocado ready to eat",
+   "brand": null,
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "FRUIT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxbj48dg007v0jwlv5s0du3v",
+   "name": "MATRIKET Bio aardappels vastkokend",
+   "brand": "MATRIKET",
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "GROENTE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmswod4mk004g6hukp7kk8dbr",
+   "name": "Kaastengels",
+   "brand": "TOPKING",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "DIEPVRIES",
+   "unsure": true,
+   "origin": "sample",
+   "note": "Topking is a frozen-snack brand, so likely frozen kaastengels; Snacks if not frozen"
+  },
+  {
+   "productId": "cmswobt8c00076huk3ghxxj6m",
+   "name": "Vegan Oosterse burgers",
+   "brand": "MY VAY",
+   "store": "aldi",
+   "storeLabel": "vega",
+   "expected": "VEGETARISCH",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxczn1w700190j51g3sknqh6",
+   "name": "Tonijnfilet",
+   "brand": "GOURMET",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "HOUDBAAR",
+   "unsure": true,
+   "origin": "sample",
+   "note": "Probably canned tuna (Gourmet); Vis if it's fresh or frozen fillet"
+  },
+  {
+   "productId": "cmt59okkq001jyywgjxej6w2y",
+   "name": "Komkommer",
+   "brand": null,
+   "store": "aldi",
+   "storeLabel": "groenten",
+   "expected": "GROENTE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsdbldbe00k4vtoku3m3lazx",
+   "name": "Saus",
+   "brand": "CALVÉ",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "HOUDBAAR",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxczok13003i0j51sb4dtmc7",
+   "name": "Krokante muesli proteine speculaas- of apple crumble",
+   "brand": "GOLDEN BRIDGE",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "ONTBIJT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cms7ldp3o000wvtx8l2ck9qqm",
+   "name": "Citroenen",
+   "brand": null,
+   "store": "aldi",
+   "storeLabel": "fruit",
+   "expected": "FRUIT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsv92imp000l6hvpcolmpsfv",
+   "name": "Spa Fruit",
+   "brand": null,
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "SODA",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmti5a9op004f2brg34cu2v9z",
+   "name": "Douchegel",
+   "brand": "NIVEA",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "DROGISTERIJ",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxczmfrr000k0j51klmk36x1",
+   "name": "Oliebollenbakmix",
+   "brand": "GOURMET",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "HOUDBAAR",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxczo2k900350j51ua0101ic",
+   "name": "Kinderchampagne",
+   "brand": null,
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "ALCOHOLVRIJ",
+   "unsure": true,
+   "origin": "sample",
+   "note": "Kinderchampagne: alcohol-free \"champagne\" for kids; Alcoholvrij or Frisdrank"
+  },
+  {
+   "productId": "cmu2504zn002r42zccb8nwnkp",
+   "name": "Diepvriesdozenset",
+   "brand": "CROFTON",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "OVERIG",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxczon0b003o0j51ngeeicug",
+   "name": "Wasmiddel wit of kleur",
+   "brand": "ROBIJN",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "HUISHOUDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmuc4xd3j004x42yimrrezr1b",
+   "name": "Stroopwafels",
+   "brand": "KANJERS",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "SNACKS_SNOEP",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxczmrv5000w0j515ypwzfjl",
+   "name": "Winterpunch",
+   "brand": "RIO D'ORO",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "DRANKEN",
+   "unsure": true,
+   "origin": "sample",
+   "note": "Rio d'Oro winterpunch: assumed alcohol-free juice punch"
+  },
+  {
+   "productId": "cmuw8hruh003x1outy3jl5fd7",
+   "name": "Pastasaus in zak",
+   "brand": "BERTOLLI",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "HOUDBAAR",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx2usoes001xpb1aegej9bjc",
+   "name": "Engelse blend thee",
+   "brand": "PICKWICK",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "DRANKEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cms7lebf8004tvtx8vexzli26",
+   "name": "Koffiecups",
+   "brand": "BARISSIMO",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "KOFFIE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxczomlf003n0j5165oni8pt",
+   "name": "Crush of whisky cola",
+   "brand": "SMIRNOFF OF JOHNNY WALKER",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxczm4wo00070j51uspi6g00",
+   "name": "Slagroom",
+   "brand": "MILSANI",
+   "store": "aldi",
+   "storeLabel": "houdbare-zuivel",
+   "expected": "ZUIVEL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmu250ijq003r42zcd0m0bt39",
+   "name": "Hondenjas",
+   "brand": "ROMEO",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "HUISDIER",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmswobvp6000e6huknhjzfbex",
+   "name": "Kogelbiefstuk",
+   "brand": null,
+   "store": "aldi",
+   "storeLabel": "rundvlees",
+   "expected": "VLEES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmuc4vtrn000n42yicscknzri",
+   "name": "Goudse kaas jong belegen 48+ stuk",
+   "brand": "MOLENLAND",
+   "store": "aldi",
+   "storeLabel": "kaas",
+   "expected": "KAAS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxczn355001c0j5139o4ws8c",
+   "name": "Tonijn in olie",
+   "brand": "GOURMET",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "HOUDBAAR",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmuc4wbwx001t42yioo1dr819",
+   "name": "Bloemkoolroosjes",
+   "brand": "DAYLICIOUS",
+   "store": "aldi",
+   "storeLabel": "vers-gesneden-groenten-fruiten-sla",
+   "expected": "GROENTE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmv69ko06000i4ctvt194z0vp",
+   "name": "Olijfolie",
+   "brand": "GOURMET",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "HOUDBAAR",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmti5af5n004q2brg8gf4qoto",
+   "name": "Jam",
+   "brand": "HERO",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "ONTBIJT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxczm5bn00080j51rd8uxpen",
+   "name": "Appel-kaneelvla",
+   "brand": "MILSANI",
+   "store": "aldi",
+   "storeLabel": "winterassortiment",
+   "expected": "ZUIVEL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmtckx9s200jm2byd5otpaha8",
+   "name": "Coca-Cola",
+   "brand": null,
+   "store": "aldi",
+   "storeLabel": "Dranken, sap, koffie & thee",
+   "expected": "SODA",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cms7le8fo004avtx839bs5fhj",
+   "name": "Deodorant",
+   "brand": "DOVE",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "DROGISTERIJ",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsdbkv8m00gjvtok80ymsco9",
+   "name": "Boeren volkoren meergranen",
+   "brand": null,
+   "store": "aldi",
+   "storeLabel": "dagvers-brood",
+   "expected": "BROOD_BANKET",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx2ushgr001opb1au56j391l",
+   "name": "Afwasmiddel of wc-reiniger",
+   "brand": "ECOVER",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "HUISHOUDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxcznb0g001q0j51y4dn31dw",
+   "name": "Chocolade figuren",
+   "brand": "SEASONS BEST",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "SNACKS_SNOEP",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx2usidl001qpb1a5s33jb48",
+   "name": "Glazen vershouddozen 3-pack",
+   "brand": "CROFTON",
+   "store": "aldi",
+   "storeLabel": "bakkenenkeukengerei",
+   "expected": "OVERIG",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmu24zq0k001m42zc09jzep5x",
+   "name": "Thee",
+   "brand": "WESTMINSTER",
+   "store": "aldi",
+   "storeLabel": "thee",
+   "expected": "DRANKEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cms83cqdk001hvtp4efpv9lcj",
+   "name": "Optimel drinkyoghurt",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Zuivel & kaas",
+   "expected": "ZUIVEL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmszj8twx008x6hzb63t0i6m2",
+   "name": "Verkade Originals",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Brood, beleg & koek",
+   "expected": "SNACKS_SNOEP",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsy3um2300266hzpf0sgaurt",
+   "name": "Amstel Pilsener",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Dranken, sap, koffie & thee",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmuxmkx6c009l4cyz6iyxe5hs",
+   "name": "Actie rundergehakt",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Vlees & vis",
+   "expected": "VLEES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsqvkxe60055vt60yftffpam",
+   "name": "Wasverzachter",
+   "brand": "DREFT",
+   "store": "dirk",
+   "storeLabel": "Huishoud & huisdieren",
+   "expected": "HUISHOUDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxfcjwyi004r0jwt7y5qbrhr",
+   "name": "Supertrash fleece loungepak",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Kanskoopjes voor de kleinste prijsjes",
+   "expected": "OVERIG",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmu3k7vds00a242yemf1zzk1h",
+   "name": "Douwe Egberts koffiecups",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Dranken, sap, koffie & thee",
+   "expected": "KOFFIE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxfcj8i8004e0jwtv48p7kwu",
+   "name": "Kokota Kalamata olijven zonder pit",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Maaltijden, salades & tapas",
+   "expected": "HOUDBAAR",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxfcje58004l0jwta3e30auo",
+   "name": "Odorex Douchegel energy boost",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Kind & drogisterij",
+   "expected": "DROGISTERIJ",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxfciqvb003n0jwtkkq107ea",
+   "name": "1 de Beste Confettini's of Gangmakers",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Brood, beleg & koek",
+   "expected": "ONTBIJT",
+   "unsure": true,
+   "origin": "sample",
+   "note": "Confettini (sprinkles) is a bread topping; Gangmakers unclear"
+  },
+  {
+   "productId": "cmszj9q3g00ah6hzbex6yiqss",
+   "name": "IAMS kattenbrokjes",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Huishoud & huisdieren",
+   "expected": "HUISDIER",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxfcimpg003i0jwtq9quiyqn",
+   "name": "Surimi sticks",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Vlees & vis",
+   "expected": "VIS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsri7yaw0026vt0op9l3bkcp",
+   "name": "Bits & Bites Kaasblokjes",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Maaltijden, salades & tapas",
+   "expected": "KAAS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cms83clyq000jvtp41ce8hbd2",
+   "name": "1 de Beste Watermeloen part",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Aardappelen, groente & fruit",
+   "expected": "FRUIT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmu3k7sd4009u42yec0s8sibj",
+   "name": "Appelsientje, Dubbelfrisss of Maaza",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Dranken, sap, koffie & thee",
+   "expected": "DRANKEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxfcj27s00460jwtt0kgjpa3",
+   "name": "Grolsch Kanon",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Dranken, sap, koffie & thee",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxfcjcd3004i0jwt208z4w6o",
+   "name": "Mora Classics",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Diepvries",
+   "expected": "DIEPVRIES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmszj9j4a00a46hzbnoiej5zw",
+   "name": "Pastasalade",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Maaltijden, salades & tapas",
+   "expected": "MAALTIJDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmtckomje00f42bydnke3bn31",
+   "name": "1 de Beste Blauwe bessen",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Aardappelen, groente & fruit",
+   "expected": "FRUIT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxfcivdu003y0jwtbt3c3gzh",
+   "name": "Aioli",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Zuivel & kaas",
+   "expected": "HOUDBAAR",
+   "unsure": true,
+   "origin": "sample",
+   "note": "Aioli from the chilled dairy aisle; sauces go to Houdbaar"
+  },
+  {
+   "productId": "cmxfciwvc00400jwtj6aomoib",
+   "name": "HiPRO proteïne bar",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Zuivel & kaas",
+   "expected": "SNACKS_SNOEP",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxfciycv00410jwthwofp38e",
+   "name": "Viper Hard Seltzer",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Dranken, sap, koffie & thee",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmuc4xct7004w42yi29o2z9rd",
+   "name": "Rookworst",
+   "brand": "UNOX",
+   "store": "dirk",
+   "storeLabel": "Vlees & vis",
+   "expected": "VLEES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxfcjgio004m0jwtjlrr14va",
+   "name": "Ariel Pods",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Huishoud & huisdieren",
+   "expected": "HUISHOUDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmw26mauu0216vtxogpcfb8v1",
+   "name": "Supertrash pantoffels",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Kanskoopjes voor de kleinste prijsjes",
+   "expected": "OVERIG",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxfcj1mf00440jwt5qgq3c0i",
+   "name": "Douwe Egberts koffiebonen of -pads",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Dranken, sap, koffie & thee",
+   "expected": "KOFFIE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxfcj5ry004c0jwt335trjoy",
+   "name": "NUTCO Kokosmelk light 5% vet",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Voorraadkast",
+   "expected": "HOUDBAAR",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmszj9m3x00aa6hzbw10kg4bb",
+   "name": "Colgate tandpasta",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Kind & drogisterij",
+   "expected": "DROGISTERIJ",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxfciscq003q0jwttovf24i2",
+   "name": "Somun flatbread of panzone",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Brood, beleg & koek",
+   "expected": "BROOD_BANKET",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmu3k7i5m009242yea7cq2bsq",
+   "name": "Krokante visschnitzel of De Vleeschmeesters koteletto",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Vlees & vis",
+   "expected": "VIS",
+   "unsure": true,
+   "origin": "sample",
+   "note": "Mixed offer: fish schnitzel or meat koteletto; labelled by the first item"
+  },
+  {
+   "productId": "cmxe2ugkh00170j02lt04jsug",
+   "name": "Pepsi, Sisi, Lipton of 7up",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Dranken, Sap, Koffie & Thee",
+   "expected": "SODA",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxe2thkv000b0j02rjhqblvf",
+   "name": "Stëlz Holidaypack",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Extra weekend voordeel",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmu9aa2zb001o42yd8b9gcmro",
+   "name": "Grote mandarijnen",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Aardappelen, Groente & Fruit",
+   "expected": "FRUIT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxe2tx3m000r0j02rqd45y18",
+   "name": "Luxe Brunchbroodjes",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Brood, Beleg & Koek",
+   "expected": "BROOD_BANKET",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmt841m8g00vfyyzl7vqb4sko",
+   "name": "Oral-b of Fixodent",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Kind & Drogisterij",
+   "expected": "DROGISTERIJ",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxe2u0ki000x0j024qi95x99",
+   "name": "G'woon Crème Mergpijpjes of Stercakejes Roomboter of Rozijnen",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Brood, Beleg & Koek",
+   "expected": "BROOD_BANKET",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmuw8oi5000v21outf3td1kli",
+   "name": "Hoogland Gebakken Kibbeling",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Extra weekend voordeel",
+   "expected": "VIS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmuc52lzo00xt42yiqryeaoox",
+   "name": "Topking Snacks",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Diepvries",
+   "expected": "DIEPVRIES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxe2tj0y000e0j026bqce7xn",
+   "name": "Cocktail Trostomaten of Snacktomaten",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Aardappelen, Groente & Fruit",
+   "expected": "GROENTE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxe2uaou00160j02kcd0o15f",
+   "name": "Hertog Jan, Grolsch, Peroni of 0.0",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Dranken, Sap, Koffie & Thee",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxe2tof9000k0j022uq9v2bh",
+   "name": "Vivera Vleesvervangers",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Vlees(waren), Vis & Vega",
+   "expected": "VEGETARISCH",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmt841lwn00veyyzl26134ufs",
+   "name": "Olvarit",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Kind & Drogisterij",
+   "expected": "BABY_KIND",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsy3ud5d001k6hzpiromm4yx",
+   "name": "Verspakket",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Maaltijden, Salades & Tapas",
+   "expected": "MAALTIJDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmu256w8j00tr42zcvvtpy6nz",
+   "name": "Verkade Koek",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Brood, Beleg & Koek",
+   "expected": "SNACKS_SNOEP",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxe2u6u000140j02eyeanj7f",
+   "name": "Simon Lévelt Koffiebonen",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Dranken, Sap, Koffie & Thee",
+   "expected": "KOFFIE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmshp9tyt001bvt98tqc62kgt",
+   "name": "Noord Hollandse 48+ Kaas",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Zuivel & Kaas",
+   "expected": "KAAS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmts4c31u00244xvputs9rwdb",
+   "name": "Nalys Toiletpapier Soft",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Huishoud & Huisdieren",
+   "expected": "HUISHOUDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxe2tpdy000l0j02uhtx86k4",
+   "name": "Leverworst of Gelderse Gekookte Worst",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Vlees(waren), Vis & Vega",
+   "expected": "VLEES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxe2tg4u00090j02hi5876iu",
+   "name": "Verse Luxe Soepen",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Extra weekend voordeel",
+   "expected": "MAALTIJDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxe2uptl001e0j02ndrdwb0n",
+   "name": "Flatcap of Australian muts",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Koopjesmarkt",
+   "expected": "OVERIG",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmwa9rk1c001f4e56qgyjqg27",
+   "name": "Coca-cola of Fanta",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Dranken, Sap, Koffie & Thee",
+   "expected": "SODA",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsy3uofi002c6hzpheffofzf",
+   "name": "Johnnie Walker Red Label Whisky",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Dranken, Sap, Koffie & Thee",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsri8t3m00edvt0o0oeznbq2",
+   "name": "Meloenmix of Fruitpunch",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Extra weekend voordeel",
+   "expected": "FRUIT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsri8wg700eyvt0ovc01j2xx",
+   "name": "Hollander of Tarpan Brood",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Brood, Beleg & Koek",
+   "expected": "BROOD_BANKET",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmwhc4oen000g4y46howombea",
+   "name": "Nivea",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Kind & Drogisterij",
+   "expected": "DROGISTERIJ",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsdbvxr8001pvt4obp0tcrdd",
+   "name": "Vitakraft",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Huisdier",
+   "expected": "HUISDIER",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmwvrf7i700wi1qwzf20z0bjj",
+   "name": "Sense",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Zuivel, eieren, boter",
+   "expected": "ZUIVEL",
+   "unsure": true,
+   "origin": "sample",
+   "note": "\"Sense\" in Hoogvliet's dairy aisle; product unclear from the name"
+  },
+  {
+   "productId": "cmstswffz002b6huaws1xuiyl",
+   "name": "Kleenex keukenpapier",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Huishouden",
+   "expected": "HUISHOUDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxg66jky001evtloxm2yxpbn",
+   "name": "50% korting Zwitsal",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Baby, kind",
+   "expected": "BABY_KIND",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxg6690r000avtloooqdxd3f",
+   "name": "La Vache qui rit puntjes of Cheez dippers",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Kaas, vleeswaren, tapas",
+   "expected": "KAAS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxg666t30001vtlos3tt1zif",
+   "name": "Andijvie grof, hutspot of boerenkool",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Aardappelen, groente, fruit",
+   "expected": "GROENTE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsdbvwp8001ivt4odkvmjrty",
+   "name": "Tyrrells",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Chips, zoutjes, noten",
+   "expected": "SNACKS_SNOEP",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxg66dko000uvtlo6wi6qfh1",
+   "name": "Nescafé of Starbucks oploskoffie",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Koffie, thee",
+   "expected": "KOFFIE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxg66f9j000zvtloz1jzklje",
+   "name": "Dommelsch",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Bier, wijn",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cms83crj6001ovtp48lgmn3o0",
+   "name": "Spa Touch",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Frisdrank, sappen",
+   "expected": "DRANKEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxg667q80003vtloy8vsco7j",
+   "name": "Jonagold appels",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Aardappelen, groente, fruit",
+   "expected": "FRUIT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxg667ty0004vtloa2k30tk2",
+   "name": "Rib- of sukadelappen",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Vlees, vis, vegetarisch",
+   "expected": "VLEES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmstswhjy002f6hua1w1zo80s",
+   "name": "Libresse",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Gezondheid, drogisterij",
+   "expected": "DROGISTERIJ",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmstsv2ye00026huacbkhd3v1",
+   "name": "Ben & Jerry's",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Diepvries",
+   "expected": "DIEPVRIES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxg66cpl000qvtloyosyeiwh",
+   "name": "Bonne Mamam",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Ontbijt, broodbeleg",
+   "expected": "ONTBIJT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxg668dd0008vtlo3y6a47gk",
+   "name": "Verse tonijnsteak",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Vlees, vis, vegetarisch",
+   "expected": "VIS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxg66bq2000jvtlonhpmyhu8",
+   "name": "Hoogvliet Luxe vruchtenstol",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Bakkerij",
+   "expected": "BROOD_BANKET",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmskkpi0j004bvtq0as1cpmpn",
+   "name": "Vivera",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Vlees, vis, vegetarisch",
+   "expected": "VEGETARISCH",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxg66h9z0015vtlo9q54hg40",
+   "name": "Zaanse knijpfles",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Soepen, conserven, sauzen, kruiden",
+   "expected": "HOUDBAAR",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxg66lgd001rvtlol114exln",
+   "name": "Glaspot hyacinten Merry Christmas",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Bloemen, planten",
+   "expected": "OVERIG",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsdbvt91000tvt4o7s3ghmgm",
+   "name": "Daily Chef verse pasta of saus",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Verse maaltijden, salades",
+   "expected": "PASTA_RIJST",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxg66d1k000svtlohildq5lq",
+   "name": "Sprite of Fernandes",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Frisdrank, sappen",
+   "expected": "SODA",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxg66j15001bvtlo1xvdkrzu",
+   "name": "Felix Elke Dag Feest, Sensations, Heerlijke Reepjes of brokken",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Huisdier",
+   "expected": "HUISDIER",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cms5btni2000rvt6c1vqzcoik",
+   "name": "Müllermilk",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Zuivel, eieren, boter",
+   "expected": "ZUIVEL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxg66igp0018vtlo4cpor4tj",
+   "name": "Ajax allesreiniger",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Huishouden",
+   "expected": "HUISHOUDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmt2ezprh00d0yytvyn71siu6",
+   "name": "PLUS Beemster kaas-, frikandel- en kipsatébroodje",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Brood, gebak, bakproducten",
+   "expected": "BROOD_BANKET",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx8mzwat001w0j26pbjc8vel",
+   "name": "Frisia Marshmallows",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Koek, snoep, chocolade, tussendoortjes",
+   "expected": "SNACKS_SNOEP",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmugfwv8b00eu2gxs4msajiiu",
+   "name": "Alle Sheba en Cesar",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Huisdier",
+   "expected": "HUISDIER",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cms7kuloe000wvtk4ld8matet",
+   "name": "Lipton ice tea",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Frisdrank, siropen, water, sappen",
+   "expected": "SODA",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmw7b1m2d000f4ewkfiouz9ly",
+   "name": "Alle Topking",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Diepvries",
+   "expected": "DIEPVRIES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmt2eh23a000myytv545120y3",
+   "name": "Alle Lurpak",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Zuivel, eieren, boter",
+   "expected": "ZUIVEL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsdbkag200cnvtokf5aesq4f",
+   "name": "Alle Douwe Egberts ijskoffie",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Zuivel, eieren, boter",
+   "expected": "KOFFIE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmskkp467001vvtq058x6dkxn",
+   "name": "PLUS Kies & Mix Ontbijtverrijkers",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Broodbeleg, ontbijtgranen",
+   "expected": "ONTBIJT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmwojsno100hy1q2mmvuzuq7y",
+   "name": "Alle Waterwipes en Happy Earth",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Huishouden",
+   "expected": "BABY_KIND",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmweib3uc00bs4ez2txod81xk",
+   "name": "PLUS Flespompoen en pompoen",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Aardappelen, groente, fruit",
+   "expected": "GROENTE",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmt6p1og00002yyw9wfc1nc3u",
+   "name": "Alle Vivera",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Vleesvervangers vegetarisch, vegan, plantaardig",
+   "expected": "VEGETARISCH",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmskkoz58000yvtq04686lytr",
+   "name": "Alle Old Amsterdam en Maaslander Kaas",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Kaas",
+   "expected": "KAAS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmtckil41000w2bydqd9rtct0",
+   "name": "Alle Verkade chocolade",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Koek, snoep, chocolade, tussendoortjes",
+   "expected": "SNACKS_SNOEP",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmskkp8xs002rvtq0xau7ay1t",
+   "name": "Alle Silvo Kruiden",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Sauzen, soepen, conserven, smaakmakers",
+   "expected": "HOUDBAAR",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx8mzars00120j26w8jfvb3i",
+   "name": "PLUS Pangasius",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Vis",
+   "expected": "VIS",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmskkov470007vtq08dqhmibf",
+   "name": "PLUS Fruitpunch en meloenmix",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Aardappelen, groente, fruit",
+   "expected": "FRUIT",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmwojs65o00gx1q2maro33rqi",
+   "name": "Wijn top 5 December",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Wijn, aperitieven",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx8n054u002a0j26q7e4ni38",
+   "name": "Alle Marcel's Green Soap, Sun en Finish Machinevaatwas",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Huishouden",
+   "expected": "HUISHOUDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmwojrt5i00g61q2mfa7uf6qb",
+   "name": "PLUS Mini stol amandelspijs",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Brood, gebak, bakproducten",
+   "expected": "BROOD_BANKET",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmtckwzvq00ix2bydpknzcwbf",
+   "name": "PLUS Culinaire beenham",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Vlees, kip",
+   "expected": "VLEES",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmskkpapz0033vtq0gtft61ci",
+   "name": "PLUS Kies & Mix Dipstokjes, grissini, picos of scrocchi",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Borrel, chips, noten, snacks",
+   "expected": "SNACKS_SNOEP",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmskkpefu003pvtq0ehofuyar",
+   "name": "Alle Vitakraft",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Huisdier",
+   "expected": "HUISDIER",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmu6f70ds00eo42xuvplgj687",
+   "name": "Craft Frisdranken",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Frisdrank, siropen, water, sappen",
+   "expected": "SODA",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx8mz7nb000z0j26bcjshvfr",
+   "name": "Alle PLUS Verse pizza",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Verse maaltijden, gemak, salades",
+   "expected": "MAALTIJDEN",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmxd0751101mm0j511ir8yyrl",
+   "name": "Feestelijk PLUS (Kies & Mix) Mousse",
+   "brand": null,
+   "store": "plus",
+   "storeLabel": "Zuivel, eieren, boter",
+   "expected": "ZUIVEL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmu25bjzu017o42zc5z6fkyqh",
+   "name": "Longdrinkglazen groen Boa Comida",
+   "brand": "Boa Comida",
+   "store": "gall",
+   "storeLabel": "Overig/Glaswerk",
+   "expected": "OVERIG",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx2v4dhz00r4pb1acd0kxewc",
+   "name": "ACALA Sparkling Tea Mimosa Style Bio",
+   "brand": "Acala",
+   "store": "gall",
+   "storeLabel": "Alcoholvrij/Alcoholvrij mousserend",
+   "expected": "ALCOHOLVRIJ",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmw26pi0g0304vtxoskj1q93g",
+   "name": "Rondje Texels Cadeaupakket met Glas",
+   "brand": "Texels",
+   "store": "gall",
+   "storeLabel": "Bier/Bierpakketten",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmswolcw800qh6huk441jja4q",
+   "name": "The Glencairn Glass",
+   "brand": "Glencairn",
+   "store": "gall",
+   "storeLabel": "Overig/Glaswerk",
+   "expected": "OVERIG",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx2v4evg00r6pb1ad4qe5oyr",
+   "name": "ACALA Sparkling Tea Spritz Style Bio",
+   "brand": "Acala",
+   "store": "gall",
+   "storeLabel": "Alcoholvrij/Alcoholvrij mousserend",
+   "expected": "ALCOHOLVRIJ",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmuapom3000bg42yex5tx1ml9",
+   "name": "Valdivieso Merlot",
+   "brand": "Valdivieso",
+   "store": "gall",
+   "storeLabel": "Wijn/Rode wijn/Soepele rode wijn/Zacht & Soepele rode wijn",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsribst5000jvtq4axzunzm1",
+   "name": "Chef & Sommelier Martini glas (21 cl) - set van 2",
+   "brand": "Chef & Sommelier",
+   "store": "gall",
+   "storeLabel": "Overig/Glaswerk",
+   "expected": "OVERIG",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmshpcfmf00l8vt98n2usokvu",
+   "name": "Fever Tree Mediterranean",
+   "brand": "Fever Tree",
+   "store": "gall",
+   "storeLabel": "Mixen/Frisdrank/Fris",
+   "expected": "SODA",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmx2v56j000repb1at6xv6ztk",
+   "name": "Nonino Barriques Aged Selection",
+   "brand": "Nonino",
+   "store": "gall",
+   "storeLabel": "Cognac & Brandy/Grappa",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmw26ph300303vtxoz6y3avv0",
+   "name": "Waterglazen groen Boa Comida",
+   "brand": "Boa Comida",
+   "store": "gall",
+   "storeLabel": "Overig/Glaswerk",
+   "expected": "OVERIG",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmshpcfrh00l9vt98nh1x4zjq",
+   "name": "Fever-Tree Raspberry & Rhubarb Tonic",
+   "brand": "Fever Tree",
+   "store": "gall",
+   "storeLabel": "Mixen/Frisdrank/Fris",
+   "expected": "SODA",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmt2eto7300azyytvu434kznj",
+   "name": "Ca'Val Prosecco",
+   "brand": "Ca'Val",
+   "store": "gall",
+   "storeLabel": "Mousserend/Prosecco",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmwuf6mvv00g21qwnckyscw1v",
+   "name": "Coravin Timeless 6+ Limited Edition Ocean Blue",
+   "brand": "Coravin",
+   "store": "gall",
+   "storeLabel": "Overig/Accessoires",
+   "expected": "OVERIG",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmshpcfh700l7vt98reav26tm",
+   "name": "Fever Tree Elderflower Tonic",
+   "brand": "Fever Tree",
+   "store": "gall",
+   "storeLabel": "Mixen/Frisdrank/Fris",
+   "expected": "SODA",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmt6pbybh00a0yyw9uadljjxs",
+   "name": "Gordon's Sicilian Lemon",
+   "brand": "Gordon's",
+   "store": "gall",
+   "storeLabel": "Mixen/Gin/Flavoured gin",
+   "expected": "ALCOHOL",
+   "origin": "sample",
+   "note": null
+  },
+  {
+   "productId": "cmsl3j45d00kjvtpotkkebdn5",
+   "name": "Brabantia Nova koekenpan 28cm",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Kanskoopjes voor de kleinste prijsjes",
+   "expected": "OVERIG",
+   "origin": "fixture",
+   "note": "was Snacks: 'koek' → koekenpan"
+  },
+  {
+   "productId": "cmsl3j3ku00kevtpomr8gjm53",
+   "name": "Nexxt ijscrusher en slushymaker",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Kanskoopjes voor de kleinste prijsjes",
+   "expected": "OVERIG",
+   "origin": "fixture",
+   "note": "was Diepvries: 'ijs' → ijscrusher"
+  },
+  {
+   "productId": "cmsl3j1jh00jwvtpoi2rtc9s3",
+   "name": "Nexxt Telescopische waterborstel 7 meter",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Kanskoopjes voor de kleinste prijsjes",
+   "expected": "OVERIG",
+   "origin": "fixture",
+   "note": "was Dranken: 'water' → waterborstel"
+  },
+  {
+   "productId": "cmsl3j20i00k0vtpowrnb6yio",
+   "name": "Benson spanband 5 meter",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Kanskoopjes voor de kleinste prijsjes",
+   "expected": "OVERIG",
+   "origin": "fixture",
+   "note": "was Dranken: 'spa' → spanband"
+  },
+  {
+   "productId": null,
+   "name": "Alle Cheetos, Hamka's, Bugles en Wokkels 100 gram",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "SNACKS_SNOEP",
+   "origin": "fixture",
+   "note": "was Vlees: 'ham' → Hamka's"
+  },
+  {
+   "productId": null,
+   "name": "STELZ Hard Lemonade Strawberry Cassis",
+   "brand": null,
+   "store": "gall",
+   "storeLabel": null,
+   "expected": "ALCOHOL",
+   "origin": "fixture",
+   "note": "was Frisdrank: SODA beat ALCOHOL"
+  },
+  {
+   "productId": "cmshpccpq00kovt98ynsdxbno",
+   "name": "Bombay Sapphire & Tonic",
+   "brand": "Bombay",
+   "store": "gall",
+   "storeLabel": "Mixen/Kant en klaar",
+   "expected": "ALCOHOL",
+   "origin": "fixture",
+   "note": "was Frisdrank: 'tonic'"
+  },
+  {
+   "productId": null,
+   "name": "Gin Tonic",
+   "brand": null,
+   "store": "gall",
+   "storeLabel": null,
+   "expected": "ALCOHOL",
+   "origin": "fixture",
+   "note": "was Frisdrank: 'tonic'"
+  },
+  {
+   "productId": "cmsizr17q0027vtvgyn400m2q",
+   "name": "Alle Biodermal en Vision zonbescherming",
+   "brand": null,
+   "store": null,
+   "storeLabel": "Drogisterij",
+   "expected": "DROGISTERIJ",
+   "origin": "fixture",
+   "note": "was Vis: 'vis' → Vision"
+  },
+  {
+   "productId": "cmxczoidk003g0j51yes9ghtr",
+   "name": "Melk- of witte chocolade",
+   "brand": "ALDI",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "SNACKS_SNOEP",
+   "origin": "fixture",
+   "note": "Aldi; was Zuivel: 'melk'"
+  },
+  {
+   "productId": "cmx7oyf4s00030j4zhpk952na",
+   "name": "Verkade letters melk",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Koek, snoep, chocolade",
+   "expected": "SNACKS_SNOEP",
+   "origin": "fixture",
+   "note": "Hoogvliet; was Zuivel: 'melk'"
+  },
+  {
+   "productId": "cmx1dtqeb001421x3e1uw7l80",
+   "name": "Tony's Filled Repen of Melk Popcorn Reep",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "SNACKS_SNOEP",
+   "origin": "fixture",
+   "note": "Jumbo; was Zuivel: 'melk'"
+  },
+  {
+   "productId": null,
+   "name": "Chocolademelk",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "ZUIVEL",
+   "origin": "fixture",
+   "note": "a milk drink, not a sweet (like Chocomel)"
+  },
+  {
+   "productId": "cmweibw7b00d14ez2ca9h7u4o",
+   "name": "Alle After Eight",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "SNACKS_SNOEP",
+   "origin": "fixture",
+   "note": "Jumbo; was Eieren: 'ei' → eight"
+  },
+  {
+   "productId": "cmx4refnk00bh212v8hs8ilbr",
+   "name": "Eindejaarswijnen",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Weekend voordeel",
+   "expected": "ALCOHOL",
+   "origin": "fixture",
+   "note": "DekaMarkt; was Eieren: 'ei' → eindejaars-"
+  },
+  {
+   "productId": "cmugfac14000d2gxs5ycyblhc",
+   "name": "Alle AH Uit Eigen Keuken maaltijden",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Maaltijden, salades",
+   "expected": "MAALTIJDEN",
+   "origin": "fixture",
+   "note": "AH; was Eieren: 'ei' → eigen"
+  },
+  {
+   "productId": "cmtfai3si000v2broaagzb7q3",
+   "name": "Alle A-merk sport eiwitrepen",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "SNACKS_SNOEP",
+   "origin": "fixture",
+   "note": "was Eieren: 'ei' → eiwit"
+  },
+  {
+   "productId": "cmukqhmz9001v2gw1ntchpmcx",
+   "name": "Hartige edelsalami",
+   "brand": "GUT DREI EICHEN",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "VLEES",
+   "origin": "fixture",
+   "note": "was Eieren via the brand hint 'Eichen'"
+  },
+  {
+   "productId": "cmukqhni4001w2gw1w0s6444j",
+   "name": "Mini-cabanossi",
+   "brand": "HOFSTEE DE DRIE EIKEN",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "VLEES",
+   "origin": "fixture",
+   "note": "was Eieren via the brand hint 'Eiken'"
+  },
+  {
+   "productId": "cmwhc51ir000t4y469xrrat50",
+   "name": "Jumbo eierkoeken",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "BROOD_BANKET",
+   "origin": "fixture",
+   "note": "was Eieren: a bakery item"
+  },
+  {
+   "productId": "cmukqhdy9001l2gw1724ry8fo",
+   "name": "Mini-eierwafels",
+   "brand": "HEERLIJCK BANKET",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "SNACKS_SNOEP",
+   "unsure": true,
+   "origin": "fixture",
+   "note": "Eierwafels are soft, cake-like wafers: Snacks (wafers) or Brood & banket (cake) | was Eieren: a bakery item"
+  },
+  {
+   "productId": "cmswocnr2002y6huk7eyj34o6",
+   "name": "Geheugenspel of boter-kaas-en-eieren",
+   "brand": "TOYLINO",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "OVERIG",
+   "origin": "fixture",
+   "note": "a toy; was Eieren"
+  },
+  {
+   "productId": "cmtp9am5z00a44xy9k0qp86ao",
+   "name": "Nederlandse scharreleieren",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "EIEREN",
+   "origin": "fixture",
+   "note": null
+  },
+  {
+   "productId": "cmshp9nfd0005vt98ahnama1i",
+   "name": "Wegdam Vrije Uitloop Eieren",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Extra weekend voordeel",
+   "expected": "EIEREN",
+   "origin": "fixture",
+   "note": null
+  },
+  {
+   "productId": "cmugfvorz00d82gxsix1opi71",
+   "name": "Gijs Boerderij eieren",
+   "brand": null,
+   "store": null,
+   "storeLabel": "Zuivel, eieren, boter",
+   "expected": "EIEREN",
+   "origin": "fixture",
+   "note": null
+  },
+  {
+   "productId": "cmw7basrt009i4ewkftdg52np",
+   "name": "Slazenger hoodie of joggingbroek",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Kanskoopjes voor de kleinste prijsjes",
+   "expected": "OVERIG",
+   "origin": "fixture",
+   "note": "was Groente: 'sla' → Slazenger"
+  },
+  {
+   "productId": "cmxbiy1tw000r0jwljkfj5eln",
+   "name": "Jumbo gegrilde slagersachterham",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "VLEES",
+   "origin": "fixture",
+   "note": "was Groente: 'sla' → slagers"
+  },
+  {
+   "productId": "cmv0ij0jr00ey4csvvjl49pbg",
+   "name": "Slagers kwaliteit Reepjes en blokjes",
+   "brand": null,
+   "store": null,
+   "storeLabel": "Vleeswaren, broodsalades",
+   "expected": "VLEES",
+   "origin": "fixture",
+   "note": "was Groente; 'reep' → reepjes is not chocolate"
+  },
+  {
+   "productId": "cmsizr05m001fvtvga2k3gt1x",
+   "name": "Alle Katja 250-295 gram",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Koek, snoep, chocolade",
+   "expected": "SNACKS_SNOEP",
+   "origin": "fixture",
+   "note": "was Huisdier: 'kat' → Katja"
+  },
+  {
+   "productId": "cmxczmnn6000r0j5192c5yb2e",
+   "name": "Katenspek",
+   "brand": null,
+   "store": "aldi",
+   "storeLabel": "vleeswaren",
+   "expected": "VLEES",
+   "origin": "fixture",
+   "note": "was Huisdier: 'kat' → katenspek"
+  },
+  {
+   "productId": "cmtqofncl003r4x15mb9d7r9n",
+   "name": "Katoenen hoeslaken",
+   "brand": "NOVITESSE",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "OVERIG",
+   "origin": "fixture",
+   "note": "was Huisdier: 'kat' → katoen"
+  },
+  {
+   "productId": "cmtckj0uc00292bydxyiv6ku4",
+   "name": "AH Monstera of catpalm",
+   "brand": null,
+   "store": null,
+   "storeLabel": "Koken, tafelen, vrije tijd",
+   "expected": "OVERIG",
+   "origin": "fixture",
+   "note": "was Frisdrank: 'monster' → Monstera"
+  },
+  {
+   "productId": "cmuw8g626001e1outsgk14g60",
+   "name": "Farfalle fantasia",
+   "brand": "CUCINA",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "PASTA_RIJST",
+   "unsure": true,
+   "origin": "fixture",
+   "note": "Cucina is Aldi's pasta brand: coloured farfalle; the old fixture said Overig | was Frisdrank: 'fanta' → fantasia"
+  },
+  {
+   "productId": "cmtfai5xm00102bro2lzqxa7t",
+   "name": "Alle Rummo pasta",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "PASTA_RIJST",
+   "origin": "fixture",
+   "note": "was Alcohol: 'rum' → Rummo"
+  },
+  {
+   "productId": null,
+   "name": "Chef & Sommelier Rode wijnglazen (47 cl)",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "OVERIG",
+   "origin": "fixture",
+   "note": "was Alcohol: 'wijn' → wijnglazen"
+  },
+  {
+   "productId": "cmv69l7kv000s4ctv6wezguxd",
+   "name": "Theelichten 100-pack",
+   "brand": "HOME CREATION",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "HUISHOUDEN",
+   "origin": "fixture",
+   "note": "was Dranken: 'thee' → theelichten"
+  },
+  {
+   "productId": "cmu6eo3ug000p42xu3b7he4dw",
+   "name": "Dr. Oetker Just for me brownie",
+   "brand": null,
+   "store": null,
+   "storeLabel": "Bakkerij",
+   "expected": "HOUDBAAR",
+   "unsure": true,
+   "origin": "fixture",
+   "note": "Dr. Oetker Just for me is a single-serve brownie mix (baking mix); Brood & banket if ready-made | was Dranken: 'jus' → just"
+  },
+  {
+   "productId": "cmv3c3k4k00bl4c18s5mdulc2",
+   "name": "Brabantia melkopschuimer",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Kanskoopjes voor de kleinste prijsjes",
+   "expected": "OVERIG",
+   "origin": "fixture",
+   "note": "was Zuivel: 'melk' → melkopschuimer"
+  },
+  {
+   "productId": "cmx632en1002cvt1kwalx52qk",
+   "name": "Lichtring of vlamverlichting",
+   "brand": null,
+   "store": "hoogvliet",
+   "storeLabel": "Voordeelpakkers",
+   "expected": "OVERIG",
+   "origin": "fixture",
+   "note": "was Zuivel: 'vla' → vlam"
+  },
+  {
+   "productId": "cmv0hsopx000u4csv9aybiuaq",
+   "name": "AH Halve vlaaien",
+   "brand": null,
+   "store": "ah",
+   "storeLabel": "Bakkerij",
+   "expected": "BROOD_BANKET",
+   "origin": "fixture",
+   "note": "was Zuivel: 'vla' → vlaaien"
+  },
+  {
+   "productId": "cmsqvkc0g0019vt60g7dvn4m3",
+   "name": "Roomkaas",
+   "brand": "PATURAIN",
+   "store": "aldi",
+   "storeLabel": "tapas-spread",
+   "expected": "KAAS",
+   "origin": "fixture",
+   "note": "was Zuivel: 'room' ran before KAAS"
+  },
+  {
+   "productId": "cmt59vva4007lyywgr4awj1rk",
+   "name": "Roombrie",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "KAAS",
+   "origin": "fixture",
+   "note": "was Zuivel: 'room' ran before KAAS"
+  },
+  {
+   "productId": null,
+   "name": "AH Roomboterappeltaart naturel",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "BROOD_BANKET",
+   "origin": "fixture",
+   "note": "was Zuivel: 'room'/'boter'"
+  },
+  {
+   "productId": "cmsdbkxvn00h3vtokfqd600tt",
+   "name": "Krabpaal",
+   "brand": "CACHET",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "HUISDIER",
+   "origin": "fixture",
+   "note": "was Vis: 'krab' → krabpaal"
+  },
+  {
+   "productId": "cmsdbmzjc01dbvtokg4vdn694",
+   "name": "Opvouwbaar vissersstoeltje",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Kanskoopjes voor de kleinste prijsjes",
+   "expected": "OVERIG",
+   "origin": "fixture",
+   "note": "was Vis: 'vis' → vissers-"
+  },
+  {
+   "productId": "cms7rgq4t0022vtjs3h2s8cg0",
+   "name": "Potroos XL",
+   "brand": null,
+   "store": "lidl",
+   "storeLabel": null,
+   "expected": "OVERIG",
+   "origin": "fixture",
+   "note": "was Houdbaar: 'pot' → potroos"
+  },
+  {
+   "productId": "cmsv9d46p00cn6hvp8p52ujnc",
+   "name": "Felt-tip pennen",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Kanskoopjes voor de kleinste prijsjes",
+   "expected": "OVERIG",
+   "origin": "fixture",
+   "note": "was Pasta & rijst: 'penne' → pennen"
+  },
+  {
+   "productId": "cmx2us88e001apb1akst4b3uw",
+   "name": "Jamón serrano flinterdun",
+   "brand": "GOURMET",
+   "store": "aldi",
+   "storeLabel": "offer",
+   "expected": "VLEES",
+   "origin": "fixture",
+   "note": "was Ontbijt: 'jam' → jamon"
+  },
+  {
+   "productId": "cmw26mfjm0225vtxo1obu8n2d",
+   "name": "Shelll Ijskrabber 13x26cm",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Kanskoopjes voor de kleinste prijsjes",
+   "expected": "OVERIG",
+   "origin": "fixture",
+   "note": "was Diepvries: 'ijs' → ijskrabber"
+  },
+  {
+   "productId": "cmv69u3f000gq4ctv022hd9ra",
+   "name": "Kips Vega",
+   "brand": null,
+   "store": "dekamarkt",
+   "storeLabel": "Vlees(waren), Vis & Vega",
+   "expected": "VEGETARISCH",
+   "origin": "fixture",
+   "note": "was Vlees"
+  },
+  {
+   "productId": "cmw26ju7e00vnvtxo9hyoh3lt",
+   "name": "Familia Vega Rioja Tempranillo",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "ALCOHOL",
+   "origin": "fixture",
+   "note": "a wine, not vegetarian ('vega')"
+  },
+  {
+   "productId": "cmu7tzxur000u42rwtoa8bztb",
+   "name": "La Vache qui rit Cheez Dippers of Babybel",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "KAAS",
+   "origin": "fixture",
+   "note": "was Baby & kind: 'baby' → Babybel"
+  },
+  {
+   "productId": null,
+   "name": "Hak potten 630-720 gram",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "HOUDBAAR",
+   "origin": "fixture",
+   "note": "jars still count as pantry"
+  },
+  {
+   "productId": null,
+   "name": "Kipfilet naturel",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "VLEES",
+   "origin": "fixture",
+   "note": null
+  },
+  {
+   "productId": null,
+   "name": "Rundergehakt 500 gram",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "VLEES",
+   "origin": "fixture",
+   "note": null
+  },
+  {
+   "productId": null,
+   "name": "Verse aardbeien 400 gram",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "FRUIT",
+   "origin": "fixture",
+   "note": null
+  },
+  {
+   "productId": null,
+   "name": "Coca-Cola Zero 1,5 L",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "SODA",
+   "origin": "fixture",
+   "note": null
+  },
+  {
+   "productId": null,
+   "name": "Ginger ale",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "SODA",
+   "origin": "fixture",
+   "note": "'gin' must NOT drag this into ALCOHOL"
+  },
+  {
+   "productId": null,
+   "name": "Halfvolle melk",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "ZUIVEL",
+   "origin": "fixture",
+   "note": null
+  },
+  {
+   "productId": null,
+   "name": "Goudse belegen 48+",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "KAAS",
+   "origin": "fixture",
+   "note": null
+  },
+  {
+   "productId": null,
+   "name": "Volkorenbrood heel",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "BROOD_BANKET",
+   "origin": "fixture",
+   "note": null
+  },
+  {
+   "productId": null,
+   "name": "Spa Reine bronwater",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "DRANKEN",
+   "origin": "fixture",
+   "note": null
+  },
+  {
+   "productId": "cmxfcj0qe00430jwt1smuw4xr",
+   "name": "Douwe Egberts filterkoffie",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Dranken, sap, koffie & thee",
+   "expected": "KOFFIE",
+   "origin": "fixture",
+   "note": null
+  },
+  {
+   "productId": "cmsi078g60081vt2sepchu1s7",
+   "name": "Heineken Pilsener Krat",
+   "brand": null,
+   "store": "dirk",
+   "storeLabel": "Dranken, sap, koffie & thee",
+   "expected": "ALCOHOL",
+   "origin": "fixture",
+   "note": null
+  },
+  {
+   "productId": null,
+   "name": "Tomatensoep",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "HOUDBAAR",
+   "unsure": true,
+   "origin": "fixture",
+   "note": "Name-only fixture: canned/bagged soup (Houdbaar) or chilled fresh soup (Maaltijden) | suffix '*soep'"
+  },
+  {
+   "productId": null,
+   "name": "Tofu naturel",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "VEGETARISCH",
+   "origin": "fixture",
+   "note": null
+  },
+  {
+   "productId": null,
+   "name": "Rode ui",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "GROENTE",
+   "origin": "fixture",
+   "note": "'ui' whole-word onion"
+  },
+  {
+   "productId": null,
+   "name": "Champignons 250 gram",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "GROENTE",
+   "origin": "fixture",
+   "note": "'ham' must NOT match champignon"
+  },
+  {
+   "productId": null,
+   "name": "Spaghetti Bolognese",
+   "brand": null,
+   "store": null,
+   "storeLabel": null,
+   "expected": "MAALTIJDEN",
+   "unsure": true,
+   "origin": "fixture",
+   "note": "Name-only fixture: a product called \"Spaghetti Bolognese\" is a ready meal; the old fixture said Pasta & rijst | 'spa' must NOT drag this into DRANKEN"
+  }
+ ]
+}
