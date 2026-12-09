@@ -50,6 +50,12 @@ interface LidlProduct {
   image?: string;
   imageList_V1?: { image?: string }[];
   storeStartDate?: number; // unix seconds
+  keyfacts?: {
+    /** Lidl's own category path, on every tile, e.g. "Werelden van nood/Eten en dichtbij voedsel/Bakkerij/Zoet gebak". */
+    wonCategoryPrimary?: string;
+    /** Short HTML description, e.g. "<ul><li>Per stuk</li></ul>". */
+    description?: string;
+  };
   storeEndDate?: number; // unix seconds
   price?: {
     price?: number;
@@ -68,6 +74,15 @@ const decodeEntities = (s: string): string =>
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&");
+
+/** Lidl's HTML description as plain text: tags become separators, whitespace collapsed. */
+export function lidlDescriptionText(html: string | undefined): string | null {
+  if (!html) return null;
+  const text = decodeEntities(html.replace(/<\/?(li|p|br|ul|ol|div)[^>]*>/gi, " ").replace(/<[^>]+>/g, ""))
+    .replace(/\s+/g, " ")
+    .trim();
+  return text || null;
+}
 
 /** The current offers page URL, discovered from the homepage (id rotates). */
 export function discoverOffersUrl(homepageHtml: string): string | null {
@@ -189,6 +204,10 @@ export function productToOffer(product: LidlProduct, today = new Date()): Scrape
     brand: product.brand?.name?.trim() || null,
     category: categorize(name, [product.price?.packaging?.text]),
     subcategory: null, // Lidl only tags a coarse "Food"/"Nonfood" here
+    // The full category path. The coarse analyticsCategory flag ("Food", "F+V") is
+    // not kept: Lidl flags toilet paper and dishwasher tablets as "Food".
+    storeCategory: product.keyfacts?.wonCategoryPrimary?.trim() || null,
+    description: lidlDescriptionText(product.keyfacts?.description),
     imageUrl: image,
     deepLink,
     salePrice: norm.salePrice,

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Category } from "@prisma/client";
-import { parseAldiOffers, productToOffer, type AldiProduct } from "./aldi";
+import { aldiStoreCategory, parseAldiOffers, productToOffer, type AldiProduct } from "./aldi";
 
 // --- parseAldiOffers ---------------------------------------------------------
 
@@ -120,4 +120,38 @@ test("productToOffer categorizes from the name", () => {
     currentPrice: { priceValue: 4.99, validFrom: 1785103200, validUntil: 1785707999 },
   })!;
   assert.equal(offer.category, Category.VIS);
+});
+
+// --- categorisation evidence (redesign step 2) -------------------------------
+
+test("aldiStoreCategory keeps every path at the deepest level", () => {
+  assert.equal(
+    aldiStoreCategory({
+      lvl0: ["Vlees, vis en vega", "ALDI merken"],
+      lvl1: ["Vlees, vis en vega > Vegetarisch en vegan", "ALDI merken > My Vay"],
+    }),
+    "Vlees, vis en vega > Vegetarisch en vegan | ALDI merken > My Vay",
+  );
+  assert.equal(aldiStoreCategory({ lvl0: ["Feestassortiment"] }), "Feestassortiment");
+  assert.equal(aldiStoreCategory(undefined), null);
+  assert.equal(aldiStoreCategory({ lvl0: [] }), null);
+});
+
+test("productToOffer: an 'offer'-group product has no store category but keeps its description", () => {
+  const offer = productToOffer({
+    ...withStrike,
+    mainCategoryID: "offer",
+    shortDescription: "Potmaat:  12 cm.",
+  })!;
+  assert.equal(offer.storeCategory, null);
+  assert.equal(offer.description, "Potmaat: 12 cm.");
+  assert.equal(offer.subcategory, "offer"); // unchanged: categories don't move in this step
+});
+
+test("productToOffer stores the hierarchy as the store category", () => {
+  const offer = productToOffer({
+    ...withStrike,
+    hierarchicalCategories: { lvl0: ["Kaas en vleeswaren"], lvl1: ["Kaas en vleeswaren > Kaas"] },
+  })!;
+  assert.equal(offer.storeCategory, "Kaas en vleeswaren > Kaas");
 });

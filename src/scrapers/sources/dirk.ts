@@ -326,6 +326,8 @@ export function parseOffersPage(html: string, today = new Date()): ScrapedOffer[
         brand: null,
         category: categoryFor(name, subtitle, sectionCategory),
         subcategory: heading || null,
+        storeCategory: heading || null,
+        description: subtitle,
         imageUrl,
         deepLink,
         salePrice: norm.salePrice,

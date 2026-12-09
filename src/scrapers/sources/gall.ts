@@ -169,6 +169,8 @@ export function tileToOffer(
     brand: dp.brand?.trim() || null,
     category,
     subcategory: dp.category ?? null,
+    storeCategory: dp.category ?? null,
+    description: null,
     imageUrl,
     deepLink,
     salePrice: norm.salePrice,

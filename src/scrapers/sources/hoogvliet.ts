@@ -201,6 +201,8 @@ export function parseItem(item: HvItem, period: HvPeriod, section: string | null
     brand: null,
     category,
     subcategory: label ?? null,
+    storeCategory: label ?? null,
+    description,
     imageUrl: item.thumbnail?.url ?? null,
     deepLink: `${ORIGIN}/aanbiedingen/${item.sku}`,
     salePrice: price.salePrice,

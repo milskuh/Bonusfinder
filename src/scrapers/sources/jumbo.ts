@@ -191,6 +191,9 @@ export function promotionToOffer(promo: JumboPromotion, today = new Date()): Scr
     brand: null,
     category,
     subcategory: null, // Jumbo's overview has no product department label
+    // Jumbo's promotion `group` is only "Week"/"Seizoen": no category label to store.
+    storeCategory: null,
+    description: promo.subtitle?.replace(/\s+/g, " ").trim() || null,
     imageUrl: promo.image ?? null,
     deepLink,
     salePrice,

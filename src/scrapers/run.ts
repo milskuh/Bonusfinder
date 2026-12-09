@@ -112,6 +112,12 @@ async function main() {
       }
 
       if (dry) {
+        // Categorisation evidence coverage (CATEGORIZATION_REDESIGN.md §4.1).
+        const labels = new Set(offers.map((o) => o.storeCategory).filter(Boolean));
+        console.log(
+          `  Evidence: store category on ${offers.filter((o) => o.storeCategory).length}/${offers.length} ` +
+            `(${labels.size} distinct), description on ${offers.filter((o) => o.description).length}/${offers.length}.`,
+        );
         const byCategory = offers.reduce<Record<string, number>>((acc, o) => {
           acc[o.category] = (acc[o.category] ?? 0) + 1;
           return acc;

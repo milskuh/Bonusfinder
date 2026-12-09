@@ -282,6 +282,8 @@ function toOffer(o: {
     brand: null, // PLUS "Brand" is often a promo grouping ("Alle Knorr") → fold into name, like AH.
     category,
     subcategory: o.categoryLabel ?? null,
+    storeCategory: o.categoryLabel ?? null,
+    description: null,
     imageUrl: imageUrl(o.image),
     deepLink: o.slug ? `${ORIGIN}/aanbiedingen/${o.slug}` : null,
     salePrice: price.salePrice,

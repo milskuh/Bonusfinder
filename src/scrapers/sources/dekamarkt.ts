@@ -315,6 +315,8 @@ export function parseOffersPage(html: string, today = new Date()): ScrapedOffer[
         brand: null,
         category: categoryFor(name, addition, sectionCategory),
         subcategory: heading || null,
+        storeCategory: heading || null,
+        description: addition,
         imageUrl: cleanImage(card.find("img.image").first().attr("src")),
         deepLink: null, // DekaMarkt offer cards carry no per-product public URL.
         salePrice: norm.salePrice,

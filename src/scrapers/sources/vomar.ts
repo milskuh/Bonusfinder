@@ -153,6 +153,8 @@ function buildOffer(
     brand: o.brand?.trim() || null,
     category: categorize(name, [o.brand]),
     subcategory: null,
+    storeCategory: null,
+    description: null,
     imageUrl: null, // folder images are full pages, not per-product
     deepLink: null, // no per-product URL in the folder
     salePrice: price.salePrice,

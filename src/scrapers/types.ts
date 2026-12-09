@@ -20,6 +20,20 @@ export interface ScrapedOffer {
   categorySource?: CategorySource;
   /** Supermarket's own sub-department label, e.g. "Vlees, kip, vis". */
   subcategory: string | null;
+  /**
+   * Evidence for categorisation (CATEGORIZATION_REDESIGN.md §4.1): the store's own
+   * category label or path, as the store sent it, e.g. Lidl's "…/Bakkerij/Zoet
+   * gebak". Null when the store sends none, or only a promotion group (Aldi
+   * "offer", Jumbo "Week"). Stored on Offer.storeCategory.
+   */
+  storeCategory: string | null;
+  /**
+   * Evidence for categorisation: the store's free text shown with the product
+   * (Aldi shortDescription, Lidl keyfacts description, Jumbo/Dirk subtitle,
+   * DekaMarkt addition, Hoogvliet promotion description), tags stripped. Null
+   * when the store shows none. Stored on Product.description.
+   */
+  description: string | null;
   imageUrl: string | null;
 
   /**

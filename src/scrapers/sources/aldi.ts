@@ -52,6 +52,14 @@ export interface AldiProduct {
   isAvailable?: boolean;
   salesUnit?: string;
   mainCategoryID?: string;
+  /** Free text under the name, e.g. "Potmaat: 12 cm", "100% katoen". On almost every product. */
+  shortDescription?: string;
+  /**
+   * Aldi's own category tree, on a minority of products: { lvl0: ["Kaas en vleeswaren"],
+   * lvl1: ["Kaas en vleeswaren > Kaas"] }. A product can sit in several trees,
+   * including brand trees ("ALDI merken > My Vay").
+   */
+  hierarchicalCategories?: Record<string, string[] | undefined>;
   productSlug?: string;
   assets?: { type?: string; url?: string }[];
   currentPrice?: AldiPrice;
@@ -94,6 +102,21 @@ export function parseAldiOffers(html: string): AldiProduct[] {
 }
 
 // --- Mapping (pure, exported for testing) ----------------------------------
+
+/**
+ * The store category to keep as evidence: every path at the deepest level of
+ * `hierarchicalCategories`, joined with " | " (e.g. "Kaas en vleeswaren > Kaas").
+ * Null when Aldi sends no hierarchy: `mainCategoryID` is then only the promotion
+ * group "offer", which says nothing about the product.
+ */
+export function aldiStoreCategory(h: AldiProduct["hierarchicalCategories"]): string | null {
+  if (!h) return null;
+  const levels = Object.keys(h).filter((k) => /^lvl\d+$/.test(k) && h[k]?.length);
+  if (levels.length === 0) return null;
+  const deepest = levels.sort((a, b) => Number(a.slice(3)) - Number(b.slice(3))).pop()!;
+  const paths = h[deepest]!.map((p) => p.replace(/\s+/g, " ").trim()).filter(Boolean);
+  return paths.length ? paths.join(" | ") : null;
+}
 
 /** Dutch money string for an offerText, e.g. 3 → "3,00". */
 function dutchEuro(n: number): string {
@@ -157,6 +180,8 @@ export function productToOffer(product: AldiProduct, today = new Date()): Scrape
     brand: product.brandName?.trim() || null,
     category: categorize(name, [product.brandName, product.salesUnit, product.mainCategoryID]),
     subcategory: product.mainCategoryID ?? null,
+    storeCategory: aldiStoreCategory(product.hierarchicalCategories),
+    description: product.shortDescription?.replace(/\s+/g, " ").trim() || null,
     imageUrl: image,
     deepLink,
     salePrice: norm.salePrice,

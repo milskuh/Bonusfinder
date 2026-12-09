@@ -21,6 +21,7 @@ function write(productId: string, salePrice: number | null, win = WK31): OfferWr
       offerText: null,
       pricePerUnit: null,
       pricePerUnitOf: null,
+      storeCategory: null,
       ...win,
     },
   };

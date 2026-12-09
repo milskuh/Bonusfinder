@@ -103,3 +103,23 @@ test("productToOffer skips gift cards, non-retail, priceless and blocked items",
   assert.equal(productToOffer({ ...base, price: { price: 0 } }), null);
   assert.equal(productToOffer({ ...base, fullTitle: "", title: "" }), null);
 });
+
+// --- categorisation evidence (redesign step 2) -------------------------------
+
+test("productToOffer keeps Lidl's category path and the description as plain text", () => {
+  const offer = productToOffer({
+    ...base,
+    keyfacts: {
+      wonCategoryPrimary: "Werelden van nood/Eten en dichtbij voedsel/Huishouding/Toiletpapier",
+      description: "<ul><li>3-laags</li><li>24 rollen &amp; extra zacht</li></ul>",
+    },
+  })!;
+  assert.equal(offer.storeCategory, "Werelden van nood/Eten en dichtbij voedsel/Huishouding/Toiletpapier");
+  assert.equal(offer.description, "3-laags 24 rollen & extra zacht");
+});
+
+test("productToOffer leaves the evidence null when Lidl sends none", () => {
+  const offer = productToOffer(base)!;
+  assert.equal(offer.storeCategory, null);
+  assert.equal(offer.description, null);
+});

@@ -80,6 +80,9 @@ model Product {
   categorySource     CategorySource @default(rule)
   categoryConfidence Float?
   subcategory   String?
+  // The store's free text shown with the product (Aldi/Lidl description, Jumbo/Dirk
+  // subtitle, …): evidence for the categoriser. See CATEGORIZATION_REDESIGN.md §4.1.
+  description   String?
   contentAmount Decimal?  @db.Decimal(10, 3) // e.g. 1.500
   contentUnit   String? // e.g. "l", "kg", "g", "stuk"
   url           String? // deep link to the product/offer page at the source
@@ -124,6 +127,10 @@ model Offer {
   // "beste deal" comparisons across pack sizes.
   pricePerUnit    Decimal? @db.Decimal(12, 4)
   pricePerUnitOf  String? // the unit pricePerUnit is expressed in
+  // The store's own category label or path for this offer, as sent (e.g. Lidl
+  // "…/Bakkerij/Zoet gebak"). Evidence for the categoriser, so a category can be
+  // recomputed without re-scraping. Null when the store sends none.
+  storeCategory   String?
 
   validFrom  DateTime @default(now())
   validUntil DateTime

@@ -219,6 +219,8 @@ export function parseBonusGroup(g: BonusGroup, today = new Date()): ScrapedOffer
     brand: null,
     category,
     subcategory: g.category ?? null,
+    storeCategory: g.category ?? null,
+    description: null,
     imageUrl: image,
     deepLink: null, // AH bonus groups have no stable per-deal public URL.
     salePrice,

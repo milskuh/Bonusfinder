@@ -131,6 +131,7 @@ export async function persistOffers(
           category,
           categorySource,
           subcategory: offer.subcategory,
+          description: offer.description,
           imageUrl: safeHttpUrl(offer.imageUrl),
           url: safeHttpUrl(offer.deepLink),
           contentAmount: offer.contentAmount ?? null,
@@ -150,7 +151,10 @@ export async function persistOffers(
           categorySource,
           subcategory: offer.subcategory,
           // Validate when a value is supplied; leave the stored value untouched
-          // when the source omitted it (undefined = "no change" in Prisma).
+          // when the source omitted it (undefined = "no change" in Prisma). The
+          // description works the same way: a product sold at several stores keeps
+          // the last description any of them sent.
+          description: offer.description ?? undefined,
           imageUrl: offer.imageUrl ? safeHttpUrl(offer.imageUrl) : undefined,
           url: offer.deepLink ? safeHttpUrl(offer.deepLink) : undefined,
           contentAmount: offer.contentAmount ?? undefined,
@@ -185,6 +189,7 @@ export async function persistOffers(
         offerText: offer.offerText ?? null,
         pricePerUnit,
         pricePerUnitOf: pricePerUnit != null ? offer.contentUnit : null,
+        storeCategory: offer.storeCategory,
         validFrom: offer.validFrom,
         validUntil: offer.validUntil,
       },
