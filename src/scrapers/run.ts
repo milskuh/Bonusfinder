@@ -166,7 +166,7 @@ async function main() {
 
       const result = await persistOffers(scraper, offers);
       console.log(
-        `  Saved: ${result.created} new, ${result.updated} updated, ${result.expired} past-date removed (${result.products} new products).`,
+        `  Saved: ${result.created} new, ${result.updated} updated, ${result.expired} past-date removed (${result.products} new products, ${result.resized} kept their product after a pack-size change).`,
       );
       console.log(
         `  Categories: ${result.byClassifier} from the cached classifier, ${result.conflicts} conflicts for review, ` +

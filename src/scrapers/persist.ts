@@ -8,6 +8,8 @@
 //                    order, pack size), so the same article at different
 //                    supermarkets collapses to one Product; created on first
 //                    sight, else refreshed. (Matching lives in product-match.ts.)
+//                    A running deal whose pack size changed keeps its product
+//                    (size-change.ts).
 //   * Offer        — updated in place, never wiped by a re-scrape, and matched
 //                    per (supermarket, ISO week of validFrom) so scraping one week
 //                    can't disturb another. This lets an early-published next-week
@@ -23,6 +25,7 @@ import { CategorySource } from "@prisma/client";
 import { db } from "../lib/db";
 import { buildOfferPlan, type OfferWrite } from "./offer-plan";
 import { productMatchKey } from "./product-match";
+import { matchSizeChanges } from "./size-change";
 import { redecide, writeDecisions } from "./redecide";
 import type { ScrapedOffer, Scraper } from "./types";
 
@@ -47,6 +50,8 @@ export interface PersistResult {
   supermarket: string;
   /** New products created this run. */
   products: number;
+  /** Deals whose pack size changed, kept on their existing product (size-change.ts). */
+  resized: number;
   /** Offers written (created + updated). */
   offers: number;
   /** Offers inserted for the first time. */
@@ -117,15 +122,76 @@ export async function persistOffers(
     (await db.productClassification.findMany({ select: { productId: true } })).map((c) => c.productId),
   );
 
+  // This supermarket's still-running offers: the candidates for a deal whose pack
+  // size changed (below), and what the offer plan in step 3 updates in place.
+  const activeExisting = await db.offer.findMany({
+    where: { supermarketId: market.id, validUntil: { gte: now } },
+    select: {
+      id: true,
+      productId: true,
+      salePrice: true,
+      validFrom: true,
+      product: {
+        select: {
+          name: true,
+          brand: true,
+          contentAmount: true,
+          contentUnit: true,
+          offers: { where: { supermarketId: { not: market.id }, validUntil: { gte: now } }, select: { id: true }, take: 1 },
+        },
+      },
+    },
+  });
+
+  // A deal whose pack size changed since the last scrape gets a new match key.
+  // It keeps the product its running offer is on (size-change.ts), so the deal
+  // isn't shown twice and keeps its English name, category and favourites.
+  const keys = offers.map((o) =>
+    productMatchKey({ name: o.name, brand: o.brand, contentAmount: o.contentAmount, contentUnit: o.contentUnit }),
+  );
+  const hitByKey = new Set(keys.map((k) => idByKey.get(k)).filter(Boolean));
+  const takeable = activeExisting.filter((o) => !hitByKey.has(o.productId) && o.product.offers.length === 0);
+  const resize = matchSizeChanges(
+    offers.map((o, i) =>
+      idByKey.has(keys[i]) ? null : { name: o.name, brand: o.brand, salePrice: o.salePrice == null ? null : round2(o.salePrice), validFrom: o.validFrom },
+    ),
+    takeable.map((o) => ({
+      productId: o.productId,
+      name: o.product.name,
+      brand: o.product.brand,
+      salePrice: o.salePrice == null ? null : Number(o.salePrice),
+      validFrom: o.validFrom,
+    })),
+  );
+  // The match key each taken-over product had, for a manual pin made under it.
+  const oldKeyOf = new Map(
+    takeable.map((o) => [
+      o.productId,
+      productMatchKey({
+        name: o.product.name,
+        brand: o.product.brand,
+        contentAmount: o.product.contentAmount == null ? null : Number(o.product.contentAmount),
+        contentUnit: o.product.contentUnit,
+      }),
+    ]),
+  );
+
   let created = 0;
+  let resized = 0;
   const resolved: { offer: ScrapedOffer; productId: string }[] = [];
-  for (const offer of offers) {
-    const key = productMatchKey({
-      name: offer.name,
-      brand: offer.brand,
-      contentAmount: offer.contentAmount,
-      contentUnit: offer.contentUnit,
-    });
+  for (const [i, offer] of offers.entries()) {
+    const key = keys[i];
+    const resizedId = idByKey.get(key) ? undefined : resize.get(i);
+    // A pin made under the product's old key moves to its new key.
+    const oldPin = resizedId ? overrides.get(oldKeyOf.get(resizedId)!) : undefined;
+    if (oldPin && !overrides.has(key)) {
+      await db.categoryOverride.upsert({
+        where: { productMatchKey: key },
+        update: {},
+        create: { productMatchKey: key, category: oldPin },
+      });
+      overrides.set(key, oldPin);
+    }
     // Precedence: a manual pin wins over the scraper's computed category; else use
     // what the scraper produced, recording how it was decided (`source` when the
     // scraper set it, otherwise the keyword `rule` default).
@@ -135,7 +201,11 @@ export async function persistOffers(
       ? CategorySource.manual
       : (offer.categorySource ?? CategorySource.rule);
 
-    let productId = idByKey.get(key);
+    let productId = idByKey.get(key) ?? resizedId;
+    if (resizedId) {
+      idByKey.set(key, resizedId);
+      resized++;
+    }
     if (!productId) {
       const product = await db.product.create({
         data: {
@@ -171,22 +241,21 @@ export async function persistOffers(
           description: offer.description ?? undefined,
           imageUrl: offer.imageUrl ? safeHttpUrl(offer.imageUrl) : undefined,
           url: offer.deepLink ? safeHttpUrl(offer.deepLink) : undefined,
-          contentAmount: offer.contentAmount ?? undefined,
-          contentUnit: offer.contentUnit ?? undefined,
+          // A taken-over product gets the size exactly as now sent, none
+          // included: it is on offer at this store only, and its key must match
+          // the next scrape's.
+          contentAmount: resizedId ? (offer.contentAmount ?? null) : (offer.contentAmount ?? undefined),
+          contentUnit: resizedId ? (offer.contentUnit ?? null) : (offer.contentUnit ?? undefined),
         },
       });
     }
     resolved.push({ offer, productId });
   }
 
-  // 3. Load this supermarket's still-active offers and work out which scraped
-  //    offers update them in place vs. are new (offer-plan.ts). Nothing here
-  //    removes an active offer — that only happens in the delete below, and only
-  //    once an offer is past its validUntil.
-  const activeExisting = await db.offer.findMany({
-    where: { supermarketId: market.id, validUntil: { gte: now } },
-    select: { id: true, productId: true, salePrice: true, validFrom: true },
-  });
+  // 3. Work out which scraped offers update this supermarket's still-running
+  //    offers in place vs. are new (offer-plan.ts). Nothing here removes an
+  //    active offer — that only happens in the delete below, and only once an
+  //    offer is past its validUntil.
 
   const writes: OfferWrite[] = resolved.map(({ offer, productId }) => {
     const salePrice = offer.salePrice != null ? round2(offer.salePrice) : null;
@@ -252,6 +321,7 @@ export async function persistOffers(
   return {
     supermarket: scraper.slug,
     products: created,
+    resized,
     offers: plan.updates.length + plan.creates.length,
     created: plan.creates.length,
     updated: plan.updates.length,
