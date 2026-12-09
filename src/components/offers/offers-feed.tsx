@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Loader2, Search, X } from "lucide-react";
 import { useOffers, type OffersResponse } from "@/hooks/use-offers";
 import { dateTimeLabel, filterPath } from "@/lib/seo";
-import { feedHeading } from "@/lib/feed-heading";
+import { feedHeading, feedSectionTitles } from "@/lib/feed-heading";
 import type { LandingIntro } from "@/lib/landing-intro";
 import { useSupermarkets } from "@/hooks/use-supermarkets";
 import type { OfferSort, Timeframe } from "@/lib/validation/filters";
@@ -226,6 +226,16 @@ export function OffersFeed({
   // H1 + subtitle follow the filter: "Albert Heijn bonus deze week" on
   // /albert-heijn, and the same text when you pick AH on the home page.
   const pageIntro = pageView && intro ? intro[locale] : null;
+  // Specific headings for the top-deals strip and the grid (week number on
+  // the page's own view).
+  const sectionTitles = feedSectionTitles({
+    supermarkets,
+    categories,
+    locale,
+    timeframe,
+    week: pageView ? intro?.week : null,
+    query,
+  });
   const heading = pageIntro
     ? { title: pageIntro.h1, subtitle: pageIntro.answer }
     : feedHeading(supermarkets, categories, locale, timeframe);
@@ -442,7 +452,9 @@ export function OffersFeed({
       {/* Curated first impression: the biggest discounts for the current view.
           Reflects the active store/category filters (so it doesn't vanish while
           browsing) and collapses itself when there aren't enough real deals. */}
-      {showHero && <TopDealsHero supermarkets={supermarkets} categories={categories} />}
+      {showHero && (
+        <TopDealsHero supermarkets={supermarkets} categories={categories} title={sectionTitles.hero} />
+      )}
 
       <div className="flex flex-col gap-3 sm:gap-6 lg:flex-row lg:gap-8">
         {/* Store filter as a left sidebar panel (multi-select; none selected =
@@ -670,9 +682,11 @@ export function OffersFeed({
           {/* Results panel — holds the loading skeletons, error/empty states, the
               offer grid, and the infinite-scroll footer. */}
           <div className={`${styles.panel} ${styles.reveal}`}>
-            {/* Visually-hidden section heading so the outline goes h1 → h2 →
-                (card) h3 without skipping a level. */}
-            <h2 className="sr-only">{t("offers.results")}</h2>
+            {/* Section heading, so the outline goes h1 → h2 → (card) h3: what
+                the grid holds ("Alle 292 Albert Heijn aanbiedingen"). */}
+            <h2 className="mb-3 text-base font-bold tracking-tight sm:mb-4 sm:text-lg">
+              {sectionTitles.results(total)}
+            </h2>
             {isError ? (
               <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-8 text-center text-sm text-destructive">
                 {t("offers.loadError")}

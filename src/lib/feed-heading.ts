@@ -69,3 +69,78 @@ export function feedHeading(
     subtitle: `${nounTitle(page!)} in de aanbieding bij alle supermarkten, op één plek.`,
   };
 }
+
+export interface FeedSectionTitles {
+  /** The top-deals strip: "De 12 scherpste Albert Heijn aanbiedingen van week 50". */
+  hero: (count: number) => string;
+  /** The results grid: "Alle 292 Albert Heijn aanbiedingen". */
+  results: (total: number | null) => string;
+}
+
+/**
+ * The two section headings under the H1, specific to the filter shown (store,
+ * category, both, or all offers) and, on a store/category page, to its week.
+ */
+export function feedSectionTitles(opts: {
+  supermarkets: readonly string[];
+  categories: readonly string[];
+  locale: Locale;
+  timeframe: Timeframe;
+  /** ISO week of the page's offers; "deze week" when not known. */
+  week?: number | null;
+  query?: string;
+}): FeedSectionTitles {
+  const { supermarkets, categories, locale, timeframe, week, query } = opts;
+  const en = locale === "en";
+  const store = supermarkets.length === 1 ? storeByDbSlug(supermarkets[0]) : undefined;
+  const page =
+    categories.length === 1 ? CATEGORY_PAGES.find((p) => p.category === categories[0]) : undefined;
+  const catEn = page ? categoryLabel(page.category as Category, "en").toLowerCase() : "";
+  const n = (x: number) => x.toLocaleString(en ? "en-GB" : "nl-NL");
+
+  // "Albert Heijn aanbiedingen", "aanbiedingen voor groente (bij Albert Heijn)".
+  const subject = en
+    ? store && page
+      ? `${catEn} deals at ${store.name}`
+      : store
+        ? `${store.name} deals`
+        : page
+          ? `${catEn} deals`
+          : "deals"
+    : store && page
+      ? `aanbiedingen voor ${page.noun} bij ${store.name}`
+      : store
+        ? `${store.name} aanbiedingen`
+        : page
+          ? `aanbiedingen voor ${page.noun}`
+          : "aanbiedingen";
+  const upcoming = timeframe === "upcoming";
+  const when = en
+    ? upcoming
+      ? "next week"
+      : week
+        ? `week ${week}`
+        : "this week"
+    : upcoming
+      ? "volgende week"
+      : week
+        ? `week ${week}`
+        : "deze week";
+
+  if (query) {
+    return {
+      hero: (c) => (en ? `The ${c} best ${subject} of ${when}` : `De ${c} scherpste ${subject} van ${when}`),
+      results: (total) =>
+        en
+          ? `${total != null ? `${n(total)} ` : ""}results for “${query}”`
+          : `${total != null ? `${n(total)} ` : ""}resultaten voor “${query}”`,
+    };
+  }
+  return {
+    hero: (c) => (en ? `The ${c} best ${subject} of ${when}` : `De ${c} scherpste ${subject} van ${when}`),
+    results: (total) => {
+      const all = en ? `All ${total != null ? `${n(total)} ` : ""}${subject}` : `Alle ${total != null ? `${n(total)} ` : ""}${subject}`;
+      return upcoming ? `${all} ${en ? "for next week" : "van volgende week"}` : all;
+    },
+  };
+}

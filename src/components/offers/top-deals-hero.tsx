@@ -58,9 +58,12 @@ function HeroSkeleton() {
 export function TopDealsHero({
   supermarkets = [],
   categories = [],
+  title,
 }: {
   supermarkets?: string[];
   categories?: string[];
+  /** The heading for the number of deals shown ("De 12 scherpste ... van week 50"). */
+  title: (count: number) => string;
 }) {
   const { t } = useLang();
   const withDiscount = (o: OfferListItem) => (o.discountPercent ?? 0) > 0;
@@ -145,9 +148,8 @@ export function TopDealsHero({
           id="top-deals-heading"
           className="text-base font-bold tracking-tight sm:text-lg"
         >
-          {t("hero.title")}
+          {title(isPending ? MAX : items.length)}
         </h2>
-        <p className="hidden text-sm text-muted-foreground sm:block">{t("hero.subtitle")}</p>
 
         {/* Desktop arrow controls — hidden on touch, where the row scrolls by
             finger. Pushed to the right of the header row. */}
