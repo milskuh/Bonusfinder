@@ -42,7 +42,35 @@ const nextConfig: NextConfig = {
       // The old category slug, also when it arrives via the generic rule above
       // (seen on Vercel: /aanbiedingen/categorie/bier-wijn went to /bier-wijn).
       { source: "/bier-wijn", destination: "/alcohol", permanent: true },
+      // The internal paths behind ?pagina=N (see rewrites) are not URLs of their
+      // own: they redirect to the ?pagina URL. Redirects only see the URL as
+      // requested, so the rewrite below does not loop back here.
+      { source: "/:slug/pagina/:n(\\d+)", destination: "/:slug?pagina=:n", permanent: true },
+      { source: "/:slug/:categorie/pagina/:n(\\d+)", destination: "/:slug/:categorie?pagina=:n", permanent: true },
     ];
+  },
+  // Later pages of a store/category page are /albert-heijn?pagina=2 to people
+  // and crawlers, and /albert-heijn/pagina/2 inside the app, so each page is a
+  // route of its own (ISR-cached; reading searchParams would render every
+  // request). afterFiles: static routes such as /privacy keep their own page
+  // for any ?pagina; only the dynamic store/category routes are rewritten.
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: [
+        {
+          source: "/:slug",
+          has: [{ type: "query", key: "pagina", value: "(?<n>\\d+)" }],
+          destination: "/:slug/pagina/:n",
+        },
+        {
+          source: "/:slug/:categorie",
+          has: [{ type: "query", key: "pagina", value: "(?<n>\\d+)" }],
+          destination: "/:slug/:categorie/pagina/:n",
+        },
+      ],
+      fallback: [],
+    };
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

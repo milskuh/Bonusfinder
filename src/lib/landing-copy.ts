@@ -16,7 +16,7 @@ import {
   euroLabel,
   listLabel,
   metaDescription,
-  metaTitle,
+  metaTitle as brandedTitle,
   nounTitle,
   storeCategoryPath,
   storePath,
@@ -25,6 +25,7 @@ import {
 } from "@/lib/seo";
 import { multiBuyNl, parseMultiBuy, productPhrase } from "@/lib/offer-text";
 import { SCRAPE_FREQUENCY } from "@/lib/config";
+import { FEED_PAGE_SIZE, feedPageCount } from "@/lib/offers-query";
 
 export interface LandingScope {
   store?: StorePage;
@@ -35,6 +36,10 @@ export type Faq = Array<{ q: string; a: string }>;
 
 export const scopePath = ({ store, category }: LandingScope) =>
   store && category ? storeCategoryPath(store, category) : store ? storePath(store) : categoryPath(category!);
+
+/** Page `n` of a store/category page: /albert-heijn?pagina=2 (page 1 is the plain path). */
+export const scopePagePath = (scope: LandingScope, n: number) =>
+  n > 1 ? `${scopePath(scope)}?pagina=${n}` : scopePath(scope);
 
 /** Combination pages with fewer offers than this are thin: noindex, not in the sitemap. */
 export const MIN_COMBO_OFFERS = 3;
@@ -56,7 +61,10 @@ export function landingTitle(scope: LandingScope): string {
  * aanbiedingen deze week") first, then the brand when it still fits in
  * TITLE_MAX. Use it as `title: { absolute }` so the layout doesn't add the brand twice.
  */
-export function landingMetaTitle({ store, category }: LandingScope): string {
+export function landingMetaTitle({ store, category }: LandingScope, page = 1): string {
+  // Page 2 and further: "…, pagina 2" on every candidate, so each page has its own title.
+  const metaTitle = (...candidates: string[]) =>
+    brandedTitle(...candidates.map((c) => (page > 1 ? `${c}, pagina ${page}` : c)));
   if (store && category) {
     return metaTitle(
       `${dealsPhrase(category)} bij ${store.name} deze week`,
@@ -78,10 +86,25 @@ export function landingMetaTitle({ store, category }: LandingScope): string {
 }
 
 /** Meta description, at most DESCRIPTION_MAX characters, keyword first. */
-export function landingDescription(scope: LandingScope, data: LandingData): string {
+export function landingDescription(scope: LandingScope, data: LandingData, page = 1): string {
   const { store, category } = scope;
   const until = data.usualUntil ? `Geldig t/m ${dayLabel(data.usualUntil)}.` : "";
   const fresh = [`${capitalise(SCRAPE_FREQUENCY.nl)} bijgewerkt.`, "Elke dag bijgewerkt."];
+  if (page > 1) {
+    // "Albert Heijn bonus deze week, pagina 2 van 13: aanbiedingen 25 t/m 48 van de 292."
+    const keyword = store && category
+      ? `${dealsPhrase(category)} bij ${store.name} deze week`
+      : store
+        ? `${store.searchPhrase ?? `${store.name} aanbiedingen`} deze week`
+        : `${dealsPhrase(category!)} deze week`;
+    const from = (page - 1) * FEED_PAGE_SIZE + 1;
+    const to = Math.min(page * FEED_PAGE_SIZE, data.total);
+    return metaDescription(
+      `${keyword}, pagina ${page} van ${feedPageCount(data.total)}: aanbiedingen ${from} t/m ${to} van de ${data.total}.`,
+      until,
+      fresh,
+    );
+  }
   if (store && category) {
     const keyword = `${dealsPhrase(category)} bij ${store.name} deze week`;
     return data.total > 0

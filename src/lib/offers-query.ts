@@ -6,7 +6,7 @@
 // browser's cache for exactly that query. Pure; no React.
 import { HERO_DRINKS, HERO_FRESH } from "@/lib/categories";
 import type { OfferSort, Timeframe } from "@/lib/validation/filters";
-import type { OffersResponse } from "@/hooks/use-offers";
+import type { OfferListItem, OffersResponse } from "@/hooks/use-offers";
 
 // Filters that drive the query. `page` is intentionally absent — it's the
 // infinite-query pageParam, not a caller-supplied filter (see useOffers).
@@ -34,8 +34,16 @@ export function toSearchParams(query: OffersQuery): URLSearchParams {
   return sp;
 }
 
+/** Offers per feed page: the browser's infinite scroll and the ?pagina=N pages. */
+export const FEED_PAGE_SIZE = 24;
+
+/** Number of feed pages for `total` offers (at least 1). */
+export const feedPageCount = (total: number) => Math.max(1, Math.ceil(total / FEED_PAGE_SIZE));
+
 /** Cards in the top-deals strip. */
 export const HERO_MAX = 12;
+/** Below this many cards the strip is not shown. */
+export const HERO_MIN = 3;
 
 // Category enum values are plain strings on the wire; the offers filter validates
 // them against the same enum server-side.
@@ -61,3 +69,37 @@ export type HeroInitial = {
   drinks?: OffersResponse;
   filtered?: OffersResponse;
 };
+
+/** Interleave two discount-sorted lists (fresh, drinks, fresh, drinks, …),
+ *  de-duplicating by id and capping at `max`, so both worlds get a fair turn. */
+function interleave(a: OfferListItem[], b: OfferListItem[], max: number): OfferListItem[] {
+  const out: OfferListItem[] = [];
+  const seen = new Set<string>();
+  const n = Math.max(a.length, b.length);
+  for (let i = 0; i < n && out.length < max; i++) {
+    for (const list of [a, b]) {
+      const o = list[i];
+      if (o && !seen.has(o.id)) {
+        seen.add(o.id);
+        out.push(o);
+        if (out.length >= max) break;
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * The cards the top-deals strip shows, from its queries' first pages: with a
+ * category filter the biggest discounts within it, otherwise fresh and drinks
+ * interleaved. Only offers with a discount count.
+ */
+export function heroItems(
+  pages: { fresh?: OfferListItem[]; drinks?: OfferListItem[]; filtered?: OfferListItem[] },
+  byCategory: boolean,
+): OfferListItem[] {
+  const withDiscount = (o: OfferListItem) => (o.discountPercent ?? 0) > 0;
+  return byCategory
+    ? (pages.filtered ?? []).filter(withDiscount).slice(0, HERO_MAX)
+    : interleave((pages.fresh ?? []).filter(withDiscount), (pages.drinks ?? []).filter(withDiscount), HERO_MAX);
+}

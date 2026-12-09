@@ -14,7 +14,7 @@ import { dayNL, endDayNL } from "@/lib/seo";
 import { isLabelName } from "@/lib/offer-text";
 import type { OfferListItem, OffersResponse } from "@/hooks/use-offers";
 import { parseOfferFilters } from "@/lib/validation/filters";
-import { heroQueries, toSearchParams, type HeroInitial, type OffersQuery } from "@/lib/offers-query";
+import { FEED_PAGE_SIZE, heroQueries, toSearchParams, type HeroInitial, type OffersQuery } from "@/lib/offers-query";
 
 const TTL_MS = 120_000;
 /**
@@ -23,8 +23,6 @@ const TTL_MS = 120_000;
  * can't use, so the first real product among these is taken.
  */
 const EXTREME_CANDIDATES = 10;
-/** Must match PAGE_SIZE in offers-feed.tsx: the first page seeds the feed's cache. */
-export const FEED_PAGE_SIZE = 24;
 
 interface Scope {
   supermarket?: string; // Supermarket.slug
@@ -37,13 +35,28 @@ function toResponse(page: unknown): OffersResponse {
 }
 
 /**
- * Page 1 of a feed query, run on the server exactly as /api/offers runs it for
- * the browser, so it can seed the browser's cache for that query.
+ * Page `n` of a feed query, run on the server exactly as /api/offers runs it
+ * for the browser, so it can seed the browser's cache for that query.
  */
-async function firstPageOf(query: OffersQuery): Promise<OffersResponse> {
+async function pageOf(query: OffersQuery, n: number): Promise<OffersResponse> {
   const sp = toSearchParams(query);
-  sp.set("page", "1");
+  sp.set("page", String(n));
   return toResponse(await getOffers(parseOfferFilters(sp)));
+}
+const firstPageOf = (query: OffersQuery) => pageOf(query, 1);
+
+/** Page `n` of a store/category page's feed (newest first, this week): /albert-heijn?pagina=n. */
+export function getLandingFeedPage(scope: Scope, n: number): Promise<OffersResponse> {
+  return pageOf(
+    {
+      sort: "newest",
+      timeframe: "current",
+      pageSize: FEED_PAGE_SIZE,
+      supermarkets: scope.supermarket ? [scope.supermarket] : [],
+      categories: scope.category ? [scope.category] : [],
+    },
+    n,
+  );
 }
 
 /** The top-deals strip for a page's own filter (see heroQueries), rendered on the server. */

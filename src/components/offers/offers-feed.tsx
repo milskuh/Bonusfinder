@@ -6,7 +6,7 @@ import { useOffers, type OffersResponse } from "@/hooks/use-offers";
 import { dateTimeLabel, filterPath } from "@/lib/seo";
 import { feedHeading, feedSectionTitles } from "@/lib/feed-heading";
 import type { LandingIntro } from "@/lib/landing-intro";
-import type { HeroInitial } from "@/lib/offers-query";
+import { FEED_PAGE_SIZE, type HeroInitial } from "@/lib/offers-query";
 import { useSupermarkets } from "@/hooks/use-supermarkets";
 import type { OfferSort, Timeframe } from "@/lib/validation/filters";
 import { categoryLabel, sortCategoriesByLabel } from "@/lib/categories";
@@ -31,7 +31,6 @@ const TIMEFRAMES: { value: Timeframe; labelKey: TKey }[] = [
   { value: "upcoming", labelKey: "timeframe.upcoming" },
 ];
 
-const PAGE_SIZE = 24;
 /** Cards in the widest grid row (xl:grid-cols-4). */
 const FIRST_ROW = 4;
 
@@ -148,6 +147,17 @@ export function OffersFeed({
     return () => clearTimeout(id);
   }, [rawQuery]);
 
+  // The page's own view: the filter it opened with, newest first, this week.
+  // Only then do the server-rendered first page and the page's timestamp apply.
+  const pageView =
+    !query &&
+    sort === "newest" &&
+    timeframe === "current" &&
+    sameList(categories, initialCategories) &&
+    sameList(supermarkets, initialSupermarkets);
+  // ?pagina=N (a later page of a store/category page) only while that view is shown.
+  const startPage = pageView ? (initialPage?.page ?? 1) : 1;
+
   // Mirror the active filters to the URL so a filtered view is shareable and
   // survives refresh — via the history API, which avoids forcing the Suspense
   // boundary that useSearchParams would require. The infinite query resets on
@@ -177,12 +187,13 @@ export function OffersFeed({
     sync("timeframe", timeframe === "upcoming" ? "upcoming" : "");
     // Only a non-default sort is written; 'newest' is the default, so it stays out of the URL.
     sync("sort", sort === "newest" ? "" : sort);
+    sync("pagina", startPage > 1 ? String(startPage) : "");
     const qs = params.toString();
     const target = `${path ?? "/"}${qs ? `?${qs}` : ""}`;
     if (target !== window.location.pathname + window.location.search) {
       window.history.replaceState(window.history.state, "", target);
     }
-  }, [query, categories, supermarkets, timeframe, sort]);
+  }, [query, categories, supermarkets, timeframe, sort, startPage]);
 
   // When the active filters change, jump back to the top. With infinite scroll
   // the page grows very tall, so switching filters while scrolled deep would
@@ -199,15 +210,6 @@ export function OffersFeed({
     window.scrollTo(0, 0);
   }, [query, sort, timeframe, categories, supermarkets]);
 
-  // The page's own view: the filter it opened with, newest first, this week.
-  // Only then do the server-rendered first page and the page's timestamp apply.
-  const pageView =
-    !query &&
-    sort === "newest" &&
-    timeframe === "current" &&
-    sameList(categories, initialCategories) &&
-    sameList(supermarkets, initialSupermarkets);
-
   const {
     data,
     isPending,
@@ -222,7 +224,7 @@ export function OffersFeed({
       timeframe,
       categories,
       supermarkets,
-      pageSize: PAGE_SIZE,
+      pageSize: FEED_PAGE_SIZE,
     },
     {
       // The server-rendered first page belongs to the page's own filter only.
@@ -271,7 +273,8 @@ export function OffersFeed({
   // user isn't running a text search (where a curated strip is noise). It reflects
   // the active store/category filters (see TopDealsHero) and is independent of the
   // grid's sort, so it stays put as filters and sort change rather than vanishing.
-  const showHero = timeframe === "current" && !query;
+  // Not on ?pagina=2 and further: the strip belongs to the first page.
+  const showHero = timeframe === "current" && !query && startPage === 1;
   const emptyMessage =
     timeframe === "upcoming" && noNarrowing
       ? t("offers.emptyUpcoming")

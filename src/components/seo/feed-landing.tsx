@@ -5,10 +5,13 @@
 // the FAQ and structured data. Picking a filter in the feed moves the URL
 // between these pages without a reload (offers-feed.tsx).
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PaginationNav } from "./pagination-nav";
+import { HERO_MIN, feedPageCount, heroItems } from "@/lib/offers-query";
 import { OffersFeed } from "@/components/offers/offers-feed";
 import { JsonLd } from "./json-ld";
 import { LandingExtras } from "./landing-extras";
-import { getBrowseCounts, getHeroInitial, getLandingData } from "@/lib/queries/landing";
+import { getBrowseCounts, getHeroInitial, getLandingData, getLandingFeedPage } from "@/lib/queries/landing";
 import { breadcrumbLd, faqLd, offerListLd } from "@/lib/structured-data";
 import { landingFigures, landingIntro, landingSource } from "@/lib/landing-intro";
 import {
@@ -17,32 +20,57 @@ import {
   landingFaq,
   landingLinks,
   landingTitle,
-  scopePath,
+  scopePagePath,
   type LandingScope,
 } from "@/lib/landing-copy";
 
-export async function FeedLanding({ scope }: { scope: LandingScope }) {
+/** `page`: /albert-heijn?pagina=2 and further (404 past the last page). */
+export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; page?: number }) {
   const { store, category } = scope;
   const scopeQuery = { supermarket: store?.dbSlug, category: category?.category };
-  const [data, counts, hero] = await Promise.all([
+  const first = page === 1;
+  const [data, counts, hero, feedPage] = await Promise.all([
     getLandingData(scopeQuery),
     getBrowseCounts(),
-    getHeroInitial(scopeQuery),
+    // The top-deals strip, the FAQ and the figures belong to the first page.
+    first ? getHeroInitial(scopeQuery) : undefined,
+    first ? undefined : getLandingFeedPage(scopeQuery, page),
   ]);
+  const pageCount = feedPageCount(data.total);
+  if (page > pageCount) notFound();
+  const shown = feedPage ?? data.firstPage;
   const crumbs = landingCrumbs(scope);
-  const faq = landingFaq(scope, data);
-  const intro = landingIntro(scope, data);
-  const figures = intro ? landingFigures(scope, data, counts, intro.week) : undefined;
+  const faq = first ? landingFaq(scope, data) : { nl: [], en: [] };
+  const baseIntro = landingIntro(scope, data);
+  const figures = first && baseIntro ? landingFigures(scope, data, counts, baseIntro.week) : undefined;
+  // "Albert Heijn bonus week 50 (…), pagina 2": each page its own H1.
+  const intro =
+    baseIntro && !first
+      ? {
+          ...baseIntro,
+          nl: { ...baseIntro.nl, h1: `${baseIntro.nl.h1}, pagina ${page}` },
+          en: { ...baseIntro.en, h1: `${baseIntro.en.h1}, page ${page}` },
+        }
+      : baseIntro;
+  // The structured data lists the offers whose cards are in the HTML: the
+  // top-deals strip (when it shows) and this page of the grid.
+  const strip = hero
+    ? heroItems({ fresh: hero.fresh?.items, drinks: hero.drinks?.items, filtered: hero.filtered?.items }, !!category)
+    : [];
+  const listed = [...(strip.length >= HERO_MIN ? strip : []), ...shown.items].filter(
+    (o, i, all) => all.findIndex((x) => x.id === o.id) === i,
+  );
+  const pageHrefs = Array.from({ length: pageCount }, (_, i) => scopePagePath(scope, i + 1));
 
   return (
     <main>
       <JsonLd data={breadcrumbLd(crumbs)} />
       <JsonLd
         data={offerListLd({
-          name: landingTitle(scope),
-          description: landingDescription(scope, data),
-          path: scopePath(scope),
-          offers: data.offers,
+          name: first ? landingTitle(scope) : `${landingTitle(scope)}, pagina ${page}`,
+          description: landingDescription(scope, data, page),
+          path: scopePagePath(scope, page),
+          offers: listed,
           dateModified: data.updatedAt,
         })}
       />
@@ -70,12 +98,14 @@ export async function FeedLanding({ scope }: { scope: LandingScope }) {
       <OffersFeed
         initialSupermarkets={store ? [store.dbSlug] : []}
         initialCategories={category ? [category.category] : []}
-        initialPage={data.firstPage}
+        initialPage={shown}
         updatedAt={data.updatedAt}
         intro={intro}
         source={landingSource(scope)}
         heroInitial={hero}
       />
+
+      <PaginationNav current={page} count={pageCount} hrefs={pageHrefs} />
 
       <LandingExtras
         storeSlug={store?.dbSlug}

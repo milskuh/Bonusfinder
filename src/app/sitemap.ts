@@ -4,6 +4,7 @@ import { CATEGORY_PAGES, STORE_PAGES, categoryPath, storeCategoryPath, storePath
 import { MIN_COMBO_OFFERS } from "@/lib/landing-copy";
 import { getBrowseCounts, getLastChanges } from "@/lib/queries/landing";
 import { PRIVACY_UPDATED } from "@/lib/config";
+import { feedPageCount } from "@/lib/offers-query";
 
 // Served at /sitemap.xml (App Router file convention). Only the public,
 // indexable routes belong here: the offers feed, the /aanbiedingen hub, one
@@ -14,7 +15,8 @@ import { PRIVACY_UPDATED } from "@/lib/config";
 // carry no content, so they're intentionally left out (and blocked in robots).
 // No changefreq or priority: Google ignores both. lastmod is when the offers on
 // that page last changed (getLastChanges), so it only moves when there is
-// something new to crawl; a page without that date has no lastmod.
+// something new to crawl; a page without that date has no lastmod. Every page
+// of a store/category page is listed: /albert-heijn, /albert-heijn?pagina=2, …
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -28,18 +30,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getLastChanges().catch(() => null),
   ]);
   const all = changed?.all ?? undefined;
+  // The page and its ?pagina=2… pages (when the offer count is known).
+  const pages = (path: string, total: number | undefined, lastModified?: Date) =>
+    Array.from({ length: total ? feedPageCount(total) : 1 }, (_, i) =>
+      page(i === 0 ? path : `${path}?pagina=${i + 1}`, lastModified),
+    );
   const combos = counts
     ? STORE_PAGES.flatMap((s) =>
-        CATEGORY_PAGES.filter(
-          (c) => (counts.byStoreCategory.get(`${s.dbSlug}|${c.category}`) ?? 0) >= MIN_COMBO_OFFERS,
-        ).map((c) => page(storeCategoryPath(s, c), changed?.byStoreCategory.get(`${s.dbSlug}|${c.category}`))),
+        CATEGORY_PAGES.flatMap((c) => {
+          const key = `${s.dbSlug}|${c.category}`;
+          const total = counts.byStoreCategory.get(key) ?? 0;
+          return total >= MIN_COMBO_OFFERS ? pages(storeCategoryPath(s, c), total, changed?.byStoreCategory.get(key)) : [];
+        }),
       )
     : [];
   return [
     page("", all),
     page("/aanbiedingen", all),
-    ...STORE_PAGES.map((s) => page(storePath(s), changed?.byStore.get(s.dbSlug))),
-    ...CATEGORY_PAGES.map((c) => page(categoryPath(c), changed?.byCategory.get(c.category))),
+    ...STORE_PAGES.flatMap((s) => pages(storePath(s), counts?.byStore.get(s.dbSlug), changed?.byStore.get(s.dbSlug))),
+    ...CATEGORY_PAGES.flatMap((c) =>
+      pages(categoryPath(c), counts?.byCategory.get(c.category), changed?.byCategory.get(c.category)),
+    ),
     ...combos,
     page("/privacy", new Date(`${PRIVACY_UPDATED}T00:00:00Z`)),
   ];

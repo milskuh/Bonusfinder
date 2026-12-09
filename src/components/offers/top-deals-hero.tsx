@@ -9,33 +9,14 @@
 // touch/scroll-snap (mobile) makes it a proper carousel, not more grid.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Flame } from "lucide-react";
-import { useOffers, type OfferListItem } from "@/hooks/use-offers";
-import { HERO_MAX, heroQueries, type HeroInitial } from "@/lib/offers-query";
+import { useOffers } from "@/hooks/use-offers";
+import { HERO_MAX, HERO_MIN, heroItems, heroQueries, type HeroInitial } from "@/lib/offers-query";
 import { useLang } from "@/components/language-provider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OfferCard } from "./offer-card";
 import styles from "./offers-feed.module.css";
 
 const MAX = HERO_MAX;
-
-/** Interleave two discount-sorted lists (fresh, drinks, fresh, drinks, …),
- *  de-duplicating by id and capping at `max`, so both worlds get a fair turn. */
-function interleave(a: OfferListItem[], b: OfferListItem[], max: number): OfferListItem[] {
-  const out: OfferListItem[] = [];
-  const seen = new Set<string>();
-  const n = Math.max(a.length, b.length);
-  for (let i = 0; i < n && out.length < max; i++) {
-    for (const list of [a, b]) {
-      const o = list[i];
-      if (o && !seen.has(o.id)) {
-        seen.add(o.id);
-        out.push(o);
-        if (out.length >= max) break;
-      }
-    }
-  }
-  return out;
-}
 
 function HeroSkeleton() {
   return (
@@ -65,7 +46,6 @@ export function TopDealsHero({
   title: (count: number) => string;
 }) {
   const { t } = useLang();
-  const withDiscount = (o: OfferListItem) => (o.discountPercent ?? 0) > 0;
 
   // The hero reflects the active filters so it never disappears mid-browse. With
   // no category filter it keeps the default Vers + Dranken interleave; once the
@@ -82,13 +62,14 @@ export function TopDealsHero({
   const isPending = usingCategoryFilter
     ? filtered.isPending
     : fresh.isPending || drinks.isPending;
-  const items = usingCategoryFilter
-    ? (filtered.data?.pages[0]?.items ?? []).filter(withDiscount).slice(0, MAX)
-    : interleave(
-        (fresh.data?.pages[0]?.items ?? []).filter(withDiscount),
-        (drinks.data?.pages[0]?.items ?? []).filter(withDiscount),
-        MAX,
-      );
+  const items = heroItems(
+    {
+      fresh: fresh.data?.pages[0]?.items,
+      drinks: drinks.data?.pages[0]?.items,
+      filtered: filtered.data?.pages[0]?.items,
+    },
+    usingCategoryFilter,
+  );
 
   // Track scroll position so the arrows disable at each end (and hide entirely
   // when the row doesn't overflow — nothing to page through).
@@ -124,7 +105,7 @@ export function TopDealsHero({
   // Don't spend the space on a weak hero: once loaded, a handful of real
   // discounts is the bar. (Fresh + drinks discounts are plentiful, so this
   // rarely hides.)
-  if (!isPending && items.length < 3) return null;
+  if (!isPending && items.length < HERO_MIN) return null;
 
   const hasOverflow = !(edges.atStart && edges.atEnd);
 
