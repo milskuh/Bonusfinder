@@ -20,6 +20,7 @@
     "eval:categories": "tsx src/scrapers/classifier/eval-run.ts",
     "db:classify:backfill": "tsx src/scrapers/classifier/backfill.ts",
     "db:purge-store": "tsx src/scrapers/purge-store.ts",
+    "db:dedupe-offers": "tsx src/scrapers/dedupe-offers.ts",
     "db:translate": "tsx src/scrapers/translate-run.ts",
     "db:reset": "prisma migrate reset",
     "db:studio": "prisma studio"

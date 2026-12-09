@@ -146,6 +146,57 @@ test("isoWeekKey groups by ISO-8601 week and handles the year boundary", () => {
   assert.equal(isoWeekKey(new Date("2025-12-29")), "2026-W01"); // Mon rolls into 2026
 });
 
+/** Run `fn` with the process in another time zone, like the UTC runner on GitHub Actions. */
+function inTimeZone(tz: string, fn: () => void) {
+  const saved = process.env.TZ;
+  try {
+    process.env.TZ = tz;
+    fn();
+  } finally {
+    if (saved === undefined) delete process.env.TZ;
+    else process.env.TZ = saved;
+  }
+}
+
+test("isoWeekKey reads the Dutch calendar day, whatever the machine's time zone", () => {
+  for (const tz of ["UTC", "Europe/Amsterdam", "America/New_York", "Asia/Tokyo"]) {
+    inTimeZone(tz, () => {
+      // Monday 7 December 2026, 00:00 in the Netherlands = Sunday 23:00 UTC.
+      assert.equal(isoWeekKey(new Date("2026-12-06T23:00:00Z")), "2026-W50", tz);
+      // The same Monday stored as UTC midnight (rows written before the AH fix).
+      assert.equal(isoWeekKey(new Date("2026-12-07T00:00:00Z")), "2026-W50", tz);
+      // Sunday 23:59:59 in the Netherlands is still the week before.
+      assert.equal(isoWeekKey(new Date("2026-12-06T22:59:59Z")), "2026-W49", tz);
+      // Summer time: Monday 3 August 2026, 00:00 in the Netherlands = Sunday 22:00 UTC.
+      assert.equal(isoWeekKey(new Date("2026-08-02T22:00:00Z")), "2026-W32", tz);
+    });
+  }
+});
+
+test("an offer re-scraped with Dutch-midnight dates updates the row stored with UTC midnight", () => {
+  // Regression: after the Albert Heijn date fix the scrape on the UTC runner wrote
+  // validFrom 2026-12-06T23:00Z for an offer already stored as 2026-12-07T00:00Z.
+  // The week keys differed (W49 vs W50), so a second row was inserted.
+  const now = new Date("2026-12-09T12:00:00Z");
+  inTimeZone("UTC", () => {
+    const plan = buildOfferPlan(
+      [existing("o1", "p1", 3.0, new Date("2026-12-07T00:00:00Z"))],
+      [
+        write("p1", 3.0, {
+          validFrom: new Date("2026-12-06T23:00:00Z"),
+          validUntil: new Date("2026-12-13T22:59:59Z"),
+        }),
+      ],
+      now,
+    );
+    assert.deepEqual(
+      plan.updates.map((u) => u.id),
+      ["o1"],
+    );
+    assert.deepEqual(plan.creates, []);
+  });
+});
+
 test("a next-week offer for a product with a current-week row is a create, not an update", () => {
   // Same product, different ISO week → the current-week row is NOT overwritten.
   const plan = buildOfferPlan([existing("o1", "p1", 1.99)], [write("p1", 2.49, WK32)], NOW);

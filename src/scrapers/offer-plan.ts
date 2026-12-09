@@ -61,22 +61,42 @@ export interface OfferPlan {
 // Prices are 2-decimal euros; treat anything within half a cent as unchanged.
 const PRICE_EPSILON = 0.005;
 
+// The calendar the weekly ads run on. Week keys are taken from the Dutch date,
+// never the machine's: the nightly scrape runs in UTC on GitHub Actions, a manual
+// one in Dutch time at home, and both must give the same key for the same offer.
+const AD_TIME_ZONE = "Europe/Amsterdam";
+const adDayParts = new Intl.DateTimeFormat("en-CA", {
+  timeZone: AD_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 /**
- * ISO-8601 week key ("2026-W32") for a date, computed from its local date parts.
- * Two offers whose validity starts in the same ISO week belong to the same weekly
- * ad; used to scope offer matching so re-scraping one week can't clobber another.
+ * ISO-8601 week key ("2026-W32") for a date, taken from its calendar day in
+ * Dutch time. Two offers whose validity starts in the same ISO week belong to the
+ * same weekly ad; used to scope offer matching so re-scraping one week can't
+ * clobber another.
+ *
+ * Dutch, not machine-local: an ad that starts at Monday 00:00 in the Netherlands
+ * is Sunday 23:00 UTC (22:00 in summer). Read in UTC that is still the previous
+ * ISO week, so an offer stored with Dutch midnight and the same offer stored with
+ * UTC midnight got different keys, and the re-scrape inserted a second row
+ * instead of updating the first (duplicate Albert Heijn offers, December 2026).
  */
 export function isoWeekKey(date: Date): string {
-  // Copy at local midnight, then shift to the Thursday of this ISO week — the day
-  // that decides which ISO year/week the whole week belongs to (Mon=0 … Sun=6).
-  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const dayNum = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - dayNum + 3);
-  const isoYear = d.getFullYear();
+  const parts = Object.fromEntries(adDayParts.formatToParts(date).map((p) => [p.type, p.value]));
+  // The Dutch calendar day as a UTC date, so the arithmetic below has no DST or
+  // machine-timezone shifts in it.
+  const d = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)));
+  // Shift to the Thursday of this ISO week, the day that decides which ISO
+  // year/week the whole week belongs to (Mon=0 … Sun=6).
+  const dayNum = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - dayNum + 3);
+  const isoYear = d.getUTCFullYear();
   // The Thursday of ISO week 1 is the Thursday in the week containing Jan 4.
-  const firstThursday = new Date(isoYear, 0, 4);
-  firstThursday.setDate(firstThursday.getDate() - ((firstThursday.getDay() + 6) % 7) + 3);
-  // round() absorbs the ±1h a DST change between the two dates could introduce.
+  const firstThursday = new Date(Date.UTC(isoYear, 0, 4));
+  firstThursday.setUTCDate(firstThursday.getUTCDate() - ((firstThursday.getUTCDay() + 6) % 7) + 3);
   const week = 1 + Math.round((d.getTime() - firstThursday.getTime()) / (7 * 864e5));
   return `${isoYear}-W${String(week).padStart(2, "0")}`;
 }
