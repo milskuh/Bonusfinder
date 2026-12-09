@@ -12,6 +12,7 @@ import { getOffers } from "./offers";
 import { timeframeWhere } from "./timeframe";
 import { dayNL, endDayNL } from "@/lib/seo";
 import { isLabelName } from "@/lib/offer-text";
+import type { OfferIndexSource } from "@/lib/offer-index";
 import type { OfferListItem, OffersResponse } from "@/hooks/use-offers";
 
 const TTL_MS = 120_000;
@@ -171,6 +172,67 @@ async function loadLanding(scope: Scope): Promise<LandingData> {
       .map(({ slug, name, count }) => ({ slug, name, count })),
     byCategory: categoryRows,
   };
+}
+
+/**
+ * Upper bound for the every-offer list on a store or category page. Far above
+ * the largest page (about 300 current offers on /albert-heijn in December
+ * 2026); it only keeps a runaway scope from building a huge page.
+ */
+export const OFFER_INDEX_MAX = 1000;
+
+/**
+ * Every current offer of a store/category page, for the list in the HTML
+ * (components/seo/offer-index.tsx). Same "this week" rule and scope as the
+ * feed's first page, so its length equals `LandingData.total` (up to
+ * OFFER_INDEX_MAX). Only the columns the list shows are read.
+ */
+export function getLandingOfferIndex(scope: Scope): Promise<OfferIndexSource[]> {
+  return cached(`landing-index:${JSON.stringify(scope)}`, TTL_MS, async () => {
+    const rows = await db.offer.findMany({
+      where: { ...timeframeWhere("current", new Date()), ...scopeWhere(scope) },
+      orderBy: { id: "asc" },
+      take: OFFER_INDEX_MAX,
+      select: {
+        id: true,
+        offerText: true,
+        discountPercent: true,
+        salePrice: true,
+        originalPrice: true,
+        validUntil: true,
+        product: { select: { name: true } },
+        supermarket: { select: { name: true } },
+      },
+    });
+    return rows.map((o) => ({
+      id: o.id,
+      productName: o.product.name,
+      storeName: o.supermarket.name,
+      offerText: o.offerText,
+      discountPercent: o.discountPercent,
+      salePrice: o.salePrice != null ? Number(o.salePrice) : null,
+      originalPrice: o.originalPrice != null ? Number(o.originalPrice) : null,
+      validUntil: o.validUntil,
+    }));
+  });
+}
+
+/**
+ * The home page feed's first page (newest first, this week, no filter), fetched
+ * on the server so the home page HTML has offers in it. The home page is
+ * prerendered during `next build`: a database error there gives no first page
+ * (the feed then loads client-side, as before) instead of failing the deploy.
+ * At runtime an error still throws, so ISR keeps serving the last good page.
+ */
+export async function getHomeFirstPage(): Promise<OffersResponse | undefined> {
+  try {
+    const page = await getOffers({ timeframe: "current", sort: "newest", page: 1, pageSize: FEED_PAGE_SIZE });
+    return toResponse(page);
+  } catch (err) {
+    if (process.env.NEXT_PHASE !== "phase-production-build") throw err;
+    console.warn("getHomeFirstPage: database unavailable during build, rendering the feed without offers");
+    return undefined;
+  }
 }
 
 type BrowseCounts = {

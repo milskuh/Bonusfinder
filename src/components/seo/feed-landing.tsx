@@ -1,14 +1,22 @@
 // src/components/seo/feed-landing.tsx
 // The page behind /<winkel>, /<categorie> and /<winkel>/<categorie>: the same
 // interactive feed as the home page, opened on that filter, with its first page
-// rendered on the server (so the offers are in the HTML), then related links,
-// the FAQ and structured data. Picking a filter in the feed moves the URL
-// between these pages without a reload (offers-feed.tsx).
+// rendered on the server, then every current offer as one table (so all offers
+// are in the HTML, not only the first page), related links, the FAQ and
+// structured data. Picking a filter in the feed moves the URL between these
+// pages without a reload (offers-feed.tsx).
 import Link from "next/link";
 import { OffersFeed } from "@/components/offers/offers-feed";
 import { JsonLd } from "./json-ld";
 import { LandingExtras } from "./landing-extras";
-import { getBrowseCounts, getLandingData } from "@/lib/queries/landing";
+import { OfferIndex } from "./offer-index";
+import {
+  OFFER_INDEX_MAX,
+  getBrowseCounts,
+  getLandingData,
+  getLandingOfferIndex,
+} from "@/lib/queries/landing";
+import { offerIndexRows } from "@/lib/offer-index";
 import { breadcrumbLd, faqLd, offerListLd } from "@/lib/structured-data";
 import { SITE_URL } from "@/lib/config";
 import { feedPath } from "@/lib/seo";
@@ -24,10 +32,13 @@ import {
 
 export async function FeedLanding({ scope }: { scope: LandingScope }) {
   const { store, category } = scope;
-  const [data, counts] = await Promise.all([
-    getLandingData({ supermarket: store?.dbSlug, category: category?.category }),
+  const dbScope = { supermarket: store?.dbSlug, category: category?.category };
+  const [data, counts, indexSource] = await Promise.all([
+    getLandingData(dbScope),
     getBrowseCounts(),
+    getLandingOfferIndex(dbScope),
   ]);
+  const indexRows = offerIndexRows(indexSource);
   const crumbs = landingCrumbs(scope);
   const faq = landingFaq(scope, data);
   const offerUrl = (o: { product: { name: string }; supermarket: { slug: string } }) =>
@@ -70,6 +81,13 @@ export async function FeedLanding({ scope }: { scope: LandingScope }) {
         initialSupermarkets={store ? [store.dbSlug] : []}
         initialCategories={category ? [category.category] : []}
         initialPage={data.firstPage}
+      />
+
+      <OfferIndex
+        rows={indexRows}
+        title={landingTitle(scope)}
+        showStore={!store}
+        truncated={indexSource.length >= OFFER_INDEX_MAX}
       />
 
       <LandingExtras
