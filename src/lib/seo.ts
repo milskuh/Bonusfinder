@@ -4,7 +4,17 @@
 // One source of truth so the pages, the feed's URL sync, the sitemap, llms.txt
 // and the MCP server's links all agree. DB-free, so client code can use it too.
 import { Category } from "@prisma/client";
+import type { Metadata } from "next";
 import { APP_NAME, DESCRIPTION_MAX, SITE_URL, TITLE_MAX, TITLE_SEPARATOR } from "@/lib/config";
+
+/**
+ * Metadata for per-user and auth pages (/favorites, /basket, /sign-in,
+ * /sign-up): noindex, and an empty `alternates` so they no longer inherit the
+ * root layout's canonical to the homepage. Links on them may still be followed.
+ */
+export function noIndexMetadata(title: string): Metadata {
+  return { title, robots: { index: false, follow: true }, alternates: {} };
+}
 
 // ---------------------------------------------------------------------------
 // Meta title + description
