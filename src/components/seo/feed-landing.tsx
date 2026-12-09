@@ -8,7 +8,7 @@ import Link from "next/link";
 import { OffersFeed } from "@/components/offers/offers-feed";
 import { JsonLd } from "./json-ld";
 import { LandingExtras } from "./landing-extras";
-import { getBrowseCounts, getLandingData } from "@/lib/queries/landing";
+import { getBrowseCounts, getHeroInitial, getLandingData } from "@/lib/queries/landing";
 import { breadcrumbLd, faqLd, offerListLd } from "@/lib/structured-data";
 import { landingFigures, landingIntro, landingSource } from "@/lib/landing-intro";
 import {
@@ -23,9 +23,11 @@ import {
 
 export async function FeedLanding({ scope }: { scope: LandingScope }) {
   const { store, category } = scope;
-  const [data, counts] = await Promise.all([
-    getLandingData({ supermarket: store?.dbSlug, category: category?.category }),
+  const scopeQuery = { supermarket: store?.dbSlug, category: category?.category };
+  const [data, counts, hero] = await Promise.all([
+    getLandingData(scopeQuery),
     getBrowseCounts(),
+    getHeroInitial(scopeQuery),
   ]);
   const crumbs = landingCrumbs(scope);
   const faq = landingFaq(scope, data);
@@ -72,6 +74,7 @@ export async function FeedLanding({ scope }: { scope: LandingScope }) {
         updatedAt={data.updatedAt}
         intro={intro}
         source={landingSource(scope)}
+        heroInitial={hero}
       />
 
       <LandingExtras

@@ -13,6 +13,8 @@ import { timeframeWhere } from "./timeframe";
 import { dayNL, endDayNL } from "@/lib/seo";
 import { isLabelName } from "@/lib/offer-text";
 import type { OfferListItem, OffersResponse } from "@/hooks/use-offers";
+import { parseOfferFilters } from "@/lib/validation/filters";
+import { heroQueries, toSearchParams, type HeroInitial, type OffersQuery } from "@/lib/offers-query";
 
 const TTL_MS = 120_000;
 /**
@@ -32,6 +34,44 @@ interface Scope {
 /** getOffers result → the JSON shape /api/offers returns (Decimals as strings). */
 function toResponse(page: unknown): OffersResponse {
   return JSON.parse(JSON.stringify(page)) as OffersResponse;
+}
+
+/**
+ * Page 1 of a feed query, run on the server exactly as /api/offers runs it for
+ * the browser, so it can seed the browser's cache for that query.
+ */
+async function firstPageOf(query: OffersQuery): Promise<OffersResponse> {
+  const sp = toSearchParams(query);
+  sp.set("page", "1");
+  return toResponse(await getOffers(parseOfferFilters(sp)));
+}
+
+/** The top-deals strip for a page's own filter (see heroQueries), rendered on the server. */
+export async function getHeroInitial(scope: Scope): Promise<HeroInitial> {
+  const q = heroQueries(scope.supermarket ? [scope.supermarket] : [], scope.category ? [scope.category] : []);
+  if (scope.category) return { filtered: await firstPageOf(q.filtered) };
+  const [fresh, drinks] = await Promise.all([firstPageOf(q.fresh), firstPageOf(q.drinks)]);
+  return { fresh, drinks };
+}
+
+/** The home feed's first page: every store, newest first, this week. */
+export function getHomeFirstPage(): Promise<OffersResponse> {
+  return firstPageOf({ sort: "newest", timeframe: "current", pageSize: FEED_PAGE_SIZE });
+}
+
+/**
+ * During `next build` (the home page is prerendered) a database error gives
+ * `fallback`: the page then renders without that data until the next ISR
+ * refresh. At runtime the error is thrown, so ISR keeps the last good page.
+ */
+export async function orBuildFallback<T>(work: Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await work;
+  } catch (err) {
+    if (process.env.NEXT_PHASE !== "phase-production-build") throw err;
+    console.warn("database unavailable during build, rendering without it", err);
+    return fallback;
+  }
 }
 
 const scopeWhere = (s: Scope) => ({

@@ -1,7 +1,9 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import type { OfferSort, Timeframe } from "@/lib/validation/filters";
+import { toSearchParams, type OffersQuery } from "@/lib/offers-query";
+
+export type { OffersQuery };
 
 // Shape of a single offer as serialized by GET /api/offers. Note: Prisma
 // Decimal fields (salePrice, pricePerUnit, ...) arrive as strings over JSON.
@@ -42,31 +44,6 @@ export type OffersResponse = {
   pageCount: number;
 };
 
-// Filters that drive the query. `page` is intentionally absent — it's the
-// infinite-query pageParam, not a caller-supplied filter (see useOffers).
-export type OffersQuery = {
-  q?: string;
-  sort?: OfferSort;
-  timeframe?: Timeframe;
-  pageSize?: number;
-  supermarkets?: string[];
-  categories?: string[];
-  discountMin?: number;
-};
-
-/** Serialize just the filters (no page) — this doubles as the query cache key. */
-function toSearchParams(query: OffersQuery): URLSearchParams {
-  const sp = new URLSearchParams();
-  if (query.q) sp.set("q", query.q);
-  if (query.sort) sp.set("sort", query.sort);
-  // Only send when non-default so 'current' keeps clean URLs + the existing cache key.
-  if (query.timeframe && query.timeframe !== "current") sp.set("timeframe", query.timeframe);
-  if (query.pageSize) sp.set("pageSize", String(query.pageSize));
-  if (query.supermarkets?.length) sp.set("supermarkets", query.supermarkets.join(","));
-  if (query.categories?.length) sp.set("categories", query.categories.join(","));
-  if (query.discountMin != null) sp.set("discountMin", String(query.discountMin));
-  return sp;
-}
 
 async function fetchOffers(query: OffersQuery, page: number): Promise<OffersResponse> {
   const sp = toSearchParams(query);

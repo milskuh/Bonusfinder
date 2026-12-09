@@ -6,6 +6,7 @@ import { useOffers, type OffersResponse } from "@/hooks/use-offers";
 import { dateTimeLabel, filterPath } from "@/lib/seo";
 import { feedHeading, feedSectionTitles } from "@/lib/feed-heading";
 import type { LandingIntro } from "@/lib/landing-intro";
+import type { HeroInitial } from "@/lib/offers-query";
 import { useSupermarkets } from "@/hooks/use-supermarkets";
 import type { OfferSort, Timeframe } from "@/lib/validation/filters";
 import { categoryLabel, sortCategoriesByLabel } from "@/lib/categories";
@@ -77,6 +78,8 @@ export interface OffersFeedProps {
   intro?: LandingIntro | null;
   /** The store's own offers page, for the source line; null on category pages (several stores). */
   source?: { href: string; label: string } | null;
+  /** The top-deals strip for the page's own filter, fetched on the server. */
+  heroInitial?: HeroInitial;
 }
 
 export function OffersFeed({
@@ -86,6 +89,7 @@ export function OffersFeed({
   updatedAt,
   intro,
   source,
+  heroInitial,
 }: OffersFeedProps = {}) {
   const { t, locale } = useLang();
   // Filter chips read alphabetically in whichever language is active.
@@ -473,7 +477,16 @@ export function OffersFeed({
           Reflects the active store/category filters (so it doesn't vanish while
           browsing) and collapses itself when there aren't enough real deals. */}
       {showHero && (
-        <TopDealsHero supermarkets={supermarkets} categories={categories} title={sectionTitles.hero} />
+        <TopDealsHero
+          supermarkets={supermarkets}
+          categories={categories}
+          title={sectionTitles.hero}
+          initial={
+            sameList(categories, initialCategories) && sameList(supermarkets, initialSupermarkets)
+              ? heroInitial
+              : undefined
+          }
+        />
       )}
 
       <div className="flex flex-col gap-3 sm:gap-6 lg:flex-row lg:gap-8">
@@ -732,13 +745,13 @@ export function OffersFeed({
                     // the enter animation's transform can't clash with the card's
                     // own hover-lift transform. h-full keeps cards equal-height.
                     // The first row (up to 4 cards wide) loads its photos right
-                    // away, the very first with high priority: it is above the
-                    // fold. The rest stay lazy.
+                    // away; the very first gets high priority when no top-deals
+                    // strip sits above it. The rest stay lazy.
                     offers.map((offer, i) => (
                       <div key={offer.id} className={styles.reveal}>
                         <OfferCard
                           offer={offer}
-                          imagePriority={i === 0 ? "high" : i < FIRST_ROW ? "eager" : "lazy"}
+                          imagePriority={i === 0 && !showHero ? "high" : i < FIRST_ROW ? "eager" : "lazy"}
                         />
                       </div>
                     ))}
