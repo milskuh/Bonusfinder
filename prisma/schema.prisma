@@ -13,7 +13,7 @@ generator client {
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL") // pooled (PgBouncer) connection — used at runtime
-  directUrl = env("DIRECT_URL")   // direct connection — used by `prisma migrate`
+  directUrl = env("DIRECT_URL") // direct connection — used by `prisma migrate`
 }
 
 /// Product-level categories. Aligned with the finer-grained taxonomy that the
@@ -58,10 +58,10 @@ enum CategorySource {
 }
 
 model Supermarket {
-  id      String  @id @default(cuid())
-  slug    String  @unique // "ah", "jumbo", "lidl", ...
-  name    String
-  logoUrl String?
+  id            String    @id @default(cuid())
+  slug          String    @unique // "ah", "jumbo", "lidl", ...
+  name          String
+  logoUrl       String?
   /// When the last successful scrape of this store finished (src/scrapers/persist.ts).
   lastScrapedAt DateTime?
 
@@ -70,24 +70,24 @@ model Supermarket {
 }
 
 model Product {
-  id            String    @id @default(cuid())
-  name          String
-  nameEn        String? // English translation of `name`, filled by `npm run db:translate`
-  brand         String?
-  imageUrl      String?
-  category      Category
+  id                 String         @id @default(cuid())
+  name               String
+  nameEn             String? // English translation of `name`, filled by `npm run db:translate`
+  brand              String?
+  imageUrl           String?
+  category           Category
   // How `category` was decided (provenance), and the LLM backstop's confidence
   // (0–1) when the category came from `llm` — null for rule/source/manual. See
   // src/scrapers/persist.ts for the precedence that sets these.
   categorySource     CategorySource @default(rule)
   categoryConfidence Float?
-  subcategory   String?
+  subcategory        String?
   // The store's free text shown with the product (Aldi/Lidl description, Jumbo/Dirk
   // subtitle, …): evidence for the categoriser. See CATEGORIZATION_REDESIGN.md §4.1.
-  description   String?
-  contentAmount Decimal?  @db.Decimal(10, 3) // e.g. 1.500
-  contentUnit   String? // e.g. "l", "kg", "g", "stuk"
-  url           String? // deep link to the product/offer page at the source
+  description        String?
+  contentAmount      Decimal?       @db.Decimal(10, 3) // e.g. 1.500
+  contentUnit        String? // e.g. "l", "kg", "g", "stuk"
+  url                String? // deep link to the product/offer page at the source
 
   // Full-text search column. Declared as a plain (nullable) tsvector here so
   // Prisma is aware of it; the GIN index + maintenance trigger + backfill are
@@ -97,14 +97,44 @@ model Product {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  offers       Offer[]
-  priceHistory PriceHistory[]
-  favorites    Favorite[]
-  basketItems  BasketItem[]
+  offers         Offer[]
+  priceHistory   PriceHistory[]
+  favorites      Favorite[]
+  basketItems    BasketItem[]
+  classification ProductClassification?
 
   @@index([category])
   @@index([subcategory])
   @@index([brand])
+}
+
+enum ClassifierConfidence {
+  high
+  medium
+  low
+}
+
+/// The classifier's cached answer for one product (CATEGORIZATION_REDESIGN.md §4.3).
+/// A product is classified again only when `inputHash` changes: new evidence, a
+/// new taxonomy map or a new prompt (src/scrapers/classifier/classify.ts).
+model ProductClassification {
+  id        String  @id @default(cuid())
+  productId String  @unique
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  inputHash      String
+  category       Category
+  isFood         Boolean
+  confidence     ClassifierConfidence
+  /// The category the classifier would pick when none in the allowed set fits:
+  /// a conflict for the review list. Null when the allowed set fits.
+  outsideAllowed Category?
+  reason         String
+  /// e.g. "claude-haiku-5-5", or "claude-code/claude-opus-5-5" for the Max-plan backfill.
+  model          String
+  promptVersion  String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
 
 model Offer {

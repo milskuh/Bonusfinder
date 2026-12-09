@@ -7,10 +7,12 @@
 //      categories when there is no usable label)       → `rule`
 //   3. nothing matches → the label's main category when it has one, else OVERIG
 //
-// A manual pin (CategoryOverride) is applied later, in persist.ts. From rollout
-// step 4 the classifier slots in between 1 and 2.
+// A manual pin (CategoryOverride) is applied later, in persist.ts. With a
+// classifier result, decideWithClassifier() puts the classifier between 1 and 2.
 import { Category, CategorySource } from "@prisma/client";
 import { categorizeWithin } from "./categorize";
+import type { Classification, Confidence } from "./classifier/classify";
+import { FOOD_CATEGORIES } from "./classifier/eval";
 import { labelVerdict, type LabelVerdict } from "./taxonomy";
 
 export interface Evidence {
@@ -48,4 +50,54 @@ export function decideCategory(e: Evidence, noMatch: NoMatch = "main"): Decision
     categorySource: CategorySource.rule,
     verdict,
   };
+}
+
+export interface FinalDecision extends Decision {
+  /** The classifier's confidence when it decided (`llm`), else null. */
+  confidence: Confidence | null;
+  /** Why this product belongs on the review list, or null (§4.4, D3). */
+  conflict: string | null;
+}
+
+const isFood = (c: Category) => FOOD_CATEGORIES.has(c);
+
+/**
+ * The full decision with a classifier result (§4.4 and D3). Without one (no key,
+ * API down, invalid answer) it is decideCategory(), recorded as `rule` so the
+ * product is classified again on the next run.
+ *
+ * - Single-category label: the store wins. If the classifier is sure the product
+ *   isn't food while the label is a food category, it goes to OVERIG instead;
+ *   any other confident disagreement only flags it for review.
+ * - Otherwise the classifier decides within the allowed set: low confidence, or
+ *   "not food" for a food category, means OVERIG. When nothing in the set fits
+ *   and the classifier is sure, its own choice wins and the product is flagged.
+ */
+export function decideWithClassifier(e: Evidence, c: Classification | null, noMatch: NoMatch = "main"): FinalDecision {
+  const base = decideCategory(e, noMatch);
+  const { verdict } = base;
+  if (!c) return { ...base, confidence: null, conflict: null };
+
+  if (base.categorySource === CategorySource.source) {
+    const store = base.category;
+    const says = c.outsideAllowed ?? c.category;
+    if (c.confidence === "high" && !c.isFood && isFood(store)) {
+      return { category: Category.OVERIG, categorySource: CategorySource.llm, verdict, confidence: c.confidence, conflict: `not food, under a ${store} label` };
+    }
+    const conflict = c.confidence === "high" && says !== store ? `store says ${store}, classifier says ${says}` : null;
+    return { ...base, confidence: null, conflict };
+  }
+
+  const llm = (category: Category, conflict: string | null): FinalDecision => ({
+    category, categorySource: CategorySource.llm, verdict, confidence: c.confidence, conflict,
+  });
+  if (c.confidence === "low") return llm(Category.OVERIG, null);
+  let category = c.category;
+  let conflict: string | null = null;
+  if (c.outsideAllowed) {
+    conflict = `label allows ${verdict.kind === "mapped" ? verdict.allowed.join("/") : "?"}, classifier says ${c.outsideAllowed}`;
+    if (c.confidence === "high") category = c.outsideAllowed;
+  }
+  if (!c.isFood && isFood(category)) return llm(Category.OVERIG, conflict ?? `not food, classified as ${category}`);
+  return llm(category, conflict);
 }
