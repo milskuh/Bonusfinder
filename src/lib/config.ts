@@ -13,6 +13,12 @@ export const APP_NAME = "Bonusfinder";
  * placeholder: de privacypagina noemt dan "Bonusfinder" als verantwoordelijke en
  * laat de contactzinnen weg, en de footer toont geen e-mailadres.
  */
+/**
+ * How often the offers are fetched: the schedule of .github/workflows/daily-scrape.yml
+ * (three runs a day). Every page that says so reads it from here.
+ */
+export const SCRAPE_FREQUENCY = { nl: "drie keer per dag", en: "three times a day" } as const;
+
 /** When the privacy policy last changed (YYYY-MM-DD): shown on /privacy and its sitemap lastmod. */
 export const PRIVACY_UPDATED = "2026-12-09";
 

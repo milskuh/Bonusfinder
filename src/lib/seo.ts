@@ -250,6 +250,31 @@ export function dayLabel(ymd: string): string {
   });
 }
 
+/** ISO week number of a YYYY-MM-DD day ("2026-12-07" → 50). */
+export function isoWeek(ymd: string): number {
+  const d = new Date(`${ymd}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + 3); // that week's Thursday
+  const jan4 = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  jan4.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() + 6) % 7) + 3); // week 1's Thursday
+  return 1 + Math.round((d.getTime() - jan4.getTime()) / (7 * 86_400_000));
+}
+
+/**
+ * A run of days: "7 t/m 13 december 2026", "30 november t/m 6 december 2026"
+ * (English: "7–13 December 2026", "30 November – 6 December 2026").
+ */
+export function dayRangeLabel(from: string, until: string, locale: "nl" | "en" = "nl"): string {
+  const a = new Date(`${from}T12:00:00Z`);
+  const b = new Date(`${until}T12:00:00Z`);
+  const month = (d: Date) => d.toLocaleDateString(locale === "en" ? "en-GB" : "nl-NL", { month: "long", timeZone: "UTC" });
+  const to = locale === "en" ? " – " : " t/m ";
+  const [da, ma, ya] = [a.getUTCDate(), month(a), a.getUTCFullYear()];
+  const [db, mb, yb] = [b.getUTCDate(), month(b), b.getUTCFullYear()];
+  if (ya !== yb) return `${da} ${ma} ${ya}${to}${db} ${mb} ${yb}`;
+  if (ma !== mb) return `${da} ${ma}${to}${db} ${mb} ${yb}`;
+  return `${da}${locale === "en" ? "–" : " t/m "}${db} ${mb} ${yb}`;
+}
+
 /** ISO moment → "9 december 2026, 14:35" (Dutch time; English month names for "en"). */
 export function dateTimeLabel(iso: string, locale: "nl" | "en" = "nl"): string {
   const d = new Date(iso);

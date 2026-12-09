@@ -5,6 +5,7 @@ import { ChevronDown, Loader2, Search, X } from "lucide-react";
 import { useOffers, type OffersResponse } from "@/hooks/use-offers";
 import { dateTimeLabel, filterPath } from "@/lib/seo";
 import { feedHeading } from "@/lib/feed-heading";
+import type { LandingIntro } from "@/lib/landing-intro";
 import { useSupermarkets } from "@/hooks/use-supermarkets";
 import type { OfferSort, Timeframe } from "@/lib/validation/filters";
 import { categoryLabel, sortCategoriesByLabel } from "@/lib/categories";
@@ -68,6 +69,12 @@ export interface OffersFeedProps {
   initialPage?: OffersResponse;
   /** When the page's offers were last fetched (ISO), shown under the H1 on the page's own view. */
   updatedAt?: string | null;
+  /**
+   * The page's H1 with week and dates, and the answer block under it
+   * (landing-intro.ts). Used on the page's own view; a changed filter falls
+   * back to the generic heading.
+   */
+  intro?: LandingIntro | null;
 }
 
 export function OffersFeed({
@@ -75,6 +82,7 @@ export function OffersFeed({
   initialCategories = [],
   initialPage,
   updatedAt,
+  intro,
 }: OffersFeedProps = {}) {
   const { t, locale } = useLang();
   // Filter chips read alphabetically in whichever language is active.
@@ -217,7 +225,10 @@ export function OffersFeed({
 
   // H1 + subtitle follow the filter: "Albert Heijn bonus deze week" on
   // /albert-heijn, and the same text when you pick AH on the home page.
-  const heading = feedHeading(supermarkets, categories, locale, timeframe);
+  const pageIntro = pageView && intro ? intro[locale] : null;
+  const heading = pageIntro
+    ? { title: pageIntro.h1, subtitle: pageIntro.answer }
+    : feedHeading(supermarkets, categories, locale, timeframe);
 
   // Flatten all fetched pages into one list, de-duplicating by id. Offset
   // pagination can repeat a row across a page boundary (rows sharing a sort key,

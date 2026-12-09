@@ -10,6 +10,7 @@ import { JsonLd } from "./json-ld";
 import { LandingExtras } from "./landing-extras";
 import { getBrowseCounts, getLandingData } from "@/lib/queries/landing";
 import { breadcrumbLd, faqLd, offerListLd } from "@/lib/structured-data";
+import { landingIntro } from "@/lib/landing-intro";
 import {
   landingCrumbs,
   landingDescription,
@@ -67,6 +68,7 @@ export async function FeedLanding({ scope }: { scope: LandingScope }) {
         initialCategories={category ? [category.category] : []}
         initialPage={data.firstPage}
         updatedAt={data.updatedAt}
+        intro={landingIntro(scope, data)}
       />
 
       <LandingExtras
