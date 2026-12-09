@@ -23,6 +23,11 @@ export interface Evidence {
   hints?: (string | null | undefined)[];
   /** The store's raw label or path (ScrapedOffer.storeCategory). */
   storeCategory: string | null | undefined;
+  /**
+   * The label verdict, when the caller already combined several stores' labels
+   * (§4.4: a product sold at several stores). Otherwise looked up from store + label.
+   */
+  verdict?: LabelVerdict;
 }
 
 export interface Decision {
@@ -35,7 +40,7 @@ export interface Decision {
 export type NoMatch = "main" | "overig";
 
 export function decideCategory(e: Evidence, noMatch: NoMatch = "main"): Decision {
-  const verdict = labelVerdict(e.store, e.storeCategory);
+  const verdict = e.verdict ?? labelVerdict(e.store, e.storeCategory);
   const allowed = verdict.kind === "mapped" ? verdict.allowed : null;
 
   if (allowed?.length === 1) {
@@ -60,6 +65,9 @@ export interface FinalDecision extends Decision {
 }
 
 const isFood = (c: Category) => FOOD_CATEGORIES.has(c);
+
+/** Product.categoryConfidence (0–1) for a classifier confidence level. */
+export const CONFIDENCE_SCORE: Record<Confidence, number> = { high: 0.9, medium: 0.6, low: 0.3 };
 
 /**
  * The full decision with a classifier result (§4.4 and D3). Without one (no key,

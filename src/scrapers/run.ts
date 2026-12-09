@@ -168,6 +168,10 @@ async function main() {
       console.log(
         `  Saved: ${result.created} new, ${result.updated} updated, ${result.expired} past-date removed (${result.products} new products).`,
       );
+      console.log(
+        `  Categories: ${result.byClassifier} from the cached classifier, ${result.conflicts} conflicts for review, ` +
+          `${result.stale} cached results to classify again.`,
+      );
     } catch (err) {
       console.error(`  ✖ ${scraper.name} failed:`, err);
       if (BEST_EFFORT.has(scraper.slug)) {

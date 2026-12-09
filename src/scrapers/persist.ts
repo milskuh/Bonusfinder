@@ -23,6 +23,7 @@ import { CategorySource } from "@prisma/client";
 import { db } from "../lib/db";
 import { buildOfferPlan, type OfferWrite } from "./offer-plan";
 import { productMatchKey } from "./product-match";
+import { redecide, writeDecisions } from "./redecide";
 import type { ScrapedOffer, Scraper } from "./types";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -54,6 +55,12 @@ export interface PersistResult {
   updated: number;
   /** Past-date offers removed. */
   expired: number;
+  /** Products whose category came from a cached classifier result (`llm`). */
+  byClassifier: number;
+  /** Of the products decided after writing, those on the review list. */
+  conflicts: number;
+  /** Cached results made from different evidence (to classify again in step 6). */
+  stale: number;
 }
 
 export async function persistOffers(
@@ -104,6 +111,12 @@ export async function persistOffers(
     ),
   );
 
+  // Products with a cached classifier result: their category is decided after the
+  // offers are written (redecide.ts), so the loop below leaves it alone.
+  const classified = new Set(
+    (await db.productClassification.findMany({ select: { productId: true } })).map((c) => c.productId),
+  );
+
   let created = 0;
   const resolved: { offer: ScrapedOffer; productId: string }[] = [];
   for (const offer of offers) {
@@ -143,12 +156,13 @@ export async function persistOffers(
       created++;
     } else {
       // Keep category/image fresh — the source is the source of truth (except a
-      // manual pin, applied above).
+      // manual pin, applied above). A classified product's category is set after
+      // the offers are written, from all its stores' labels and the cached result.
+      const decideLater = !pinned && classified.has(productId);
       await db.product.update({
         where: { id: productId },
         data: {
-          category,
-          categorySource,
+          ...(decideLater ? {} : { category, categorySource }),
           subcategory: offer.subcategory,
           // Validate when a value is supplied; leave the stored value untouched
           // when the source omitted it (undefined = "no change" in Prisma). The
@@ -232,6 +246,7 @@ export async function persistOffers(
   ]);
 
   await markScraped(market.id, now);
+  const decided = await decideWritten([...new Set(resolved.map((r) => r.productId))]);
 
   return {
     supermarket: scraper.slug,
@@ -240,7 +255,30 @@ export async function persistOffers(
     created: plan.creates.length,
     updated: plan.updates.length,
     expired: expired.count,
+    ...decided,
   };
+}
+
+/**
+ * The full decision (redecide.ts) for the products this run wrote, now that their
+ * offers carry this store's label: a manual pin, a single-category label across
+ * all their stores, or the cached classifier result. Products with none of these
+ * keep the scraper's own decision. A failure here only logs: the offers are saved,
+ * and the next run or db:recategorize decides again.
+ */
+async function decideWritten(productIds: string[]): Promise<{ byClassifier: number; conflicts: number; stale: number }> {
+  try {
+    const rows = (await redecide({ id: { in: productIds } })).filter((r) => r.toSource !== CategorySource.rule);
+    await writeDecisions(rows);
+    return {
+      byClassifier: rows.filter((r) => r.toSource === CategorySource.llm).length,
+      conflicts: rows.filter((r) => r.conflict).length,
+      stale: rows.filter((r) => r.stale).length,
+    };
+  } catch (err) {
+    console.warn("persist: could not apply the classifier decisions; categories stay as scraped", err);
+    return { byClassifier: 0, conflicts: 0, stale: 0 };
+  }
 }
 
 /**

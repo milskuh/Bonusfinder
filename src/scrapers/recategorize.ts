@@ -1,102 +1,98 @@
 // src/scrapers/recategorize.ts
-// Targeted backfill for a NEWLY ADDED category: re-run the shared classifier
-// (categorize.ts) over every Product already in the DB and file any that now
-// resolve to one of the new categories (KOFFIE / VEGETARISCH). Adding rules to
-// categorize.ts only affects FUTURE scrapes; existing rows keep the category they
-// were filed under when first scraped, and persist.ts only refreshes a product's
-// category when it reappears in a current ad — so anything out of season stays
-// stale until a run like this.
+// Re-run the full category decision (redecide.ts, CATEGORIZATION_REDESIGN.md §4.4)
+// over every stored product and write the result.
 //
-//   tsx src/scrapers/recategorize.ts            # apply the reclassification
-//   tsx src/scrapers/recategorize.ts --dry      # preview only, no DB writes
+//   npm run db:recategorize -- --dry [--evidence offers.json] [--out diff.json]
+//   npm run db:recategorize -- [--evidence offers.json]
 //
-// IMPORTANT — why this only moves products INTO the new categories:
-// the stored category is often NOT what plain categorize(name, hints) returns,
-// because the scrapers layer their own per-source signal on top (AH/Gall/Deka map
-// their section names to a Category as a fallback — see mapSectionCategory in
-// albert-heijn.ts). Re-running the bare classifier over the whole catalogue would
-// DISCARD that signal and wrongly move hundreds of correctly-filed products
-// (e.g. section-tagged cheese/alcohol that carries no keyword in its name). So we
-// restrict writes to rows whose new category is one of NEW_CATEGORIES — exactly
-// the products this migration is meant to rescue — and leave everything else to a
-// normal re-scrape (`npm run db:scrape`), which re-applies each source's logic.
+// Always run --dry first: it prints what moves where and writes the full diff to
+// --out (default .categorize-backfill/recategorize-diff.json). Applying needs the
+// owner's OK, because the database in .env is production.
 //
-// Mirrors the `npm run db:scrape --dry` convention (writes by default, --dry to
-// preview). Idempotent: a second run with no rule changes moves nothing. Only the
-// `category` column on Product is ever touched — offers and price history are left
-// alone (category lives on Product).
-import { Category } from "@prisma/client";
+// Until rollout step 2 fills Offer.storeCategory in production, pass the
+// dry-scrape dump the backfill used with --evidence: without it, the labels of
+// stores that don't keep them in Product.subcategory (Jumbo, Lidl, Aldi, …) are
+// missing.
+//
+// A `rule` decision is left alone (D5): a product with neither a single-category
+// label nor a classifier result keeps its current category until it reappears in
+// an offer. The dry run reports how many of those the keyword fallback would
+// move, for information only. Products without any offer left (the scrape
+// deletes expired offers) have no store, so no label applies to them.
+//
+// Only Product.category, categorySource and categoryConfidence are written.
+// Idempotent: a second run changes nothing.
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { CategorySource } from "@prisma/client";
 import { db } from "../lib/db";
-import { categorize } from "./categorize";
+import { FOOD_CATEGORIES } from "./classifier/eval";
+import { loadDump } from "./classifier/stored-evidence";
+import { changes, redecide, writeDecisions } from "./redecide";
 
-// The categories this backfill is allowed to move products INTO. Keep this in sync
-// with the categories added in the migration that ships alongside it.
-const NEW_CATEGORIES: ReadonlySet<Category> = new Set([Category.KOFFIE, Category.VEGETARISCH]);
+function arg(name: string): string | undefined {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 ? process.argv[i + 1] : undefined;
+}
+
+const count = <T,>(xs: T[], key: (x: T) => string) =>
+  xs.reduce<Record<string, number>>((acc, x) => ((acc[key(x)] = (acc[key(x)] ?? 0) + 1), acc), {});
+const byCount = (o: Record<string, number>) => Object.entries(o).sort((a, b) => b[1] - a[1]);
 
 async function main() {
-  const dry = process.argv.slice(2).includes("--dry");
+  const dry = process.argv.includes("--dry");
+  const evidencePath = arg("evidence");
+  const out = arg("out") ?? path.join(".categorize-backfill", "recategorize-diff.json");
+  if (!evidencePath) console.warn("No --evidence dump: labels of stores that don't keep them in Product.subcategory will be missing.");
 
-  const products = await db.product.findMany({
-    select: { id: true, name: true, brand: true, subcategory: true, category: true },
-  });
-  console.log(`Loaded ${products.length} products.${dry ? " (dry run — no writes)" : ""}`);
+  const rows = await redecide({}, loadDump(evidencePath));
+  const keptRule = rows.filter((r) => r.toSource === CategorySource.rule);
+  const decided = rows.filter((r) => r.toSource !== CategorySource.rule);
+  const changed = decided.filter(changes);
+  const moves = changed.filter((r) => r.to !== r.from);
+  const currentMoves = moves.filter((r) => r.current);
+  const foodOut = moves.filter((r) => FOOD_CATEGORIES.has(r.from) && !FOOD_CATEGORIES.has(r.to));
+  const conflicts = decided.filter((r) => r.conflict);
+  const keptWouldMove = keptRule.filter((r) => r.to !== r.from);
 
-  // Classify from the product NAME ONLY — deliberately NOT from `subcategory`.
-  // The stored subcategory is often a broad department heading ("Dranken, sap,
-  // koffie & thee", "Koffie, thee") that contains several category keywords; feed
-  // it to categorize() and the word "koffie" inside the heading drags beers, wines
-  // and teas into KOFFIE. The scrapers avoid this on purpose (they never pass the
-  // heading to categorize — see mapDirkSectionCategory / mapSectionCategory), so we
-  // match that here. Only keep a move that lands in a new category and changes the row.
-  const moves = products
-    .map((p) => ({ p, next: categorize(p.name) }))
-    .filter(({ p, next }) => next !== p.category && NEW_CATEGORIES.has(next));
+  console.log(`${dry ? "[dry] " : ""}Loaded ${rows.length} products (${rows.filter((r) => r.current).length} with a current offer). ` +
+    `Classifier results used: ${rows.filter((r) => r.reason !== null).length} (${rows.filter((r) => r.stale).length} with changed evidence since classification).`);
+  console.log("Decisions by source:", JSON.stringify(count(rows, (r) => r.toSource)));
+  console.log(`Left alone (rule, D5): ${keptRule.length}; the keyword fallback would move ${keptWouldMove.length} of them (not written).`);
+  console.log(`\nTo write: ${changed.length} products. Category moves: ${moves.length} (${currentMoves.length} with a current offer); ` +
+    `provenance only: ${changed.length - moves.length}.`);
+  console.log(`Moves out of a food category into a non-food one or Overig: ${foodOut.length} (${foodOut.filter((r) => r.current).length} current).`);
+  console.log(`Review list (conflicts): ${conflicts.length} (${conflicts.filter((r) => r.current).length} current).`);
 
-  // Per-transition tally, e.g. "VLEES → VEGETARISCH: 12".
-  const transitions = moves.reduce<Record<string, number>>((acc, { p, next }) => {
-    const key = `${p.category} → ${next}`;
-    acc[key] = (acc[key] ?? 0) + 1;
-    return acc;
-  }, {});
+  console.log("\nMoves per transition (top 40):");
+  console.table(byCount(count(moves, (r) => `${r.from} → ${r.to}`)).slice(0, 40).map(([transition, n]) => ({ transition, n })));
 
-  if (moves.length === 0) {
-    console.log("Nothing to reclassify — every product already matches the rules.");
-    return;
+  const net: Record<string, { in: number; out: number }> = {};
+  for (const m of moves) {
+    (net[m.to] ??= { in: 0, out: 0 }).in++;
+    (net[m.from] ??= { in: 0, out: 0 }).out++;
   }
-
-  console.log(`\n${moves.length} product(s) will move:`);
-  console.table(transitions);
-
-  // Where the two new categories are drawing from — the headline the user asked for.
-  const into = (c: Category) => moves.filter((m) => m.next === c).length;
-  console.log(`  → KOFFIE: ${into(Category.KOFFIE)}   → VEGETARISCH: ${into(Category.VEGETARISCH)}`);
-
-  // A few examples so the reclassification can be eyeballed before trusting it.
-  console.log("\nSample:");
+  console.log("Per category:");
   console.table(
-    moves.slice(0, 12).map(({ p, next }) => ({
-      name: p.name.slice(0, 40),
-      from: p.category,
-      to: next,
-    })),
+    Object.entries(net)
+      .map(([category, v]) => ({ category, in: v.in, out: v.out, net: v.in - v.out }))
+      .sort((a, b) => b.net - a.net),
   );
 
+  mkdirSync(path.dirname(out), { recursive: true });
+  writeFileSync(out, JSON.stringify({ moves, conflicts, keptWouldMove }, null, 1));
+  console.log(`Full diff written to ${out}.`);
+
   if (dry) {
-    console.log("\nDry run: no changes written. Re-run without --dry to apply.");
+    console.log("Dry run: nothing written. Re-run without --dry to apply.");
     return;
   }
-
-  let updated = 0;
-  for (const { p, next } of moves) {
-    await db.product.update({ where: { id: p.id }, data: { category: next } });
-    updated++;
-  }
-  console.log(`\nDone. Reclassified ${updated} product(s).`);
+  console.log(`Done. Updated ${await writeDecisions(changed)} product rows.`);
 }
 
 main()
-  .then(() => process.exit(0))
   .catch((e) => {
     console.error(e);
-    process.exit(1);
-  });
+    process.exitCode = 1;
+  })
+  .finally(() => db.$disconnect());

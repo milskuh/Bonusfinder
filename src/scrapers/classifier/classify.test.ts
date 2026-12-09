@@ -182,3 +182,35 @@ test("checkBatches validates results and lists what needs a retry", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("combineAllowed: the intersection across stores, else the union as a conflict", async () => {
+  const { combineAllowed } = await import("./backfill");
+  assert.deepEqual(combineAllowed([]), { allowed: null, conflict: false });
+  assert.deepEqual(combineAllowed([[Category.KAAS, Category.ZUIVEL], [Category.KAAS]]), { allowed: [Category.KAAS], conflict: false });
+  assert.deepEqual(combineAllowed([[Category.FRUIT], [Category.GROENTE]]), { allowed: [Category.FRUIT, Category.GROENTE], conflict: true });
+});
+
+test("storedEvidence: labels from the offer, then the dump, then the subcategory; combined verdict", async () => {
+  const { storedEvidence } = await import("./stored-evidence");
+  const { labelVerdict } = await import("../taxonomy");
+  const fruit = "Aardappels, groente en fruit > Fruit";
+  const dump = new Map([["aldi|Appels", { store: "aldi", name: "Appels", brand: null, storeCategory: fruit, description: "Elstar" }]]);
+  const ev = storedEvidence(
+    { id: "p1", name: "Appels", brand: null, description: null, subcategory: null,
+      offers: [{ storeCategory: null, supermarket: { slug: "aldi" } }, { storeCategory: null, supermarket: { slug: "jumbo" } }] },
+    dump,
+  );
+  const v = labelVerdict("aldi", fruit);
+  assert.equal(v.kind, "mapped");
+  assert.deepEqual(ev.labelSources, ["dump", "none"]);
+  assert.deepEqual(ev.input.stores, ["aldi", "jumbo"]);
+  assert.equal(ev.input.description, "Elstar");
+  assert.deepEqual(ev.input.allowed, v.kind === "mapped" ? [...v.allowed] : null);
+  assert.equal(ev.verdict.kind, "mapped");
+  assert.equal(ev.multiStoreConflict, false);
+
+  const none = storedEvidence({ id: "p2", name: "X", brand: null, description: null, subcategory: "Kaas", offers: [{ storeCategory: null, supermarket: { slug: "jumbo" } }] }, new Map());
+  assert.deepEqual(none.labelSources, ["none"]);
+  assert.equal(none.verdict.kind, "none");
+  assert.equal(none.input.allowed, null);
+});

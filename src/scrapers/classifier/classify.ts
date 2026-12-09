@@ -168,6 +168,11 @@ export async function classifyWithApi(
       const res = await create({
         model,
         max_tokens: 16000,
+        // Haiku 5.5 thinks by default. A forced tool call needs thinking off, and
+        // classification doesn't need it (thinking tokens are billed as output).
+        // Allowed at Haiku 5.5's default effort (medium). The Sonnet 5.5 fallback
+        // would need `tool_choice: auto` + strict instead: it rejects forced tools.
+        thinking: { type: "disabled" },
         // The definitions are the same for every request: cache them.
         system: [{ type: "text", text: definitions(), cache_control: { type: "ephemeral" } }],
         tools: [TOOL],

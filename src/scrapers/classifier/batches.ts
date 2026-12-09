@@ -42,7 +42,7 @@ export interface BatchCheck {
   results: Map<string, Classification>;
   /** Per batch: how many inputs, valid results and problems. */
   perBatch: { batch: string; inputs: number; valid: number; missing: number; invalid: number; extra: number }[];
-  /** Inputs with no valid result (missing, invalid or duplicated): the retry list. */
+  /** Inputs with no valid result in any batch (missing, invalid or duplicated): the retry list. */
   retry: { id: string; batch: string; error: string }[];
 }
 
@@ -86,6 +86,8 @@ export function checkBatches(dir: string): BatchCheck {
     }
     check.perBatch.push(row);
   }
+  // A product that failed in one batch and was redone in a retry batch is done.
+  check.retry = check.retry.filter((r) => !check.results.has(r.id));
   return check;
 }
 
