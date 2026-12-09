@@ -13,6 +13,9 @@ export const APP_NAME = "Bonusfinder";
  * placeholder: de privacypagina noemt dan "Bonusfinder" als verantwoordelijke en
  * laat de contactzinnen weg, en de footer toont geen e-mailadres.
  */
+/** When the privacy policy last changed (YYYY-MM-DD): shown on /privacy and its sitemap lastmod. */
+export const PRIVACY_UPDATED = "2026-12-09";
+
 export const OWNER: {
   legalName: string | null;
   contactEmail: string | null;

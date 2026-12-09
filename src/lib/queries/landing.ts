@@ -173,6 +173,45 @@ async function loadLanding(scope: Scope): Promise<LandingData> {
   };
 }
 
+export type LastChanges = {
+  /** Newest change over all current offers. */
+  all: Date | null;
+  byStore: Map<string, Date>;
+  byCategory: Map<Category, Date>;
+  /** Key: `${storeSlug}|${category}`. */
+  byStoreCategory: Map<string, Date>;
+};
+
+/**
+ * When the offers on each page last changed, for the sitemap's lastmod: the
+ * newest moment an offer that runs now was added or started. It stays the
+ * same between scrapes that find nothing new, and moves when a new offer
+ * comes in or a new week's offers start. (Offers that ended and were pruned
+ * leave no trace, so their removal alone doesn't move it.)
+ */
+export function getLastChanges(): Promise<LastChanges> {
+  return cached("landing:lastChanges", TTL_MS, async () => {
+    const now = new Date();
+    const rows = await db.$queryRaw<Array<{ slug: string; category: Category; changed: Date }>>`
+      SELECT s."slug" AS slug, p."category" AS category,
+             max(greatest(o."createdAt", o."validFrom")) AS changed
+      FROM "Offer" o JOIN "Product" p ON p.id = o."productId"
+      JOIN "Supermarket" s ON s.id = o."supermarketId"
+      WHERE o."validFrom" <= ${now} AND o."validUntil" >= ${now}
+      GROUP BY 1, 2`;
+    const later = (a: Date | undefined, b: Date) => (a && a > b ? a : b);
+    const out: LastChanges = { all: null, byStore: new Map(), byCategory: new Map(), byStoreCategory: new Map() };
+    for (const r of rows) {
+      const d = new Date(r.changed);
+      out.all = later(out.all ?? undefined, d);
+      out.byStore.set(r.slug, later(out.byStore.get(r.slug), d));
+      out.byCategory.set(r.category, later(out.byCategory.get(r.category), d));
+      out.byStoreCategory.set(`${r.slug}|${r.category}`, d);
+    }
+    return out;
+  });
+}
+
 type BrowseCounts = {
   byStore: Map<string, number>;
   byCategory: Map<Category, number>;
