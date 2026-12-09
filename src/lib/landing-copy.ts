@@ -24,6 +24,7 @@ import {
   type StorePage,
 } from "@/lib/seo";
 import { multiBuyNl, parseMultiBuy, productPhrase } from "@/lib/offer-text";
+import { SCRAPE_FREQUENCY } from "@/lib/config";
 
 export interface LandingScope {
   store?: StorePage;
@@ -80,7 +81,7 @@ export function landingMetaTitle({ store, category }: LandingScope): string {
 export function landingDescription(scope: LandingScope, data: LandingData): string {
   const { store, category } = scope;
   const until = data.usualUntil ? `Geldig t/m ${dayLabel(data.usualUntil)}.` : "";
-  const fresh = ["Drie keer per dag bijgewerkt.", "Elke dag bijgewerkt."];
+  const fresh = [`${capitalise(SCRAPE_FREQUENCY.nl)} bijgewerkt.`, "Elke dag bijgewerkt."];
   if (store && category) {
     const keyword = `${dealsPhrase(category)} bij ${store.name} deze week`;
     return data.total > 0
@@ -101,7 +102,7 @@ export function landingDescription(scope: LandingScope, data: LandingData): stri
         "Vergelijk prijzen en kortingen van alle supermarkten op één plek.",
         "Vergelijk alle supermarkten op één plek.",
       ])
-    : metaDescription(`${keyword} bij alle supermarkten op één plek.`, "Drie keer per dag bijgewerkt op Bonusfinder.");
+    : metaDescription(`${keyword} bij alle supermarkten op één plek.`, `${capitalise(SCRAPE_FREQUENCY.nl)} bijgewerkt op Bonusfinder.`);
 }
 
 export function landingCrumbs({ store, category }: LandingScope) {
@@ -172,13 +173,13 @@ export function landingFaq(scope: LandingScope, data: LandingData): { nl: Faq; e
       q: category
         ? `Hoeveel aanbiedingen voor ${catNl} heeft ${store.name} deze week?`
         : `Hoeveel aanbiedingen heeft ${store.name} deze week?`,
-      a: `${store.name} heeft deze week ${data.total} aanbiedingen${category ? ` voor ${catNl}` : ""}.${periodNl} Bonusfinder haalt ze drie keer per dag op bij ${store.name}.`,
+      a: `${store.name} heeft deze week ${data.total} aanbiedingen${category ? ` voor ${catNl}` : ""}.${periodNl} Bonusfinder haalt ze ${SCRAPE_FREQUENCY.nl} op bij ${store.name}.`,
     });
     en.push({
       q: category
         ? `How many ${catEn} deals does ${store.name} have this week?`
         : `How many deals does ${store.name} have this week?`,
-      a: `${store.name} has ${data.total} deals${category ? ` on ${catEn}` : ""} this week.${periodEn} Bonusfinder collects them from ${store.name} three times a day.`,
+      a: `${store.name} has ${data.total} deals${category ? ` on ${catEn}` : ""} this week.${periodEn} Bonusfinder collects them from ${store.name} ${SCRAPE_FREQUENCY.en}.`,
     });
   }
 
