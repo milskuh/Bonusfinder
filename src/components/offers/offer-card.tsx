@@ -8,6 +8,7 @@ import { SupermarketLogo } from "./supermarket-logo";
 import { FavoriteButton } from "./favorite-button";
 import { BasketButton } from "./basket-button";
 import type { OfferListItem } from "@/hooks/use-offers";
+import { lastValidMoment } from "@/lib/seo";
 
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
 
@@ -188,6 +189,9 @@ export function OfferCard({
   // "t/m until" (its start is already in the past).
   const validFrom = new Date(offer.validFrom);
   const validUntil = new Date(offer.validUntil);
+  // The last valid day, as the page text says it ("t/m 13 december"): AH ends
+  // its week at Sunday 23:59 UTC, which is already Monday in Dutch time.
+  const lastDay = lastValidMoment(validUntil);
   const isUpcoming = validFrom.getTime() > Date.now();
   const dealText = offerText(offer.offerText);
   // Prefer the English product name when the site is in English and a
@@ -295,9 +299,9 @@ export function OfferCard({
             {isUpcoming
               ? t("card.validRange", {
                   from: formatDate(validFrom),
-                  until: formatDate(validUntil),
+                  until: formatDate(lastDay),
                 })
-              : t("card.validUntilShort", { date: formatDate(validUntil) })}
+              : t("card.validUntilShort", { date: formatDate(lastDay) })}
           </span>
         </div>
       </div>

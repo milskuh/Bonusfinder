@@ -239,7 +239,10 @@ export const dayNL = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "Eur
  * "Sunday 23:59:59" in UTC (= 00:59 Monday in NL), and offers never really end
  * between midnight and 2 am.
  */
-export const endDayNL = (d: Date) => dayNL(new Date(d.getTime() - 2 * 3600_000));
+export const endDayNL = (d: Date) => dayNL(lastValidMoment(d));
+
+/** An offer's end moment moved into its last valid day (see endDayNL), for display. */
+export const lastValidMoment = (d: Date) => new Date(d.getTime() - 2 * 3600_000);
 
 /** "2026-12-14" → "14 december". */
 export function dayLabel(ymd: string): string {
