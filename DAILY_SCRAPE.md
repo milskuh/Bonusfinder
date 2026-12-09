@@ -68,9 +68,11 @@ isn't, and reducing the frequency would cost more than it saves:
   live.
 - **Corrections & pulled items.** Price fixes and sold-out/withdrawn products
   land any day. Daily keeps the feed honest.
-- **Self-healing categorisation.** After a `categorize.ts` change, the next
-  nightly run re-buckets every product for free (`persist.ts` refreshes
-  `category` on update). No manual `db:recategorize` needed.
+- **Self-healing categorisation.** Each run decides the category of every
+  product it writes again (pin, store label, cached classifier result), so a
+  taxonomy fix or a new pin reaches those products by the next run. After the
+  scrape, new products get the classifier (once `CLASSIFIER_MODEL` is set). See
+  [CATEGORIZATION.md](CATEGORIZATION.md).
 - **It's cheap.** GitHub free minutes; idempotent writes; PriceHistory doesn't
   bloat. A daily run costs essentially nothing.
 
@@ -217,9 +219,19 @@ npm run db:scrape -- hoogvliet
 # Dry run — scrape + summary, NO DB writes
 npm run db:scrape -- --dry
 
-# Re-bucket categories without re-scraping
+# Re-bucket categories without re-scraping (always --dry first)
+npm run db:recategorize -- --dry
 npm run db:recategorize
+
+# Classify current products that have no classifier result (needs
+# ANTHROPIC_API_KEY + CLASSIFIER_MODEL; --dry needs neither and writes nothing)
+npm run db:classify -- --dry
+npm run db:classify
 ```
+
+After the scrape, the job also runs `db:classify` and `db:translate` when their
+key (and for the classifier, the `CLASSIFIER_MODEL` variable) is set. See
+[CATEGORIZATION.md](CATEGORIZATION.md).
 
 Trigger the real job by hand: GitHub → Actions → "Daily scrape" → **Run workflow**
 (`workflow_dispatch`).

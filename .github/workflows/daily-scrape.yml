@@ -10,7 +10,13 @@ name: Daily scrape
 # Required repository secrets (Settings → Secrets and variables → Actions):
 #   DATABASE_URL       pooled (PgBouncer) prod Supabase URL — same as Vercel
 #   DIRECT_URL         direct prod Supabase URL
-#   ANTHROPIC_API_KEY  used by the Vomar OCR/vision scraper
+#   ANTHROPIC_API_KEY  optional: the classifier and translation steps below
+#                      (and the Vomar OCR scraper, which is out of use)
+#
+# Repository variable (Settings → Secrets and variables → Actions → Variables):
+#   CLASSIFIER_MODEL   claude-haiku-5-5 or claude-sonnet-5-5, picked with the eval
+#                      (see CATEGORIZATION.md). Until it is set, new products keep
+#                      the scrape's own category (store label or keyword fallback).
 on:
   schedule:
     # Target: 02:00 Europe/Amsterdam (deep night, zero user impact).
@@ -62,6 +68,19 @@ jobs:
         run: npm ci # postinstall runs `prisma generate`
       - name: Scrape all stores → prod DB
         run: npm run db:scrape
+      # The steps below need ANTHROPIC_API_KEY (the classifier also CLASSIFIER_MODEL)
+      # and are skipped without it. A failure in them must not fail the run: the
+      # offers are already saved, and what is left over is done next run.
+      - name: Classify new products
+        if: ${{ env.ANTHROPIC_API_KEY != '' && vars.CLASSIFIER_MODEL != '' }}
+        continue-on-error: true
+        env:
+          CLASSIFIER_MODEL: ${{ vars.CLASSIFIER_MODEL }}
+        run: npm run db:classify
+      - name: Translate new product names to English
+        if: ${{ env.ANTHROPIC_API_KEY != '' }}
+        continue-on-error: true
+        run: npm run db:translate
       # GitHub disables scheduled workflows after 60 days without a commit
       # ("disabled_inactivity"), which silently stopped this job in Oct 2026.
       # Re-enabling it via the API on every run resets that timer.

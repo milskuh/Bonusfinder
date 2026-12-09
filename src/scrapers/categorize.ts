@@ -3,6 +3,13 @@
 // `Category` enum. Shared by every scraper so the taxonomy stays consistent
 // across supermarkets.
 //
+// FROZEN (CATEGORIZATION_REDESIGN.md §6 step 7). These keyword rules are now only
+// the offline fallback: a product reaches them when no manual pin, no
+// single-category store label and no cached classifier result decides it (see
+// decide.ts and redecide.ts). Don't add or change keywords to fix a product; fix it
+// with a taxonomy row, a category definition or a manual pin (CATEGORIZATION.md,
+// "Fixing a wrong category"). categorize.frozen.test.ts fails on any change here.
+//
 // The classifier is a small TIERED pipeline (highest-trust signal first):
 //
 //   Tier 0  source-trust   — when the caller passes the source's own section
@@ -375,8 +382,7 @@ export const RULES: readonly Rule[] = [
 // --- Tier 1: non-food gate (runs BEFORE the food rules) ---------------------
 // General merchandise / personal care, matched with SPECIFIC compound tokens
 // (`koekenpan`, not bare `pan`) so a food name can't over-match. Every token here
-// is justified by a fixture row (categorize.fixtures.ts); add a token → run the
-// fixtures → if a control row breaks, the token is too broad.
+// is justified by a fixture row (categorize.fixtures.ts). Frozen: see the header.
 export const NON_FOOD_RULES: readonly Rule[] = [
   {
     category: Category.BABY_KIND,

@@ -1,0 +1,48 @@
+name: Category eval
+
+# Weekly accuracy check of the categories the site shows (CATEGORIZATION.md):
+# `npm run eval:categories` scores Product.category against the labelled test set
+# (src/scrapers/classifier/golden-set.json) and writes the report to the run's
+# summary page. Read-only: one select on Product, no API key needed.
+#
+# Triggers are ONLY `schedule` and `workflow_dispatch`, never `pull_request`, so the
+# database secrets are never exposed to fork pull requests on this public repo.
+#
+# Required repository secrets: DATABASE_URL, DIRECT_URL (same as Daily scrape).
+on:
+  schedule:
+    - cron: "23 7 * * 1" # Mondays 07:23 UTC, after the night's scrape
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  actions: write # only for the keep-alive step below
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DIRECT_URL: ${{ secrets.DIRECT_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24" # npm 11, same as package-lock.json (see daily-scrape.yml)
+          cache: npm
+      - name: Install dependencies
+        run: npm ci # postinstall runs `prisma generate`
+      - name: Score the stored categories against the test set
+        run: npm run eval:categories -- --out eval-report.md
+      - name: Add the report to the run summary
+        if: always()
+        run: test -f eval-report.md && cat eval-report.md >> "$GITHUB_STEP_SUMMARY" || true
+      # GitHub disables scheduled workflows after 60 days without a commit
+      # (see daily-scrape.yml). Re-enabling it on every run resets that timer.
+      - name: Keep the schedule alive
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/category-eval.yml/enable"

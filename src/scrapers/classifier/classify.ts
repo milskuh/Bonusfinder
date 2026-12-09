@@ -4,10 +4,12 @@
 // inputHash. The API route (Haiku 5.5) lives here; the Max-plan backfill writes
 // the same result shape from Claude Code subagents (batches.ts).
 //
-// The installed SDK (0.68) has no structured-output mode, so the API call forces a
-// single tool call whose input_schema is the result shape, and every result is
-// validated again here (zod + the allowed set). Anything that fails is reported
-// back to the caller, which falls back to the keyword rules for those products.
+// The installed SDK (0.68) has no structured-output mode, so the API call asks for
+// a single tool call whose input_schema is the result shape (strict), and every
+// result is validated again here (zod + the allowed set). Anything that fails is
+// reported back to the caller, which falls back to the keyword rules for those
+// products. Two models are supported (SUPPORTED_MODELS). The daily scrape uses the
+// one named in CLASSIFIER_MODEL (see classify-run.ts and CATEGORIZATION.md).
 import Anthropic from "@anthropic-ai/sdk";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -19,6 +21,21 @@ import { labelVerdict, TAXONOMY_VERSION } from "../taxonomy";
 /** Bump when definitions.md changes meaning; every cached result is then redone. */
 export const PROMPT_VERSION = "1";
 export const HAIKU_MODEL = "claude-haiku-5-5";
+export const SONNET_MODEL = "claude-sonnet-5-5";
+
+/**
+ * How each supported model is asked for the tool call with thinking off. Haiku 5.5
+ * accepts a forced tool call with thinking disabled. Sonnet 5.5 rejects both with
+ * a 400: it gets `tool_choice: auto` plus the instruction in the prompt, and
+ * thinking `between_tools`, its lowest setting. Strict tool use keeps the
+ * arguments schema-valid on both.
+ */
+const MODEL_SETTINGS: Record<string, { forcedTool: boolean; thinking: { type: string } }> = {
+  [HAIKU_MODEL]: { forcedTool: true, thinking: { type: "disabled" } },
+  [SONNET_MODEL]: { forcedTool: false, thinking: { type: "between_tools" } },
+};
+export const SUPPORTED_MODELS = Object.keys(MODEL_SETTINGS);
+
 /** Products per API request (§4.3: ~50, like translate.ts). */
 export const API_BATCH_SIZE = 50;
 
@@ -121,17 +138,22 @@ const RESULT_JSON_SCHEMA = {
     reason: { type: "string" },
   },
   required: ["id", "category", "isFood", "confidence", "outsideAllowed", "reason"],
+  additionalProperties: false,
 } as const;
 
-const TOOL: Anthropic.Tool = {
+// `strict` isn't in SDK 0.68's types; the API accepts it (every object sets
+// additionalProperties: false, as strict tool use requires).
+const TOOL = {
   name: "record_classifications",
   description: "Record one classification result for every input product.",
+  strict: true,
   input_schema: {
     type: "object",
     properties: { results: { type: "array", items: RESULT_JSON_SCHEMA } },
     required: ["results"],
+    additionalProperties: false,
   },
-};
+} as Anthropic.Tool;
 
 /** The one API method used, so tests can pass a stub. */
 export type CreateMessage = (params: Anthropic.MessageCreateParamsNonStreaming) => Promise<Anthropic.Message>;
@@ -158,6 +180,8 @@ export async function classifyWithApi(
   opts: { model?: string; create?: CreateMessage; onBatch?: (done: number, total: number) => void } = {},
 ): Promise<ApiRun> {
   const model = opts.model ?? HAIKU_MODEL;
+  const settings = MODEL_SETTINGS[model];
+  if (!settings) throw new Error(`Unsupported classifier model "${model}". Supported: ${SUPPORTED_MODELS.join(", ")}`);
   const create: CreateMessage = opts.create ?? ((p) => new Anthropic().messages.create(p));
   const run: ApiRun = { results: new Map(), failed: [], usage: { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0 } };
 
@@ -165,34 +189,40 @@ export async function classifyWithApi(
     const batch = inputs.slice(i, i + API_BATCH_SIZE);
     let raw: unknown[] = [];
     try {
-      const res = await create({
-        model,
-        max_tokens: 16000,
-        // Haiku 5.5 thinks by default. A forced tool call needs thinking off, and
-        // classification doesn't need it (thinking tokens are billed as output).
-        // Allowed at Haiku 5.5's default effort (medium). The Sonnet 5.5 fallback
-        // would need `tool_choice: auto` + strict instead: it rejects forced tools.
-        thinking: { type: "disabled" },
-        // The definitions are the same for every request: cache them.
-        system: [{ type: "text", text: definitions(), cache_control: { type: "ephemeral" } }],
-        tools: [TOOL],
-        tool_choice: { type: "tool", name: TOOL.name },
-        messages: [
-          {
-            role: "user",
-            content:
-              `Classify these ${batch.length} products. Return exactly one result per id.\n\n` +
-              batch.map(inputLine).join("\n"),
-          },
-        ],
-      });
-      run.usage.inputTokens += res.usage.input_tokens;
-      run.usage.outputTokens += res.usage.output_tokens;
-      run.usage.cacheReadTokens += res.usage.cache_read_input_tokens ?? 0;
-      const call = res.content.find((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
-      const results = (call?.input as { results?: unknown } | undefined)?.results;
-      if (!Array.isArray(results)) throw new Error(`no results array (stop_reason ${res.stop_reason})`);
-      raw = results;
+      // Without a forced tool call the model can answer in text instead: ask twice.
+      for (let attempt = 1; ; attempt++) {
+        const res = await create({
+          model,
+          max_tokens: 16000,
+          // Classification doesn't need thinking (thinking tokens are billed as
+          // output). The cast: SDK 0.68 doesn't know `between_tools`.
+          thinking: settings.thinking as Anthropic.ThinkingConfigParam,
+          // The definitions are the same for every request: cache them.
+          system: [{ type: "text", text: definitions(), cache_control: { type: "ephemeral" } }],
+          tools: [TOOL],
+          tool_choice: settings.forcedTool ? { type: "tool", name: TOOL.name } : { type: "auto" },
+          messages: [
+            {
+              role: "user",
+              content:
+                `Classify these ${batch.length} products. Return exactly one result per id` +
+                (settings.forcedTool ? "." : `, by calling the ${TOOL.name} tool once with all of them.`) +
+                "\n\n" +
+                batch.map(inputLine).join("\n"),
+            },
+          ],
+        });
+        run.usage.inputTokens += res.usage.input_tokens;
+        run.usage.outputTokens += res.usage.output_tokens;
+        run.usage.cacheReadTokens += res.usage.cache_read_input_tokens ?? 0;
+        const call = res.content.find((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
+        const results = (call?.input as { results?: unknown } | undefined)?.results;
+        if (Array.isArray(results)) {
+          raw = results;
+          break;
+        }
+        if (settings.forcedTool || attempt >= 2) throw new Error(`no results array (stop_reason ${res.stop_reason})`);
+      }
     } catch (err) {
       const error = `request failed: ${err instanceof Error ? err.message : String(err)}`;
       for (const input of batch) run.failed.push({ id: input.id, error });

@@ -1,94 +1,116 @@
 // src/scrapers/categories-audit.ts
-// Read-only audit of how products are currently categorised, so a stray is easy to
-// spot and feed straight into categorize.fixtures.ts (or pin as an override). NEVER
-// writes.
+// Read-only audit of how the products on the site (those with a current offer) are
+// categorised: how each category was decided, the classifier's reason, and which
+// fix applies when it's wrong (CATEGORIZATION.md, "Fixing a wrong category").
+// NEVER writes.
 //
-//   npm run db:categories:audit               # per-category counts + a small sample
-//   npm run db:categories:audit -- VLEES      # dump every product in one category
-//   npm run db:categories:audit -- VLEES 50   # …capped at 50 rows
-//   npm run db:categories:audit -- --overrides # list the manual category pins
-//   npm run db:categories:audit -- --unmapped  # store labels on current offers missing from taxonomy.ts
+//   npm run db:categories:audit                    # per category: products and how they were decided
+//   npm run db:categories:audit -- VLEES [50]      # every product in one category (capped)
+//   npm run db:categories:audit -- --find wortels  # a reported product: evidence, decision, the fix to use
+//   npm run db:categories:audit -- --review        # the review list: store and classifier disagree
+//   npm run db:categories:audit -- --overrides     # the manual category pins
+//   npm run db:categories:audit -- --unmapped      # store labels on current offers missing from taxonomy.ts
 //
-// When a row looks wrong: if a rule can fix it cleanly, add a fixture + fix the
-// rule; otherwise pin a CategoryOverride. Either way it can never regress.
-//
-// The `categorySource` provenance column (source | rule | llm | manual) tells you
-// WHICH lever to pull. It only exists once the §7 migration is applied; until then
-// this script degrades gracefully and prints "—" for it.
-import { Category } from "@prisma/client";
+// Sources: `source` = a store label that allows one category (taxonomy.ts),
+// `llm` = the cached classifier result, `manual` = a pin (CategoryOverride),
+// `rule` = the frozen keyword fallback (no label and no classifier result yet).
+// "⚑ next: X" means the next scrape or db:recategorize moves the product to X.
+import { Category, CategorySource } from "@prisma/client";
 import { db } from "../lib/db";
-import { categorize } from "./categorize";
+import { storedEvidence } from "./classifier/stored-evidence";
+import { productMatchKey } from "./product-match";
+import { redecide, type Redecision } from "./redecide";
 import { labelVerdict } from "./taxonomy";
 
-type Row = {
-  name: string;
-  brand: string | null;
-  subcategory: string | null;
-  category: Category;
-  categorySource: string | null; // null when the column isn't there yet (pre-migration)
-  stores: string[];
+const current = () => ({ offers: { some: { validUntil: { gte: new Date() } } } });
+
+/** What to change when a product decided this way is wrong. */
+const FIX: Record<CategorySource, string> = {
+  source: "The store label decides. If the label's mapping is wrong, correct its row in taxonomy.ts (fixes every product under that label). If only the store filed this one product wrong, pin it.",
+  llm: "The classifier decided. If the category definition is unclear, sharpen it in classifier/definitions.md or add a worked example, bump PROMPT_VERSION, then `db:classify -- --stale` and `db:recategorize -- --dry`. For a one-off, pin it.",
+  rule: "The keyword fallback decided (no label that settles it, no classifier result yet). It gets a classifier result in the next run once CLASSIFIER_MODEL is set; to fix it now, pin it.",
+  manual: "A manual pin decides. Change or remove its CategoryOverride row.",
 };
 
-/**
- * Load products (optionally one category). Tries to read `categorySource`; if the
- * column doesn't exist yet (migration not applied) it retries without it, so the
- * audit is usable in both states.
- */
-async function loadRows(wanted: Category | null): Promise<Row[]> {
-  const base = {
-    where: wanted ? { category: wanted } : undefined,
-    orderBy: [{ category: "asc" as const }, { name: "asc" as const }],
-  };
-  const offersSel = { offers: { select: { supermarket: { select: { slug: true } } } } };
-  const shape = (p: {
-    name: string;
-    brand: string | null;
-    subcategory: string | null;
-    category: Category;
-    categorySource?: string;
-    offers: { supermarket: { slug: string } }[];
-  }): Row => ({
-    name: p.name,
-    brand: p.brand,
-    subcategory: p.subcategory,
-    category: p.category,
-    categorySource: p.categorySource ?? null,
-    stores: [...new Set(p.offers.map((o) => o.supermarket.slug))].sort(),
-  });
+const conf = (c: number | null) => (c == null ? "" : ` ${c}`);
+const line = (r: Redecision) =>
+  `  ${r.name} [${r.stores}] {${r.fromSource}${conf(r.fromConfidence)}}` +
+  (r.to !== r.from ? `  ⚑ next: ${r.to} (${r.toSource})` : "") +
+  (r.conflict ? `  ⚠ ${r.conflict}` : "") +
+  (r.reason ? `\n      classifier: ${r.reason}` : "");
 
-  try {
-    const rows = await db.product.findMany({
-      ...base,
-      select: { name: true, brand: true, subcategory: true, category: true, categorySource: true, ...offersSel },
-    });
-    return rows.map(shape);
-  } catch {
-    // Pre-migration: `categorySource` doesn't exist. Retry without it.
-    const rows = await db.product.findMany({
-      ...base,
-      select: { name: true, brand: true, subcategory: true, category: true, ...offersSel },
-    });
-    return rows.map(shape);
+async function overview() {
+  const rows = await redecide(current());
+  const byCat = new Map<Category, Redecision[]>();
+  for (const r of rows) (byCat.get(r.from) ?? byCat.set(r.from, []).get(r.from)!).push(r);
+  const table = [...byCat]
+    .map(([category, list]) => {
+      const n = (s: CategorySource) => list.filter((r) => r.fromSource === s).length;
+      return { category, products: list.length, source: n("source"), llm: n("llm"), rule: n("rule"), manual: n("manual"), "moves next run": list.filter((r) => r.to !== r.from).length };
+    })
+    .sort((a, b) => b.products - a.products);
+  console.log(`\n${rows.length} products with a current offer, by category and how it was decided:\n`);
+  console.table(table);
+  console.log(`Review list: ${rows.filter((r) => r.conflict).length} (--review). Pass a category name to list it, or --find <text> for one product.`);
+}
+
+async function oneCategory(wanted: Category, limit: number) {
+  const rows = (await redecide({ ...current(), category: wanted })).sort((a, b) => a.name.localeCompare(b.name));
+  console.log(`\n${wanted}: ${rows.length} product(s) with a current offer\n`);
+  for (const r of rows.slice(0, limit)) console.log(line(r));
+  if (rows.length > limit) console.log(`  … ${rows.length - limit} more (raise the limit to see them)`);
+}
+
+async function find(text: string) {
+  const now = new Date();
+  const products = await db.product.findMany({
+    where: { ...current(), name: { contains: text, mode: "insensitive" } },
+    take: 20,
+    select: {
+      id: true, name: true, brand: true, description: true, subcategory: true, contentAmount: true, contentUnit: true,
+      offers: { where: { validUntil: { gte: now } }, select: { storeCategory: true, supermarket: { select: { slug: true } } } },
+      classification: { select: { category: true, confidence: true, isFood: true, reason: true, model: true } },
+    },
+  });
+  if (products.length === 0) {
+    console.log(`No product with a current offer has "${text}" in its name.`);
+    return;
+  }
+  const decided = new Map((await redecide({ id: { in: products.map((p) => p.id) } })).map((r) => [r.id, r]));
+  for (const p of products) {
+    const r = decided.get(p.id)!;
+    const ev = storedEvidence(p, new Map());
+    const key = productMatchKey({ name: p.name, brand: p.brand, contentAmount: p.contentAmount == null ? null : Number(p.contentAmount), contentUnit: p.contentUnit });
+    const c = p.classification;
+    console.log(`\n${p.name}${p.brand ? ` — ${p.brand}` : ""}`);
+    console.log(`  stores:      ${ev.input.stores.join(", ")}`);
+    console.log(`  labels:      ${ev.input.labels.length ? ev.input.labels.map((l) => `"${l}"`).join(", ") : "none"}`);
+    console.log(`  allowed:     ${ev.input.allowed ? ev.input.allowed.join(", ") : "any category"}`);
+    console.log(`  category:    ${r.from} (${r.fromSource}${conf(r.fromConfidence)})${r.to !== r.from ? `, next run: ${r.to} (${r.toSource})` : ""}`);
+    console.log(`  classifier:  ${c ? `${c.category}, ${c.confidence}${c.isFood ? "" : ", not food"} (${c.model}): ${c.reason}` : "no result yet"}`);
+    if (r.conflict) console.log(`  review:      ${r.conflict}`);
+    console.log(`  fix:         ${FIX[r.toSource]}`);
+    console.log(`  pin key:     ${key}`);
   }
 }
 
+async function review() {
+  const rows = (await redecide(current())).filter((r) => r.conflict).sort((a, b) => a.name.localeCompare(b.name));
+  console.log(`\n${rows.length} product(s) on the review list (settle each with a pin, or fix the label row or definition):\n`);
+  for (const r of rows) console.log(line(r));
+}
+
 async function listOverrides() {
-  try {
-    const pins = await db.categoryOverride.findMany({ orderBy: { updatedAt: "desc" } });
-    console.log(`\n${pins.length} manual category override(s):\n`);
-    for (const p of pins) {
-      console.log(`  ${p.productMatchKey} → ${p.category}${p.note ? `  (${p.note})` : ""}`);
-    }
-    if (pins.length === 0) console.log("  (none yet — pin one by inserting a CategoryOverride row)");
-  } catch {
-    console.log("CategoryOverride table not found — apply the §7 migration first.");
-  }
+  const pins = await db.categoryOverride.findMany({ orderBy: { updatedAt: "desc" } });
+  console.log(`\n${pins.length} manual category override(s):\n`);
+  for (const p of pins) console.log(`  ${p.productMatchKey} → ${p.category}${p.note ? `  (${p.note})` : ""}`);
+  if (pins.length === 0) console.log("  (none yet)");
 }
 
 /**
  * Store labels on current offers (Offer.storeCategory) that taxonomy.ts doesn't
- * list, with the number of offers under each. Those offers are categorised by
- * keywords alone until the label is mapped.
+ * list, with the number of offers under each. Products under them get no help
+ * from the label until it is mapped.
  */
 async function listUnmapped() {
   const offers = await db.offer.findMany({
@@ -97,8 +119,7 @@ async function listUnmapped() {
   });
   const counts = new Map<string, number>();
   for (const o of offers) {
-    const v = labelVerdict(o.supermarket.slug, o.storeCategory);
-    if (v.kind !== "unknown") continue;
+    if (labelVerdict(o.supermarket.slug, o.storeCategory).kind !== "unknown") continue;
     const key = `${o.supermarket.slug}: "${o.storeCategory}"`;
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
@@ -107,63 +128,23 @@ async function listUnmapped() {
 }
 
 async function main() {
-  const [arg, limitArg] = process.argv.slice(2);
-
-  if (arg === "--overrides") {
-    await listOverrides();
-    return;
+  const [arg, second] = process.argv.slice(2);
+  if (arg === "--overrides") return listOverrides();
+  if (arg === "--unmapped") return listUnmapped();
+  if (arg === "--review") return review();
+  if (arg === "--find") {
+    if (!second) throw new Error("Usage: --find <part of the product name>");
+    return find(second);
   }
-  if (arg === "--unmapped") {
-    await listUnmapped();
-    return;
-  }
-
-  const wanted = arg ? (arg.toUpperCase() as Category) : null;
-  if (wanted && !(wanted in Category)) {
-    console.error(`Unknown category "${arg}". Valid: ${Object.keys(Category).join(", ")}`);
-    process.exit(1);
-  }
-  const limit = limitArg ? Number(limitArg) : wanted ? 500 : 8;
-
-  const rows = await loadRows(wanted);
-
-  if (wanted) {
-    // Single-category dump. Flag rows whose NAME alone would classify elsewhere —
-    // the most likely strays. `categorySource` tells you how the stored value was
-    // decided (so you know whether to fix a rule, a section map, or pin it).
-    console.log(`\n${wanted}: ${rows.length} product(s)\n`);
-    for (const r of rows.slice(0, limit)) {
-      const byName = categorize(r.name);
-      const flag = byName !== wanted ? `  ⚠ name→${byName}` : "";
-      const src = r.categorySource ? ` {${r.categorySource}}` : "";
-      const stores = r.stores.length ? ` [${r.stores.join(",")}]` : "";
-      console.log(`  ${r.name}${r.brand ? ` — ${r.brand}` : ""}${src}${stores}${flag}`);
-    }
-    if (rows.length > limit) console.log(`  … ${rows.length - limit} more (raise the limit arg to see them)`);
-    return;
-  }
-
-  // Overview: count per category + a small sample, ordered by size.
-  const byCat = new Map<Category, Row[]>();
-  for (const r of rows) (byCat.get(r.category) ?? byCat.set(r.category, []).get(r.category)!).push(r);
-
-  const summary = [...byCat.entries()]
-    .map(([category, list]) => ({ category, count: list.length }))
-    .sort((a, b) => b.count - a.count);
-  console.log(`\n${rows.length} products across ${summary.length} categories:\n`);
-  console.table(summary);
-
-  console.log("Sample per category (pass a category name to dump it, or --overrides for pins):");
-  for (const { category } of summary) {
-    const sample = (byCat.get(category) ?? []).slice(0, limit).map((r) => r.name.slice(0, 32));
-    console.log(`\n  ${category} (${byCat.get(category)?.length ?? 0}):`);
-    for (const s of sample) console.log(`    ${s}`);
-  }
+  if (!arg) return overview();
+  const wanted = arg.toUpperCase() as Category;
+  if (!(wanted in Category)) throw new Error(`Unknown category "${arg}". Valid: ${Object.keys(Category).join(", ")}`);
+  return oneCategory(wanted, second ? Number(second) : 500);
 }
 
 main()
-  .then(() => process.exit(0))
   .catch((e) => {
     console.error(e);
-    process.exit(1);
-  });
+    process.exitCode = 1;
+  })
+  .finally(() => db.$disconnect());

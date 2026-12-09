@@ -1,8 +1,8 @@
 // src/scrapers/categorize.fixtures.ts
-// The permanent categorisation contract. Every misclassification the user reports
-// becomes a row here, so the fix can never silently regress. The test in
+// The contract of the keyword fallback (categorize.ts), frozen with it. The test in
 // categorize.fixtures.test.ts runs categorize() over every row and asserts the
-// expected Category.
+// expected Category. New category reports no longer go here: they go into the
+// labelled test set (classifier/golden-set.json), see CATEGORIZATION.md.
 //
 // `expected` is a Category enum value (as a string). `source`/`section` are threaded
 // into categorize()'s options so a row can exercise the source-trust tier.

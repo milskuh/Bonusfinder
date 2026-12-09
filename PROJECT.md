@@ -223,12 +223,12 @@ Vomar's optional Tier-3 step, which sends folder page images to the Anthropic AP
 
 ## Categorisation & price normalisation
 
-**`categorize.ts`** — ordered Dutch keyword rules; the first match wins. Matching
-is **word-start** (so "kip" matches "kipfilet" but "ei" does not match
-"klein"). Fish is checked before meat, soda before generic drinks, **alcohol
-before generic drinks**, etc. Some sources also carry a section label used as a
-fallback (e.g. AH / DekaMarkt / Gall sections → `ALCOHOL`). Unmatched products
-fall back to `HOUDBAAR`.
+**Categories** — decided per product, first match wins: a manual pin, a store
+label that allows one category (`taxonomy.ts`), the cached classifier result
+(Claude, `classifier/`), and as a last resort the frozen keyword rules in
+`categorize.ts`. Every decision records its source. See
+[CATEGORIZATION.md](CATEGORIZATION.md) for the details, the daily classifier step
+and how to fix a wrong category.
 
 **`normalize.ts`** — one discount rule for every source:
 
@@ -435,9 +435,10 @@ npm run dev                    # http://localhost:3000
 
 ## Known limitations
 
-- **Categorisation is best-effort** keyword matching — some products land in
-  `HOUDBAAR` or the occasional wrong bucket. Add a keyword in `categorize.ts` to
-  fix one.
+- **Categorisation can still be wrong** — store labels are sometimes misfiled and
+  the classifier can misjudge. Fix one with a taxonomy row, a category definition
+  or a manual pin, never a keyword: see "Fixing a wrong category" in
+  [CATEGORIZATION.md](CATEGORIZATION.md).
 - **Unofficial sources** — the scrapers rely on each store's own folder JSON, app
   API, or inlined page data; any of these can change if the sites change.
 - **Weekly rollover** — offer counts dip briefly while a supermarket switches its

@@ -14,8 +14,10 @@ import {
   checkResult,
   classifyWithApi,
   definitions,
+  HAIKU_MODEL,
   inputFor,
   inputHash,
+  SONNET_MODEL,
   type Classification,
   type ClassifierInput,
   type CreateMessage,
@@ -115,6 +117,34 @@ test("classifyWithApi: a failed request fails only its own batch", async () => {
   const run = await classifyWithApi(inputs, { create });
   assert.equal(run.failed.length, API_BATCH_SIZE);
   assert.equal(run.results.size, 2);
+});
+
+test("classifyWithApi: Haiku gets a forced tool call; Sonnet 5.5 gets auto + between_tools, asked twice", async () => {
+  const seen: Anthropic.MessageCreateParamsNonStreaming[] = [];
+  const haiku = await classifyWithApi([input({ id: "a" })], {
+    model: HAIKU_MODEL,
+    create: async (p) => (seen.push(p), reply([result({ id: "a" })])),
+  });
+  assert.equal(haiku.results.size, 1);
+  assert.deepEqual(seen[0].tool_choice, { type: "tool", name: "record_classifications" });
+  assert.deepEqual(seen[0].thinking, { type: "disabled" });
+
+  seen.length = 0;
+  let call = 0;
+  const textOnly = { content: [{ type: "text", text: "Sure." }], stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 } } as unknown as Anthropic.Message;
+  const sonnet = await classifyWithApi([input({ id: "a" })], {
+    model: SONNET_MODEL,
+    create: async (p) => (seen.push(p), ++call === 1 ? textOnly : reply([result({ id: "a" })])),
+  });
+  assert.equal(sonnet.results.size, 1);
+  assert.equal(seen.length, 2);
+  assert.deepEqual(seen[0].tool_choice, { type: "auto" });
+  assert.deepEqual(seen[0].thinking, { type: "between_tools" });
+  assert.match(seen[0].messages[0].content as string, /calling the record_classifications tool/);
+});
+
+test("classifyWithApi rejects a model it has no settings for", async () => {
+  await assert.rejects(classifyWithApi([input({ id: "a" })], { model: "claude-opus-5-5", create: async () => reply([]) }), /Unsupported classifier model/);
 });
 
 // --- decideWithClassifier (§4.4, D3) --------------------------------------------
