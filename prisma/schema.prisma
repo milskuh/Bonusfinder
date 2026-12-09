@@ -60,6 +60,8 @@ model Supermarket {
   slug    String  @unique // "ah", "jumbo", "lidl", ...
   name    String
   logoUrl String?
+  /// When the last successful scrape of this store finished (src/scrapers/persist.ts).
+  lastScrapedAt DateTime?
 
   offers       Offer[]
   priceHistory PriceHistory[]

@@ -38,6 +38,7 @@ export async function FeedLanding({ scope }: { scope: LandingScope }) {
           description: landingDescription(scope, data),
           path: scopePath(scope),
           offers: data.offers,
+          dateModified: data.updatedAt,
         })}
       />
       {faq.nl.length > 0 && <JsonLd data={faqLd(faq.nl)} />}
@@ -65,6 +66,7 @@ export async function FeedLanding({ scope }: { scope: LandingScope }) {
         initialSupermarkets={store ? [store.dbSlug] : []}
         initialCategories={category ? [category.category] : []}
         initialPage={data.firstPage}
+        updatedAt={data.updatedAt}
       />
 
       <LandingExtras

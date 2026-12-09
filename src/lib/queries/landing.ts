@@ -70,6 +70,35 @@ export interface LandingData {
   cheapest: { name: string; store: string; price: number; offerText: string | null } | null;
   byStore: Array<{ slug: string; name: string; count: number }>;
   byCategory: Array<{ category: Category; count: number }>;
+  /**
+   * When the offers on this page were last fetched (ISO): the latest scrape
+   * among the stores that have offers here. Null until a scrape has recorded
+   * it (Supermarket.lastScrapedAt).
+   */
+  updatedAt: string | null;
+}
+
+/**
+ * Last successful scrape per store (Supermarket.slug → time). Empty when the
+ * lastScrapedAt column isn't there yet (migration 20261209150000 not applied),
+ * so the pages just leave the time out.
+ */
+export function getScrapeTimes(): Promise<Map<string, Date>> {
+  return cached("landing:scrapeTimes", TTL_MS, async () => {
+    try {
+      const rows = await db.$queryRaw<Array<{ slug: string; at: Date | null }>>`
+        SELECT "slug" AS slug, "lastScrapedAt" AS at FROM "Supermarket"`;
+      return new Map(rows.filter((r) => r.at).map((r) => [r.slug, new Date(r.at!)]));
+    } catch {
+      return new Map();
+    }
+  });
+}
+
+/** The latest of the given stores' scrape times, as ISO; null if none is known. */
+export function latestScrape(times: Map<string, Date>, slugs: string[]): string | null {
+  const known = slugs.map((s) => times.get(s)).filter((d): d is Date => d != null);
+  return known.length ? new Date(Math.max(...known.map((d) => d.getTime()))).toISOString() : null;
 }
 
 export function getLandingData(scope: Scope): Promise<LandingData> {
@@ -127,16 +156,24 @@ async function loadLanding(scope: Scope): Promise<LandingData> {
         GROUP BY 1 ORDER BY 2 DESC`,
     ]);
 
-  const stores = await db.supermarket.findMany({
-    where: { id: { in: storeGroups.map((g) => g.supermarketId) } },
-    select: { id: true, slug: true, name: true },
-  });
+  const [stores, scrapeTimes] = await Promise.all([
+    db.supermarket.findMany({
+      where: { id: { in: storeGroups.map((g) => g.supermarketId) } },
+      select: { id: true, slug: true, name: true },
+    }),
+    getScrapeTimes(),
+  ]);
   const storeById = new Map(stores.map((s) => [s.id, s]));
 
   const topDiscount = topDiscounts.find((o) => !isLabelName(o.product.name));
   const cheapest = cheapests.find((o) => !isLabelName(o.product.name));
 
   const firstPage = toResponse(page);
+  const byStore = storeGroups
+    .map((g) => ({ ...storeById.get(g.supermarketId)!, count: g._count._all }))
+    .filter((s) => s.slug)
+    .sort((a, b) => b.count - a.count)
+    .map(({ slug, name, count }) => ({ slug, name, count }));
   return {
     firstPage,
     offers: firstPage.items,
@@ -164,12 +201,12 @@ async function loadLanding(scope: Scope): Promise<LandingData> {
             offerText: cheapest.offerText,
           }
         : null,
-    byStore: storeGroups
-      .map((g) => ({ ...storeById.get(g.supermarketId)!, count: g._count._all }))
-      .filter((s) => s.slug)
-      .sort((a, b) => b.count - a.count)
-      .map(({ slug, name, count }) => ({ slug, name, count })),
+    byStore,
     byCategory: categoryRows,
+    updatedAt: latestScrape(
+      scrapeTimes,
+      scope.supermarket ? [scope.supermarket] : byStore.map((s) => s.slug),
+    ),
   };
 }
 

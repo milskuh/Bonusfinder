@@ -250,6 +250,19 @@ export function dayLabel(ymd: string): string {
   });
 }
 
+/** ISO moment → "9 december 2026, 14:35" (Dutch time; English month names for "en"). */
+export function dateTimeLabel(iso: string, locale: "nl" | "en" = "nl"): string {
+  const d = new Date(iso);
+  const date = d.toLocaleDateString(locale === "en" ? "en-GB" : "nl-NL", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Amsterdam",
+  });
+  const time = d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" });
+  return `${date}, ${time}`;
+}
+
 export const euroLabel = (n: number) =>
   new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(n);
 

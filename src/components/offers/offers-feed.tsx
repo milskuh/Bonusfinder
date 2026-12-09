@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Loader2, Search, X } from "lucide-react";
 import { useOffers, type OffersResponse } from "@/hooks/use-offers";
-import { filterPath } from "@/lib/seo";
+import { dateTimeLabel, filterPath } from "@/lib/seo";
 import { feedHeading } from "@/lib/feed-heading";
 import { useSupermarkets } from "@/hooks/use-supermarkets";
 import type { OfferSort, Timeframe } from "@/lib/validation/filters";
@@ -66,12 +66,15 @@ export interface OffersFeedProps {
    * server so the offers are in the HTML for search engines and AI crawlers.
    */
   initialPage?: OffersResponse;
+  /** When the page's offers were last fetched (ISO), shown under the H1 on the page's own view. */
+  updatedAt?: string | null;
 }
 
 export function OffersFeed({
   initialSupermarkets = [],
   initialCategories = [],
   initialPage,
+  updatedAt,
 }: OffersFeedProps = {}) {
   const { t, locale } = useLang();
   // Filter chips read alphabetically in whichever language is active.
@@ -181,6 +184,15 @@ export function OffersFeed({
     window.scrollTo(0, 0);
   }, [query, sort, timeframe, categories, supermarkets]);
 
+  // The page's own view: the filter it opened with, newest first, this week.
+  // Only then do the server-rendered first page and the page's timestamp apply.
+  const pageView =
+    !query &&
+    sort === "newest" &&
+    timeframe === "current" &&
+    sameList(categories, initialCategories) &&
+    sameList(supermarkets, initialSupermarkets);
+
   const {
     data,
     isPending,
@@ -199,14 +211,7 @@ export function OffersFeed({
     },
     {
       // The server-rendered first page belongs to the page's own filter only.
-      initialPage:
-        !query &&
-        sort === "newest" &&
-        timeframe === "current" &&
-        sameList(categories, initialCategories) &&
-        sameList(supermarkets, initialSupermarkets)
-          ? initialPage
-          : undefined,
+      initialPage: pageView ? initialPage : undefined,
     },
   );
 
@@ -407,6 +412,11 @@ export function OffersFeed({
         <div className={styles.headerText}>
           <h1 className={styles.headerTitle}>{heading?.title ?? t("offers.title")}</h1>
           <p className={styles.headerSubtitle}>{heading?.subtitle ?? t("offers.subtitle")}</p>
+          {pageView && updatedAt && (
+            <p className={styles.headerSubtitle}>
+              {t("offers.updated")} <time dateTime={updatedAt}>{dateTimeLabel(updatedAt, locale)}</time>
+            </p>
+          )}
         </div>
         {/* Live count — quiet muted text (green dot + tabular label), reuses the
             real active-offer total; hidden until the first page resolves. */}

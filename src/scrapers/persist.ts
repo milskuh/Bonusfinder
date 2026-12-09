@@ -70,6 +70,9 @@ export async function persistOffers(
     where: { slug: scraper.slug },
     update: { name: scraper.name },
     create: { slug: scraper.slug, name: scraper.name, logoUrl: scraper.logoUrl ?? null },
+    // Only the id: reading every column would fail on a database that doesn't
+    // have lastScrapedAt yet (see markScraped).
+    select: { id: true },
   });
 
   // 2. Resolve products, creating any we haven't seen before. Pre-load the
@@ -223,6 +226,8 @@ export async function persistOffers(
     ),
   ]);
 
+  await markScraped(market.id, now);
+
   return {
     supermarket: scraper.slug,
     products: created,
@@ -231,4 +236,18 @@ export async function persistOffers(
     updated: plan.updates.length,
     expired: expired.count,
   };
+}
+
+/**
+ * Records when this store was last fetched (shown on the site as "Laatst
+ * bijgewerkt"). Runs after the offers are written. A database without the
+ * lastScrapedAt column yet (migration 20261209150000 not applied) only logs a
+ * warning: the scrape itself has succeeded.
+ */
+async function markScraped(id: string, at: Date): Promise<void> {
+  try {
+    await db.supermarket.update({ where: { id }, data: { lastScrapedAt: at }, select: { id: true } });
+  } catch (err) {
+    console.warn("persist: could not set Supermarket.lastScrapedAt (migration applied?)", err);
+  }
 }

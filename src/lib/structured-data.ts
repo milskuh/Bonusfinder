@@ -49,6 +49,8 @@ export function offerListLd(opts: {
   description: string;
   path: string;
   offers: OfferListItem[];
+  /** When the offers were last fetched (ISO): the time shown as "Laatst bijgewerkt". */
+  dateModified?: string | null;
 }): Json {
   const url = `${SITE_URL}${opts.path}`;
   const priced = opts.offers.filter((o) => o.salePrice != null).slice(0, 30);
@@ -58,6 +60,7 @@ export function offerListLd(opts: {
     name: opts.name,
     description: opts.description,
     url,
+    ...(opts.dateModified && { dateModified: opts.dateModified }),
     inLanguage: "nl-NL",
     isPartOf: { "@type": "WebSite", name: APP_NAME, url: SITE_URL },
     mainEntity: {

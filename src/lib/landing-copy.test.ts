@@ -34,6 +34,7 @@ function data(over: Partial<LandingData> = {}): LandingData {
       { slug: "aldi", name: "Aldi", count: 12 },
     ],
     byCategory: [],
+    updatedAt: "2026-12-09T13:20:00.000Z",
     ...over,
   };
 }
