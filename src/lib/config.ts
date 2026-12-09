@@ -4,6 +4,27 @@
  */
 export const APP_NAME = "Bonusfinder";
 
+/**
+ * Who runs Bonusfinder: the data controller on /privacy and the contact address
+ * in the footer. One place, so the pages can't disagree.
+ *
+ * TODO(eigenaar): vul de juridische naam, het contactadres en (indien van
+ * toepassing) het KvK-nummer in. Zolang een waarde null is, toont de site geen
+ * placeholder: de privacypagina noemt dan "Bonusfinder" als verantwoordelijke en
+ * laat de contactzinnen weg, en de footer toont geen e-mailadres.
+ */
+export const OWNER: {
+  legalName: string | null;
+  contactEmail: string | null;
+  kvk: string | null;
+  country: string;
+} = {
+  legalName: null,
+  contactEmail: null,
+  kvk: null,
+  country: "Nederland",
+};
+
 /** Separator between a page title and the brand: a plain pipe, no dashes. */
 export const TITLE_SEPARATOR = " | ";
 
