@@ -21,6 +21,7 @@ import {
   type CategoryPage,
   type StorePage,
 } from "@/lib/seo";
+import { multiBuyNl, parseMultiBuy, productPhrase } from "@/lib/offer-text";
 
 export interface LandingScope {
   store?: StorePage;
@@ -123,11 +124,30 @@ const enEuro = (n: number) => `€${n.toFixed(2)}`;
 const enList = (items: string[]) =>
   items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 
+/** Longest answers an AI snippet takes whole: the first sentence must fit. */
+export const FAQ_FIRST_SENTENCE_MAX = 160;
+
+/** The first candidate that fits in FAQ_FIRST_SENTENCE_MAX, else the last (shortest). */
+function fit(...candidates: string[]): string {
+  return candidates.find((c) => c.length <= FAQ_FIRST_SENTENCE_MAX) ?? candidates[candidates.length - 1];
+}
+
+const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * The FAQ below the feed, in NL and EN. Every answer opens with a complete
+ * sentence that repeats the question's subject (store and/or category) and its
+ * key word, so it still makes sense when quoted on its own; that first sentence
+ * stays within FAQ_FIRST_SENTENCE_MAX characters. Raw data is cleaned first:
+ * no footnote stars, no promo labels as product names, and a multi-buy price
+ * ("2 voor € 3,99") is named as such. The FAQPage structured data uses the NL
+ * list, so the visible text and the markup can't drift apart.
+ */
 export function landingFaq(scope: LandingScope, data: LandingData): { nl: Faq; en: Faq } {
   const { store, category } = scope;
   const nl: Faq = [];
   const en: Faq = [];
-  const catNl = category?.noun;
+  const catNl = category?.noun ?? "";
   const catEn = category ? categoryLabel(category.category as Category, "en").toLowerCase() : "";
   const periodNl =
     data.usualFrom && data.usualUntil
@@ -137,6 +157,9 @@ export function landingFaq(scope: LandingScope, data: LandingData): { nl: Faq; e
     data.usualFrom && data.usualUntil
       ? ` Most run from ${enDay(data.usualFrom)} to ${enDay(data.usualUntil)}.`
       : "";
+  // "bij Albert Heijn" / "op groente bij Albert Heijn" / "op groente".
+  const whereNl = store && category ? `op ${catNl} bij ${store.name}` : store ? `bij ${store.name}` : `op ${catNl}`;
+  const whereEn = store && category ? `on ${catEn} at ${store.name}` : store ? `at ${store.name}` : `on ${catEn}`;
 
   if (data.total > 0 && store) {
     nl.push({
@@ -152,52 +175,122 @@ export function landingFaq(scope: LandingScope, data: LandingData): { nl: Faq; e
       a: `${store.name} has ${data.total} deals${category ? ` on ${catEn}` : ""} this week.${periodEn} Bonusfinder collects them from ${store.name} three times a day.`,
     });
   }
-  if (data.total > 0 && !store && category) {
+
+  if (data.total > 0 && !store && category && data.byStore.length > 0) {
+    const [first, second] = data.byStore;
+    const n = data.byStore.length;
+    const all = data.byStore.map((s) => `${s.name} (${s.count})`);
+    const restNl = n > 2 ? ` Per supermarkt: ${listLabel(all)}.` : "";
+    const restEn = n > 2 ? ` By supermarket: ${enList(all)}.` : "";
     nl.push({
-      q: `Bij welke supermarkt is ${catNl} deze week in de aanbieding?`,
-      a: `Deze week bij ${listLabel(data.byStore.map((s) => `${s.name} (${s.count})`))}.`,
+      q: `Welke supermarkten hebben ${catNl} deze week in de aanbieding?`,
+      a:
+        (n === 1
+          ? `Aanbiedingen voor ${catNl} zijn er deze week alleen bij ${first.name}: ${data.total} acties.`
+          : fit(
+              `Aanbiedingen voor ${catNl} zijn er deze week bij ${n} supermarkten: ${data.total} acties, waarvan de meeste bij ${first.name} (${first.count}) en ${second.name} (${second.count}).`,
+              `Aanbiedingen voor ${catNl} zijn er deze week bij ${n} supermarkten: ${data.total} acties.`,
+            )) + restNl,
     });
     en.push({
       q: `Which supermarkets have ${catEn} on offer this week?`,
-      a: `This week: ${enList(data.byStore.map((s) => `${s.name} (${s.count})`))}.`,
+      a:
+        (n === 1
+          ? `${capitalise(catEn)} deals run at only one supermarket this week, ${first.name}: ${data.total} deals.`
+          : fit(
+              `${capitalise(catEn)} deals run at ${n} supermarkets this week: ${data.total} deals, most of them at ${first.name} (${first.count}) and ${second.name} (${second.count}).`,
+              `${capitalise(catEn)} deals run at ${n} supermarkets this week: ${data.total} deals.`,
+            )) + restEn,
     });
   }
+
   if (data.biggestDiscount) {
     const d = data.biggestDiscount;
+    const product = productPhrase(d.name);
+    const hasPrices = d.salePrice != null && d.originalPrice != null;
+    const lead = `De grootste korting ${whereNl} deze week is ${d.percent}% op ${product}`;
+    const leadEn = `The biggest discount ${whereEn} this week is ${d.percent}% off ${product}`;
+    // For a product name too long for one snippet: the product moves to a second sentence.
+    const shortNl = `De grootste korting ${whereNl} deze week is ${d.percent}%${store ? "" : `, bij ${d.store}`}. ${d.store} geeft die korting op ${product}.`;
+    const shortEn = `The biggest discount ${whereEn} this week is ${d.percent}%${store ? "" : `, at ${d.store}`}. ${d.store} gives it on ${product}.`;
     nl.push({
-      q: store ? `Wat is de grootste korting bij ${store.name} deze week?` : `Waar is de korting op ${catNl} het grootst?`,
-      a: store ? `${d.percent}% korting op ${d.name}.` : `Bij ${d.store}: ${d.percent}% korting op ${d.name}.`,
+      q: store
+        ? category
+          ? `Wat is de grootste korting op ${catNl} bij ${store.name} deze week?`
+          : `Wat is de grootste korting bij ${store.name} deze week?`
+        : `Waar is de korting op ${catNl} het grootst?`,
+      a: store
+        ? fit(`${lead}, geldig t/m ${dayLabel(d.until)}.`, `${lead}.`, shortNl)
+        : fit(
+            hasPrices
+              ? `${lead} bij ${d.store}, voor ${euroLabel(d.salePrice!)} in plaats van ${euroLabel(d.originalPrice!)}.`
+              : `${lead} bij ${d.store}, geldig t/m ${dayLabel(d.until)}.`,
+            `${lead} bij ${d.store}.`,
+            shortNl,
+          ),
     });
     en.push({
-      q: store ? `What is the biggest discount at ${store.name} this week?` : `Where is the biggest discount on ${catEn}?`,
-      a: store ? `${d.percent}% off ${d.name}.` : `At ${d.store}: ${d.percent}% off ${d.name}.`,
+      q: store
+        ? category
+          ? `What is the biggest discount on ${catEn} at ${store.name} this week?`
+          : `What is the biggest discount at ${store.name} this week?`
+        : `Where is the biggest discount on ${catEn}?`,
+      a: store
+        ? fit(`${leadEn}, valid until ${enDay(d.until)}.`, `${leadEn}.`, shortEn)
+        : fit(
+            hasPrices
+              ? `${leadEn} at ${d.store}, for ${enEuro(d.salePrice!)} instead of ${enEuro(d.originalPrice!)}.`
+              : `${leadEn} at ${d.store}, valid until ${enDay(d.until)}.`,
+            `${leadEn} at ${d.store}.`,
+            shortEn,
+          ),
     });
   }
+
   if (data.cheapest) {
     const c = data.cheapest;
+    const product = productPhrase(c.name);
+    const multi = parseMultiBuy(c.offerText);
+    const priceNl = multi ? `: ${multiBuyNl(multi)}` : ` voor ${euroLabel(c.price)}`;
+    const priceEn = multi ? `: ${multi.count} for ${enEuro(multi.price)}` : ` for ${enEuro(c.price)}`;
+    const forNl = store && category ? `voor ${catNl} bij ${store.name}` : store ? `bij ${store.name}` : `voor ${catNl}`;
+    const forEn = store && category ? `${catEn} deal at ${store.name}` : store ? `deal at ${store.name}` : `${catEn} deal`;
+    const at = (word: string) => (store ? "" : `, ${word} ${c.store}`);
     nl.push({
-      q: store ? `Wat is de goedkoopste aanbieding bij ${store.name}?` : `Wat is de goedkoopste aanbieding voor ${catNl}?`,
-      a: `${c.name}${store ? "" : ` bij ${c.store}`} voor ${euroLabel(c.price)}.`,
+      q: `Wat is de goedkoopste aanbieding ${forNl}?`,
+      a: fit(
+        `De goedkoopste aanbieding ${forNl} deze week is ${product}${store ? "" : ` bij ${c.store}`}${priceNl}.`,
+        `De goedkoopste aanbieding ${forNl} deze week ${multi ? `is ${multiBuyNl(multi)}` : `kost ${euroLabel(c.price)}`}${at("bij")}. Het gaat om ${product}.`,
+      ),
     });
     en.push({
-      q: store ? `What is the cheapest deal at ${store.name}?` : `What is the cheapest ${catEn} deal?`,
-      a: `${c.name}${store ? "" : ` at ${c.store}`} for ${enEuro(c.price)}.`,
+      q: `What is the cheapest ${forEn}?`,
+      a: fit(
+        `The cheapest ${forEn} this week is ${product}${store ? "" : ` at ${c.store}`}${priceEn}.`,
+        `The cheapest ${forEn} this week ${multi ? `is ${multi.count} for ${enEuro(multi.price)}` : `costs ${enEuro(c.price)}`}${at("at")}. It is ${product}.`,
+      ),
     });
   }
+
   if (store && !category) {
+    const when = store.nextWeekOnline;
     nl.push({
       q: `Staan de ${store.name} aanbiedingen van volgende week al online?`,
       a:
         data.upcomingTotal > 0
-          ? `Ja. Er staan al ${data.upcomingTotal} aanbiedingen voor volgende week klaar onder "Volgende week".`
-          : `Nog niet. Zodra ${store.name} de folder van volgende week publiceert, staat die hier onder "Volgende week".`,
+          ? `De ${store.name} aanbiedingen van volgende week staan al online: ${data.upcomingTotal} acties, te vinden onder "Volgende week".`
+          : when
+            ? `De ${store.name} aanbiedingen van volgende week staan nog niet online; ${store.name} publiceert de nieuwe folder meestal op ${when.nl}.`
+            : `De ${store.name} aanbiedingen van volgende week staan nog niet online. Zodra ${store.name} de nieuwe folder publiceert, staan ze hier onder "Volgende week".`,
     });
     en.push({
       q: `Are next week's ${store.name} deals online yet?`,
       a:
         data.upcomingTotal > 0
-          ? `Yes. ${data.upcomingTotal} deals for next week are already listed under "Next week".`
-          : `Not yet. As soon as ${store.name} publishes next week's flyer, it appears here under "Next week".`,
+          ? `Next week's ${store.name} deals are online: ${data.upcomingTotal} deals, listed under "Next week".`
+          : when
+            ? `Next week's ${store.name} deals are not online yet; ${store.name} usually publishes the new flyer on ${when.en}.`
+            : `Next week's ${store.name} deals are not online yet. As soon as ${store.name} publishes the new flyer, they appear here under "Next week".`,
     });
   }
   return { nl, en };

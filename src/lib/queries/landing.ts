@@ -11,9 +11,16 @@ import { cached } from "@/lib/cache";
 import { getOffers } from "./offers";
 import { timeframeWhere } from "./timeframe";
 import { dayNL, endDayNL } from "@/lib/seo";
+import { isLabelName } from "@/lib/offer-text";
 import type { OfferListItem, OffersResponse } from "@/hooks/use-offers";
 
 const TTL_MS = 120_000;
+/**
+ * Candidates read for the biggest discount and the cheapest offer: the top one
+ * can be a promo label instead of a product ("OP=OP SINT"), which the FAQ
+ * can't use, so the first real product among these is taken.
+ */
+const EXTREME_CANDIDATES = 10;
 /** Must match PAGE_SIZE in offers-feed.tsx: the first page seeds the feed's cache. */
 export const FEED_PAGE_SIZE = 24;
 
@@ -51,8 +58,16 @@ export interface LandingData {
   /** Most common validity window among current offers (YYYY-MM-DD). */
   usualFrom: string | null;
   usualUntil: string | null;
-  biggestDiscount: { name: string; store: string; percent: number } | null;
-  cheapest: { name: string; store: string; price: number } | null;
+  biggestDiscount: {
+    name: string;
+    store: string;
+    percent: number;
+    salePrice: number | null;
+    originalPrice: number | null;
+    /** Last valid day, YYYY-MM-DD in Dutch time. */
+    until: string;
+  } | null;
+  cheapest: { name: string; store: string; price: number; offerText: string | null } | null;
   byStore: Array<{ slug: string; name: string; count: number }>;
   byCategory: Array<{ category: Category; count: number }>;
 }
@@ -65,7 +80,7 @@ async function loadLanding(scope: Scope): Promise<LandingData> {
   const now = new Date();
   const current = { ...timeframeWhere("current", now), ...scopeWhere(scope) };
 
-  const [page, upcomingTotal, windows, topDiscount, cheapest, storeGroups, categoryRows] =
+  const [page, upcomingTotal, windows, topDiscounts, cheapests, storeGroups, categoryRows] =
     await Promise.all([
       getOffers({
         supermarkets: scope.supermarket ? [scope.supermarket] : undefined,
@@ -77,15 +92,29 @@ async function loadLanding(scope: Scope): Promise<LandingData> {
       }),
       db.offer.count({ where: { ...timeframeWhere("upcoming", now), ...scopeWhere(scope) } }),
       db.offer.findMany({ where: current, select: { validFrom: true, validUntil: true }, take: 2000 }),
-      db.offer.findFirst({
+      db.offer.findMany({
         where: { ...current, discountPercent: { not: null } },
         orderBy: [{ discountPercent: "desc" }, { id: "asc" }],
-        select: { discountPercent: true, product: { select: { name: true } }, supermarket: { select: { name: true } } },
+        take: EXTREME_CANDIDATES,
+        select: {
+          discountPercent: true,
+          salePrice: true,
+          originalPrice: true,
+          validUntil: true,
+          product: { select: { name: true } },
+          supermarket: { select: { name: true } },
+        },
       }),
-      db.offer.findFirst({
+      db.offer.findMany({
         where: { ...current, salePrice: { not: null } },
         orderBy: [{ salePrice: "asc" }, { id: "asc" }],
-        select: { salePrice: true, product: { select: { name: true } }, supermarket: { select: { name: true } } },
+        take: EXTREME_CANDIDATES,
+        select: {
+          salePrice: true,
+          offerText: true,
+          product: { select: { name: true } },
+          supermarket: { select: { name: true } },
+        },
       }),
       db.offer.groupBy({ by: ["supermarketId"], where: current, _count: { _all: true } }),
       db.$queryRaw<Array<{ category: Category; count: number }>>`
@@ -104,6 +133,9 @@ async function loadLanding(scope: Scope): Promise<LandingData> {
   });
   const storeById = new Map(stores.map((s) => [s.id, s]));
 
+  const topDiscount = topDiscounts.find((o) => !isLabelName(o.product.name));
+  const cheapest = cheapests.find((o) => !isLabelName(o.product.name));
+
   const firstPage = toResponse(page);
   return {
     firstPage,
@@ -114,11 +146,23 @@ async function loadLanding(scope: Scope): Promise<LandingData> {
     usualUntil: mode(windows.map((w) => endDayNL(w.validUntil))),
     biggestDiscount:
       topDiscount?.discountPercent != null
-        ? { name: topDiscount.product.name, store: topDiscount.supermarket.name, percent: topDiscount.discountPercent }
+        ? {
+            name: topDiscount.product.name,
+            store: topDiscount.supermarket.name,
+            percent: topDiscount.discountPercent,
+            salePrice: topDiscount.salePrice != null ? Number(topDiscount.salePrice) : null,
+            originalPrice: topDiscount.originalPrice != null ? Number(topDiscount.originalPrice) : null,
+            until: endDayNL(topDiscount.validUntil),
+          }
         : null,
     cheapest:
       cheapest?.salePrice != null
-        ? { name: cheapest.product.name, store: cheapest.supermarket.name, price: Number(cheapest.salePrice) }
+        ? {
+            name: cheapest.product.name,
+            store: cheapest.supermarket.name,
+            price: Number(cheapest.salePrice),
+            offerText: cheapest.offerText,
+          }
         : null,
     byStore: storeGroups
       .map((g) => ({ ...storeById.get(g.supermarketId)!, count: g._count._all }))
