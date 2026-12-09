@@ -166,6 +166,10 @@ model Offer {
   // "…/Bakkerij/Zoet gebak"). Evidence for the categoriser, so a category can be
   // recomputed without re-scraping. Null when the store sends none.
   storeCategory   String?
+  // This store's own page for the offer (the scraped deep link). Null when the
+  // store sends none (AH, DekaMarkt). Product.url is shared by every store that
+  // sells the product, so the card links here instead.
+  url             String?
 
   validFrom  DateTime @default(now())
   validUntil DateTime

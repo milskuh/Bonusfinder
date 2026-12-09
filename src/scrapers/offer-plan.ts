@@ -37,6 +37,8 @@ export interface OfferData {
   pricePerUnitOf: string | null;
   /** The store's own category label or path, as sent (categorisation evidence). */
   storeCategory: string | null;
+  /** This store's own page for the offer, or null when the store sends none. */
+  url: string | null;
   validFrom: Date;
   validUntil: Date;
 }

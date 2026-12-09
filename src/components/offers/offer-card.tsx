@@ -11,24 +11,9 @@ import type { OfferListItem } from "@/hooks/use-offers";
 import { ProductName } from "@/components/product-name";
 import { displayName } from "@/lib/product-name";
 import { lastValidMoment } from "@/lib/seo";
+import { offerHref } from "@/lib/offer-link";
 
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
-
-/**
- * Product deep-links come from third-party scraped data. Only render http(s)
- * links as an href; anything else (e.g. a `javascript:`/`data:` URL) is dropped
- * so a poisoned source can't turn a stored URL into an XSS sink. Defence-in-depth
- * alongside the ingest-time check in scrapers/persist.ts.
- */
-function safeHref(url: string | null | undefined): string | null {
-  if (!url) return null;
-  try {
-    const { protocol } = new URL(url);
-    return protocol === "https:" || protocol === "http:" ? url : null;
-  } catch {
-    return null;
-  }
-}
 
 /** Split a price into whole + ",cc" cents for the raised-cents shelf label. */
 function splitEuro(value: number): { whole: string; cents: string } {
@@ -200,6 +185,8 @@ export function OfferCard({
   // translation exists; otherwise the original Dutch name.
   const productName = displayName(offer.product, locale).full;
   const productLabel = <ProductName product={offer.product} locale={locale} />;
+  // This store's own page for the deal (never another store's; see offer-link.ts).
+  const href = offerHref(offer);
   const unit =
     offer.pricePerUnit && offer.pricePerUnitOf
       ? `${euro.format(Number(offer.pricePerUnit))} / ${offer.pricePerUnitOf}`
@@ -276,9 +263,9 @@ export function OfferCard({
             compact ? "" : "sm:min-h-10 sm:text-sm"
           }`}
         >
-          {safeHref(offer.product.url) ? (
+          {href ? (
             <a
-              href={safeHref(offer.product.url)!}
+              href={href}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:underline"

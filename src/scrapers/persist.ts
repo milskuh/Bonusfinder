@@ -204,6 +204,7 @@ export async function persistOffers(
         pricePerUnit,
         pricePerUnitOf: pricePerUnit != null ? offer.contentUnit : null,
         storeCategory: offer.storeCategory,
+        url: safeHttpUrl(offer.deepLink),
         validFrom: offer.validFrom,
         validUntil: offer.validUntil,
       },

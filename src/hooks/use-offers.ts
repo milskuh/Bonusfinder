@@ -21,6 +21,8 @@ export type OfferListItem = {
   validUntil: string;
   createdAt: string;
   isBestDeal: boolean;
+  /** This store's own page for the offer; see src/lib/offer-link.ts. */
+  url?: string | null;
   supermarket: { slug: string; name: string; logoUrl: string | null };
   product: {
     id: string;
