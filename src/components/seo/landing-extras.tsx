@@ -9,13 +9,18 @@ import type { Category } from "@prisma/client";
 import styles from "@/components/offers/offers-feed.module.css";
 import { useLang } from "@/components/language-provider";
 import { categoryLabel } from "@/lib/categories";
-import { storeByDbSlug } from "@/lib/seo";
+import { CATEGORY_PAGES, nounTitle, storeByDbSlug } from "@/lib/seo";
 import type { Faq, LinkSection, LinkSectionKind } from "@/lib/landing-copy";
 import type { Locale } from "@/lib/i18n";
 
 const chip =
   "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-accent";
 
+/**
+ * Section headings. `cat` is the category label in the active language; in
+ * Dutch the noun reads better in a heading ("Vegetarische producten per
+ * supermarkt", not "Vegetarisch per supermarkt").
+ */
 function sectionHeading(kind: LinkSectionKind, store: string, cat: string, locale: Locale): string {
   const en = locale === "en";
   switch (kind) {
@@ -47,9 +52,11 @@ export function LandingExtras({
 }) {
   const { locale } = useLang();
   const storeName = storeSlug ? (storeByDbSlug(storeSlug)?.name ?? storeSlug) : "";
-  const catName = category ? categoryLabel(category, locale) : "";
+  const page = category ? CATEGORY_PAGES.find((p) => p.category === category) : undefined;
+  // Headings: the English label, or the Dutch noun ("Vegetarische producten").
+  const catName = !category ? "" : locale === "en" || !page ? categoryLabel(category, locale) : nounTitle(page);
   const items = faq[locale];
-  const cat = catName.toLowerCase();
+  const cat = locale === "en" || !page ? catName.toLowerCase() : page.noun;
   const faqTitle =
     locale === "en"
       ? storeName && cat

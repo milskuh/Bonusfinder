@@ -7,7 +7,7 @@ import type { Category } from "@prisma/client";
 import type { Locale } from "@/lib/i18n";
 import type { Timeframe } from "@/lib/validation/filters";
 import { categoryLabel } from "@/lib/categories";
-import { CATEGORY_PAGES, storeByDbSlug } from "@/lib/seo";
+import { CATEGORY_PAGES, dealsPhrase, nounTitle, storeByDbSlug } from "@/lib/seo";
 
 export interface FeedHeading {
   title: string;
@@ -52,10 +52,10 @@ export function feedHeading(
   }
 
   const week = upcoming ? "volgende week" : "deze week";
-  if (store && cat) {
+  if (store && page) {
     return {
-      title: `${cat} aanbiedingen bij ${store.name} ${week}`,
-      subtitle: `Alle aanbiedingen van ${store.name} in ${cat.toLowerCase()}, op één plek.`,
+      title: `${dealsPhrase(page)} bij ${store.name} ${week}`,
+      subtitle: `${nounTitle(page)} in de aanbieding bij ${store.name}, op één plek.`,
     };
   }
   if (store) {
@@ -65,7 +65,7 @@ export function feedHeading(
     };
   }
   return {
-    title: `${cat} aanbiedingen ${week}`,
-    subtitle: `${cat} in de aanbieding bij alle supermarkten, op één plek.`,
+    title: `${dealsPhrase(page!)} ${week}`,
+    subtitle: `${nounTitle(page!)} in de aanbieding bij alle supermarkten, op één plek.`,
   };
 }

@@ -12,10 +12,12 @@ import {
   STORE_PAGES,
   categoryPath,
   dayLabel,
+  dealsPhrase,
   euroLabel,
   listLabel,
   metaDescription,
   metaTitle,
+  nounTitle,
   storeCategoryPath,
   storePath,
   type CategoryPage,
@@ -56,17 +58,21 @@ export function landingTitle(scope: LandingScope): string {
 export function landingMetaTitle({ store, category }: LandingScope): string {
   if (store && category) {
     return metaTitle(
-      `${category.label} aanbiedingen bij ${store.name} deze week`,
-      `${category.label} bij ${store.name} deze week`,
-      `${category.label} bij ${store.name}`,
+      `${dealsPhrase(category)} bij ${store.name} deze week`,
+      `${dealsPhrase(category)} bij ${store.name}`,
+      `${nounTitle(category)} bij ${store.name}`,
     );
   }
   if (store) {
     return store.searchPhrase
-      ? metaTitle(`${store.searchPhrase} deze week: alle ${store.name} aanbiedingen`, `${store.searchPhrase} deze week`)
+      ? metaTitle(
+          `${store.searchPhrase} deze week: alle ${store.name} aanbiedingen`,
+          `${store.searchPhrase} deze week: alle aanbiedingen`,
+          `${store.searchPhrase} deze week`,
+        )
       : metaTitle(`${store.name} aanbiedingen en folder deze week`, `${store.name} aanbiedingen deze week`);
   }
-  const keyword = `${category!.label} aanbiedingen deze week`;
+  const keyword = `${dealsPhrase(category!)} deze week`;
   return metaTitle(`${keyword} bij alle supermarkten`, keyword);
 }
 
@@ -76,7 +82,7 @@ export function landingDescription(scope: LandingScope, data: LandingData): stri
   const until = data.usualUntil ? `Geldig t/m ${dayLabel(data.usualUntil)}.` : "";
   const fresh = ["Drie keer per dag bijgewerkt.", "Elke dag bijgewerkt."];
   if (store && category) {
-    const keyword = `${category.label} aanbiedingen bij ${store.name} deze week`;
+    const keyword = `${dealsPhrase(category)} bij ${store.name} deze week`;
     return data.total > 0
       ? metaDescription(`${keyword}: ${data.total} acties met prijzen en kortingen op een rij.`, until, fresh)
       : metaDescription(`${keyword} op Bonusfinder: prijzen, kortingen en acties.`, fresh);
@@ -87,7 +93,7 @@ export function landingDescription(scope: LandingScope, data: LandingData): stri
       ? metaDescription(`${keyword}: alle ${data.total} acties met prijzen, kortingen en 1+1 gratis op een rij.`, until, fresh)
       : metaDescription(`${keyword} op Bonusfinder: prijzen, kortingen en acties uit de folder.`, fresh[0]);
   }
-  const keyword = `${category!.label} aanbiedingen deze week`;
+  const keyword = `${dealsPhrase(category!)} deze week`;
   const names = data.byStore.map((s) => s.name);
   const storeList = names.length > 3 ? `${names.slice(0, 3).join(", ")} en meer` : listLabel(names);
   return data.total > 0

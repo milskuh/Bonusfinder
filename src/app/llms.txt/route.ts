@@ -2,7 +2,7 @@
 // (llmstxt.org convention): what Bonusfinder is, its most useful pages, and the
 // MCP endpoint for live data. Built from the same slug lists as the sitemap.
 import { APP_DESCRIPTION, SITE_URL } from "@/lib/config";
-import { CATEGORY_PAGES, STORE_PAGES, categoryPath, storePath } from "@/lib/seo";
+import { CATEGORY_PAGES, STORE_PAGES, categoryPath, dealsPhrase, storePath } from "@/lib/seo";
 
 export const revalidate = 86400;
 
@@ -24,7 +24,7 @@ export function GET(): Response {
     "",
     "## Aanbiedingen per categorie",
     "",
-    ...CATEGORY_PAGES.map((c) => `- [${c.label} aanbiedingen](${SITE_URL}${categoryPath(c)})`),
+    ...CATEGORY_PAGES.map((c) => `- [${dealsPhrase(c)}](${SITE_URL}${categoryPath(c)})`),
     "",
     "## Per supermarkt en categorie",
     "",

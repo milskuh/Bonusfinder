@@ -21,18 +21,16 @@ export function noIndexMetadata(title: string): Metadata {
 // ---------------------------------------------------------------------------
 
 /**
- * The first candidate that fits in TITLE_MAX characters, with " | Bonusfinder"
- * added when that still fits. Candidates go from most to least keyword-rich.
- * Use the result as `title: { absolute }` so the layout template doesn't add the
- * brand a second time.
+ * Every title ends in " | Bonusfinder" (one pattern for all pages): the first
+ * candidate that fits in TITLE_MAX characters with the brand, else the last
+ * (shortest) one. Candidates go from most to least keyword-rich. Use the
+ * result as `title: { absolute }` so the layout template doesn't add the brand
+ * a second time.
  */
 export function metaTitle(...candidates: string[]): string {
-  for (const c of candidates) {
-    const branded = `${c}${TITLE_SEPARATOR}${APP_NAME}`;
-    if (branded.length <= TITLE_MAX) return branded;
-    if (c.length <= TITLE_MAX) return c;
-  }
-  return candidates[candidates.length - 1];
+  const branded = (c: string) => `${c}${TITLE_SEPARATOR}${APP_NAME}`;
+  const fit = candidates.find((c) => branded(c).length <= TITLE_MAX);
+  return branded(fit ?? candidates[candidates.length - 1]);
 }
 
 /**
@@ -106,9 +104,21 @@ export interface CategoryPage {
   urlSlug: string;
   /** Lower-case noun for running text and titles ("vlees", "frisdrank"). */
   noun: string;
-  /** Heading form ("Vlees", "Brood & banket"). */
+  /** Label form, for chips and breadcrumbs ("Vlees", "Brood & banket"). */
   label: string;
+  /**
+   * The deals as a heading phrase, where "<label> aanbiedingen" isn't proper
+   * Dutch ("Vegetarisch aanbiedingen", "Baby & kind aanbiedingen"). Read it
+   * through dealsPhrase().
+   */
+  deals?: string;
 }
+
+/** "Vlees aanbiedingen", "Vegetarische aanbiedingen", "Aanbiedingen voor baby en kind". */
+export const dealsPhrase = (c: CategoryPage) => c.deals ?? `${c.label} aanbiedingen`;
+
+/** The noun with a capital, to start a heading or sentence ("Vegetarische producten"). */
+export const nounTitle = (c: CategoryPage) => c.noun.charAt(0).toUpperCase() + c.noun.slice(1);
 
 // OVERIG (the uncategorised catch-all) has no page: it's not something anyone
 // searches for and would only be a thin, mixed bag.
@@ -117,24 +127,24 @@ export const CATEGORY_PAGES: CategoryPage[] = [
   { category: Category.FRUIT, urlSlug: "fruit", noun: "fruit", label: "Fruit" },
   { category: Category.VLEES, urlSlug: "vlees", noun: "vlees", label: "Vlees" },
   { category: Category.VIS, urlSlug: "vis", noun: "vis", label: "Vis" },
-  { category: Category.VEGETARISCH, urlSlug: "vegetarisch", noun: "vegetarische producten", label: "Vegetarisch" },
+  { category: Category.VEGETARISCH, urlSlug: "vegetarisch", noun: "vegetarische producten", label: "Vegetarisch", deals: "Vegetarische aanbiedingen" },
   { category: Category.ZUIVEL, urlSlug: "zuivel", noun: "zuivel", label: "Zuivel" },
   { category: Category.EIEREN, urlSlug: "eieren", noun: "eieren", label: "Eieren" },
   { category: Category.KAAS, urlSlug: "kaas", noun: "kaas", label: "Kaas" },
-  { category: Category.BROOD_BANKET, urlSlug: "brood-banket", noun: "brood en banket", label: "Brood & banket" },
+  { category: Category.BROOD_BANKET, urlSlug: "brood-banket", noun: "brood en banket", label: "Brood & banket", deals: "Aanbiedingen voor brood en banket" },
   { category: Category.KOFFIE, urlSlug: "koffie", noun: "koffie", label: "Koffie" },
   { category: Category.SODA, urlSlug: "frisdrank", noun: "frisdrank", label: "Frisdrank" },
   { category: Category.DRANKEN, urlSlug: "dranken", noun: "dranken", label: "Dranken" },
   { category: Category.ALCOHOL, urlSlug: "alcohol", noun: "bier, wijn en sterke drank", label: "Alcohol" },
-  { category: Category.PASTA_RIJST, urlSlug: "pasta-rijst", noun: "pasta en rijst", label: "Pasta & rijst" },
-  { category: Category.SNACKS_SNOEP, urlSlug: "snacks-snoep", noun: "snacks en snoep", label: "Snacks & snoep" },
+  { category: Category.PASTA_RIJST, urlSlug: "pasta-rijst", noun: "pasta en rijst", label: "Pasta & rijst", deals: "Aanbiedingen voor pasta en rijst" },
+  { category: Category.SNACKS_SNOEP, urlSlug: "snacks-snoep", noun: "snacks en snoep", label: "Snacks & snoep", deals: "Aanbiedingen voor snacks en snoep" },
   { category: Category.DIEPVRIES, urlSlug: "diepvries", noun: "diepvries", label: "Diepvries" },
   { category: Category.ONTBIJT, urlSlug: "ontbijt", noun: "ontbijt en broodbeleg", label: "Ontbijt" },
-  { category: Category.HOUDBAAR, urlSlug: "houdbaar", noun: "houdbare producten", label: "Houdbaar" },
+  { category: Category.HOUDBAAR, urlSlug: "houdbaar", noun: "houdbare producten", label: "Houdbaar", deals: "Aanbiedingen voor houdbare producten" },
   { category: Category.DROGISTERIJ, urlSlug: "drogisterij", noun: "drogisterij", label: "Drogisterij" },
-  { category: Category.HUISHOUDEN, urlSlug: "huishouden", noun: "huishoudartikelen", label: "Huishouden" },
-  { category: Category.BABY_KIND, urlSlug: "baby-kind", noun: "baby- en kinderproducten", label: "Baby & kind" },
-  { category: Category.HUISDIER, urlSlug: "huisdier", noun: "dierenvoeding", label: "Huisdier" },
+  { category: Category.HUISHOUDEN, urlSlug: "huishouden", noun: "huishoudartikelen", label: "Huishouden", deals: "Aanbiedingen voor het huishouden" },
+  { category: Category.BABY_KIND, urlSlug: "baby-kind", noun: "baby- en kinderproducten", label: "Baby & kind", deals: "Aanbiedingen voor baby en kind" },
+  { category: Category.HUISDIER, urlSlug: "huisdier", noun: "dierenvoeding", label: "Huisdier", deals: "Aanbiedingen voor huisdieren" },
 ];
 
 export const categoryByUrlSlug = (s: string) => CATEGORY_PAGES.find((p) => p.urlSlug === s);
