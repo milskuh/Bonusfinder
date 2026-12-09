@@ -5,14 +5,22 @@ import { BrowseLinks } from "@/components/seo/browse-links";
 import { JsonLd } from "@/components/seo/json-ld";
 import styles from "@/components/offers/offers-feed.module.css";
 import { breadcrumbLd } from "@/lib/structured-data";
+import { metaTitle, openGraphFor } from "@/lib/seo";
 
 export const revalidate = 1800;
 
+const title = metaTitle(
+  "Alle supermarkt aanbiedingen per winkel en categorie",
+  "Alle aanbiedingen per winkel en categorie",
+);
+const description =
+  "Alle supermarkt aanbiedingen van deze week, per winkel (AH bonus, Jumbo, Lidl, Aldi, Dirk, PLUS en meer) of per categorie, zoals vlees, koffie en bier.";
+
 export const metadata: Metadata = {
-  title: { absolute: "Alle supermarkt aanbiedingen per winkel en categorie" },
-  description:
-    "Alle supermarkt aanbiedingen van deze week, per winkel (AH bonus, Jumbo, Lidl, Aldi, Dirk, PLUS en meer) of per categorie, zoals vlees, koffie en bier.",
+  title: { absolute: title },
+  description,
   alternates: { canonical: "/aanbiedingen" },
+  openGraph: openGraphFor({ title, description, path: "/aanbiedingen" }),
 };
 
 export default function AanbiedingenHub() {

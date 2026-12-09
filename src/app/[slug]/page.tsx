@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FeedLanding } from "@/components/seo/feed-landing";
 import { getLandingData } from "@/lib/queries/landing";
-import { categoryByUrlSlug, storeByUrlSlug } from "@/lib/seo";
+import { categoryByUrlSlug, openGraphFor, storeByUrlSlug } from "@/lib/seo";
 import {
   isIndexable,
   landingDescription,
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     description,
     alternates: { canonical: path },
     robots: isIndexable(scope, data.total) ? undefined : { index: false, follow: true },
-    openGraph: { title, description, url: path, type: "website", locale: "nl_NL" },
+    openGraph: openGraphFor({ title, description, path, imagePath: `${path}/opengraph-image` }),
   };
 }
 

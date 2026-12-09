@@ -34,6 +34,29 @@ export function metaTitle(...candidates: string[]): string {
 }
 
 /**
+ * Open Graph for a page: its own og:url, and the site name and locale the
+ * layout's Open Graph would otherwise lose (a page's openGraph replaces the
+ * layout's whole). og:image: `imagePath`, the page's own opengraph-image route
+ * (store and category pages), else the site's (src/app/opengraph-image.tsx).
+ */
+export function openGraphFor(o: {
+  title: string;
+  description: string;
+  path: string;
+  imagePath?: string;
+}): Metadata["openGraph"] {
+  return {
+    title: o.title,
+    description: o.description,
+    url: o.path,
+    siteName: APP_NAME,
+    type: "website",
+    locale: "nl_NL",
+    images: [{ url: o.imagePath ?? "/opengraph-image", width: 1200, height: 630, alt: o.title }],
+  };
+}
+
+/**
  * Sentences joined up to DESCRIPTION_MAX characters. The first part is always
  * kept (it carries the keyword). A later part may be an array of alternatives,
  * longest first: the first one that still fits is used, and a part with no
