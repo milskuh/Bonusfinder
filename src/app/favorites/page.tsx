@@ -6,6 +6,7 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLang } from "@/components/language-provider";
+import { ProductName } from "@/components/product-name";
 import { useFavorites, useToggleFavorite, type FavoriteItem } from "@/hooks/use-favorites";
 
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
@@ -15,13 +16,14 @@ function FavoriteCard({ fav }: { fav: FavoriteItem }) {
   const toggle = useToggleFavorite();
   const best = fav.product.offers[0] ?? null;
   const bestDealText = best ? offerText(best.offerText) : null;
-  const productName = (locale === "en" && fav.product.nameEn) || fav.product.name;
 
   return (
     <Card className="gap-3 py-4">
       <CardHeader className="flex-row items-start justify-between gap-2 px-4">
         <div>
-          <h3 className="line-clamp-2 text-sm font-medium">{productName}</h3>
+          <h3 className="line-clamp-2 text-sm font-medium">
+            <ProductName product={fav.product} locale={locale} />
+          </h3>
           {fav.product.brand && (
             <p className="text-xs text-muted-foreground">{fav.product.brand}</p>
           )}

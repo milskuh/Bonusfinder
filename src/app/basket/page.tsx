@@ -17,6 +17,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { SupermarketLogo } from "@/components/offers/supermarket-logo";
 import { useLang } from "@/components/language-provider";
+import { ProductName } from "@/components/product-name";
+import { displayName } from "@/lib/product-name";
 import {
   useBasket,
   useOptimizeBasket,
@@ -71,7 +73,7 @@ function BasketItemRow({ item }: { item: BasketListItem }) {
   const { t, locale } = useLang();
   const update = useUpdateBasketQuantity();
   const remove = useRemoveBasketItem();
-  const name = (locale === "en" && item.product.nameEn) || item.product.name;
+  const name = displayName(item.product, locale).full;
 
   const step = "grid size-7 place-items-center rounded-md transition-colors hover:bg-accent disabled:opacity-40 disabled:hover:bg-transparent";
 
@@ -79,7 +81,9 @@ function BasketItemRow({ item }: { item: BasketListItem }) {
     <li className="flex items-center gap-3 py-3">
       <ProductThumb src={item.product.imageUrl} alt={name} />
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 text-sm font-medium">{name}</p>
+        <p className="line-clamp-2 text-sm font-medium">
+          <ProductName product={item.product} locale={locale} />
+        </p>
         {item.product.brand && (
           <p className="text-xs text-muted-foreground">{item.product.brand}</p>
         )}
@@ -155,11 +159,12 @@ function MultiStoreCard({ multi }: { multi: OptimizeBasketResult["multiStore"] }
       <CardContent className="space-y-3">
         <ul className="divide-y">
           {multi.lines.map((l) => {
-            const name = (locale === "en" && l.product.nameEn) || l.product.name;
             return (
               <li key={l.productId} className="flex items-center justify-between gap-3 py-2">
                 <div className="min-w-0">
-                  <p className="line-clamp-1 text-sm">{name}</p>
+                  <p className="line-clamp-1 text-sm">
+                    <ProductName product={l.product} locale={locale} />
+                  </p>
                   <span className="text-xs text-muted-foreground">
                     <UnitLabel unitCents={l.unitPriceCents} quantity={l.quantity} />
                   </span>
@@ -212,13 +217,14 @@ function SingleStoreCard({ single }: { single: OptimizeBasketResult["singleStore
         </div>
         <ul className="divide-y">
           {best.lines.map((l) => {
-            const name = (locale === "en" && l.product.nameEn) || l.product.name;
             return (
               <li
                 key={l.productId}
                 className="flex items-center justify-between gap-3 py-2 text-sm"
               >
-                <span className="line-clamp-1">{name}</span>
+                <span className="line-clamp-1">
+                  <ProductName product={l.product} locale={locale} />
+                </span>
                 <span className="shrink-0 text-muted-foreground">
                   <UnitLabel unitCents={l.unitPriceCents} quantity={l.quantity} />
                   {" · "}
@@ -248,7 +254,6 @@ function NeedsAttentionCard({ items }: { items: NeedsAttentionItem[] }) {
       <CardContent>
         <ul className="divide-y">
           {items.map((it) => {
-            const name = (locale === "en" && it.product.nameEn) || it.product.name;
             // Price-less promos show their (translated) offerText; truly missing
             // offers show a neutral "no active deal".
             const label =
@@ -258,7 +263,7 @@ function NeedsAttentionCard({ items }: { items: NeedsAttentionItem[] }) {
             return (
               <li key={it.productId} className="flex items-center justify-between gap-3 py-2">
                 <span className="line-clamp-1 text-sm">
-                  {name}
+                  <ProductName product={it.product} locale={locale} />
                   {it.quantity > 1 ? ` × ${it.quantity}` : ""}
                 </span>
                 <Badge variant="secondary">{label}</Badge>

@@ -72,7 +72,10 @@ model Supermarket {
 model Product {
   id                 String         @id @default(cuid())
   name               String
-  nameEn             String? // English translation of `name`, filled by `npm run db:translate`
+  nameEn             String? // English translation of `name` without the brand part, filled by `npm run db:translate`
+  // The brand or product line as written in `name` ("Soupy", "AH Uit Eigen Keuken"),
+  // kept untranslated and shown before nameEn in a softer color. Null: no brand part.
+  nameBrand          String?
   brand              String?
   imageUrl           String?
   category           Category

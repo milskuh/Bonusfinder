@@ -20,7 +20,7 @@ const badRequest = (issues: unknown) => {
 };
 
 const productSelect = {
-  select: { id: true, name: true, nameEn: true, brand: true, imageUrl: true },
+  select: { id: true, name: true, nameEn: true, nameBrand: true, brand: true, imageUrl: true },
 } as const;
 
 export async function GET() {

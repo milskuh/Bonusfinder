@@ -8,6 +8,8 @@ import { SupermarketLogo } from "./supermarket-logo";
 import { FavoriteButton } from "./favorite-button";
 import { BasketButton } from "./basket-button";
 import type { OfferListItem } from "@/hooks/use-offers";
+import { ProductName } from "@/components/product-name";
+import { displayName } from "@/lib/product-name";
 import { lastValidMoment } from "@/lib/seo";
 
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
@@ -194,10 +196,10 @@ export function OfferCard({
   const lastDay = lastValidMoment(validUntil);
   const isUpcoming = validFrom.getTime() > Date.now();
   const dealText = offerText(offer.offerText);
-  // Prefer the English product name when the site is in English and a
-  // translation exists; otherwise fall back to the original Dutch name.
-  const productName =
-    (locale === "en" && offer.product.nameEn) || offer.product.name;
+  // The English name (brand part + product) when the site is in English and a
+  // translation exists; otherwise the original Dutch name.
+  const productName = displayName(offer.product, locale).full;
+  const productLabel = <ProductName product={offer.product} locale={locale} />;
   const unit =
     offer.pricePerUnit && offer.pricePerUnitOf
       ? `${euro.format(Number(offer.pricePerUnit))} / ${offer.pricePerUnitOf}`
@@ -281,10 +283,10 @@ export function OfferCard({
               rel="noopener noreferrer"
               className="hover:underline"
             >
-              {productName}
+              {productLabel}
             </a>
           ) : (
-            productName
+            productLabel
           )}
         </h3>
 

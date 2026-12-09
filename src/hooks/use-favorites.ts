@@ -16,6 +16,7 @@ export type FavoriteItem = {
     id: string;
     name: string;
     nameEn: string | null;
+    nameBrand?: string | null;
     brand: string | null;
     imageUrl: string | null;
     category: string;

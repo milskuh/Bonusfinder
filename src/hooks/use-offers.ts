@@ -26,6 +26,7 @@ export type OfferListItem = {
     id: string;
     name: string;
     nameEn: string | null;
+    nameBrand?: string | null;
     brand: string | null;
     imageUrl: string | null;
     url: string | null;

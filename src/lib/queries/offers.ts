@@ -77,6 +77,7 @@ const offerInclude = {
       id: true,
       name: true,
       nameEn: true,
+      nameBrand: true,
       brand: true,
       imageUrl: true,
       url: true,

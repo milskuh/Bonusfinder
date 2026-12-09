@@ -21,7 +21,7 @@ export async function optimizeUserBasket(userId: string, now: Date = new Date())
     orderBy: { createdAt: "asc" },
     include: {
       product: {
-        select: { id: true, name: true, nameEn: true, brand: true, imageUrl: true },
+        select: { id: true, name: true, nameEn: true, nameBrand: true, brand: true, imageUrl: true },
       },
     },
   });
