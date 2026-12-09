@@ -79,6 +79,8 @@ export interface OffersFeedProps {
   source?: { href: string; label: string } | null;
   /** The top-deals strip for the page's own filter, fetched on the server. */
   heroInitial?: HeroInitial;
+  /** The week the page opens on: "upcoming" on /albert-heijn/volgende-week. */
+  initialTimeframe?: Timeframe;
 }
 
 export function OffersFeed({
@@ -89,12 +91,13 @@ export function OffersFeed({
   intro,
   source,
   heroInitial,
+  initialTimeframe = "current",
 }: OffersFeedProps = {}) {
   const { t, locale } = useLang();
   // Filter chips read alphabetically in whichever language is active.
   const orderedCategories = useMemo(() => sortCategoriesByLabel(locale), [locale]);
   const [sort, setSort] = useState<OfferSort>("newest");
-  const [timeframe, setTimeframe] = useState<Timeframe>("current");
+  const [timeframe, setTimeframe] = useState<Timeframe>(initialTimeframe);
   // Props are identical on the server and the client, so seeding state from them
   // can't cause a hydration mismatch (unlike reading the URL during render).
   const [categories, setCategories] = useState<string[]>(initialCategories);
@@ -147,12 +150,12 @@ export function OffersFeed({
     return () => clearTimeout(id);
   }, [rawQuery]);
 
-  // The page's own view: the filter it opened with, newest first, this week.
+  // The page's own view: the filter and week it opened with, newest first.
   // Only then do the server-rendered first page and the page's timestamp apply.
   const pageView =
     !query &&
     sort === "newest" &&
-    timeframe === "current" &&
+    timeframe === initialTimeframe &&
     sameList(categories, initialCategories) &&
     sameList(supermarkets, initialSupermarkets);
   // ?pagina=N (a later page of a store/category page) only while that view is shown.
@@ -179,12 +182,13 @@ export function OffersFeed({
       if (value) params.set(key, value);
       else params.delete(key);
     };
-    const path = filterPath(supermarkets, categories);
+    const path = filterPath(supermarkets, categories, timeframe);
     sync("q", query);
     sync("categories", path == null ? categories.join(",") : "");
     sync("supermarkets", path == null ? supermarkets.join(",") : "");
     // Only 'upcoming' is written; 'current' is the default, so it stays out of the URL.
-    sync("timeframe", timeframe === "upcoming" ? "upcoming" : "");
+    // ... unless the path already says it (/albert-heijn/volgende-week).
+    sync("timeframe", timeframe === "upcoming" && !path?.endsWith("/volgende-week") ? "upcoming" : "");
     // Only a non-default sort is written; 'newest' is the default, so it stays out of the URL.
     sync("sort", sort === "newest" ? "" : sort);
     sync("pagina", startPage > 1 ? String(startPage) : "");

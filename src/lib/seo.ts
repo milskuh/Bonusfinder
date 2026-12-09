@@ -126,6 +126,8 @@ export const storeByUrlSlug = (s: string) => STORE_PAGES.find((p) => p.urlSlug =
 export const storeByDbSlug = (s: string) => STORE_PAGES.find((p) => p.dbSlug === s);
 
 export const storePath = (p: StorePage) => `/${p.urlSlug}`;
+/** A store's offers for next week: /albert-heijn/volgende-week. */
+export const storeNextWeekPath = (p: StorePage) => `${storePath(p)}/volgende-week`;
 
 // ---------------------------------------------------------------------------
 // Categories
@@ -193,13 +195,18 @@ export const storeCategoryPath = (s: StorePage, c: CategoryPage) => `/${s.urlSlu
  * for at most one of each. Null when the filter has no page of its own (several
  * stores or categories, or OVERIG): the feed then uses query parameters.
  */
-export function filterPath(supermarkets: readonly string[], categories: readonly string[]): string | null {
+export function filterPath(
+  supermarkets: readonly string[],
+  categories: readonly string[],
+  /** "upcoming" with one store and no category: /albert-heijn/volgende-week. */
+  timeframe?: "current" | "upcoming",
+): string | null {
   if (supermarkets.length > 1 || categories.length > 1) return null;
   const store = supermarkets[0] ? storeByDbSlug(supermarkets[0]) : undefined;
   const category = categories[0] ? CATEGORY_PAGES.find((p) => p.category === categories[0]) : undefined;
   if ((supermarkets[0] && !store) || (categories[0] && !category)) return null;
   if (store && category) return storeCategoryPath(store, category);
-  if (store) return storePath(store);
+  if (store) return timeframe === "upcoming" ? storeNextWeekPath(store) : storePath(store);
   if (category) return categoryPath(category);
   return "/";
 }

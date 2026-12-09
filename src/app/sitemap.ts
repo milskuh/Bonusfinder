@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/config";
-import { CATEGORY_PAGES, STORE_PAGES, categoryPath, storeCategoryPath, storePath } from "@/lib/seo";
+import { CATEGORY_PAGES, STORE_PAGES, categoryPath, storeCategoryPath, storeNextWeekPath, storePath } from "@/lib/seo";
 import { MIN_COMBO_OFFERS } from "@/lib/landing-copy";
 import { getBrowseCounts, getLastChanges } from "@/lib/queries/landing";
 import { PRIVACY_UPDATED } from "@/lib/config";
@@ -52,6 +52,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       pages(categoryPath(c), counts?.byCategory.get(c.category), changed?.byCategory.get(c.category)),
     ),
     ...combos,
+    // Next week per store: also listed before the new folder is out (the page
+    // then says when it is expected). No lastmod: not tracked for next week.
+    ...STORE_PAGES.map((s) => page(storeNextWeekPath(s))),
     page("/privacy", new Date(`${PRIVACY_UPDATED}T00:00:00Z`)),
   ];
 }

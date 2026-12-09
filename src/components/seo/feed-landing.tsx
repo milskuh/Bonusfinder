@@ -8,6 +8,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PaginationNav } from "./pagination-nav";
 import { HERO_MIN, feedPageCount, heroItems } from "@/lib/offers-query";
+import { storeNextWeekPath } from "@/lib/seo";
 import { OffersFeed } from "@/components/offers/offers-feed";
 import { JsonLd } from "./json-ld";
 import { LandingExtras } from "./landing-extras";
@@ -76,7 +77,10 @@ export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; pa
       />
       {faq.nl.length > 0 && <JsonLd data={faqLd(faq.nl)} />}
 
-      <nav aria-label="Kruimelpad" className="mx-auto max-w-6xl px-3 pt-4 text-sm text-muted-foreground sm:px-6">
+      <nav
+        aria-label="Kruimelpad"
+        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 pt-4 text-sm text-muted-foreground sm:px-6"
+      >
         <ol className="flex flex-wrap items-center gap-1.5">
           {crumbs.map((c, i) => (
             <li key={c.path} className="flex items-center gap-1.5">
@@ -93,6 +97,11 @@ export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; pa
             </li>
           ))}
         </ol>
+        {store && !category && (
+          <Link prefetch={false} href={storeNextWeekPath(store)} className="font-medium text-foreground hover:underline">
+            {store.name} {store.dealWord} volgende week
+          </Link>
+        )}
       </nav>
 
       <OffersFeed

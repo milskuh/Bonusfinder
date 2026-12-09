@@ -154,6 +154,43 @@ export function latestScrape(times: Map<string, Date>, slugs: string[]): string 
   return known.length ? new Date(Math.max(...known.map((d) => d.getTime()))).toISOString() : null;
 }
 
+export interface NextWeekData {
+  /** First feed page of next week's offers (newest first). */
+  firstPage: OffersResponse;
+  total: number;
+  /** Most common validity window among next week's offers (YYYY-MM-DD). */
+  usualFrom: string | null;
+  usualUntil: string | null;
+  /** When the store was last fetched (ISO). */
+  updatedAt: string | null;
+}
+
+/** A store's offers that have not started yet: /albert-heijn/volgende-week. */
+export function getNextWeekData(storeSlug: string): Promise<NextWeekData> {
+  return cached(`landing:next:${storeSlug}`, TTL_MS, async () => {
+    const now = new Date();
+    const [firstPage, windows, times] = await Promise.all([
+      pageOf(
+        { sort: "newest", timeframe: "upcoming", pageSize: FEED_PAGE_SIZE, supermarkets: [storeSlug] },
+        1,
+      ),
+      db.offer.findMany({
+        where: { ...timeframeWhere("upcoming", now), supermarket: { slug: storeSlug } },
+        select: { validFrom: true, validUntil: true },
+        take: 2000,
+      }),
+      getScrapeTimes(),
+    ]);
+    return {
+      firstPage,
+      total: firstPage.total,
+      usualFrom: mode(windows.map((w) => dayNL(w.validFrom))),
+      usualUntil: mode(windows.map((w) => endDayNL(w.validUntil))),
+      updatedAt: latestScrape(times, [storeSlug]),
+    };
+  });
+}
+
 export function getLandingData(scope: Scope): Promise<LandingData> {
   return cached(`landing:${JSON.stringify(scope)}`, TTL_MS, () => loadLanding(scope));
 }

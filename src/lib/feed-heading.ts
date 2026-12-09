@@ -138,9 +138,20 @@ export function feedSectionTitles(opts: {
   }
   return {
     hero: (c) => (en ? `The ${c} best ${subject} of ${when}` : `De ${c} scherpste ${subject} van ${when}`),
+    // "Upcoming" is every offer that has not started yet, which can include
+    // offers starting later this week: "komende", not "van volgende week".
     results: (total) => {
-      const all = en ? `All ${total != null ? `${n(total)} ` : ""}${subject}` : `Alle ${total != null ? `${n(total)} ` : ""}${subject}`;
-      return upcoming ? `${all} ${en ? "for next week" : "van volgende week"}` : all;
+      if (total === 0) {
+        return upcoming ? (en ? `No upcoming ${subject} yet` : `Nog geen komende ${subject}`) : en ? `No ${subject}` : `Geen ${subject}`;
+      }
+      const count = total != null ? `${n(total)} ` : "";
+      return upcoming
+        ? en
+          ? `All ${count}upcoming ${subject}`
+          : `Alle ${count}komende ${subject}`
+        : en
+          ? `All ${count}${subject}`
+          : `Alle ${count}${subject}`;
     },
   };
 }
