@@ -66,35 +66,24 @@
   overflow: hidden;
 }
 
-/* The moving strip: two identical halves laid side by side (see the component —
-   the logo set is repeated an even number of times). width:max-content sizes it
-   to its content, so translateX(-50%) scrolls it by exactly one half's width;
-   because the halves are identical the loop is seamless. Each half is wider than
-   the viewport, so both gutters stay covered at every point of the scroll.
-   flex:none stops the lane shrinking it. Duration is set per-row inline. */
-.track {
-  display: flex;
-  align-items: center;
-  width: max-content;
-  flex: none;
+/* The moving lane: the logo strip (one set, --strip, --strip-w wide) repeated
+   along it by CSS. The lane is one strip wider than its row, so moving it left
+   by exactly one strip width shows the same picture again: a seamless loop.
+   Duration and the starting logo (background-position-x) are set per row. */
+.lane {
+  height: var(--strip-h);
+  width: calc(100% + var(--strip-w));
+  background-image: var(--strip);
+  background-repeat: repeat-x;
+  background-size: var(--strip-w) var(--strip-h);
   animation-name: marquee;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
 
-/* Reverse lanes: same keyframes played backwards, i.e. translateX(-50% -> 0). */
+/* Reverse lanes: same keyframes played backwards. */
 .reverse {
   animation-direction: reverse;
-}
-
-.logo {
-  height: 52px;
-  width: auto; /* keep each logo's aspect ratio — Dirk is wider and must not distort */
-  object-fit: contain;
-  /* Equal gap after EVERY logo, the last one included, so the two halves are
-     identical and the -50% loop lines up perfectly. */
-  margin-right: 64px;
-  flex: none;
 }
 
 @keyframes marquee {
@@ -102,14 +91,14 @@
     transform: translateX(0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translateX(calc(-1 * var(--strip-w)));
   }
 }
 
 /* Honour a reduced-motion preference: freeze the drift. The faded logos stay
    as a static backdrop. */
 @media (prefers-reduced-motion: reduce) {
-  .track {
+  .lane {
     animation: none;
   }
 }

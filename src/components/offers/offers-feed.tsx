@@ -30,6 +30,8 @@ const TIMEFRAMES: { value: Timeframe; labelKey: TKey }[] = [
 ];
 
 const PAGE_SIZE = 24;
+/** Cards in the widest grid row (xl:grid-cols-4). */
+const FIRST_ROW = 4;
 
 /** Same items in the same order (filter lists are tiny). */
 const sameList = (a: readonly string[], b: readonly string[]) =>
@@ -674,9 +676,15 @@ export function OffersFeed({
                   : // Each card sits in a reveal wrapper (not the card itself) so
                     // the enter animation's transform can't clash with the card's
                     // own hover-lift transform. h-full keeps cards equal-height.
-                    offers.map((offer) => (
+                    // The first row (up to 4 cards wide) loads its photos right
+                    // away, the very first with high priority: it is above the
+                    // fold. The rest stay lazy.
+                    offers.map((offer, i) => (
                       <div key={offer.id} className={styles.reveal}>
-                        <OfferCard offer={offer} />
+                        <OfferCard
+                          offer={offer}
+                          imagePriority={i === 0 ? "high" : i < FIRST_ROW ? "eager" : "lazy"}
+                        />
                       </div>
                     ))}
               </div>

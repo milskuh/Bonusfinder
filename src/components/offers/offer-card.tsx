@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Calendar, ImageOff, Star, Tag, TrendingDown } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLang } from "@/components/language-provider";
@@ -54,20 +54,35 @@ function discountBadgeBg(pct: number): string {
  * and a neutral icon when the image is missing or the URL is dead — so a null or
  * broken imageUrl never breaks the layout.
  */
+/**
+ * How urgently a card's photo loads: "high" for the first card on the page
+ * (the likely LCP image), "eager" for the rest of the first row, lazy otherwise.
+ */
+export type ImagePriority = "high" | "eager" | "lazy";
+
 function ProductImage({
   src,
   alt,
   emptyLabel,
   compact = false,
+  priority = "lazy",
 }: {
   src: string | null;
   alt: string;
   emptyLabel: string;
   compact?: boolean;
+  priority?: ImagePriority;
 }) {
   const [status, setStatus] = useState<"loading" | "loaded" | "error">(
     src ? "loading" : "error",
   );
+  // A server-rendered photo can finish loading before React hydrates and
+  // attaches onLoad/onError; read its state once on mount instead.
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete) setStatus(img.naturalWidth > 0 ? "loaded" : "error");
+  }, []);
 
   return (
     <>
@@ -76,10 +91,16 @@ function ProductImage({
         // so we skip a next/image allowlist and lean on onError for a clean
         // fallback instead.
         // eslint-disable-next-line @next/next/no-img-element
+        // width/height give the browser the (square) box before the photo
+        // arrives; CSS sizes it to the plate.
         <img
+          ref={imgRef}
           src={src}
           alt={alt}
-          loading="lazy"
+          width={400}
+          height={400}
+          loading={priority === "lazy" ? "lazy" : "eager"}
+          fetchPriority={priority === "high" ? "high" : undefined}
           decoding="async"
           onLoad={() => setStatus("loaded")}
           onError={() => setStatus("error")}
@@ -149,10 +170,13 @@ export function OfferCard({
   // of the tall square, so the strip takes far less vertical space and the main
   // deal grid rises toward the fold.
   compact = false,
+  // First row of the page: load the photo right away (see ImagePriority).
+  imagePriority = "lazy",
 }: {
   offer: OfferListItem;
   hideBestBadge?: boolean;
   compact?: boolean;
+  imagePriority?: ImagePriority;
 }) {
   const { t, locale, formatDate, offerText } = useLang();
 
@@ -194,6 +218,7 @@ export function OfferCard({
           alt={productName}
           emptyLabel={t("card.noImage")}
           compact={compact}
+          priority={imagePriority}
         />
 
         <div className="absolute top-2 left-2 sm:top-3 sm:left-3">

@@ -59,10 +59,12 @@ export function CookieConsent() {
     <div
       role="dialog"
       aria-label={t("consent.message")}
-      className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-4 py-4 shadow-lg backdrop-blur sm:px-6"
+      // Kept small (one short line plus two buttons) so it never outsizes the
+      // page's first content, which would make it the Largest Contentful Paint.
+      className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-3 py-2 shadow-lg backdrop-blur sm:px-6"
     >
-      <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 sm:flex-row sm:gap-4">
-        <p className="text-sm text-muted-foreground">
+      <div className="mx-auto flex max-w-3xl items-center gap-3 sm:gap-4">
+        <p className="min-w-0 flex-1 text-xs text-muted-foreground">
           {t("consent.message")}{" "}
           <Link href="/privacy" className="font-medium text-foreground underline underline-offset-2">
             {t("consent.more")}
@@ -71,13 +73,13 @@ export function CookieConsent() {
         <div className="flex shrink-0 gap-2">
           <button
             onClick={() => choose("denied")}
-            className="rounded-md border px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
+            className="rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-accent"
           >
             {t("consent.decline")}
           </button>
           <button
             onClick={() => choose("granted")}
-            className="rounded-md bg-brand px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-brand/90"
+            className="rounded-md bg-brand px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-brand/90"
           >
             {t("consent.accept")}
           </button>
