@@ -5,33 +5,44 @@
 // than in the i18n dictionary (which is for UI microcopy). This is an
 // AVG/GDPR-oriented template grounded in what the app actually processes —
 // Clerk auth, favourites/basket in our database, consent-gated Google Analytics,
-// and IP-based rate limiting. Review with legal counsel before relying on it, and
-// fill in the CONTROLLER placeholders below.
+// and IP-based rate limiting. Review with legal counsel before relying on it.
+// The controller's identity comes from OWNER in config.ts; a value that is still
+// missing there is left out here rather than shown as a placeholder.
 import Link from "next/link";
 import { useLang } from "@/components/language-provider";
 import { openCookieSettings } from "@/components/cookie-consent";
-import { APP_NAME } from "@/lib/config";
+import { APP_NAME, OWNER } from "@/lib/config";
 
-// ⚠️ FILL THESE IN before publishing — the legal identity of the data controller.
 const CONTROLLER = {
-  legalName: "[vul in: juridische naam / legal entity]",
-  email: "[vul in: contact e-mailadres]",
-  // Optional but recommended for a NL controller:
-  kvk: "[vul in: KvK-nummer, indien van toepassing]",
-  country: "Nederland",
+  legalName: OWNER.legalName ?? APP_NAME,
+  email: OWNER.contactEmail,
+  kvk: OWNER.kvk,
+  country: OWNER.country,
 };
 
-const LAST_UPDATED = { nl: "14 augustus 2026", en: "14 August 2026" };
+const LAST_UPDATED = { nl: "9 december 2026", en: "9 December 2026" };
 
 // Sub-processors the app relies on. Kept in one list so both language versions
 // (and future audits) stay in sync with the actual stack.
 const PROCESSORS = [
   { name: "Clerk", role: { nl: "authenticatie & accountbeheer", en: "authentication & account management" }, region: "VS / US" },
-  { name: "Supabase", role: { nl: "databasehosting", en: "database hosting" }, region: "[regio bevestigen / confirm region]" },
+  // The database runs in AWS eu-west-1 (the pooler host in DATABASE_URL).
+  { name: "Supabase", role: { nl: "databasehosting", en: "database hosting" }, region: "EU (Ierland / Ireland)" },
   { name: "Vercel", role: { nl: "hosting van de applicatie & CDN", en: "application hosting & CDN" }, region: "VS / US" },
   { name: "Google (Google Analytics 4)", role: { nl: "websitestatistieken (alleen na toestemming)", en: "website analytics (only after consent)" }, region: "VS / US" },
-  { name: "Upstash", role: { nl: "rate limiting (indien geconfigureerd)", en: "rate limiting (if configured)" }, region: "[regio bevestigen / confirm region]" },
+  // TODO(eigenaar): bevestig of Upstash in productie gebruikt wordt en in welke
+  // regio; zo niet, haal deze regel weg.
+  { name: "Upstash", role: { nl: "rate limiting (indien geconfigureerd)", en: "rate limiting (if configured)" }, region: "–" },
 ];
+
+/** The contact address as a mailto link. */
+function Email({ address }: { address: string }) {
+  return (
+    <a href={`mailto:${address}`} className="font-medium text-foreground underline underline-offset-2">
+      {address}
+    </a>
+  );
+}
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -131,9 +142,11 @@ export function PrivacyContent() {
         <Section title="1. Who we are">
           <p>
             The controller for the processing described here is{" "}
-            <strong className="text-foreground">{CONTROLLER.legalName}</strong> ({CONTROLLER.country}). You can
-            reach us at <strong className="text-foreground">{CONTROLLER.email}</strong>
-            {CONTROLLER.kvk ? <> (Chamber of Commerce: {CONTROLLER.kvk})</> : null}.
+            <strong className="text-foreground">{CONTROLLER.legalName}</strong> ({CONTROLLER.country})
+            {CONTROLLER.kvk ? <>, Chamber of Commerce number {CONTROLLER.kvk}</> : null}.
+            {CONTROLLER.email ? (
+              <> You can reach us at <Email address={CONTROLLER.email} />.</>
+            ) : null}
           </p>
         </Section>
 
@@ -184,7 +197,7 @@ export function PrivacyContent() {
         </Section>
 
         <Section title="9. Your rights">
-          <p>You have the right to access, rectify, erase, restrict or object to processing of your personal data, and to data portability. Where processing is based on consent, you can withdraw it at any time. To exercise these rights, contact us at <strong className="text-foreground">{CONTROLLER.email}</strong>. You can delete your account from your account settings.</p>
+          <p>You have the right to access, rectify, erase, restrict or object to processing of your personal data, and to data portability. Where processing is based on consent, you can withdraw it at any time.{CONTROLLER.email ? <> To exercise these rights, contact us at <Email address={CONTROLLER.email} />.</> : null} You can delete your account from your account settings.</p>
           <p>You also have the right to lodge a complaint with the Dutch Data Protection Authority (Autoriteit Persoonsgegevens, <a href="https://autoriteitpersoonsgegevens.nl" target="_blank" rel="noopener noreferrer" className="text-brand underline underline-offset-2">autoriteitpersoonsgegevens.nl</a>).</p>
         </Section>
 
@@ -200,9 +213,11 @@ export function PrivacyContent() {
           <p>We may update this policy. The date at the top reflects the latest version; significant changes will be highlighted where appropriate.</p>
         </Section>
 
-        <Section title="13. Contact">
-          <p>Questions about this policy or your data? Email <strong className="text-foreground">{CONTROLLER.email}</strong>.</p>
-        </Section>
+        {CONTROLLER.email && (
+          <Section title="13. Contact">
+            <p>Questions about this policy or your data? Email <Email address={CONTROLLER.email} />.</p>
+          </Section>
+        )}
 
         <p className="mt-10 text-sm">
           <Link href="/" className="font-medium text-brand underline underline-offset-2">← Back to {APP_NAME}</Link>
@@ -227,9 +242,11 @@ export function PrivacyContent() {
       <Section title="1. Wie zijn wij">
         <p>
           De verwerkingsverantwoordelijke voor de hier beschreven verwerking is{" "}
-          <strong className="text-foreground">{CONTROLLER.legalName}</strong> ({CONTROLLER.country}). Je kunt ons
-          bereiken via <strong className="text-foreground">{CONTROLLER.email}</strong>
-          {CONTROLLER.kvk ? <> (KvK: {CONTROLLER.kvk})</> : null}.
+          <strong className="text-foreground">{CONTROLLER.legalName}</strong> ({CONTROLLER.country})
+          {CONTROLLER.kvk ? <>, KvK-nummer {CONTROLLER.kvk}</> : null}.
+          {CONTROLLER.email ? (
+            <> Je kunt ons bereiken via <Email address={CONTROLLER.email} />.</>
+          ) : null}
         </p>
       </Section>
 
@@ -280,7 +297,7 @@ export function PrivacyContent() {
       </Section>
 
       <Section title="9. Jouw rechten">
-        <p>Je hebt het recht op inzage, rectificatie, verwijdering, beperking en bezwaar tegen de verwerking van je persoonsgegevens, en op gegevensoverdraagbaarheid. Als de verwerking op toestemming berust, kun je die altijd intrekken. Wil je deze rechten uitoefenen, neem dan contact op via <strong className="text-foreground">{CONTROLLER.email}</strong>. Je kunt je account verwijderen via je accountinstellingen.</p>
+        <p>Je hebt het recht op inzage, rectificatie, verwijdering, beperking en bezwaar tegen de verwerking van je persoonsgegevens, en op gegevensoverdraagbaarheid. Als de verwerking op toestemming berust, kun je die altijd intrekken.{CONTROLLER.email ? <> Wil je deze rechten uitoefenen, neem dan contact op via <Email address={CONTROLLER.email} />.</> : null} Je kunt je account verwijderen via je accountinstellingen.</p>
         <p>Je hebt ook het recht om een klacht in te dienen bij de Autoriteit Persoonsgegevens (<a href="https://autoriteitpersoonsgegevens.nl" target="_blank" rel="noopener noreferrer" className="text-brand underline underline-offset-2">autoriteitpersoonsgegevens.nl</a>).</p>
       </Section>
 
@@ -296,9 +313,11 @@ export function PrivacyContent() {
         <p>We kunnen dit beleid bijwerken. De datum bovenaan geeft de meest recente versie weer; belangrijke wijzigingen lichten we waar nodig toe.</p>
       </Section>
 
-      <Section title="13. Contact">
-        <p>Vragen over dit beleid of je gegevens? Mail naar <strong className="text-foreground">{CONTROLLER.email}</strong>.</p>
-      </Section>
+      {CONTROLLER.email && (
+        <Section title="13. Contact">
+          <p>Vragen over dit beleid of je gegevens? Mail naar <Email address={CONTROLLER.email} />.</p>
+        </Section>
+      )}
 
       <p className="mt-10 text-sm">
         <Link href="/" className="font-medium text-brand underline underline-offset-2">← Terug naar {APP_NAME}</Link>

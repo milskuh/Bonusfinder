@@ -4,7 +4,17 @@
 // One source of truth so the pages, the feed's URL sync, the sitemap, llms.txt
 // and the MCP server's links all agree. DB-free, so client code can use it too.
 import { Category } from "@prisma/client";
+import type { Metadata } from "next";
 import { APP_NAME, DESCRIPTION_MAX, SITE_URL, TITLE_MAX, TITLE_SEPARATOR } from "@/lib/config";
+
+/**
+ * Metadata for per-user and auth pages (/favorites, /basket, /sign-in,
+ * /sign-up): noindex, and an empty `alternates` so they no longer inherit the
+ * root layout's canonical to the homepage. Links on them may still be followed.
+ */
+export function noIndexMetadata(title: string): Metadata {
+  return { title, robots: { index: false, follow: true }, alternates: {} };
+}
 
 // ---------------------------------------------------------------------------
 // Meta title + description
@@ -55,10 +65,23 @@ export interface StorePage {
   dealWord: string;
   /** The phrase people search for this store's deals, when it isn't "<name> aanbiedingen". */
   searchPhrase?: string;
+  /**
+   * When the store puts next week's deals online, only where the store itself
+   * says so. Albert Heijn: "vrijdagmiddag rond 13.00 uur"
+   * (ah.nl/klantenservice/ah-bonus/bonusfolder).
+   */
+  nextWeekOnline?: { nl: string; en: string };
 }
 
 export const STORE_PAGES: StorePage[] = [
-  { dbSlug: "ah", urlSlug: "albert-heijn", name: "Albert Heijn", dealWord: "bonus", searchPhrase: "AH bonus" },
+  {
+    dbSlug: "ah",
+    urlSlug: "albert-heijn",
+    name: "Albert Heijn",
+    dealWord: "bonus",
+    searchPhrase: "AH bonus",
+    nextWeekOnline: { nl: "vrijdagmiddag rond 13.00 uur", en: "Friday afternoon, around 1 pm" },
+  },
   { dbSlug: "jumbo", urlSlug: "jumbo", name: "Jumbo", dealWord: "aanbiedingen" },
   { dbSlug: "lidl", urlSlug: "lidl", name: "Lidl", dealWord: "aanbiedingen" },
   { dbSlug: "aldi", urlSlug: "aldi", name: "Aldi", dealWord: "aanbiedingen" },
@@ -94,7 +117,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
   { category: Category.FRUIT, urlSlug: "fruit", noun: "fruit", label: "Fruit" },
   { category: Category.VLEES, urlSlug: "vlees", noun: "vlees", label: "Vlees" },
   { category: Category.VIS, urlSlug: "vis", noun: "vis", label: "Vis" },
-  { category: Category.VEGETARISCH, urlSlug: "vegetarisch", noun: "vegetarisch", label: "Vegetarisch" },
+  { category: Category.VEGETARISCH, urlSlug: "vegetarisch", noun: "vegetarische producten", label: "Vegetarisch" },
   { category: Category.ZUIVEL, urlSlug: "zuivel", noun: "zuivel", label: "Zuivel" },
   { category: Category.EIEREN, urlSlug: "eieren", noun: "eieren", label: "Eieren" },
   { category: Category.KAAS, urlSlug: "kaas", noun: "kaas", label: "Kaas" },

@@ -1,4 +1,7 @@
 import { SignUp } from "@clerk/nextjs";
+import { noIndexMetadata } from "@/lib/seo";
+
+export const metadata = noIndexMetadata("Registreren");
 
 export default function SignUpPage() {
   return (

@@ -27,6 +27,14 @@ const nextConfig: NextConfig = {
   // rules must come before the store rule.
   async redirects() {
     return [
+      // One host: www.bonusfinder.nu answered 200 with only a canonical pointing
+      // at the bare domain. Redirect it permanently, keeping path and query.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.bonusfinder.nu" }],
+        destination: "https://bonusfinder.nu/:path*",
+        permanent: true,
+      },
       { source: "/aanbiedingen/categorie/bier-wijn", destination: "/alcohol", permanent: true },
       { source: "/aanbiedingen/categorie/:categorie", destination: "/:categorie", permanent: true },
       { source: "/aanbiedingen/categorie", destination: "/aanbiedingen", permanent: true },
