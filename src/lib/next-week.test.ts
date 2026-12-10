@@ -63,7 +63,7 @@ test("not online yet, with a current folder: next week's dates", () => {
 
 test("no publication day or time for a store without a source", () => {
   const days = /maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|uur\b|\bpm\b|\bam\b/;
-  for (const slug of ["jumbo", "lidl", "aldi", "dirk", "plus", "hoogvliet", "dekamarkt", "gall"]) {
+  for (const slug of ["jumbo", "lidl", "aldi", "plus", "dekamarkt", "gall"]) {
     const store = storeByDbSlug(slug)!;
     assert.equal(store.nextWeekOnline, undefined, slug);
     const c = nextWeekCopy(store, data(), wednesday, { from: "2026-12-09", until: "2026-12-15" });
@@ -73,6 +73,11 @@ test("no publication day or time for a store without a source", () => {
     assert.match(q.nl.a, /staan ze op deze pagina\.$/);
   }
   assert.match(nextWeekFaq(ah, 0, true).nl.a, /vrijdagmiddag rond 13\.00 uur\.$/);
+  // The two other stores that name a moment on their own site (seo.ts).
+  const dirk = nextWeekCopy(storeByDbSlug("dirk")!, data(), wednesday, { from: "2026-12-09", until: "2026-12-15" });
+  assert.match(dirk.intro.nl.answer, /Dirk publiceert de nieuwe folder meestal op vrijdag om 18\.00 uur\.$/);
+  assert.match(dirk.intro.en.answer, /on Friday at 6 pm\.$/);
+  assert.match(nextWeekFaq(storeByDbSlug("hoogvliet")!, 0, true).nl.a, /Hoogvliet publiceert de nieuwe folder meestal op zaterdag\.$/);
   assert.match(nextWeekFaq(ah, 0, false).nl.q, /^Staan de Albert Heijn aanbiedingen van volgende week al online\?$/);
   assert.match(nextWeekFaq(ah, 120, true).nl.a, /120 acties, hierboven op deze pagina\.$/);
 });

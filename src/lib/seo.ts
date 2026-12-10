@@ -80,10 +80,12 @@ export interface StorePage {
   /**
    * When the store puts next week's deals online, only where the store itself
    * says so. Albert Heijn: "vrijdagmiddag rond 13.00 uur"
-   * (ah.nl/klantenservice/ah-bonus/bonusfolder). Without it the pages name no
-   * day or time. TODO(owner): Jumbo, Lidl, Aldi, Dirk, Plus, Hoogvliet,
-   * DekaMarkt and Gall & Gall: does the store say when next week's offers go
-   * online? Add it here with that source.
+   * (ah.nl/klantenservice/ah-bonus/bonusfolder). Dirk: "elke vrijdag om 18:00"
+   * (dirk.nl/folder/volgende-week). Hoogvliet: "vanaf zaterdag", no time
+   * (hoogvliet.nl/klantenservice/veelgestelde-vragen-bladerfolder). Without it
+   * the pages name no day or time. On 10 December 2026 the own sites of Jumbo,
+   * Lidl, Aldi, PLUS, DekaMarkt and Gall & Gall named no moment; add one here,
+   * with its source, if they start to.
    */
   nextWeekOnline?: { nl: string; en: string };
   /** The store's own offers page, where the scraper reads them: the page's source line. */
@@ -121,9 +123,23 @@ export const STORE_PAGES: StorePage[] = [
   { dbSlug: "jumbo", urlSlug: "jumbo", name: "Jumbo", dealWord: "aanbiedingen", offersUrl: "https://www.jumbo.com/aanbiedingen/nu" },
   { dbSlug: "lidl", urlSlug: "lidl", name: "Lidl", dealWord: "aanbiedingen", offersUrl: "https://www.lidl.nl" },
   { dbSlug: "aldi", urlSlug: "aldi", name: "Aldi", dealWord: "aanbiedingen", offersUrl: "https://www.aldi.nl/aanbiedingen.html" },
-  { dbSlug: "dirk", urlSlug: "dirk", name: "Dirk", dealWord: "aanbiedingen", offersUrl: "https://www.dirk.nl/aanbiedingen" },
+  {
+    dbSlug: "dirk",
+    urlSlug: "dirk",
+    name: "Dirk",
+    dealWord: "aanbiedingen",
+    nextWeekOnline: { nl: "vrijdag om 18.00 uur", en: "Friday at 6 pm" },
+    offersUrl: "https://www.dirk.nl/aanbiedingen",
+  },
   { dbSlug: "plus", urlSlug: "plus", name: "PLUS", dealWord: "aanbiedingen", offersUrl: "https://www.plus.nl/aanbiedingen" },
-  { dbSlug: "hoogvliet", urlSlug: "hoogvliet", name: "Hoogvliet", dealWord: "aanbiedingen", offersUrl: "https://hoogvliet.nl/aanbiedingen" },
+  {
+    dbSlug: "hoogvliet",
+    urlSlug: "hoogvliet",
+    name: "Hoogvliet",
+    dealWord: "aanbiedingen",
+    nextWeekOnline: { nl: "zaterdag", en: "Saturday" },
+    offersUrl: "https://hoogvliet.nl/aanbiedingen",
+  },
   { dbSlug: "dekamarkt", urlSlug: "dekamarkt", name: "DekaMarkt", dealWord: "aanbiedingen", offersUrl: "https://www.dekamarkt.nl/aanbiedingen" },
   {
     dbSlug: "gall",
