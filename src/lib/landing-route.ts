@@ -6,10 +6,10 @@
 // ISR-cached on its own).
 import type { Metadata } from "next";
 import { getLandingData } from "@/lib/queries/landing";
-import { categoryByUrlSlug, openGraphFor, storeByUrlSlug, storeSells } from "@/lib/seo";
+import { categoryByUrlSlug, openGraphFor, storeByUrlSlug } from "@/lib/seo";
 import { feedPageCount } from "@/lib/offers-query";
+import { getIndexability, robotsFor } from "@/lib/indexability";
 import {
-  isIndexable,
   landingDescription,
   landingMetaTitle,
   scopePagePath,
@@ -33,7 +33,8 @@ export function scopeForSlug(slug: string): LandingScope | null {
 export function scopeForCombo(slug: string, categorie: string): LandingScope | null {
   const store = storeByUrlSlug(slug);
   const category = categoryByUrlSlug(categorie);
-  return store && category && storeSells(store, category.category) ? { store, category } : null;
+  if (!store || !category) return null;
+  return getIndexability({ kind: "landing", store, category }) === "notFound" ? null : { store, category };
 }
 
 /** The page number in /<slug>/pagina/<n>: a whole number from 1, else null. */
@@ -52,7 +53,7 @@ export async function landingMetadata(scope: LandingScope, page = 1): Promise<Me
     title: { absolute: title },
     description,
     alternates: { canonical: path },
-    robots: isIndexable(scope, data.total) ? undefined : { index: false, follow: true },
+    robots: robotsFor({ kind: "landing", ...scope, page }),
     openGraph: openGraphFor({ title, description, path, imagePath: `${scopePath(scope)}/opengraph-image` }),
   };
 }

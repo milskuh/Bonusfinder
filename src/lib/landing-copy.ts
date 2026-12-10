@@ -20,10 +20,10 @@ import {
   nounTitle,
   storeCategoryPath,
   storePath,
-  storeSells,
   type CategoryPage,
   type StorePage,
 } from "@/lib/seo";
+import { getIndexability } from "@/lib/indexability";
 import { multiBuyNl, parseMultiBuy, productPhrase } from "@/lib/offer-text";
 import { SCRAPE_FREQUENCY } from "@/lib/config";
 import { FEED_PAGE_SIZE, feedPageCount } from "@/lib/offers-query";
@@ -41,13 +41,6 @@ export const scopePath = ({ store, category }: LandingScope) =>
 /** Page `n` of a store/category page: /albert-heijn?pagina=2 (page 1 is the plain path). */
 export const scopePagePath = (scope: LandingScope, n: number) =>
   n > 1 ? `${scopePath(scope)}?pagina=${n}` : scopePath(scope);
-
-/** Combination pages with fewer offers than this are thin: noindex, not in the sitemap. */
-export const MIN_COMBO_OFFERS = 3;
-
-export function isIndexable(scope: LandingScope, total: number): boolean {
-  return scope.store && scope.category ? total >= MIN_COMBO_OFFERS : total > 0;
-}
 
 export function landingTitle(scope: LandingScope): string {
   return feedHeading(
@@ -360,9 +353,12 @@ type Counts = {
 };
 
 export function landingLinks({ store, category }: LandingScope, counts: Counts): LinkSection[] {
-  // A combination the store doesn't sell is a 404, even if a misfiled offer gives it a count.
+  // A combination the store doesn't sell is a 404 (getIndexability), even if a
+  // misfiled offer gives it a count.
   const combo = (s: StorePage, c: CategoryPage) =>
-    storeSells(s, c.category) ? (counts.byStoreCategory.get(`${s.dbSlug}|${c.category}`) ?? 0) : 0;
+    getIndexability({ kind: "landing", store: s, category: c }) === "notFound"
+      ? 0
+      : (counts.byStoreCategory.get(`${s.dbSlug}|${c.category}`) ?? 0);
   const storesWith = (c: CategoryPage, except?: StorePage) =>
     STORE_PAGES.filter((s) => s !== except && combo(s, c) > 0).map((s) => ({
       href: storeCategoryPath(s, c),

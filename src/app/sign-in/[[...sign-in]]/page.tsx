@@ -1,7 +1,7 @@
 import { SignIn } from "@clerk/nextjs";
-import { noIndexMetadata } from "@/lib/seo";
+import { accountPageMetadata } from "@/lib/indexability";
 
-export const metadata = noIndexMetadata("Inloggen");
+export const metadata = accountPageMetadata("Inloggen");
 
 export default function SignInPage() {
   return (

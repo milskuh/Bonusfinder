@@ -1,7 +1,8 @@
 // /<winkel>/<categorie> (/albert-heijn/alcohol): one store's deals in one
-// category. Thin combinations (fewer than MIN_COMBO_OFFERS offers) are noindex
-// and left out of the sitemap. Rendered on first visit, then ISR-cached. Later
-// pages (?pagina=2) are pagina/[n]/page.tsx.
+// category. Only allowlisted combinations are indexable and in the sitemap; the
+// rest are noindex, and a category the store doesn't sell is a 404
+// (getIndexability, src/lib/indexability.ts). Rendered on first visit, then
+// ISR-cached. Later pages (?pagina=2) are pagina/[n]/page.tsx.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FeedLanding } from "@/components/seo/feed-landing";

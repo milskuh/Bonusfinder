@@ -34,9 +34,19 @@ const count = (n: number, locale: "nl" | "en") => n.toLocaleString(locale === "e
 const keep = (first: string, ...rest: Array<string | null>) =>
   [first, ...rest.filter((s): s is string => !!s && s.length <= SENTENCE_MAX)].join(" ");
 
-/** Null when the page has no offers this week: it then keeps the feed's own heading. */
-export function landingIntro(scope: LandingScope, data: LandingData): LandingIntro | null {
-  if (data.total === 0 || !data.usualFrom || !data.usualUntil) return null;
+/**
+ * The H1 and answer block. A page with no offers this week (GSC indexing task
+ * I2: store and category pages stay indexable then) says so, with the week and
+ * dates of the site-wide offers (`siteWindow`, from all current offers). Null
+ * when there is nothing to date it by: the page keeps the feed's own heading.
+ */
+export function landingIntro(
+  scope: LandingScope,
+  data: LandingData,
+  siteWindow?: { from: string; until: string } | null,
+): LandingIntro | null {
+  if (data.total === 0) return siteWindow ? emptyWeekIntro(scope, siteWindow) : null;
+  if (!data.usualFrom || !data.usualUntil) return null;
   const { store, category } = scope;
   const week = isoWeek(data.usualFrom);
   const rangeNl = dayRangeLabel(data.usualFrom, data.usualUntil, "nl");
@@ -84,6 +94,45 @@ export function landingIntro(scope: LandingScope, data: LandingData): LandingInt
     week,
     nl: { h1: h1Nl, answer: keep(firstNl, discountNl, sourceNl) },
     en: { h1: h1En, answer: keep(firstEn, discountEn, sourceEn) },
+  };
+}
+
+/** "Er zijn deze week geen aanbiedingen": only what the data says, no guess about why. */
+function emptyWeekIntro(scope: LandingScope, window: { from: string; until: string }): LandingIntro {
+  const { store, category } = scope;
+  const week = isoWeek(window.from);
+  const rangeNl = dayRangeLabel(window.from, window.until, "nl");
+  const rangeEn = dayRangeLabel(window.from, window.until, "en");
+  const noun = category?.noun ?? "";
+  const catEn = category ? categoryLabel(category.category as Category, "en").toLowerCase() : "";
+
+  let h1Nl: string;
+  let h1En: string;
+  let firstNl: string;
+  let firstEn: string;
+  if (store && category) {
+    h1Nl = `${dealsPhrase(category)} bij ${store.name} in week ${week} (${rangeNl})`;
+    h1En = `${capitalise(catEn)} deals at ${store.name} in week ${week} (${rangeEn})`;
+    firstNl = `${store.name} heeft in week ${week} (${rangeNl}) geen aanbiedingen voor ${noun} op Bonusfinder.`;
+    firstEn = `${store.name} has no ${catEn} deals on Bonusfinder in week ${week} (${rangeEn}).`;
+  } else if (store) {
+    h1Nl = `${store.name} ${store.dealWord} week ${week} (${rangeNl})`;
+    h1En = `${store.name} deals week ${week} (${rangeEn})`;
+    const what = store.dealWord === "bonus" ? "bonusaanbiedingen" : "aanbiedingen";
+    firstNl = `${store.name} heeft in week ${week} (${rangeNl}) geen ${what} op Bonusfinder.`;
+    firstEn = `${store.name} has no deals on Bonusfinder in week ${week} (${rangeEn}).`;
+  } else {
+    h1Nl = `${dealsPhrase(category!)} in week ${week} (${rangeNl})`;
+    h1En = `${capitalise(catEn)} deals in week ${week} (${rangeEn})`;
+    firstNl = `In week ${week} (${rangeNl}) staan er bij geen enkele supermarkt aanbiedingen voor ${noun} op Bonusfinder.`;
+    firstEn = `In week ${week} (${rangeEn}) Bonusfinder has no ${catEn} deals at any supermarket.`;
+  }
+  const sourceNl = `Bonusfinder haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op bij ${store ? store.name : "de supermarkten"}.`;
+  const sourceEn = `Bonusfinder collects the deals from ${store ? store.name : "the supermarkets"} ${SCRAPE_FREQUENCY.en}.`;
+  return {
+    week,
+    nl: { h1: h1Nl, answer: keep(firstNl, sourceNl) },
+    en: { h1: h1En, answer: keep(firstEn, sourceEn) },
   };
 }
 

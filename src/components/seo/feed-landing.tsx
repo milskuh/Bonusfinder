@@ -39,10 +39,14 @@ export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; pa
   ]);
   const pageCount = feedPageCount(data.total);
   if (page > pageCount) notFound();
+  // No offers on this page this week: the page stays indexable and says so,
+  // dated by the week of all current offers (landingIntro).
+  const site = data.total === 0 ? await getLandingData({}) : null;
+  const siteWindow = site?.usualFrom && site.usualUntil ? { from: site.usualFrom, until: site.usualUntil } : null;
   const shown = feedPage ?? data.firstPage;
   const crumbs = landingCrumbs(scope);
   const faq = first ? landingFaq(scope, data) : { nl: [], en: [] };
-  const baseIntro = landingIntro(scope, data);
+  const baseIntro = landingIntro(scope, data, siteWindow);
   const figures = first && baseIntro ? landingFigures(scope, data, counts, baseIntro.week) : undefined;
   // "Albert Heijn bonus week 50 (…), pagina 2": each page its own H1.
   const intro =
