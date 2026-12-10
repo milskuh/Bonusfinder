@@ -6,7 +6,7 @@
 // ISR-cached on its own).
 import type { Metadata } from "next";
 import { getLandingData } from "@/lib/queries/landing";
-import { categoryByUrlSlug, openGraphFor, storeByUrlSlug } from "@/lib/seo";
+import { categoryByUrlSlug, openGraphFor, storeByUrlSlug, storeSells } from "@/lib/seo";
 import { feedPageCount } from "@/lib/offers-query";
 import {
   isIndexable,
@@ -25,11 +25,15 @@ export function scopeForSlug(slug: string): LandingScope | null {
   return category ? { category } : null;
 }
 
-/** /albert-heijn/groente. */
+/**
+ * /albert-heijn/groente. Null (the page is a 404) for unknown slugs and for a
+ * category the store doesn't sell (/gall-en-gall/huisdier), whatever this
+ * week's offers are.
+ */
 export function scopeForCombo(slug: string, categorie: string): LandingScope | null {
   const store = storeByUrlSlug(slug);
   const category = categoryByUrlSlug(categorie);
-  return store && category ? { store, category } : null;
+  return store && category && storeSells(store, category.category) ? { store, category } : null;
 }
 
 /** The page number in /<slug>/pagina/<n>: a whole number from 1, else null. */

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/config";
-import { CATEGORY_PAGES, STORE_PAGES, categoryPath, storeCategoryPath, storeNextWeekPath, storePath } from "@/lib/seo";
+import { CATEGORY_PAGES, STORE_PAGES, categoryPath, storeCategoryPath, storeNextWeekPath, storePath, storeSells } from "@/lib/seo";
 import { MIN_COMBO_OFFERS } from "@/lib/landing-copy";
 import { getBrowseCounts, getLastChanges } from "@/lib/queries/landing";
 import { PRIVACY_UPDATED } from "@/lib/config";
@@ -40,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         CATEGORY_PAGES.flatMap((c) => {
           const key = `${s.dbSlug}|${c.category}`;
           const total = counts.byStoreCategory.get(key) ?? 0;
-          return total >= MIN_COMBO_OFFERS ? pages(storeCategoryPath(s, c), total, changed?.byStoreCategory.get(key)) : [];
+          return storeSells(s, c.category) && total >= MIN_COMBO_OFFERS ? pages(storeCategoryPath(s, c), total, changed?.byStoreCategory.get(key)) : [];
         }),
       )
     : [];
