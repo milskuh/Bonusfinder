@@ -80,7 +80,10 @@ export interface StorePage {
   /**
    * When the store puts next week's deals online, only where the store itself
    * says so. Albert Heijn: "vrijdagmiddag rond 13.00 uur"
-   * (ah.nl/klantenservice/ah-bonus/bonusfolder).
+   * (ah.nl/klantenservice/ah-bonus/bonusfolder). Without it the pages name no
+   * day or time. TODO(owner): Jumbo, Lidl, Aldi, Dirk, Plus, Hoogvliet,
+   * DekaMarkt and Gall & Gall: does the store say when next week's offers go
+   * online? Add it here with that source.
    */
   nextWeekOnline?: { nl: string; en: string };
   /** The store's own offers page, where the scraper reads them: the page's source line. */

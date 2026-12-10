@@ -1,8 +1,10 @@
 // src/lib/next-week.ts
 // The words of /<winkel>/volgende-week: title, description, H1 and the answer
 // block. With next week's offers online they name the week, the dates and the
-// count; before that they say when the store usually publishes its new folder
-// (only where that is known, StorePage.nextWeekOnline). Pure.
+// count. Before that they give next week's dates, worked out from the store's
+// current folder (the next one starts the day after it ends and runs as long),
+// and say when the store usually publishes its new folder (only where the
+// store says so, StorePage.nextWeekOnline). Pure.
 import type { NextWeekData } from "@/lib/queries/landing";
 import type { LandingIntro } from "@/lib/landing-intro";
 import { SCRAPE_FREQUENCY } from "@/lib/config";
@@ -17,8 +19,36 @@ export interface NextWeekCopy {
 }
 
 const WEEK_MS = 7 * 24 * 3600_000;
+const DAY_MS = 24 * 3600_000;
 
-export function nextWeekCopy(store: StorePage, data: NextWeekData, now = new Date()): NextWeekCopy {
+/** YYYY-MM-DD plus `days`. */
+const addDays = (ymd: string, days: number) =>
+  new Date(Date.parse(`${ymd}T12:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+
+/**
+ * The folder after the store's current weekly one: it starts the day after the
+ * current one ends and runs as many days. Null without a current folder, and for
+ * a folder longer than a week (Gall & Gall's ran from 23 November to 13 December
+ * 2026): that one says nothing about when the next starts or how long it runs.
+ */
+export function nextFolderWindow(current: { from: string; until: string } | null | undefined) {
+  if (!current) return null;
+  const days = Math.round((Date.parse(current.until) - Date.parse(current.from)) / DAY_MS);
+  if (days > 6) return null;
+  const from = addDays(current.until, 1);
+  return { from, until: addDays(from, days) };
+}
+
+/**
+ * `currentFolder`: the store's current folder (getLandingData's usualFrom and
+ * usualUntil), for next week's dates before its offers are online.
+ */
+export function nextWeekCopy(
+  store: StorePage,
+  data: NextWeekData,
+  now = new Date(),
+  currentFolder?: { from: string; until: string } | null,
+): NextWeekCopy {
   const phrase = store.searchPhrase ?? `${store.name} aanbiedingen`;
   const source = {
     nl: `Bonusfinder haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op bij ${store.name}.`,
@@ -58,8 +88,12 @@ export function nextWeekCopy(store: StorePage, data: NextWeekData, now = new Dat
     };
   }
 
-  // Not online yet: no dates (they are not known until the folder is out).
+  // Not online yet: the dates of the folder after the current one, when there is one.
   const when = store.nextWeekOnline;
+  const next = nextFolderWindow(currentFolder);
+  const nextWeek = next ? isoWeek(next.from) : isoWeek(dayNL(new Date(now.getTime() + WEEK_MS)));
+  const datesNl = next ? ` (week ${nextWeek}, ${dayRangeLabel(next.from, next.until, "nl")})` : "";
+  const datesEn = next ? ` (week ${nextWeek}, ${dayRangeLabel(next.from, next.until, "en")})` : "";
   // Offers starting later this week, when there are any.
   const n = data.total;
   const laterNl = dated
@@ -81,22 +115,29 @@ export function nextWeekCopy(store: StorePage, data: NextWeekData, now = new Dat
           `${phrase} volgende week: zodra ${store.name} de nieuwe folder publiceert, staan de aanbiedingen op deze pagina.`,
         ),
     intro: {
-      week: isoWeek(dayNL(new Date(now.getTime() + WEEK_MS))),
+      week: nextWeek,
       nl: {
-        h1: `${store.name} ${store.dealWord} volgende week`,
+        // "Albert Heijn bonus volgende week: week 51, 14 t/m 20 december 2026"
+        h1: next
+          ? `${store.name} ${store.dealWord} volgende week: week ${nextWeek}, ${dayRangeLabel(next.from, next.until, "nl")}`
+          : `${store.name} ${store.dealWord} volgende week`,
         answer: withLater(
-          when
-            ? `De ${store.name} aanbiedingen van volgende week staan nog niet online; ${store.name} publiceert de nieuwe folder meestal op ${when.nl}.`
-            : `De ${store.name} aanbiedingen van volgende week staan nog niet online. Zodra ${store.name} de nieuwe folder publiceert, staan ze op deze pagina.`,
+          `De ${store.name} aanbiedingen van volgende week${datesNl} staan nog niet online.` +
+            (when
+              ? ` ${store.name} publiceert de nieuwe folder meestal op ${when.nl}.`
+              : ` Zodra ${store.name} de nieuwe folder publiceert, staan ze op deze pagina.`),
           laterNl,
         ),
       },
       en: {
-        h1: `${store.name} deals next week`,
+        h1: next
+          ? `${store.name} deals next week: week ${nextWeek}, ${dayRangeLabel(next.from, next.until, "en")}`
+          : `${store.name} deals next week`,
         answer: withLater(
-          when
-            ? `Next week's ${store.name} deals are not online yet; ${store.name} usually publishes the new flyer on ${when.en}.`
-            : `Next week's ${store.name} deals are not online yet. As soon as ${store.name} publishes the new flyer, they appear on this page.`,
+          `Next week's ${store.name} deals${datesEn} are not online yet.` +
+            (when
+              ? ` ${store.name} usually publishes the new flyer on ${when.en}.`
+              : ` As soon as ${store.name} publishes the new flyer, they appear on this page.`),
           laterEn,
         ),
       },

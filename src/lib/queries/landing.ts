@@ -191,6 +191,19 @@ export function getNextWeekData(storeSlug: string): Promise<NextWeekData> {
   });
 }
 
+/** How many of this week's offers /<winkel>/volgende-week shows before next week's are online. */
+export const NEXT_WEEK_PREVIEW = 8;
+
+/**
+ * A store's offers this week with the biggest discount, for
+ * /albert-heijn/volgende-week before next week's offers are online.
+ */
+export function getTopThisWeek(storeSlug: string): Promise<OffersResponse> {
+  return cached(`landing:top:${storeSlug}`, TTL_MS, () =>
+    pageOf({ sort: "discount", timeframe: "current", pageSize: NEXT_WEEK_PREVIEW, supermarkets: [storeSlug] }, 1),
+  );
+}
+
 export function getLandingData(scope: Scope): Promise<LandingData> {
   return cached(`landing:${JSON.stringify(scope)}`, TTL_MS, () => loadLanding(scope));
 }
