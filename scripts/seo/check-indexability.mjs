@@ -19,6 +19,8 @@
 //                        instead of warn (the default once I6 is done)
 //   --out=<file>         CSV path (default docs/seo/gsc/indexability-<date>.csv,
 //                        with the host added for anything but production)
+//   --only=<sources>     check only these URLs: sitemap, combo, extra, param,
+//                        linked (comma-separated), e.g. --only=combo
 //   --accept=<value>     the Accept header (default: a crawler's for production,
 //                        */* elsewhere; see ACCEPT below)
 //
@@ -63,6 +65,8 @@ const BASE = trimSlash(argv.find((a) => !a.startsWith("--")) ?? "https://bonusfi
 const SITE = trimSlash(flags.site ?? "https://bonusfinder.nu");
 const CONCURRENCY = Math.min(4, Math.max(1, Number(flags.concurrency ?? 4) || 4));
 const STRICT_LINKS = flags["strict-links"] === "true";
+// Only the URLs from these sources: sitemap, combo, extra, param, linked.
+const ONLY = flags.only ? flags.only.split(",") : null;
 const IS_PRODUCTION = new URL(BASE).origin === new URL(SITE).origin;
 // Production gets a crawler's Accept header. A local build runs with Clerk test
 // keys, and Clerk redirects (307) every text/html request without its dev-browser
@@ -308,7 +312,8 @@ async function check(row, rules) {
   row.finalPath = res.finalPath ?? "";
   row.offsite = res.offsite ?? "";
   row.contentType = res.type ?? "";
-  row.cache = res.headers?.get("x-vercel-cache") ?? "";
+  // Vercel's cache header; `next start` sends its own (x-nextjs-cache).
+  row.cache = res.headers?.get("x-vercel-cache") ?? res.headers?.get("x-nextjs-cache") ?? "";
   row.xRobots = res.headers?.get("x-robots-tag") ?? "";
   const page = res.body && /html/.test(res.type) ? parsePage(res.body) : null;
   row.metaRobots = page?.metaRobots ?? "";
@@ -405,12 +410,14 @@ async function main() {
   for (const p of EXTRA_PATHS) rowFor(p).sources.add("extra");
   for (const p of PARAM_PATHS) rowFor(p).sources.add("param");
 
-  console.log(`Checking ${rows.size} URLs…`);
+  if (ONLY) for (const [p, r] of rows) if (![...r.sources].some((s) => ONLY.includes(s))) rows.delete(p);
+  console.log(`Checking ${rows.size} URLs${ONLY ? ` (only ${ONLY.join(", ")})` : ""}…`);
   await pool([...rows.values()], CONCURRENCY, (r) => check(r, rules));
 
   // Pages linked from sitemap pages that aren't checked yet.
   const linked = new Set();
-  for (const r of rows.values()) if (r.inSitemap) for (const l of r.links) if (!rows.has(l)) linked.add(l);
+  if (!ONLY || ONLY.includes("linked"))
+    for (const r of rows.values()) if (r.inSitemap) for (const l of r.links) if (!rows.has(l)) linked.add(l);
   if (linked.size) {
     console.log(`Checking ${linked.size} more URLs linked from sitemap pages…`);
     for (const l of linked) rowFor(l).sources.add("linked");
@@ -552,7 +559,7 @@ async function main() {
   console.log(`All ${all.length} URLs by first status: ${[...statusCounts].sort().map(([s, n]) => `${s}: ${n}`).join(", ")}`);
   const caches = new Map();
   for (const r of all) caches.set(r.cache || "-", (caches.get(r.cache || "-") ?? 0) + 1);
-  console.log(`x-vercel-cache: ${[...caches].map(([s, n]) => `${s}: ${n}`).join(", ")}`);
+  console.log(`cache (x-vercel-cache, or x-nextjs-cache locally): ${[...caches].map(([s, n]) => `${s}: ${n}`).join(", ")}`);
 
   const group = (list) => {
     const by = new Map();

@@ -94,6 +94,12 @@ export interface StorePage {
   nextWeekOnline?: { nl: string; en: string };
   /** The store's own offers page, where the scraper reads them: the page's source line. */
   offersUrl: string;
+  /**
+   * The categories the store sells, when that isn't every category. A store ×
+   * category page outside this list can't exist: a 404, not in the sitemap and
+   * never linked (storeSells). Absent: every category.
+   */
+  categories?: readonly Category[];
 }
 
 /** "https://www.ah.nl/bonus" → "ah.nl/bonus". */
@@ -119,11 +125,24 @@ export const STORE_PAGES: StorePage[] = [
   { dbSlug: "plus", urlSlug: "plus", name: "PLUS", dealWord: "aanbiedingen", offersUrl: "https://www.plus.nl/aanbiedingen" },
   { dbSlug: "hoogvliet", urlSlug: "hoogvliet", name: "Hoogvliet", dealWord: "aanbiedingen", offersUrl: "https://hoogvliet.nl/aanbiedingen" },
   { dbSlug: "dekamarkt", urlSlug: "dekamarkt", name: "DekaMarkt", dealWord: "aanbiedingen", offersUrl: "https://www.dekamarkt.nl/aanbiedingen" },
-  { dbSlug: "gall", urlSlug: "gall-en-gall", name: "Gall & Gall", dealWord: "aanbiedingen", offersUrl: "https://www.gall.nl/acties" },
+  {
+    dbSlug: "gall",
+    urlSlug: "gall-en-gall",
+    name: "Gall & Gall",
+    dealWord: "aanbiedingen",
+    offersUrl: "https://www.gall.nl/acties",
+    // A drinks shop, so /gall-en-gall/huisdier and the like are 404s. On 10
+    // December 2026 its offers were in frisdrank (9), alcohol (263) and
+    // alcoholvrij (15). TODO(owner): confirm this list (is "dranken" right?).
+    categories: [Category.SODA, Category.DRANKEN, Category.ALCOHOL, Category.ALCOHOLVRIJ],
+  },
 ];
 
 export const storeByUrlSlug = (s: string) => STORE_PAGES.find((p) => p.urlSlug === s);
 export const storeByDbSlug = (s: string) => STORE_PAGES.find((p) => p.dbSlug === s);
+
+/** Whether the store sells the category, so /<winkel>/<categorie> can exist. */
+export const storeSells = (s: StorePage, c: Category) => !s.categories || s.categories.includes(c);
 
 export const storePath = (p: StorePage) => `/${p.urlSlug}`;
 /** A store's offers for next week: /albert-heijn/volgende-week. */
@@ -207,7 +226,8 @@ export function filterPath(
   const store = supermarkets[0] ? storeByDbSlug(supermarkets[0]) : undefined;
   const category = categories[0] ? CATEGORY_PAGES.find((p) => p.category === categories[0]) : undefined;
   if ((supermarkets[0] && !store) || (categories[0] && !category)) return null;
-  if (store && category) return storeCategoryPath(store, category);
+  // A combination the store doesn't sell has no page (it's a 404).
+  if (store && category) return storeSells(store, category.category) ? storeCategoryPath(store, category) : null;
   if (store) return timeframe === "upcoming" ? storeNextWeekPath(store) : storePath(store);
   if (category) return categoryPath(category);
   return "/";

@@ -20,6 +20,7 @@ import {
   nounTitle,
   storeCategoryPath,
   storePath,
+  storeSells,
   type CategoryPage,
   type StorePage,
 } from "@/lib/seo";
@@ -359,7 +360,9 @@ type Counts = {
 };
 
 export function landingLinks({ store, category }: LandingScope, counts: Counts): LinkSection[] {
-  const combo = (s: StorePage, c: CategoryPage) => counts.byStoreCategory.get(`${s.dbSlug}|${c.category}`) ?? 0;
+  // A combination the store doesn't sell is a 404, even if a misfiled offer gives it a count.
+  const combo = (s: StorePage, c: CategoryPage) =>
+    storeSells(s, c.category) ? (counts.byStoreCategory.get(`${s.dbSlug}|${c.category}`) ?? 0) : 0;
   const storesWith = (c: CategoryPage, except?: StorePage) =>
     STORE_PAGES.filter((s) => s !== except && combo(s, c) > 0).map((s) => ({
       href: storeCategoryPath(s, c),
