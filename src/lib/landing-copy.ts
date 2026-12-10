@@ -19,6 +19,7 @@ import {
   metaTitle as brandedTitle,
   nounTitle,
   storeCategoryPath,
+  storeByDbSlug,
   storePath,
   type CategoryPage,
   type StorePage,
@@ -201,30 +202,45 @@ export function landingFaq(scope: LandingScope, data: LandingData): { nl: Faq; e
   }
 
   if (data.total > 0 && !store && category && data.byStore.length > 0) {
-    const [first, second] = data.byStore;
-    const n = data.byStore.length;
-    const all = data.byStore.map((s) => `${s.name} (${s.count})`);
+    // Supermarkets only; Gall & Gall, a drinks shop, gets its own sentence (CLAUDE.md).
+    const isShop = (slug: string) => !!storeByDbSlug(slug)?.drinksShop;
+    const supermarkets = data.byStore.filter((s) => !isShop(s.slug));
+    const shops = data.byStore.filter((s) => isShop(s.slug));
+    const shopNl = shops.map((s) => ` Drankwinkel ${s.name} heeft er deze week ${s.count}.`).join("");
+    const shopEn = shops.map((s) => ` The drinks shop ${s.name} has ${s.count} this week.`).join("");
+    const [first, second] = supermarkets;
+    const n = supermarkets.length;
+    const total = data.total - shops.reduce((a, s) => a + s.count, 0);
+    const all = supermarkets.map((s) => `${s.name} (${s.count})`);
     const restNl = n > 2 ? ` Per supermarkt: ${listLabel(all)}.` : "";
     const restEn = n > 2 ? ` By supermarket: ${enList(all)}.` : "";
     nl.push({
       q: `Welke supermarkten hebben ${catNl} deze week in de aanbieding?`,
       a:
-        (n === 1
-          ? `Aanbiedingen voor ${catNl} zijn er deze week alleen bij ${first.name}: ${data.total} acties.`
-          : fit(
-              `Aanbiedingen voor ${catNl} zijn er deze week bij ${n} supermarkten: ${data.total} acties, waarvan de meeste bij ${first.name} (${first.count}) en ${second.name} (${second.count}).`,
-              `Aanbiedingen voor ${catNl} zijn er deze week bij ${n} supermarkten: ${data.total} acties.`,
-            )) + restNl,
+        (n === 0
+          ? `Aanbiedingen voor ${catNl} zijn er deze week bij geen enkele supermarkt.`
+          : n === 1
+            ? `Aanbiedingen voor ${catNl} zijn er deze week alleen bij ${first.name}: ${total} acties.`
+            : fit(
+                `Aanbiedingen voor ${catNl} zijn er deze week bij ${n} supermarkten: ${total} acties, waarvan de meeste bij ${first.name} (${first.count}) en ${second.name} (${second.count}).`,
+                `Aanbiedingen voor ${catNl} zijn er deze week bij ${n} supermarkten: ${total} acties.`,
+              )) +
+        restNl +
+        shopNl,
     });
     en.push({
       q: `Which supermarkets have ${catEn} on offer this week?`,
       a:
-        (n === 1
-          ? `${capitalise(catEn)} deals run at only one supermarket this week, ${first.name}: ${data.total} deals.`
-          : fit(
-              `${capitalise(catEn)} deals run at ${n} supermarkets this week: ${data.total} deals, most of them at ${first.name} (${first.count}) and ${second.name} (${second.count}).`,
-              `${capitalise(catEn)} deals run at ${n} supermarkets this week: ${data.total} deals.`,
-            )) + restEn,
+        (n === 0
+          ? `${capitalise(catEn)} deals run at no supermarket this week.`
+          : n === 1
+            ? `${capitalise(catEn)} deals run at only one supermarket this week, ${first.name}: ${total} deals.`
+            : fit(
+                `${capitalise(catEn)} deals run at ${n} supermarkets this week: ${total} deals, most of them at ${first.name} (${first.count}) and ${second.name} (${second.count}).`,
+                `${capitalise(catEn)} deals run at ${n} supermarkets this week: ${total} deals.`,
+              )) +
+        restEn +
+        shopEn,
     });
   }
 

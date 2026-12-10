@@ -1,18 +1,26 @@
 // src/components/seo/feed-landing.tsx
 // The page behind /<winkel>, /<categorie> and /<winkel>/<categorie>: the same
 // interactive feed as the home page, opened on that filter, with its first page
-// rendered on the server (so the offers are in the HTML), then related links,
-// the FAQ and structured data. Picking a filter in the feed moves the URL
+// rendered on the server (so the offers are in the HTML), then (on a category
+// page) the comparison per store, related links, the FAQ and structured data. Picking a filter in the feed moves the URL
 // between these pages without a reload (offers-feed.tsx).
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PaginationNav } from "./pagination-nav";
 import { HERO_MIN, feedPageCount, heroItems } from "@/lib/offers-query";
-import { storeNextWeekPath } from "@/lib/seo";
+import { storeByDbSlug, storeCategoryPath, storeNextWeekPath } from "@/lib/seo";
+import { getIndexability } from "@/lib/indexability";
 import { OffersFeed } from "@/components/offers/offers-feed";
 import { JsonLd } from "./json-ld";
 import { LandingExtras } from "./landing-extras";
-import { getBrowseCounts, getHeroInitial, getLandingData, getLandingFeedPage } from "@/lib/queries/landing";
+import { CategoryComparison, type ComparisonRow } from "./category-comparison";
+import {
+  getBrowseCounts,
+  getCategoryComparison,
+  getHeroInitial,
+  getLandingData,
+  getLandingFeedPage,
+} from "@/lib/queries/landing";
 import { breadcrumbLd, faqLd, offerListLd } from "@/lib/structured-data";
 import { landingFigures, landingIntro, landingSource } from "@/lib/landing-intro";
 import {
@@ -30,12 +38,13 @@ export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; pa
   const { store, category } = scope;
   const scopeQuery = { supermarket: store?.dbSlug, category: category?.category };
   const first = page === 1;
-  const [data, counts, hero, feedPage] = await Promise.all([
+  const [data, counts, hero, feedPage, comparison] = await Promise.all([
     getLandingData(scopeQuery),
     getBrowseCounts(),
-    // The top-deals strip, the FAQ and the figures belong to the first page.
+    // The top-deals strip, the FAQ, the figures and the comparison table belong to the first page.
     first ? getHeroInitial(scopeQuery) : undefined,
     first ? undefined : getLandingFeedPage(scopeQuery, page),
+    first && category && !store ? getCategoryComparison(category.category) : undefined,
   ]);
   const pageCount = feedPageCount(data.total);
   if (page > pageCount) notFound();
@@ -46,7 +55,7 @@ export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; pa
   const shown = feedPage ?? data.firstPage;
   const crumbs = landingCrumbs(scope);
   const faq = first ? landingFaq(scope, data) : { nl: [], en: [] };
-  const baseIntro = landingIntro(scope, data, siteWindow);
+  const baseIntro = landingIntro(scope, data, siteWindow, counts);
   const figures = first && baseIntro ? landingFigures(scope, data, counts, baseIntro.week) : undefined;
   // "Albert Heijn bonus week 50 (…), pagina 2": each page its own H1.
   const intro =
@@ -65,6 +74,12 @@ export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; pa
   const listed = [...(strip.length >= HERO_MIN ? strip : []), ...shown.items].filter(
     (o, i, all) => all.findIndex((x) => x.id === o.id) === i,
   );
+  // A store links to its store × category page only when that page is indexable (I6).
+  const comparisonRows: ComparisonRow[] = (comparison ?? []).map((r) => {
+    const s = storeByDbSlug(r.slug);
+    const linked = s && category && getIndexability({ kind: "landing", store: s, category }) === "index";
+    return { ...r, href: linked ? storeCategoryPath(s, category) : null, drinksShop: !!s?.drinksShop };
+  });
   const pageHrefs = Array.from({ length: pageCount }, (_, i) => scopePagePath(scope, i + 1));
 
   return (
@@ -119,6 +134,10 @@ export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; pa
       />
 
       <PaginationNav current={page} count={pageCount} hrefs={pageHrefs} />
+
+      {category && baseIntro && comparisonRows.length > 0 && (
+        <CategoryComparison category={category.category} week={baseIntro.week} rows={comparisonRows} />
+      )}
 
       <LandingExtras
         storeSlug={store?.dbSlug}
