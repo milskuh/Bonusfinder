@@ -133,7 +133,9 @@ export const STORE_PAGES: StorePage[] = [
     offersUrl: "https://www.gall.nl/acties",
     // A drinks shop, so /gall-en-gall/huisdier and the like are 404s. On 10
     // December 2026 its offers were in frisdrank (9), alcohol (263) and
-    // alcoholvrij (15). TODO(owner): confirm this list (is "dranken" right?).
+    // alcoholvrij (15). "dranken" (juice, water, tea) stays allowed: with no
+    // offers the page is noindex and unlinked, and an offer the categoriser
+    // puts there never lands on a 404.
     categories: [Category.SODA, Category.DRANKEN, Category.ALCOHOL, Category.ALCOHOLVRIJ],
     drinksShop: true,
   },
