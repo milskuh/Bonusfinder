@@ -8,7 +8,18 @@ import type { LandingData } from "@/lib/queries/landing";
 import type { LandingScope } from "@/lib/landing-copy";
 import { categoryLabel } from "@/lib/categories";
 import { SCRAPE_FREQUENCY } from "@/lib/config";
-import { CATEGORY_PAGES, dayRangeLabel, dealsPhrase, isoWeek, urlLabel } from "@/lib/seo";
+import {
+  CATEGORY_PAGES,
+  STORE_PAGES,
+  dayRangeLabel,
+  dealsPhrase,
+  isSupermarket,
+  isoWeek,
+  storeByDbSlug,
+  urlLabel,
+  type CategoryPage,
+  type StorePage,
+} from "@/lib/seo";
 import { productPhrase } from "@/lib/offer-text";
 
 /** The answer block's first sentence must fit a search snippet. */
@@ -44,6 +55,8 @@ export function landingIntro(
   scope: LandingScope,
   data: LandingData,
   siteWindow?: { from: string; until: string } | null,
+  /** Current offers per store and category: a store × category page compares itself with them. */
+  counts?: SiteCounts | null,
 ): LandingIntro | null {
   if (data.total === 0) return siteWindow ? emptyWeekIntro(scope, siteWindow) : null;
   if (!data.usualFrom || !data.usualUntil) return null;
@@ -58,17 +71,28 @@ export function landingIntro(
   const dealsEn = n === 1 ? "deal" : "deals";
   const noun = category?.noun ?? "";
   const catEn = category ? categoryLabel(category.category as Category, "en").toLowerCase() : "";
-  const stores = data.byStore.length;
 
   let h1Nl: string;
   let h1En: string;
   let firstNl: string;
   let firstEn: string;
+  let extraNl: string | null = null;
+  let extraEn: string | null = null;
   if (store && category) {
     h1Nl = `${dealsPhrase(category)} bij ${store.name} in week ${week} (${rangeNl})`;
     h1En = `${capitalise(catEn)} deals at ${store.name} in week ${week} (${rangeEn})`;
     firstNl = `${store.name} heeft in week ${week} (${rangeNl}) ${nNl} ${offersNl} voor ${noun}.`;
     firstEn = `${store.name} has ${nEn} ${catEn} ${dealsEn} in week ${week} (${rangeEn}).`;
+    // "…, na Aldi (22) de meeste.": in the first sentence when it fits, else right after it.
+    const cmp = counts ? comboComparison(store, category, n, counts) : null;
+    if (cmp) {
+      const joinNl = firstNl.replace(/\.$/, cmp.nl.clause);
+      const joinEn = firstEn.replace(/\.$/, cmp.en.clause);
+      if (joinNl.length <= INTRO_FIRST_SENTENCE_MAX) firstNl = joinNl;
+      else extraNl = cmp.nl.sentence;
+      if (joinEn.length <= INTRO_FIRST_SENTENCE_MAX) firstEn = joinEn;
+      else extraEn = cmp.en.sentence;
+    }
   } else if (store) {
     h1Nl = `${store.name} ${store.dealWord} week ${week} (${rangeNl})`;
     h1En = `${store.name} deals week ${week} (${rangeEn})`;
@@ -78,9 +102,9 @@ export function landingIntro(
   } else {
     h1Nl = `${dealsPhrase(category!)} in week ${week} (${rangeNl})`;
     h1En = `${capitalise(catEn)} deals in week ${week} (${rangeEn})`;
-    const where = `${stores} ${stores === 1 ? "supermarkt" : "supermarkten"}`;
-    firstNl = `In week ${week} (${rangeNl}) ${n === 1 ? "is" : "zijn"} er ${nNl} ${offersNl} voor ${noun} bij ${where}.`;
-    firstEn = `In week ${week} (${rangeEn}) there ${n === 1 ? "is" : "are"} ${nEn} ${catEn} ${dealsEn} at ${stores} ${stores === 1 ? "supermarket" : "supermarkets"}.`;
+    const slugs = data.byStore.map((s) => s.slug);
+    firstNl = `In week ${week} (${rangeNl}) ${n === 1 ? "is" : "zijn"} er ${nNl} ${offersNl} voor ${noun} bij ${storesLabel(slugs, "nl")}.`;
+    firstEn = `In week ${week} (${rangeEn}) there ${n === 1 ? "is" : "are"} ${nEn} ${catEn} ${dealsEn} at ${storesLabel(slugs, "en")}.`;
   }
 
   const d = data.biggestDiscount;
@@ -92,8 +116,94 @@ export function landingIntro(
 
   return {
     week,
-    nl: { h1: h1Nl, answer: keep(firstNl, discountNl, sourceNl) },
-    en: { h1: h1En, answer: keep(firstEn, discountEn, sourceEn) },
+    nl: { h1: h1Nl, answer: keep(firstNl, extraNl, discountNl, sourceNl) },
+    en: { h1: h1En, answer: keep(firstEn, extraEn, discountEn, sourceEn) },
+  };
+}
+
+/**
+ * "8 supermarkten en Gall & Gall", "3 supermarkten": Gall & Gall is a drinks
+ * shop and isn't counted as a supermarket (CLAUDE.md). `slugs`: Supermarket.slug.
+ */
+export function storesLabel(slugs: string[], locale: "nl" | "en"): string {
+  const shops = slugs.map((s) => storeByDbSlug(s)).filter((s): s is StorePage => !!s?.drinksShop);
+  const k = slugs.length - shops.length;
+  const supermarkets =
+    k === 0 ? "" : locale === "en" ? `${k} ${k === 1 ? "supermarket" : "supermarkets"}` : `${k} ${k === 1 ? "supermarkt" : "supermarkten"}`;
+  return [supermarkets, ...shops.map((s) => s.name)].filter(Boolean).join(locale === "en" ? " and " : " en ");
+}
+
+type Comparison = { clause: string; sentence: string };
+
+/**
+ * How a store × category page compares with the other stores this week (GSC
+ * indexing task I7), from the current-offer counts: as the end of the answer's
+ * first sentence (`clause`, ", na Aldi (22) de meeste.") or, when that gets too
+ * long, as a sentence of its own. A supermarket is compared with the other
+ * supermarkets only; Gall & Gall is kept apart (CLAUDE.md) and named next to
+ * the supermarket with the most.
+ */
+export function comboComparison(
+  store: StorePage,
+  category: CategoryPage,
+  own: number,
+  counts: SiteCounts,
+): { nl: Comparison; en: Comparison } {
+  const fmt = (x: number, locale: "nl" | "en") => count(x, locale);
+  const others = STORE_PAGES.filter((s) => s !== store && isSupermarket(s))
+    .map((s) => ({ name: s.name, n: counts.byStoreCategory.get(`${s.dbSlug}|${category.category}`) ?? 0 }))
+    .filter((s) => s.n > 0)
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "nl"));
+  const top = others[0];
+  const name = store.name;
+  if (!isSupermarket(store)) {
+    return top
+      ? {
+          nl: { clause: `; bij de supermarkten heeft ${top.name} er de meeste (${fmt(top.n, "nl")}).`, sentence: `Bij de supermarkten heeft ${top.name} er de meeste (${fmt(top.n, "nl")}).` },
+          en: { clause: `; among the supermarkets, ${top.name} has the most (${fmt(top.n, "en")}).`, sentence: `Among the supermarkets, ${top.name} has the most (${fmt(top.n, "en")}).` },
+        }
+      : {
+          nl: { clause: "; geen supermarkt heeft ze deze week.", sentence: "Geen supermarkt heeft ze deze week." },
+          en: { clause: "; no supermarket has them this week.", sentence: "No supermarket has them this week." },
+        };
+  }
+  if (!top) {
+    return {
+      nl: { clause: ", als enige supermarkt.", sentence: `Geen andere supermarkt heeft ze deze week.` },
+      en: { clause: ", the only supermarket with them.", sentence: "No other supermarket has them this week." },
+    };
+  }
+  const above = others.filter((o) => o.n > own).length;
+  if (above === 0) {
+    const tied = others.filter((o) => o.n === own);
+    if (tied.length > 0) {
+      const withNl = tied.length === 1 ? tied[0].name : `${tied[0].name} en ${tied.length - 1} andere`;
+      const withEn = tied.length === 1 ? tied[0].name : `${tied[0].name} and ${tied.length - 1} others`;
+      return {
+        nl: { clause: `, net als ${withNl} de meeste.`, sentence: `Net als ${withNl} heeft ${name} er de meeste.` },
+        en: { clause: `, the most together with ${withEn}.`, sentence: `Together with ${withEn}, ${name} has the most.` },
+      };
+    }
+    return {
+      nl: {
+        clause: `, de meeste van alle supermarkten, gevolgd door ${top.name} (${fmt(top.n, "nl")}).`,
+        sentence: `${name} heeft er de meeste van alle supermarkten; ${top.name} volgt met ${fmt(top.n, "nl")}.`,
+      },
+      en: {
+        clause: `, the most of all supermarkets, followed by ${top.name} (${fmt(top.n, "en")}).`,
+        sentence: `${name} has the most of all supermarkets; ${top.name} follows with ${fmt(top.n, "en")}.`,
+      },
+    };
+  }
+  if (above === 1) {
+    return {
+      nl: { clause: `, na ${top.name} (${fmt(top.n, "nl")}) de meeste.`, sentence: `${name} heeft er na ${top.name} (${fmt(top.n, "nl")}) de meeste.` },
+      en: { clause: `, the most after ${top.name} (${fmt(top.n, "en")}).`, sentence: `After ${top.name} (${fmt(top.n, "en")}), ${name} has the most.` },
+    };
+  }
+  return {
+    nl: { clause: `; ${top.name} heeft er de meeste (${fmt(top.n, "nl")}).`, sentence: `${top.name} heeft er de meeste (${fmt(top.n, "nl")}).` },
+    en: { clause: `; ${top.name} has the most (${fmt(top.n, "en")}).`, sentence: `${top.name} has the most (${fmt(top.n, "en")}).` },
   };
 }
 
@@ -174,16 +284,27 @@ export function landingFigures(
   const catEn = (c: Category) => categoryLabel(c, "en").toLowerCase();
 
   if (store && category) {
-    const catTotal = counts.byCategory.get(category.category) ?? data.total;
-    const ranked = [...counts.byStoreCategory.entries()]
-      .filter(([k, v]) => k.endsWith(`|${category.category}`) && v > 0)
-      .sort((a, b) => b[1] - a[1]);
-    const rank = ranked.findIndex(([k]) => k === `${store.dbSlug}|${category.category}`) + 1;
-    nl.push(`In week ${week} heeft ${store.name} ${fmtNl(data.total)} van de ${fmtNl(catTotal)} aanbiedingen voor ${category.noun} bij alle supermarkten.`);
-    en.push(`${store.name} has ${fmtEn(data.total)} of the ${fmtEn(catTotal)} ${catEn(category.category)} deals at all supermarkets in week ${week}.`);
-    if (rank > 0 && ranked.length > 1) {
-      nl.push(`Daarmee staat ${store.name} op plaats ${rank} van de ${ranked.length} supermarkten met aanbiedingen voor ${category.noun}.`);
-      en.push(`That puts ${store.name} at number ${rank} of the ${ranked.length} supermarkets with ${catEn(category.category)} deals.`);
+    // Supermarkets only: Gall & Gall is a drinks shop and kept apart (CLAUDE.md).
+    const of = (s: StorePage) => counts.byStoreCategory.get(`${s.dbSlug}|${category.category}`) ?? 0;
+    const ranked = STORE_PAGES.filter((s) => isSupermarket(s) && of(s) > 0).sort((a, b) => of(b) - of(a));
+    const supTotal = ranked.reduce((a, s) => a + of(s), 0);
+    if (isSupermarket(store)) {
+      const catTotal = Math.max(supTotal, data.total);
+      const rank = ranked.indexOf(store) + 1;
+      nl.push(`In week ${week} heeft ${store.name} ${fmtNl(data.total)} van de ${fmtNl(catTotal)} aanbiedingen voor ${category.noun} bij alle supermarkten.`);
+      en.push(`${store.name} has ${fmtEn(data.total)} of the ${fmtEn(catTotal)} ${catEn(category.category)} deals at all supermarkets in week ${week}.`);
+      if (rank > 0 && ranked.length > 1) {
+        nl.push(`Daarmee staat ${store.name} op plaats ${rank} van de ${ranked.length} supermarkten met aanbiedingen voor ${category.noun}.`);
+        en.push(`That puts ${store.name} at number ${rank} of the ${ranked.length} supermarkets with ${catEn(category.category)} deals.`);
+      }
+    } else {
+      nl.push(`In week ${week} heeft ${store.name} ${fmtNl(data.total)} aanbiedingen voor ${category.noun}.`);
+      en.push(`${store.name} has ${fmtEn(data.total)} ${catEn(category.category)} deals in week ${week}.`);
+      if (ranked.length > 0) {
+        const k = ranked.length;
+        nl.push(`Bij de supermarkten zijn het er samen ${fmtNl(supTotal)}, verdeeld over ${k} ${k === 1 ? "supermarkt" : "supermarkten"}.`);
+        en.push(`The supermarkets have ${fmtEn(supTotal)} of them together, spread over ${k} ${k === 1 ? "supermarket" : "supermarkets"}.`);
+      }
     }
   } else if (store) {
     const top = data.byCategory
@@ -201,14 +322,22 @@ export function landingFigures(
       en.push(`With ${fmtEn(data.total)} deals, ${store.name} has ${share}% of all ${fmtEn(siteTotal)} deals on Bonusfinder this week.`);
     }
   } else if (category) {
-    const [first, ...rest] = data.byStore;
-    const k = data.byStore.length;
-    nl.push(`In week ${week} zijn ${fmtNl(data.total)} aanbiedingen voor ${category.noun} actief bij ${k} ${k === 1 ? "supermarkt" : "supermarkten"}; ${first.name} heeft er ${fmtNl(first.count)}.`);
-    en.push(`In week ${week}, ${fmtEn(data.total)} ${catEn(category.category)} deals are running at ${k} ${k === 1 ? "supermarket" : "supermarkets"}; ${first.name} has ${fmtEn(first.count)} of them.`);
+    // The supermarkets ranked; Gall & Gall, a drinks shop, apart (CLAUDE.md).
+    const shop = (slug: string) => !!storeByDbSlug(slug)?.drinksShop;
+    const [first, ...rest] = data.byStore.filter((s) => !shop(s.slug));
+    const slugs = data.byStore.map((s) => s.slug);
+    const leadNl = first ? `; ${first.name} heeft er ${fmtNl(first.count)}` : "";
+    const leadEn = first ? `; ${first.name} has ${fmtEn(first.count)} of them` : "";
+    nl.push(`In week ${week} zijn ${fmtNl(data.total)} aanbiedingen voor ${category.noun} actief bij ${storesLabel(slugs, "nl")}${leadNl}.`);
+    en.push(`In week ${week}, ${fmtEn(data.total)} ${catEn(category.category)} deals are running at ${storesLabel(slugs, "en")}${leadEn}.`);
     const next = rest.slice(0, 2);
     if (next.length > 0) {
       nl.push(`Daarna volgen ${listNl(next.map((s) => `${s.name} (${fmtNl(s.count)})`))}.`);
       en.push(`${listEn(next.map((s) => `${s.name} (${fmtEn(s.count)})`))} come next.`);
+    }
+    for (const s of data.byStore.filter((x) => shop(x.slug))) {
+      nl.push(`Drankwinkel ${s.name} heeft er ${fmtNl(s.count)}.`);
+      en.push(`The drinks shop ${s.name} has ${fmtEn(s.count)}.`);
     }
     const share = siteTotal > 0 ? pct(data.total, siteTotal) : null;
     if (share) {

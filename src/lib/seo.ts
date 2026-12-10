@@ -94,6 +94,12 @@ export interface StorePage {
    * never linked (storeSells). Absent: every category.
    */
   categories?: readonly Category[];
+  /**
+   * A drinks shop, not a supermarket (Gall & Gall). Kept apart whenever the
+   * pages compare supermarkets (CLAUDE.md): not ranked among them, not counted
+   * as one of "de supermarkten".
+   */
+  drinksShop?: boolean;
 }
 
 /** "https://www.ah.nl/bonus" → "ah.nl/bonus". */
@@ -129,8 +135,12 @@ export const STORE_PAGES: StorePage[] = [
     // December 2026 its offers were in frisdrank (9), alcohol (263) and
     // alcoholvrij (15). TODO(owner): confirm this list (is "dranken" right?).
     categories: [Category.SODA, Category.DRANKEN, Category.ALCOHOL, Category.ALCOHOLVRIJ],
+    drinksShop: true,
   },
 ];
+
+/** The eight supermarkets, without Gall & Gall (StorePage.drinksShop). */
+export const isSupermarket = (s: StorePage) => !s.drinksShop;
 
 export const storeByUrlSlug = (s: string) => STORE_PAGES.find((p) => p.urlSlug === s);
 export const storeByDbSlug = (s: string) => STORE_PAGES.find((p) => p.dbSlug === s);

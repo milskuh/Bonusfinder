@@ -2,7 +2,7 @@
 // the week/date helpers they use. Run with `npm test`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { INTRO_FIRST_SENTENCE_MAX, landingFigures, landingIntro, landingSource } from "./landing-intro";
+import { INTRO_FIRST_SENTENCE_MAX, landingFigures, landingIntro, landingSource, storesLabel } from "./landing-intro";
 import { CATEGORY_PAGES, STORE_PAGES, categoryByUrlSlug, dateTimeLabel, dayRangeLabel, isoWeek, storeByDbSlug } from "./seo";
 import type { LandingScope } from "./landing-copy";
 import type { LandingData } from "./queries/landing";
@@ -121,4 +121,74 @@ test("figures: numbers per page, the subject named, no vague openers", () => {
   assert.deepEqual(landingFigures({ store: ah }, data({ total: 0 }), counts, 50), { nl: [], en: [] });
   assert.deepEqual(landingSource({ store: ah }), { href: "https://www.ah.nl/bonus", label: "ah.nl/bonus" });
   assert.equal(landingSource({ category: groente }), null);
+});
+
+// GSC indexing task I7: each store × category page compares itself with the
+// other stores in its first paragraph; Gall & Gall is kept apart (CLAUDE.md).
+test("store × category answer compares with other supermarkets", () => {
+  const vlees = categoryByUrlSlug("vlees")!;
+  const alcohol = categoryByUrlSlug("alcohol")!;
+  const gall = storeByDbSlug("gall")!;
+  const counts = (m: Record<string, number>) => ({
+    byStore: new Map<string, number>(),
+    byCategory: new Map(),
+    byStoreCategory: new Map(Object.entries(m)),
+  }) as Parameters<typeof landingFigures>[2];
+  const intro = (store: typeof ah, cat: typeof vlees, total: number, c: Record<string, number>) =>
+    landingIntro({ store, category: cat }, data({ total }), null, counts(c))!;
+
+  const second = intro(ah, vlees, 10, { "ah|VLEES": 10, "aldi|VLEES": 22, "dirk|VLEES": 8 });
+  assert.equal(firstSentence(second.nl.answer), "Albert Heijn heeft in week 50 (7 t/m 13 december 2026) 10 aanbiedingen voor vlees, na Aldi (22) de meeste.");
+  assert.equal(firstSentence(second.en.answer), "Albert Heijn has 10 meat deals in week 50 (7–13 December 2026), the most after Aldi (22).");
+  const top = intro(ah, vlees, 30, { "aldi|VLEES": 22, "dirk|VLEES": 8 });
+  assert.match(firstSentence(top.nl.answer), /30 aanbiedingen voor vlees, de meeste van alle supermarkten, gevolgd door Aldi \(22\)\.$/);
+  const tied = intro(ah, vlees, 22, { "aldi|VLEES": 22 });
+  assert.match(firstSentence(tied.nl.answer), /, net als Aldi de meeste\.$/);
+  const third = intro(ah, vlees, 5, { "aldi|VLEES": 22, "dirk|VLEES": 8 });
+  assert.match(firstSentence(third.nl.answer), /5 aanbiedingen voor vlees; Aldi heeft er de meeste \(22\)\.$/);
+  const alone = intro(ah, vlees, 5, {});
+  assert.match(firstSentence(alone.nl.answer), /, als enige supermarkt\.$/);
+
+  // Gall & Gall's 263 never rank among the supermarkets…
+  const ahAlcohol = intro(ah, alcohol, 13, { "gall|ALCOHOL": 263, "hoogvliet|ALCOHOL": 34, "jumbo|ALCOHOL": 16 });
+  assert.doesNotMatch(ahAlcohol.nl.answer, /Gall/);
+  assert.match(ahAlcohol.nl.answer, /Hoogvliet heeft er de meeste \(34\)/);
+  // …and Gall & Gall's own page names the supermarket with the most, apart.
+  const gallAlcohol = intro(gall, alcohol, 263, { "gall|ALCOHOL": 263, "hoogvliet|ALCOHOL": 34 });
+  assert.match(gallAlcohol.nl.answer, /^Gall & Gall heeft in week 50 .* 263 aanbiedingen voor bier, wijn en sterke drank/);
+  assert.match(gallAlcohol.nl.answer, /[Bb]ij de supermarkten heeft Hoogvliet er de meeste \(34\)\./);
+
+  // Every combination: first sentence ≤ 160, first paragraph names store, category, count and another store.
+  const many: Record<string, number> = {};
+  STORE_PAGES.forEach((s, i) => CATEGORY_PAGES.forEach((c) => (many[`${s.dbSlug}|${c.category}`] = 5 + i)));
+  for (const s of STORE_PAGES)
+    for (const c of CATEGORY_PAGES) {
+      const own = many[`${s.dbSlug}|${c.category}`];
+      const i = intro(s, c, own, many);
+      for (const answer of [i.nl.answer, i.en.answer]) {
+        assert.ok(firstSentence(answer).length <= INTRO_FIRST_SENTENCE_MAX, answer);
+        assert.ok(!/^(Dit|Het|Deze)\b/.test(answer) && !/\*/.test(answer), answer);
+        assert.ok(STORE_PAGES.some((o) => o !== s && answer.includes(o.name)), answer);
+      }
+      assert.ok(i.nl.answer.includes(s.name) && i.nl.answer.includes(c.noun) && i.nl.answer.includes(String(own)), i.nl.answer);
+    }
+});
+
+test("store counts keep Gall & Gall apart from the supermarkets", () => {
+  assert.equal(storesLabel(["ah", "dirk", "gall"], "nl"), "2 supermarkten en Gall & Gall");
+  assert.equal(storesLabel(["ah"], "nl"), "1 supermarkt");
+  assert.equal(storesLabel(["gall"], "en"), "Gall & Gall");
+  assert.equal(storesLabel(["ah", "jumbo", "gall"], "en"), "2 supermarkets and Gall & Gall");
+  const alcohol = categoryByUrlSlug("alcohol")!;
+  const byStore = [
+    { slug: "gall", name: "Gall & Gall", count: 263 },
+    { slug: "hoogvliet", name: "Hoogvliet", count: 34 },
+    { slug: "jumbo", name: "Jumbo", count: 16 },
+  ];
+  const cat = landingIntro({ category: alcohol }, data({ total: 313, byStore }))!;
+  assert.match(cat.nl.answer, /bij 2 supermarkten en Gall & Gall\./);
+  const counts = { byStore: new Map([["gall", 295]]), byCategory: new Map(), byStoreCategory: new Map() } as Parameters<typeof landingFigures>[2];
+  const fig = landingFigures({ category: alcohol }, data({ total: 313, byStore }), counts, 50);
+  assert.equal(fig.nl[0], "In week 50 zijn 313 aanbiedingen voor bier, wijn en sterke drank actief bij 2 supermarkten en Gall & Gall; Hoogvliet heeft er 34.");
+  assert.ok(fig.nl.includes("Drankwinkel Gall & Gall heeft er 263."));
 });

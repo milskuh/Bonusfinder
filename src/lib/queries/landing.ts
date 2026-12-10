@@ -191,6 +191,57 @@ export function getNextWeekData(storeSlug: string): Promise<NextWeekData> {
   });
 }
 
+/** One store's row in a category page's comparison table (CategoryComparison). */
+export interface StoreComparisonRow {
+  /** Supermarket.slug. */
+  slug: string;
+  name: string;
+  /** Current offers in the category. */
+  count: number;
+  /** Lowest sale price among them, in euros; promo labels ("OP=OP SINT") left out. */
+  lowestPrice: number | null;
+  /** Largest discount among them, in percent; promo labels left out. */
+  biggestDiscount: number | null;
+}
+
+/**
+ * Per store, this week's offers in a category: how many, the lowest sale price
+ * and the largest discount (GSC indexing task I7, A5). Most offers first.
+ */
+export function getCategoryComparison(category: Category): Promise<StoreComparisonRow[]> {
+  return cached(`landing:compare:${category}`, TTL_MS, async () => {
+    const rows = await db.offer.findMany({
+      where: { ...timeframeWhere("current", new Date()), ...scopeWhere({ category }) },
+      select: {
+        salePrice: true,
+        discountPercent: true,
+        product: { select: { name: true } },
+        supermarket: { select: { slug: true, name: true } },
+      },
+      take: 5000,
+    });
+    const bySlug = new Map<string, StoreComparisonRow>();
+    for (const o of rows) {
+      const row = bySlug.get(o.supermarket.slug) ?? {
+        slug: o.supermarket.slug,
+        name: o.supermarket.name,
+        count: 0,
+        lowestPrice: null,
+        biggestDiscount: null,
+      };
+      row.count++;
+      if (!isLabelName(o.product.name)) {
+        const price = o.salePrice != null ? Number(o.salePrice) : null;
+        if (price != null && price > 0 && (row.lowestPrice == null || price < row.lowestPrice)) row.lowestPrice = price;
+        const d = o.discountPercent;
+        if (d != null && d > 0 && (row.biggestDiscount == null || d > row.biggestDiscount)) row.biggestDiscount = d;
+      }
+      bySlug.set(row.slug, row);
+    }
+    return [...bySlug.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "nl"));
+  });
+}
+
 /** How many of this week's offers /<winkel>/volgende-week shows before next week's are online. */
 export const NEXT_WEEK_PREVIEW = 8;
 
