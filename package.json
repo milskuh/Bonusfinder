@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test \"src/**/*.test.ts\"",
     "seo:check": "node scripts/seo/check-indexability.mjs",
+    "seo:combos": "tsx scripts/seo/indexable-combos.ts",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:fts": "prisma db execute --file prisma/fts_setup.sql --schema prisma/schema.prisma",
