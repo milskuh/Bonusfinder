@@ -2,20 +2,33 @@
 // /<winkel>/volgende-week: the store's feed opened on next week, with its own
 // H1 and answer block (next-week.ts), next week's first page rendered on the
 // server and a link back to this week. Before the store publishes next week's
-// folder the feed is empty and the answer says when it is expected; the page
-// stays indexable so the URL is stable.
+// folder (GSC indexing task I5) the page gives next week's dates, says when the
+// folder is expected (only where the store says so), and shows the store's
+// biggest discounts of this week as cards with a link to the store page. The
+// FAQ answers whether next week's offers are online. The page stays indexable
+// so the URL is stable.
 import Link from "next/link";
 import { OffersFeed } from "@/components/offers/offers-feed";
 import { JsonLd } from "./json-ld";
-import { getNextWeekData } from "@/lib/queries/landing";
-import { breadcrumbLd, offerListLd } from "@/lib/structured-data";
+import { LandingExtras } from "./landing-extras";
+import { ThisWeekPreview } from "./this-week-preview";
+import { getLandingData, getNextWeekData, getTopThisWeek } from "@/lib/queries/landing";
+import { breadcrumbLd, faqLd, offerListLd } from "@/lib/structured-data";
 import { nextWeekCopy } from "@/lib/next-week";
+import { nextWeekFaq } from "@/lib/landing-copy";
 import { storeNextWeekPath, storePath, type StorePage } from "@/lib/seo";
 import { landingSource } from "@/lib/landing-intro";
 
 export async function NextWeekLanding({ store }: { store: StorePage }) {
-  const data = await getNextWeekData(store.dbSlug);
-  const copy = nextWeekCopy(store, data);
+  const [data, thisWeek, top] = await Promise.all([
+    getNextWeekData(store.dbSlug),
+    getLandingData({ supermarket: store.dbSlug }),
+    getTopThisWeek(store.dbSlug),
+  ]);
+  const current = thisWeek.usualFrom && thisWeek.usualUntil ? { from: thisWeek.usualFrom, until: thisWeek.usualUntil } : null;
+  const copy = nextWeekCopy(store, data, new Date(), current);
+  const question = nextWeekFaq(store, copy.online ? data.total : 0, true);
+  const faq = { nl: [question.nl], en: [question.en] };
   const crumbs = [
     { name: "Bonusfinder", path: "/" },
     { name: store.name, path: storePath(store) },
@@ -34,6 +47,7 @@ export async function NextWeekLanding({ store }: { store: StorePage }) {
           dateModified: data.updatedAt,
         })}
       />
+      <JsonLd data={faqLd(faq.nl)} />
 
       <nav
         aria-label="Kruimelpad"
@@ -68,6 +82,10 @@ export async function NextWeekLanding({ store }: { store: StorePage }) {
         intro={copy.intro}
         source={landingSource({ store })}
       />
+
+      {!copy.online && <ThisWeekPreview storeSlug={store.dbSlug} offers={top.items} total={thisWeek.total} />}
+
+      <LandingExtras storeSlug={store.dbSlug} sections={[]} faq={faq} />
     </main>
   );
 }

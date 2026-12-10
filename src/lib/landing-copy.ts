@@ -297,27 +297,44 @@ export function landingFaq(scope: LandingScope, data: LandingData): { nl: Faq; e
   }
 
   if (store && !category) {
-    const when = store.nextWeekOnline;
-    nl.push({
-      q: `Staan de ${store.name} aanbiedingen van volgende week al online?`,
-      a:
-        data.upcomingTotal > 0
-          ? `De ${store.name} aanbiedingen van volgende week staan al online: ${data.upcomingTotal} acties, te vinden onder "Volgende week".`
-          : when
-            ? `De ${store.name} aanbiedingen van volgende week staan nog niet online; ${store.name} publiceert de nieuwe folder meestal op ${when.nl}.`
-            : `De ${store.name} aanbiedingen van volgende week staan nog niet online. Zodra ${store.name} de nieuwe folder publiceert, staan ze hier onder "Volgende week".`,
-    });
-    en.push({
-      q: `Are next week's ${store.name} deals online yet?`,
-      a:
-        data.upcomingTotal > 0
-          ? `Next week's ${store.name} deals are online: ${data.upcomingTotal} deals, listed under "Next week".`
-          : when
-            ? `Next week's ${store.name} deals are not online yet; ${store.name} usually publishes the new flyer on ${when.en}.`
-            : `Next week's ${store.name} deals are not online yet. As soon as ${store.name} publishes the new flyer, they appear here under "Next week".`,
-    });
+    const q = nextWeekFaq(store, data.upcomingTotal, false);
+    nl.push(q.nl);
+    en.push(q.en);
   }
   return { nl, en };
+}
+
+/**
+ * "Staan de Albert Heijn aanbiedingen van volgende week al online?", on the
+ * store page (`onPage` false: the offers are under "Volgende week") and on
+ * /<winkel>/volgende-week itself (`onPage` true). `online`: how many of next
+ * week's offers are in. The publication moment only where the store says it
+ * (StorePage.nextWeekOnline).
+ */
+export function nextWeekFaq(store: StorePage, online: number, onPage: boolean): { nl: Faq[number]; en: Faq[number] } {
+  const when = store.nextWeekOnline;
+  const whereNl = onPage ? "op deze pagina" : `hier onder "Volgende week"`;
+  const whereEn = onPage ? "on this page" : `here under "Next week"`;
+  return {
+    nl: {
+      q: `Staan de ${store.name} aanbiedingen van volgende week al online?`,
+      a:
+        online > 0
+          ? `De ${store.name} aanbiedingen van volgende week staan al online: ${online} acties, ${onPage ? "hierboven op deze pagina" : `te vinden onder "Volgende week"`}.`
+          : when
+            ? `De ${store.name} aanbiedingen van volgende week staan nog niet online; ${store.name} publiceert de nieuwe folder meestal op ${when.nl}.`
+            : `De ${store.name} aanbiedingen van volgende week staan nog niet online. Zodra ${store.name} de nieuwe folder publiceert, staan ze ${whereNl}.`,
+    },
+    en: {
+      q: `Are next week's ${store.name} deals online yet?`,
+      a:
+        online > 0
+          ? `Next week's ${store.name} deals are online: ${online} deals, ${onPage ? "above on this page" : `listed under "Next week"`}.`
+          : when
+            ? `Next week's ${store.name} deals are not online yet; ${store.name} usually publishes the new flyer on ${when.en}.`
+            : `Next week's ${store.name} deals are not online yet. As soon as ${store.name} publishes the new flyer, they appear ${whereEn}.`,
+    },
+  };
 }
 
 // ---------------------------------------------------------------------------
