@@ -11,7 +11,8 @@ import { PRIVACY_UPDATED } from "@/lib/config";
 // and per category (/alcohol), the allowlisted store+category pages
 // (/albert-heijn/alcohol), next week per store and the privacy page. The same
 // function sets the pages' robots tag, so the sitemap never lists a noindex page.
-// /basket, /favorites and the sign-in/up routes are noindex and left out.
+// /basket, /favorites and the sign-in/up routes are noindex and left out; robots.ts
+// lets Google crawl them, so it can see that noindex.
 // No changefreq or priority: Google ignores both. lastmod is when the offers on
 // that page last changed (getLastChanges), so it only moves when there is
 // something new to crawl; a page without that date has no lastmod. Only page 1
