@@ -370,12 +370,14 @@ type Counts = {
 };
 
 export function landingLinks({ store, category }: LandingScope, counts: Counts): LinkSection[] {
-  // A combination the store doesn't sell is a 404 (getIndexability), even if a
-  // misfiled offer gives it a count.
+  // Links only to store × category pages that may be indexed (GSC indexing task
+  // I6): Google shouldn't spend crawl time on noindex pages, and a combination
+  // the store doesn't sell is a 404. The rest stay reachable through the feed's
+  // filters, which change the URL without an <a href> (offers-feed.tsx).
   const combo = (s: StorePage, c: CategoryPage) =>
-    getIndexability({ kind: "landing", store: s, category: c }) === "notFound"
-      ? 0
-      : (counts.byStoreCategory.get(`${s.dbSlug}|${c.category}`) ?? 0);
+    getIndexability({ kind: "landing", store: s, category: c }) === "index"
+      ? (counts.byStoreCategory.get(`${s.dbSlug}|${c.category}`) ?? 0)
+      : 0;
   const storesWith = (c: CategoryPage, except?: StorePage) =>
     STORE_PAGES.filter((s) => s !== except && combo(s, c) > 0).map((s) => ({
       href: storeCategoryPath(s, c),

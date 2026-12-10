@@ -15,8 +15,8 @@
 //   --site=<origin>      the canonical origin the pages and sitemap use
 //                        (default https://bonusfinder.nu, also for local runs)
 //   --concurrency=<n>    parallel requests, 1 to 4 (default 4)
-//   --strict-links       links from sitemap pages to noindex pages fail
-//                        instead of warn (the default once I6 is done)
+//   --strict-links=false links from sitemap pages to noindex pages warn
+//                        instead of fail (they fail by default since I6)
 //   --out=<file>         CSV path (default docs/seo/gsc/indexability-<date>.csv,
 //                        with the host added for anything but production)
 //   --only=<sources>     check only these URLs: sitemap, combo, extra, param,
@@ -64,7 +64,7 @@ const trimSlash = (s) => s.replace(/\/+$/, "");
 const BASE = trimSlash(argv.find((a) => !a.startsWith("--")) ?? "https://bonusfinder.nu");
 const SITE = trimSlash(flags.site ?? "https://bonusfinder.nu");
 const CONCURRENCY = Math.min(4, Math.max(1, Number(flags.concurrency ?? 4) || 4));
-const STRICT_LINKS = flags["strict-links"] === "true";
+const STRICT_LINKS = flags["strict-links"] !== "false";
 // Only the URLs from these sources: sitemap, combo, extra, param, linked.
 const ONLY = flags.only ? flags.only.split(",") : null;
 const IS_PRODUCTION = new URL(BASE).origin === new URL(SITE).origin;

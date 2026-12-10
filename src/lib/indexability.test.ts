@@ -4,7 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getIndexability, robotsFor } from "./indexability";
 import { INDEXABLE_COMBOS, INDEXABLE_COMBOS_MIN } from "./indexable-combos";
-import { CATEGORY_PAGES, STORE_PAGES, categoryByUrlSlug, storeByUrlSlug, storeSells } from "./seo";
+import { CATEGORY_PAGES, STORE_PAGES, categoryByUrlSlug, filterPath, storeByUrlSlug, storeSells } from "./seo";
+import { landingLinks, scopePath } from "./landing-copy";
 import { INTRO_FIRST_SENTENCE_MAX, landingIntro } from "./landing-intro";
 import type { LandingData } from "./queries/landing";
 
@@ -104,4 +105,34 @@ test("a page without offers says so, dated by the site-wide week", () => {
   }
   assert.match(landingIntro({ category: category("eieren") }, empty, window)!.nl.answer, /geen enkele supermarkt aanbiedingen voor eieren/);
   assert.match(landingIntro({ store: store("albert-heijn") }, empty, window)!.nl.answer, /^Albert Heijn heeft in week 50/);
+});
+
+// GSC indexing task I6: the link sections only point at indexable combinations;
+// the feed's filters still reach every possible one.
+test("hub links go only to indexable combinations; the filter reaches the rest", () => {
+  const full = {
+    byStore: new Map(STORE_PAGES.map((s) => [s.dbSlug, 100])),
+    byCategory: new Map(CATEGORY_PAGES.map((c) => [c.category, 100])),
+    byStoreCategory: new Map(STORE_PAGES.flatMap((s) => CATEGORY_PAGES.map((c) => [`${s.dbSlug}|${c.category}`, 10] as const))),
+  };
+  const scopes = [
+    ...STORE_PAGES.map((s) => ({ store: s })),
+    ...CATEGORY_PAGES.map((c) => ({ category: c })),
+    ...STORE_PAGES.flatMap((s) => CATEGORY_PAGES.filter((c) => storeSells(s, c.category)).map((c) => ({ store: s, category: c }))),
+  ];
+  let combosLinked = 0;
+  for (const scope of scopes)
+    for (const section of landingLinks(scope, full))
+      for (const { href } of section.links) {
+        const parts = href.split("/").filter(Boolean);
+        if (parts.length !== 2) continue;
+        combosLinked++;
+        assert.ok(INDEXABLE_COMBOS.has(parts.join("/")), `${scopePath(scope)} links to ${href}`);
+      }
+  assert.ok(combosLinked > 0);
+  // /albert-heijn/vis is possible but not on the allowlist: no link, but the filter goes there.
+  assert.ok(!INDEXABLE_COMBOS.has("albert-heijn/vis"));
+  const ahLinks = landingLinks({ store: store("albert-heijn") }, full).flatMap((s) => s.links.map((l) => l.href));
+  assert.ok(!ahLinks.includes("/albert-heijn/vis"));
+  assert.equal(filterPath(["ah"], [category("vis").category]), "/albert-heijn/vis");
 });
