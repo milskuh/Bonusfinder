@@ -23,6 +23,9 @@ function write(productId: string, salePrice: number | null, win = WK31): OfferWr
       pricePerUnitOf: null,
       storeCategory: null,
       url: null,
+      dealKind: null,
+      dealMinQuantity: null,
+      itemPrice: null,
       ...win,
     },
   };
@@ -34,8 +37,15 @@ function existing(
   productId: string,
   salePrice: number | null,
   validFrom = WK31.validFrom,
+  originalPrice: number | null = null,
 ): ExistingOffer {
-  return { id, productId, salePrice, validFrom };
+  return { id, productId, salePrice, originalPrice, validFrom };
+}
+
+/** An OfferWrite that also carries the store's "was" price. */
+function writeWas(productId: string, salePrice: number | null, was: number, win = WK31): OfferWrite {
+  const w = write(productId, salePrice, win);
+  return { ...w, data: { ...w.data, originalPrice: was } };
 }
 
 test("first ever scrape: everything is a create, with a history point per priced offer", () => {
@@ -248,4 +258,51 @@ test("a brand-new future-dated offer records no price history", () => {
 
   assert.equal(plan.creates.length, 1);
   assert.deepEqual(plan.history, []);
+});
+
+// Regular prices: the "was" price a store prints next to its deal is recorded as a
+// PriceHistory point with isOffer = false, on the same first-sighting-or-change rule.
+
+test("a new offer with a 'was' price records a regular-price point next to the sale point", () => {
+  const plan = buildOfferPlan([], [writeWas("p1", 1.49, 1.99), write("p2", 2.5)], NOW);
+
+  assert.deepEqual(plan.history, [
+    { productId: "p1", price: 1.49 },
+    { productId: "p2", price: 2.5 },
+  ]);
+  // p2 showed no "was" price, so it adds no regular point.
+  assert.deepEqual(plan.regular, [{ productId: "p1", price: 1.99 }]);
+});
+
+test("re-scraping the same 'was' price adds no regular point", () => {
+  const plan = buildOfferPlan([existing("o1", "p1", 1.49, WK31.validFrom, 1.99)], [writeWas("p1", 1.49, 1.99)], NOW);
+
+  assert.deepEqual(plan.history, []);
+  assert.deepEqual(plan.regular, []);
+});
+
+test("a changed 'was' price is recorded even when the sale price stayed the same", () => {
+  const plan = buildOfferPlan([existing("o1", "p1", 1.49, WK31.validFrom, 1.99)], [writeWas("p1", 1.49, 2.19)], NOW);
+
+  assert.deepEqual(plan.history, []);
+  assert.deepEqual(plan.regular, [{ productId: "p1", price: 2.19 }]);
+});
+
+test("a 'was' price appearing on a row that had none is recorded", () => {
+  const plan = buildOfferPlan([existing("o1", "p1", 1.49)], [writeWas("p1", 1.49, 1.99)], NOW);
+
+  assert.deepEqual(plan.regular, [{ productId: "p1", price: 1.99 }]);
+});
+
+test("a 'was' price that disappears records nothing (no price is not a price)", () => {
+  const plan = buildOfferPlan([existing("o1", "p1", 1.49, WK31.validFrom, 1.99)], [write("p1", 1.49)], NOW);
+
+  assert.deepEqual(plan.regular, []);
+});
+
+test("a next-week offer's 'was' price is not recorded until its week starts", () => {
+  const plan = buildOfferPlan([], [writeWas("p1", 1.49, 1.99, WK32)], NOW);
+
+  assert.deepEqual(plan.history, []);
+  assert.deepEqual(plan.regular, []);
 });

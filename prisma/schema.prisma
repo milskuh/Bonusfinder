@@ -50,6 +50,21 @@ enum Category {
 /// loop: a stray tagged `source` needs a section-map/override fix, one tagged
 /// `rule` a keyword fix, `llm` is a low-confidence backstop guess to review, and
 /// `manual` is a human pin that must be left alone.
+/// What kind of deal an offer's text describes; see src/lib/deal.ts.
+enum DealKind {
+  price // a plain price, or no deal text
+  multi_buy // "2 voor 5,00"
+  free_items // "1+1 gratis", "2e gratis"
+  half_price // "2e halve prijs"
+  percent_off // "25% korting"
+  amount_off // "2 euro korting"
+  weight_price // "100 gram voor 1,99": no price per item
+  from_price // "vanaf 4,99"
+  tiered // "6 blik = 5% korting tot 24 blik = 20% korting"
+  label // "Op=Op", "BONUS": not a deal
+  unknown
+}
+
 enum CategorySource {
   source // the supermarket's own section/aisle label (Tier-0 source-trust)
   rule // the keyword rules in categorize.ts — the default for a computed category
@@ -151,8 +166,8 @@ model Offer {
 
   // Nullable: some promotions have no single sale price (e.g. AH "25% korting",
   // "1+1 gratis") — those carry only offerText / discountPercent.
-  salePrice       Decimal? @db.Decimal(10, 2)
-  originalPrice   Decimal? @db.Decimal(10, 2)
+  salePrice       Decimal?  @db.Decimal(10, 2)
+  originalPrice   Decimal?  @db.Decimal(10, 2)
   // Null when the offer has no separate "normal" price (e.g. "1+1 gratis",
   // "2e halve prijs") — those keep only salePrice + offerText. See
   // src/scrapers/normalize.ts.
@@ -160,7 +175,7 @@ model Offer {
   offerText       String? // raw promo label, e.g. "1+1 gratis", "per kuip 2.99"
   // Price normalised to the product's base unit (per l / kg / stuk), used for
   // "beste deal" comparisons across pack sizes.
-  pricePerUnit    Decimal? @db.Decimal(12, 4)
+  pricePerUnit    Decimal?  @db.Decimal(12, 4)
   pricePerUnitOf  String? // the unit pricePerUnit is expressed in
   // The store's own category label or path for this offer, as sent (e.g. Lidl
   // "…/Bakkerij/Zoet gebak"). Evidence for the categoriser, so a category can be
@@ -170,6 +185,15 @@ model Offer {
   // store sends none (AH, DekaMarkt). Product.url is shared by every store that
   // sells the product, so the card links here instead.
   url             String?
+  // The deal behind offerText, read once at scrape time by src/lib/deal.ts.
+  // Null on offers not scraped since these columns were added.
+  dealKind        DealKind?
+  // Items to buy to get the deal: 2 for "2 voor 5,00" and "1+1 gratis", else 1.
+  dealMinQuantity Int?
+  // What one item costs when buying dealMinQuantity ("2 voor 5,00" → 2,50).
+  // Null when that can't be known (AH/Jumbo "1+1 gratis" without a price, a
+  // price per weight).
+  itemPrice       Decimal?  @db.Decimal(10, 2)
 
   validFrom  DateTime @default(now())
   validUntil DateTime
@@ -257,4 +281,30 @@ model CategoryOverride {
   note            String? // why this pin exists, for the next reader
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+}
+
+/// How one store's scrape went in one run of run.ts (dry runs write nothing). The
+/// relative check in ingestion-health.ts compares a run with the store's recent
+/// `running` counts. Keyed by store slug, not a relation, so a store that fails
+/// before it has a Supermarket row still gets its run written.
+model IngestionRun {
+  id         String          @id @default(cuid())
+  store      String // Supermarket.slug
+  startedAt  DateTime
+  durationMs Int
+  status     IngestionStatus
+  offers     Int? // offers the scraper returned (both weeks); null when it threw
+  running    Int? // of those, running at scrape time: the number the check compares
+  created    Int? // offer rows inserted, when the run was saved
+  updated    Int? // offer rows updated in place, when the run was saved
+  error      String? // start of the error message, for error runs
+
+  @@index([store, startedAt])
+}
+
+enum IngestionStatus {
+  ok // saved
+  dropped // saved, but under half the store's recent runs (ingestion-health.ts)
+  below_floor // fewer offers than the freshness floor in run.ts: not saved
+  error // the scraper or the save threw: not saved
 }

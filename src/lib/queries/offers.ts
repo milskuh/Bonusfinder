@@ -6,6 +6,7 @@ import type { OfferFilters, OfferSort } from "@/lib/validation/filters";
 import { FOOD_CATEGORIES, NONFOOD_CATEGORIES } from "@/lib/categories";
 import { timeframeWhere } from "./timeframe";
 import { toPrefixTsQuery, likeEscape } from "./search";
+import { cheaperLater, type LaterOffer } from "@/lib/cheaper-later";
 
 // How long a computed feed page stays served from the in-process cache. Offers
 // only change on an ingest run, so this is comfortably within the CDN's
@@ -58,7 +59,13 @@ const orderByMap: Record<OfferSort, Prisma.OfferOrderByWithRelationInput[]> = {
   // discountPercent is nullable (deals like "1+1 gratis" have none) — keep those
   // out of the top of the "highest discount" sort.
   discount: [{ discountPercent: { sort: "desc", nulls: "last" } }, { id: "asc" }],
-  price: [{ salePrice: { sort: "asc", nulls: "last" } }, { id: "asc" }],
+  // One item's price, so "2 voor 5,00" sorts at 2,50 (src/lib/deal.ts); then the
+  // sale price, for offers scraped before itemPrice existed.
+  price: [
+    { itemPrice: { sort: "asc", nulls: "last" } },
+    { salePrice: { sort: "asc", nulls: "last" } },
+    { id: "asc" },
+  ],
   unitPrice: [{ pricePerUnit: { sort: "asc", nulls: "last" } }, { id: "asc" }],
 };
 
@@ -263,7 +270,10 @@ async function getOffersFromDb(filters: OfferFilters) {
     filters.timeframe === "upcoming"
       ? Prisma.sql`o."validFrom" > ${now}`
       : Prisma.sql`o."validFrom" <= ${now} AND o."validUntil" >= ${now}`;
-  const topRows = await db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+  // "Cheaper soon" (src/lib/cheaper-later.ts) is for this week's feed only: a
+  // next-week card is already the later offer.
+  const [topRows, later] = await Promise.all([
+    db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT id FROM (
       SELECT o."id" AS id,
         ROW_NUMBER() OVER (
@@ -274,12 +284,29 @@ async function getOffersFromDb(filters: OfferFilters) {
       WHERE ${tf} AND o."discountPercent" IS NOT NULL
     ) ranked
     WHERE ranked.rn <= ${BEST_DEALS_PER_CATEGORY}
-  `);
+  `),
+    filters.timeframe === "upcoming"
+      ? Promise.resolve(new Map<string, LaterOffer[]>())
+      : laterOffersByProduct(offers.map((o) => o.productId), now),
+  ]);
   const bestDealIds = new Set(topRows.map((r) => r.id));
 
   const items = offers.map((o) => ({
     ...o,
     isBestDeal: bestDealIds.has(o.id),
+    cheaperLater: cheaperLater(
+      {
+        dealKind: o.dealKind,
+        dealMinQuantity: o.dealMinQuantity,
+        itemPrice: o.itemPrice == null ? null : Number(o.itemPrice),
+        supermarketSlug: o.supermarket.slug,
+        product: {
+          ...o.product,
+          contentAmount: o.product.contentAmount == null ? null : String(o.product.contentAmount),
+        },
+      },
+      later.get(o.productId) ?? [],
+    ),
   }));
 
   return {
@@ -292,3 +319,32 @@ async function getOffersFromDb(filters: OfferFilters) {
 }
 
 export type OffersResult = Awaited<ReturnType<typeof getOffers>>;
+
+/** The offers of these products that have not started yet, by product id. */
+async function laterOffersByProduct(productIds: string[], now: Date): Promise<Map<string, LaterOffer[]>> {
+  const byProduct = new Map<string, LaterOffer[]>();
+  if (productIds.length === 0) return byProduct;
+  const rows = await db.offer.findMany({
+    where: { productId: { in: [...new Set(productIds)] }, validFrom: { gt: now } },
+    select: {
+      productId: true,
+      dealKind: true,
+      dealMinQuantity: true,
+      itemPrice: true,
+      validFrom: true,
+      supermarket: { select: { slug: true, name: true } },
+    },
+  });
+  for (const r of rows) {
+    const list = byProduct.get(r.productId) ?? [];
+    list.push({
+      dealKind: r.dealKind,
+      dealMinQuantity: r.dealMinQuantity,
+      itemPrice: r.itemPrice == null ? null : Number(r.itemPrice),
+      validFrom: r.validFrom,
+      supermarket: r.supermarket,
+    });
+    byProduct.set(r.productId, list);
+  }
+  return byProduct;
+}

@@ -1,6 +1,14 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/config";
-import { CATEGORY_PAGES, STORE_PAGES, categoryPath, storeCategoryPath, storeNextWeekPath, storePath } from "@/lib/seo";
+import {
+  CATEGORY_PAGES,
+  NEXT_WEEK_PATH,
+  STORE_PAGES,
+  categoryPath,
+  storeCategoryPath,
+  storeNextWeekPath,
+  storePath,
+} from "@/lib/seo";
 import { getIndexability, type IndexRoute } from "@/lib/indexability";
 import { getLastChanges } from "@/lib/queries/landing";
 import { PRIVACY_UPDATED } from "@/lib/config";
@@ -12,9 +20,9 @@ import { getGuides, lastChanged } from "@/lib/guides/content";
 // getIndexability (src/lib/indexability.ts) calls "index" belong here: the
 // offers feed, the /aanbiedingen hub, one page per supermarket (/albert-heijn)
 // and per category (/alcohol), the allowlisted store+category pages
-// (/albert-heijn/alcohol), next week per store, the privacy page and the
-// Bespaargids (/bespaargids, its published posts and the pages of their
-// authors). The same
+// (/albert-heijn/alcohol), next week for all stores and per store, the privacy
+// page and the Bespaargids (/bespaargids, its published posts and the pages of
+// their authors). The same
 // function sets the pages' robots tag, so the sitemap never lists a noindex page.
 // /basket, /favorites and the sign-in/up routes are noindex and left out; robots.ts
 // lets Google crawl them, so it can see that noindex.
@@ -52,8 +60,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       page(categoryPath(c), changed?.byCategory.get(c.category)),
     ),
     ...combos,
-    // Next week per store: also listed before the new folder is out (the page
-    // then says when it is expected). No lastmod: not tracked for next week.
+    // Next week, all stores and per store: also listed before the new folders
+    // are out (the pages then say when they are expected). No lastmod: not
+    // tracked for next week.
+    ...(indexable({ kind: "nextWeek" }) ? [page(NEXT_WEEK_PATH)] : []),
     ...STORE_PAGES.filter((s) => indexable({ kind: "nextWeek", store: s })).map((s) => page(storeNextWeekPath(s))),
     ...(indexable({ kind: "privacy" }) ? [page("/privacy", new Date(`${PRIVACY_UPDATED}T00:00:00Z`))] : []),
     // The Bespaargids: the overview (lastmod: the newest change to any post)

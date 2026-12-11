@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Loader2, Search, X } from "lucide-react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowDownUp, ChevronDown, Loader2, Search, Store, X } from "lucide-react";
 import { useOffers, type OffersResponse } from "@/hooks/use-offers";
 import { dateTimeLabel, filterPath } from "@/lib/seo";
 import { feedHeading, feedSectionTitles } from "@/lib/feed-heading";
@@ -16,6 +16,7 @@ import type { TKey } from "@/lib/i18n";
 import { OfferCard } from "./offer-card";
 import { TopDealsHero } from "./top-deals-hero";
 import { SupermarketLogo } from "./supermarket-logo";
+import { ChipRow } from "./chip-row";
 import { Skeleton } from "@/components/ui/skeleton";
 import styles from "./offers-feed.module.css";
 
@@ -199,20 +200,68 @@ export function OffersFeed({
     }
   }, [query, categories, supermarkets, timeframe, sort, startPage]);
 
-  // When the active filters change, jump back to the top. With infinite scroll
-  // the page grows very tall, so switching filters while scrolled deep would
-  // otherwise strand you at the bottom of the new (often shorter) result set —
-  // and the IntersectionObserver below would immediately auto-load pages trying
-  // to reach that stale depth, so the freshly filtered offers never show from
-  // the start. Skip the first mount to preserve initial/back-navigation scroll.
+  // When the active filters change while you're down in the grid, go back to
+  // where the results start: the filter bar stays docked at the top and the new
+  // offers begin right under it. Without this, switching filters deep in the
+  // infinite list strands you at the bottom of the new (often shorter) result
+  // set, and the scroll check below would load page after page to reach that
+  // stale depth. Above that point (header, top deals) the page doesn't move:
+  // it used to jump all the way to the top, which felt rough. A layout effect,
+  // so the stale position is never painted. Skips the first mount to keep
+  // back-navigation scroll.
+  const mainRef = useRef<HTMLDivElement | null>(null);
   const firstScrollRef = useRef(true);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (firstScrollRef.current) {
       firstScrollRef.current = false;
       return;
     }
-    window.scrollTo(0, 0);
+    const top = mainRef.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) window.scrollTo({ top: window.scrollY + top, behavior: "instant" });
   }, [query, sort, timeframe, categories, supermarkets]);
+
+  // Phones and tablets: the docked filter bar slides away while you scroll down
+  // through the offers and comes back on any scroll up, so it doesn't keep a
+  // fifth of the screen. It stays while you type a search or the store list is
+  // open. Set as a data attribute rather than state, so scrolling never
+  // re-renders the feed; the CSS acts on it only below lg, where the bar is
+  // tallest and the screen shortest.
+  const barRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const bar = barRef.current;
+    const main = mainRef.current;
+    if (!bar || !main) return;
+    let lastY = window.scrollY;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const y = window.scrollY;
+      // Ignore jitter (and iOS bounce) below a few pixels.
+      if (Math.abs(y - lastY) < 8) return;
+      const down = y > lastY;
+      lastY = y;
+      const typing =
+        document.activeElement instanceof HTMLInputElement && bar.contains(document.activeElement);
+      const hide =
+        down &&
+        main.getBoundingClientRect().top < 0 &&
+        !typing &&
+        !bar.querySelector('[aria-expanded="true"]');
+      bar.toggleAttribute("data-hidden", hide);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    // Tabbing into a hidden bar brings it back.
+    const show = () => bar.removeAttribute("data-hidden");
+    window.addEventListener("scroll", onScroll, { passive: true });
+    bar.addEventListener("focusin", show);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      bar.removeEventListener("focusin", show);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
 
   const {
     data,
@@ -526,7 +575,7 @@ export function OffersFeed({
         )}
 
         {/* Main column: search + sort, category filters, and the results grid. */}
-        <div className="min-w-0 flex-1">
+        <div ref={mainRef} className="min-w-0 flex-1">
           {/* Filter bar panel — sticky so the sort + category controls stay
               reachable while the grid scrolls beneath it. `top-0` because the app
               header (layout.tsx) is a normal-flow element that scrolls away with
@@ -534,189 +583,187 @@ export function OffersFeed({
               document itself is the scroll container (no overflow:auto/hidden on
               any ancestor), so position:sticky resolves against the viewport. The
               panel's own opaque surface covers grid cards scrolling underneath,
-              so no frosted backdrop is needed. */}
+              so no frosted backdrop is needed.
+
+              Kept to two rows from lg up (week + search + sort, then one
+              scrolling row of categories), so the docked bar covers little of
+              the grid. On phones: week + stores, search + sort, categories. */}
           <div
-            className={`${styles.panel} ${styles.reveal} sticky top-0 z-30 mb-4 flex flex-col gap-2.5 sm:mb-6`}
+            ref={barRef}
+            className={`${styles.panel} ${styles.reveal} ${styles.filterBar} sticky top-0 z-30 mb-4 flex flex-col gap-2.5 sm:mb-6`}
           >
-            {/* Timeframe: this week vs. next week's ad. A primary view switch, so
-                it sits above the search/sort row. Same segmented-control styling
-                as the desktop sort control for visual consistency. Shares its row
-                with the mobile-only store-filter disclosure toggle (right). */}
-            <div className="flex items-center justify-between gap-2">
-              <div
-                role="group"
-                aria-label={t("timeframe.label")}
-                className="flex self-start rounded-full bg-muted p-1 text-sm"
-              >
-                {TIMEFRAMES.map((tf) => (
-                  <button
-                    key={tf.value}
-                    onClick={() => setTimeframe(tf.value)}
-                    aria-pressed={timeframe === tf.value}
-                    className={`inline-flex min-h-10 items-center rounded-full px-4 py-1.5 font-medium whitespace-nowrap transition ${
-                      timeframe === tf.value
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {t(tf.labelKey)}
-                  </button>
-                ))}
-              </div>
-
-              {/* Mobile store-filter toggle — hidden at lg where the sidebar shows
-                  the chips directly. Badge shows the active store count. */}
-              {stores.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setStoresOpen((o) => !o)}
-                  aria-expanded={storesOpen}
-                  aria-controls="store-filter-mobile"
-                  className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium text-muted-foreground transition hover:border-foreground/40 hover:text-foreground lg:hidden"
+            <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-3">
+              {/* Timeframe: this week vs. next week's ad. On phones it shares its
+                  row with the store-filter disclosure toggle (right); from lg the
+                  row wrapper drops out (contents) and it leads the search row. */}
+              <div className="flex items-center justify-between gap-2 lg:contents">
+                <div
+                  role="group"
+                  aria-label={t("timeframe.label")}
+                  className="flex shrink-0 self-start rounded-full bg-muted p-1 text-sm lg:self-auto"
                 >
-                  {t("filter.stores")}
-                  {supermarkets.length > 0 && (
-                    <span className="grid min-w-5 place-items-center rounded-full bg-foreground px-1 text-xs font-semibold text-background tabular-nums">
-                      {supermarkets.length}
-                    </span>
-                  )}
-                  <ChevronDown
-                    className={`size-4 transition-transform ${storesOpen ? "rotate-180" : ""}`}
-                    aria-hidden
-                  />
-                </button>
-              )}
-            </div>
+                  {TIMEFRAMES.map((tf) => (
+                    <button
+                      key={tf.value}
+                      onClick={() => setTimeframe(tf.value)}
+                      aria-pressed={timeframe === tf.value}
+                      className={`inline-flex min-h-10 items-center rounded-full px-3 py-1.5 font-medium whitespace-nowrap transition sm:px-4 lg:min-h-8 ${
+                        timeframe === tf.value
+                          ? "bg-background text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {t(tf.labelKey)}
+                    </button>
+                  ))}
+                </div>
 
-            {/* Collapsible store chips (mobile only). Rendered when open as a
-                horizontal scroll row; the desktop sidebar carries them at lg+. */}
-            {stores.length > 0 && storesOpen && (
-              <div
-                id="store-filter-mobile"
-                role="group"
-                aria-label={t("filter.stores")}
-                className="flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden"
-              >
-                {storeChips}
-              </div>
-            )}
-
-            {/* Search (debounced, Postgres FTS) + sort as a segmented control. */}
-            <div className="flex items-center gap-2 lg:gap-3 lg:justify-between">
-              <div className="relative min-w-0 flex-1 lg:max-w-sm">
-                <Search
-                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden
-                />
-                <input
-                  type="text"
-                  enterKeyHint="search"
-                  value={rawQuery}
-                  onChange={(e) => setRawQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") setQuery(rawQuery.trim());
-                  }}
-                  placeholder={t("search.placeholder")}
-                  aria-label={t("search.placeholder")}
-                  // text-base (16px) on mobile stops iOS Safari auto-zooming on
-                  // focus; shrink to text-sm from lg up where the field is compact.
-                  className="w-full rounded-xl border border-border bg-card py-2.5 pr-10 pl-11 text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:border-foreground focus:ring-2 focus:ring-foreground lg:text-sm"
-                />
-                {rawQuery && (
+                {/* Mobile store-filter toggle — hidden at lg where the sidebar shows
+                    the chips directly. Badge shows the active store count. On
+                    phones a store icon stands in for the word and the chevron:
+                    beside the week toggle "Winkels ▾" needs 357px, and a 390px
+                    iPhone has 342, so it ran off the panel. The word stays in
+                    the accessible name. */}
+                {stores.length > 0 && (
                   <button
                     type="button"
-                    onClick={clearSearch}
-                    aria-label={t("search.clear")}
-                    className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    onClick={() => setStoresOpen((o) => !o)}
+                    aria-expanded={storesOpen}
+                    aria-controls="store-filter-mobile"
+                    title={t("filter.stores")}
+                    className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium text-muted-foreground transition hover:border-foreground/40 hover:text-foreground lg:hidden"
                   >
-                    <X className="size-4" />
+                    <Store className="size-4 sm:hidden" aria-hidden />
+                    <span className="sr-only sm:not-sr-only">{t("filter.stores")}</span>
+                    {supermarkets.length > 0 && (
+                      <span className="grid min-w-5 place-items-center rounded-full bg-foreground px-1 text-xs font-semibold text-background tabular-nums">
+                        {supermarkets.length}
+                      </span>
+                    )}
+                    <ChevronDown
+                      className={`hidden size-4 transition-transform sm:block ${storesOpen ? "rotate-180" : ""}`}
+                      aria-hidden
+                    />
                   </button>
                 )}
               </div>
 
-              {/* Sort as a native <select> on mobile: a full-height touch target
-                  that opens the OS picker, so all four options stay reachable
-                  without the segmented control overflowing the narrow row. */}
-              <div className="relative max-w-[40%] shrink-0 lg:hidden">
-                <select
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value as OfferSort)}
-                  aria-label={t("sort.label")}
-                  className="w-full appearance-none rounded-xl border border-border bg-card py-2.5 pr-9 pl-3.5 text-base font-medium text-foreground outline-none focus:border-foreground focus:ring-2 focus:ring-foreground"
+              {/* Collapsible store chips (mobile only). Rendered when open as a
+                  horizontal scroll row; the desktop sidebar carries them at lg+. */}
+              {stores.length > 0 && storesOpen && (
+                <ChipRow
+                  id="store-filter-mobile"
+                  label={t("filter.stores")}
+                  activeKey={supermarkets.join(",")}
+                  prevLabel={t("filter.prevStores")}
+                  nextLabel={t("filter.nextStores")}
+                  className="lg:hidden"
                 >
-                  {SORTS.map((s) => (
-                    <option key={s.value} value={s.value}>
-                      {t(s.labelKey)}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden
-                />
-              </div>
+                  {storeChips}
+                </ChipRow>
+              )}
 
-              {/* The same options as a segmented control from lg up, where the
-                  row is wide enough to show all four inline. */}
-              <div className="hidden rounded-full bg-muted p-1 text-sm lg:flex">
-                {SORTS.map((s) => (
+              {/* Search (debounced, Postgres FTS) + sort. Its own row on phones;
+                  from lg it joins the week toggle's row (contents). */}
+              <div className="flex items-center gap-2 lg:contents">
+                <div className="relative min-w-0 flex-1">
+                  <Search
+                    className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden
+                  />
+                  <input
+                    type="text"
+                    enterKeyHint="search"
+                    value={rawQuery}
+                    onChange={(e) => setRawQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") setQuery(rawQuery.trim());
+                    }}
+                    placeholder={t("search.placeholder")}
+                    aria-label={t("search.placeholder")}
+                    // text-base (16px) on mobile stops iOS Safari auto-zooming on
+                    // focus; shrink to text-sm from lg up where the field is compact.
+                    className="w-full rounded-xl border border-border bg-card py-2.5 pr-10 pl-11 text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:border-foreground focus:ring-2 focus:ring-foreground lg:py-[9px] lg:text-sm"
+                  />
+                  {rawQuery && (
+                    <button
+                      type="button"
+                      onClick={clearSearch}
+                      aria-label={t("search.clear")}
+                      className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      <X className="size-4" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Sort as a native <select>: a full-height touch target that opens
+                    the OS picker on phones, and one compact control beside the
+                    search on desktop (a row of four sort buttons took a line of
+                    its own there). The icon from lg says what the menu does. */}
+                <div className="relative max-w-[40%] shrink-0 lg:max-w-none">
+                  <ArrowDownUp
+                    className="pointer-events-none absolute top-1/2 left-3.5 hidden size-4 -translate-y-1/2 text-muted-foreground lg:block"
+                    aria-hidden
+                  />
+                  <select
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value as OfferSort)}
+                    aria-label={t("sort.label")}
+                    className="w-full appearance-none rounded-xl border border-border bg-card py-2.5 pr-9 pl-3.5 text-base font-medium text-foreground outline-none focus:border-foreground focus:ring-2 focus:ring-foreground lg:py-[9px] lg:pl-10 lg:text-sm"
+                  >
+                    {SORTS.map((s) => (
+                      <option key={s.value} value={s.value}>
+                        {t(s.labelKey)}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Category filter chips (multi-select; none selected = all), one
+                row that scrolls sideways at every width so the docked bar stays
+                low. Slightly shorter chips from lg, for mouse users. */}
+            <ChipRow
+              label={t("filter.categories")}
+              activeKey={categories.join(",")}
+              prevLabel={t("filter.prev")}
+              nextLabel={t("filter.next")}
+            >
+              <button
+                onClick={() => setCategories([])}
+                aria-pressed={categories.length === 0}
+                className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border px-3.5 py-2 text-sm font-medium whitespace-nowrap transition lg:min-h-9 lg:py-1.5 ${
+                  categories.length === 0
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+                }`}
+              >
+                {t("filter.all")}
+              </button>
+              {orderedCategories.map((cat) => {
+                const active = categories.includes(cat);
+                return (
                   <button
-                    key={s.value}
-                    onClick={() => setSort(s.value)}
-                    aria-pressed={sort === s.value}
-                    className={`rounded-full px-3.5 py-1.5 font-medium whitespace-nowrap transition ${
-                      sort === s.value
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
+                    key={cat}
+                    onClick={() => toggleCategory(cat)}
+                    aria-pressed={active}
+                    className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border px-3.5 py-2 text-sm font-medium whitespace-nowrap transition lg:min-h-9 lg:py-1.5 ${
+                      active
+                        ? "border-foreground bg-foreground text-background"
+                        : "border-border bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground"
                     }`}
                   >
-                    {t(s.labelKey)}
+                    {categoryLabel(cat, locale)}
                   </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Category filter chips (multi-select; none selected = all). On
-                mobile they scroll horizontally as a single row so the sticky bar
-                stays compact; from lg up they wrap onto multiple lines. */}
-            <div className="relative">
-              <div className="flex flex-nowrap gap-2 overflow-x-auto pb-0.5 lg:flex-wrap lg:overflow-x-visible">
-                <button
-                  onClick={() => setCategories([])}
-                  aria-pressed={categories.length === 0}
-                  className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border px-3.5 py-2 text-sm font-medium transition ${
-                    categories.length === 0
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-border bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground"
-                  }`}
-                >
-                  {t("filter.all")}
-                </button>
-                {orderedCategories.map((cat) => {
-                  const active = categories.includes(cat);
-                  return (
-                    <button
-                      key={cat}
-                      onClick={() => toggleCategory(cat)}
-                      aria-pressed={active}
-                      className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border px-3.5 py-2 text-sm font-medium transition ${
-                        active
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground"
-                      }`}
-                    >
-                      {categoryLabel(cat, locale)}
-                    </button>
-                  );
-                })}
-              </div>
-              {/* Right-edge fade hinting the chip row scrolls on mobile (gone
-                  from lg up, where the chips wrap onto multiple lines instead). */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-background to-transparent lg:hidden"
-              />
-            </div>
+                );
+              })}
+            </ChipRow>
           </div>
 
           {/* Results panel — holds the loading skeletons, error/empty states, the

@@ -6,6 +6,7 @@
 // from week to week.
 //
 //   home, /aanbiedingen, /privacy, stores, categories, volgende week  index
+//   (/volgende-week and /<winkel>/volgende-week)
 //   store × category on the allowlist (indexable-combos.ts)           index
 //   store × category the store sells, not on the allowlist           noindex, follow
 //   store × category the store doesn't sell (StorePage.categories)   notFound
@@ -30,7 +31,8 @@ export type IndexRoute =
   | { kind: "guide"; draft: boolean }
   /** /bespaargids/auteur/<slug>; `posts` counts their published posts. */
   | { kind: "author"; posts: number }
-  | { kind: "nextWeek"; store: StorePage }
+  /** /albert-heijn/volgende-week; without a store: /volgende-week. */
+  | { kind: "nextWeek"; store?: StorePage }
   /** /albert-heijn, /groente, /albert-heijn/groente; `page` 2+ is ?pagina=N. */
   | { kind: "landing"; store?: StorePage; category?: CategoryPage; page?: number };
 

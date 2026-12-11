@@ -191,9 +191,20 @@ export function OfferCard({
     offer.pricePerUnit && offer.pricePerUnitOf
       ? `${euro.format(Number(offer.pricePerUnit))} / ${offer.pricePerUnitOf}`
       : null;
+  // A deal you only get by buying more than one: what one item then costs
+  // ("€ 2,50 per stuk bij 2" for "2 voor 5,00" or "1+1 gratis" at 4,99).
+  const perItem =
+    offer.dealMinQuantity != null && offer.dealMinQuantity > 1 && offer.itemPrice != null
+      ? t("card.perItemAt", { price: euro.format(Number(offer.itemPrice)), n: offer.dealMinQuantity })
+      : null;
   // No single sale price → the price area leads with the deal text ("1+1
   // gratis"), else the discount, else a neutral "Bonus".
   const priceLead = dealText ?? (discount > 0 ? `-${discount}%` : t("card.bonus"));
+  // The same product, cheaper in a published folder that starts later (only
+  // set on this week's feed; see src/lib/cheaper-later.ts). Left off the
+  // compact top-deals cards: at 128 px it takes three lines there, and the
+  // same offers are in the grid below.
+  const later = !isUpcoming && !compact ? offer.cheaperLater : null;
 
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl">
@@ -279,7 +290,28 @@ export function OfferCard({
 
         <div className="mt-auto pt-1">
           <PriceTag sale={sale} original={original} lead={priceLead} />
+          {later && (
+            // Two parts, the second never broken: on a 143 px phone card that
+            // is two tidy lines, on a wider card one.
+            <p className="mt-1 text-[11px] leading-snug text-brand sm:text-xs dark:text-brand-light">
+              <span className="font-semibold">
+                {t("card.cheaperFrom", { date: formatDate(new Date(later.validFrom)) })}
+              </span>{" "}
+              <span className="whitespace-nowrap">
+                {t("card.cheaperAt", {
+                  price: euro.format(Number(later.price)),
+                  store: later.supermarket.name,
+                })}
+              </span>
+            </p>
+          )}
         </div>
+        {perItem && (
+          // Pulled up against the price (the column gap is 4 px, 8 px from sm).
+          <p className="-mt-0.5 truncate text-[11px] font-medium tabular-nums text-muted-foreground sm:-mt-1.5 sm:text-xs">
+            {perItem}
+          </p>
+        )}
 
         <div className="mt-1 flex items-center justify-between border-t border-border pt-1.5 text-[11px] text-muted-foreground sm:mt-2 sm:pt-2.5 sm:text-xs">
           <span className="tabular-nums">{unit ?? " "}</span>

@@ -217,3 +217,46 @@ test("empty basket yields an all-zero result, no crash", () => {
   assert.equal(res.savings.amountCents, 0);
   assert.deepEqual(res.needsAttention, []);
 });
+
+// --- Deals (src/lib/deal.ts) -------------------------------------------------
+
+test("'2 voor 5,00' (AH stores the bundle price): two items cost 5,00, not 10,00", () => {
+  const res = optimizeBasket([line("soup", 2)], [offer("soup", "ah", 500, "2 VOOR 5.00")]);
+  const l = res.multiStore.lines[0];
+  assert.deepEqual([l.lineTotalCents, l.unitPriceCents, l.received], [500, 250, 2]);
+});
+
+test("one item of '2 voor 5,00' is two items for 5,00, so a 2,79 single at another store wins", () => {
+  const res = optimizeBasket(
+    [line("soup", 1)],
+    [offer("soup", "ah", 500, "2 VOOR 5.00"), offer("soup", "jumbo", 279)],
+  );
+  assert.equal(res.multiStore.lines[0].supermarket.slug, "jumbo");
+  const ah = res.singleStore.perStore.find((p) => p.supermarket.slug === "ah")!;
+  assert.deepEqual([ah.lines[0].lineTotalCents, ah.lines[0].received], [500, 2]);
+});
+
+test("'1+1 gratis' with the price of one item: pay for half", () => {
+  const res = optimizeBasket([line("cola", 2)], [offer("cola", "plus", 299, "1+1 GRATIS")]);
+  const l = res.multiStore.lines[0];
+  assert.deepEqual([l.lineTotalCents, l.received], [299, 2]);
+  assert.equal(res.needsAttention.length, 0);
+});
+
+test("'2e halve prijs' (DekaMarkt prices the two): two cost the sale price", () => {
+  const res = optimizeBasket([line("pickles", 2)], [offer("pickles", "dekamarkt", 353, "2e halve PRIJS")]);
+  assert.deepEqual([res.multiStore.lines[0].lineTotalCents, res.multiStore.lines[0].received], [353, 2]);
+});
+
+test("Gall & Gall's '2 voor 69,-' is one bottle at 35,99, two at 69,-", () => {
+  const offers = [offer("whisky", "gall", 3599, "2 voor 69,-")];
+  assert.equal(optimizeBasket([line("whisky", 1)], offers).multiStore.lines[0].lineTotalCents, 3599);
+  assert.equal(optimizeBasket([line("whisky", 2)], offers).multiStore.lines[0].lineTotalCents, 6900);
+});
+
+test("a price per weight never enters a total: it needs attention", () => {
+  const res = optimizeBasket([line("ham")], [offer("ham", "ah", 199, "100 GRAM VOOR 1.99")]);
+  assert.equal(res.multiStore.lines.length, 0);
+  assert.equal(res.needsAttention[0].reason, "no-price");
+  assert.equal(res.needsAttention[0].offerText, "100 GRAM VOOR 1.99");
+});

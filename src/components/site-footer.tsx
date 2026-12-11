@@ -11,7 +11,7 @@ import { useLang } from "@/components/language-provider";
 import { openCookieSettings } from "@/components/cookie-consent";
 import { APP_NAME, OWNER } from "@/lib/config";
 import { categoryLabel } from "@/lib/categories";
-import { CATEGORY_PAGES, STORE_PAGES, categoryPath, storePath } from "@/lib/seo";
+import { CATEGORY_PAGES, NEXT_WEEK_PATH, STORE_PAGES, categoryPath, storePath } from "@/lib/seo";
 import { GUIDES } from "@/lib/guides/config";
 
 const TEXT = {
@@ -90,7 +90,7 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link href="/?timeframe=upcoming" prefetch={false} className={link}>
+              <Link href={NEXT_WEEK_PATH} prefetch={false} className={link}>
                 {text.nextWeek}
               </Link>
             </li>
