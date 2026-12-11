@@ -17,7 +17,6 @@ faq:
     a: "Een supermarkt mag een prijs verhogen, maar een korting moet uitgaan van de laagste prijs uit de 30 dagen ervoor. Die regel geldt sinds 1 januari 2023. Voor producten die snel bederven geldt een uitzondering, meldt de ACM."
   - q: "Hoe zie je de aanbiedingen van volgende week?"
     a: "De aanbiedingen van volgende week staan online zodra een supermarkt ze zelf publiceert; Albert Heijn zet de nieuwe bonus op vrijdag online. Op vrijdag 11 december 2026 stonden de acties van volgende week van Albert Heijn, Jumbo en PLUS al op Bonusfinder.nu."
-draft: true
 ---
 
 Besparen op boodschappen met aanbiedingen lukt als je alleen koopt wat je nodig hebt: acties gaven gemiddeld ongeveer 35% korting, volgens de Consumentenbond. Die korting haal je pas als je een actie omrekent naar de prijs per stuk of per kilo, en als je het product voor de datum opmaakt.
@@ -62,7 +61,7 @@ Supermarktacties verschillen vooral in hoeveel je moet kopen en hoe de korting w
 
 Welke acties er nu lopen, zie je per winkel en categorie bij de [supermarktaanbiedingen van deze week](/aanbiedingen).
 
-1+1 gratis geeft de hoogste korting per stuk, maar alleen als je beide producten gebruikt. 2e halve prijs klinkt als 50% korting, maar is 25% op het totaal van twee producten. Hoe je elke actie omrekent, staat in [1+1 gratis of 2e halve prijs: welke actie geeft de meeste korting?](/bespaargids/1-1-gratis-of-2e-halve-prijs)
+1+1 gratis geeft de hoogste korting per stuk, maar alleen als je beide producten gebruikt. 2e halve prijs klinkt als 50% korting, maar is 25% op het totaal van twee producten.
 
 Persoonlijke aanbiedingen, die je krijgt als je een klantenkaart of app koppelt, zie je alleen in de app van de winkel zelf.
 
@@ -80,7 +79,7 @@ De prijs per kilo, liter of stuk laat zien wat je betaalt voor de hoeveelheid di
 
 Groter is niet altijd goedkoper: een doosje van 6 eieren was in februari 2026 vaak goedkoper per ei dan een doos van 20 of 30, zag de [Consumentenbond](https://www.consumentenbond.nl/nieuws/2026/prijs-eieren-naar-recordhoogte-bijna-40-duurder-in-5-jaar-tijd). Kijk daarom bij [eieren aanbiedingen](/eieren) en andere producten in meerdere formaten altijd naar de kleine letters op het schapkaartje.
 
-Bonusfinder.nu rekent de prijs per eenheid uit als de supermarkt de inhoud van de verpakking vermeldt en de actie een bruikbare prijs heeft; in week 50 lukte dat bij 461 van de 1.272 supermarktaanbiedingen. Bij de rest reken je hem zelf uit: deel de prijs door het aantal gram en vermenigvuldig met 1.000. Op de [vergelijker voor supermarktaanbiedingen](/) sorteer je de acties op prijs per eenheid, en meer voorbeelden staan in [prijs per kilo vergelijken](/bespaargids/prijs-per-kilo-vergelijken).
+Bonusfinder.nu rekent de prijs per eenheid uit als de supermarkt de inhoud van de verpakking vermeldt en de actie een bruikbare prijs heeft; in week 50 lukte dat bij 461 van de 1.272 supermarktaanbiedingen. Bij de rest reken je hem zelf uit: deel de prijs door het aantal gram en vermenigvuldig met 1.000. Op de [vergelijker voor supermarktaanbiedingen](/) sorteer je de acties op prijs per eenheid.
 
 ## Loont inslaan om op boodschappen te besparen?
 
@@ -88,7 +87,7 @@ Inslaan loont bij producten die lang goed blijven en die je zeker gebruikt, zoal
 
 Acties waarbij je meer stuks moet kopen, verleiden tot extra aankopen: mensen kopen daardoor tot 27% meer dan ze van plan waren, schrijft de [Consumentenbond](https://www.consumentenbond.nl/acties-claims/nieuws/2026/albert-heijn-koploper-bulkaanbiedingen-consumentenbond-roept-op-tot-afbouw). In week 50 gold bij 280 van de 1.272 supermarktaanbiedingen op Bonusfinder.nu een minimum van twee of meer stuks.
 
-Vers eten dat je weggooit, maakt elke korting ongedaan. Gebruik je bij 1+1 gratis maar één zak sla, dan heb je de volle prijs betaald en niets bespaard. Wanneer inslaan wel en niet loont, staat in [inslaan bij aanbiedingen](/bespaargids/inslaan-bij-aanbiedingen).
+Vers eten dat je weggooit, maakt elke korting ongedaan. Gebruik je bij 1+1 gratis maar één zak sla, dan heb je de volle prijs betaald en niets bespaard.
 
 ## Bespaar je meer op boodschappen met een A-merk in de aanbieding of met het huismerk?
 
@@ -96,7 +95,7 @@ Een A-merk in de aanbieding is niet vanzelf goedkoper dan het huismerk: vergelij
 
 A-merken werden het afgelopen jaar gemiddeld 2% duurder en budgetmerken 6% goedkoper, meldde de [Consumentenbond](https://www.consumentenbond.nl/nieuws/2026/a-merken-weer-duurder-budgetmerken-dalen-in-prijs) op 26 oktober 2026. Sinds 2023 stegen A-merken 16% en budgetmerken 2%. De bond vergeleek daarvoor bij 10 supermarktketens ruim 900 A-merkartikelen en ruim 400 budgetmerkartikelen.
 
-Een huismerk staat zelden in de folder, dus die vergelijking maak je in de winkel of in de webshop. Hoe je dat per product aanpakt, lees je in [A-merk of huismerk](/bespaargids/a-merk-of-huismerk).
+Een huismerk staat zelden in de folder, dus die vergelijking maak je in de winkel of in de webshop.
 
 ## Hoe bespaar je op boodschappen met een weekmenu rond de aanbiedingen?
 
@@ -114,13 +113,11 @@ Een weekmenu rond de aanbiedingen maak je in drie stappen:
 2. Vul de andere dagen aan met wat je nog in huis hebt.
 3. Zet de rest op je lijstje en vergelijk alleen de duurste producten tussen winkels.
 
-Recepten en een voorbeeldweek staan in [een weekmenu rond de aanbiedingen](/bespaargids/weekmenu-aanbiedingen).
-
 ## Bij welke supermarkt bespaar je het meest op boodschappen?
 
 Welke supermarkt voor jou het voordeligst is, hangt af van je boodschappenlijst, want de prijsverschillen tussen winkels verschillen sterk per product. Voor verse melk, rijst en pasta maakt de winkel vaak weinig uit, maar bij koffie, thee, frisdrank en huishoudelijke artikelen zijn de verschillen groot, zag de [Consumentenbond](https://www.consumentenbond.nl/nieuws/2025/supermarktprijzen-budgetboodschappen-goedkoper-a-merken-duurder) in december 2025. De bond vergeleek daarvoor 118 budgetproducten en 91 A-merkproducten bij 13 grote ketens.
 
-Voor gewone prijzen zijn de prijspeilingen van de Consumentenbond de beste bron; voor aanbiedingen vergelijk je per week. Daarvoor kun je de apps van de supermarkten zelf gebruiken, foldersites die de folders laten zien, of een vergelijker die de acties per product naast elkaar zet. Een overzicht staat in [apps en sites die aanbiedingen vergelijken](/bespaargids/aanbiedingen-vergelijken-apps-en-sites).
+Voor gewone prijzen zijn de prijspeilingen van de Consumentenbond de beste bron; voor aanbiedingen vergelijk je per week. Daarvoor kun je de apps van de supermarkten zelf gebruiken, foldersites die de folders laten zien, of een vergelijker die de acties per product naast elkaar zet.
 
 Op de pagina met [supermarktaanbiedingen per winkel en categorie](/aanbiedingen) zie je hoeveel acties elke winkel deze week heeft. Twee winkels bezoeken loont vooral als de tweede winkel op je route ligt; een extra rit kost tijd en soms benzine.
 

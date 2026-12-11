@@ -93,7 +93,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 aria-label={`${APP_NAME} home`}
                 className="inline-flex shrink-0 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
               >
-                {/* Below sm: icon only (its green tile reads on any background). */}
+                {/* Icon only below sm, and between lg and xl, where the four menu
+                    items need the room (its green tile reads on any background). */}
                 <Image
                   src="/brand/bonusfinder-icon.svg"
                   alt=""
@@ -101,9 +102,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   height={36}
                   priority
                   unoptimized
-                  className="block h-9 w-9 sm:hidden"
+                  className="block h-9 w-9 sm:hidden lg:block xl:hidden"
                 />
-                {/* sm+ light: full lockup. */}
+                {/* sm to lg and from xl, light: full lockup. */}
                 <Image
                   src="/brand/bonusfinder-logo.svg"
                   alt=""
@@ -111,16 +112,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   height={36}
                   priority
                   unoptimized
-                  className="hidden h-9 w-auto sm:block dark:hidden"
+                  className="hidden h-9 w-auto sm:block lg:hidden xl:block dark:hidden"
                 />
-                {/* sm+ dark: reversed lockup (white "bonus", light-green "finder"). */}
+                {/* The same widths, dark: reversed lockup (white "bonus", light-green "finder"). */}
                 <Image
                   src="/brand/bonusfinder-logo-reversed.svg"
                   alt=""
                   width={168}
                   height={36}
                   unoptimized
-                  className="hidden h-9 w-auto dark:sm:block"
+                  className="hidden h-9 w-auto dark:sm:block dark:lg:hidden dark:xl:block"
                 />
               </Link>
               <SiteMenu />
