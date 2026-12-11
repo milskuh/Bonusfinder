@@ -18,7 +18,10 @@ import { gall } from "./sources/gall";
 import { plus } from "./sources/plus";
 import { vomar } from "./sources/vomar";
 import { appendFileSync, writeFileSync } from "node:fs";
+import type { IngestionStatus } from "@prisma/client";
+import { db } from "../lib/db";
 import { persistOffers } from "./persist";
+import { BASELINE_RUNS, countRunning, dropVerdict } from "./ingestion-health";
 import { labelVerdict, MAPPED_STORES } from "./taxonomy";
 import type { Scraper } from "./types";
 
@@ -94,15 +97,23 @@ async function main() {
   // Collected for the end-of-run health summary and the process exit code.
   const threw: string[] = [];
   const staleStores: string[] = [];
+  const droppedStores: string[] = [];
   const degraded: string[] = []; // best-effort stores that failed (non-fatal)
+  const health: RunRecord[] = [];
 
   for (const scraper of selected) {
     const started = Date.now();
+    const startedAt = new Date(started);
+    // What this store's run is written as (IngestionRun), filled in as it goes.
+    const run: RunRecord = { store: scraper.slug, startedAt, status: "error", offers: null, running: null };
     console.log(`\n▶ Scraping ${scraper.name} (${scraper.slug})…`);
     try {
       const offers = await scraper.scrape();
       const secs = ((Date.now() - started) / 1000).toFixed(1);
-      console.log(`  Found ${offers.length} offers in ${secs}s.`);
+      const running = countRunning(offers, startedAt);
+      run.offers = offers.length;
+      run.running = running;
+      console.log(`  Found ${offers.length} offers in ${secs}s (${running} running now).`);
 
       if (MAPPED_STORES.includes(scraper.slug)) {
         const counts = new Map<string, number>();
@@ -131,6 +142,7 @@ async function main() {
           staleStores.push(`${scraper.slug} (${offers.length})`);
           process.exitCode = 1;
         }
+        run.status = "below_floor";
         continue;
       }
 
@@ -164,7 +176,30 @@ async function main() {
         continue;
       }
 
+      // Relative check (ingestion-health.ts): far fewer running offers than this
+      // store's recent runs is a partial collapse the floor above can't see. The
+      // offers are still saved, because a save never removes a running offer; the
+      // run is marked so the nightly job alerts.
+      const verdict = dropVerdict(running, await earlierRunning(scraper.slug));
+      run.median = verdict.median;
+      if (verdict.dropped) {
+        const what = `${scraper.slug} (${running} running, recent median ${Math.round(verdict.median!)})`;
+        console.error(
+          `  ✖ DROP: ${scraper.name} has ${running} offers running now, under half its recent median ` +
+            `of ${Math.round(verdict.median!)}. Saving anyway: a save never removes running offers.`,
+        );
+        if (BEST_EFFORT.has(scraper.slug)) {
+          degraded.push(what);
+        } else {
+          droppedStores.push(what);
+          process.exitCode = 1;
+        }
+      }
+
       const result = await persistOffers(scraper, offers);
+      run.status = verdict.dropped ? "dropped" : "ok";
+      run.created = result.created;
+      run.updated = result.updated;
       console.log(
         `  Saved: ${result.created} new, ${result.updated} updated, ${result.expired} past-date removed (${result.products} new products, ${result.resized} kept their product after a pack-size change).`,
       );
@@ -174,12 +209,17 @@ async function main() {
       );
     } catch (err) {
       console.error(`  ✖ ${scraper.name} failed:`, err);
+      run.error = (err instanceof Error ? err.message : String(err)).slice(0, 500);
       if (BEST_EFFORT.has(scraper.slug)) {
         degraded.push(scraper.slug);
       } else {
         threw.push(scraper.slug);
         process.exitCode = 1;
       }
+    } finally {
+      run.durationMs = Date.now() - started;
+      health.push(run);
+      if (!dry) await recordRun(run);
     }
   }
 
@@ -188,12 +228,14 @@ async function main() {
     console.log(`\nWrote ${dumped.length} offers to ${dumpPath}.`);
   }
   reportUnmapped(unmapped);
+  if (!dry) reportHealth(health);
 
   // End-of-run health summary. This is what a human (or the Actions failure
   // email) scans first: green = every selected store returned a healthy ad.
   const problems = [
     ...(threw.length ? [`errored: ${threw.join(", ")}`] : []),
     ...(staleStores.length ? [`below freshness floor: ${staleStores.join(", ")}`] : []),
+    ...(droppedStores.length ? [`far below recent runs: ${droppedStores.join(", ")}`] : []),
   ];
   const degradedNote = degraded.length
     ? ` Best-effort store(s) degraded (kept last data, run not failed): ${degraded.join(", ")}.`
@@ -207,6 +249,83 @@ async function main() {
   } else {
     console.log(`\n✔ All ${selected.length} store(s) healthy.`);
   }
+}
+
+/** One store's run as it is written to IngestionRun and shown in the job summary. */
+interface RunRecord {
+  store: string;
+  startedAt: Date;
+  durationMs?: number;
+  status: IngestionStatus;
+  offers: number | null;
+  running: number | null;
+  /** The recent median the run was compared with (summary only, not stored). */
+  median?: number | null;
+  created?: number;
+  updated?: number;
+  error?: string;
+}
+
+// IngestionRun is monitoring: when it can't be read or written (most likely the
+// migration hasn't been applied yet) the scrape goes on without it. Warned once.
+let monitoringOn = true;
+function monitoringOff(err: unknown) {
+  if (!monitoringOn) return;
+  monitoringOn = false;
+  const msg = err instanceof Error ? err.message.split("\n").filter(Boolean).pop() : String(err);
+  console.warn(`  ⚠ IngestionRun unavailable, skipping the relative check this run: ${msg}`);
+}
+
+/** The store's recent saved runs' running counts, newest first ([] when unavailable). */
+async function earlierRunning(store: string): Promise<number[]> {
+  if (!monitoringOn) return [];
+  try {
+    const runs = await db.ingestionRun.findMany({
+      where: { store, status: { in: ["ok", "dropped"] }, running: { not: null } },
+      orderBy: { startedAt: "desc" },
+      take: BASELINE_RUNS,
+      select: { running: true },
+    });
+    return runs.map((r) => r.running!);
+  } catch (err) {
+    monitoringOff(err);
+    return [];
+  }
+}
+
+async function recordRun(run: RunRecord) {
+  if (!monitoringOn) return;
+  try {
+    await db.ingestionRun.create({
+      data: {
+        store: run.store,
+        startedAt: run.startedAt,
+        durationMs: run.durationMs ?? 0,
+        status: run.status,
+        offers: run.offers,
+        running: run.running,
+        created: run.created ?? null,
+        updated: run.updated ?? null,
+        error: run.error ?? null,
+      },
+    });
+  } catch (err) {
+    monitoringOff(err);
+  }
+}
+
+/** Per-store table in the GitHub Actions job summary (no-op outside Actions). */
+function reportHealth(runs: RunRecord[]) {
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+  if (!summary || !runs.length) return;
+  const cell = (n: number | null | undefined) => (n == null ? "–" : String(Math.round(n)));
+  const rows = runs.map(
+    (r) => `| ${r.store} | ${r.status} | ${cell(r.offers)} | ${cell(r.running)} | ${cell(r.median)} | ${cell((r.durationMs ?? 0) / 1000)} s |`,
+  );
+  appendFileSync(
+    summary,
+    ["### Stores", "", "| Store | Status | Offers | Running now | Recent median | Time |", "|---|---|---|---|---|---|", ...rows, ""].join("\n"),
+  );
 }
 
 /**
