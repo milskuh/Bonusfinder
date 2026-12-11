@@ -194,6 +194,11 @@ export function OfferCard({
   // No single sale price → the price area leads with the deal text ("1+1
   // gratis"), else the discount, else a neutral "Bonus".
   const priceLead = dealText ?? (discount > 0 ? `-${discount}%` : t("card.bonus"));
+  // The same product, cheaper in a published folder that starts later (only
+  // set on this week's feed; see src/lib/cheaper-later.ts). Left off the
+  // compact top-deals cards: at 128 px it takes three lines there, and the
+  // same offers are in the grid below.
+  const later = !isUpcoming && !compact ? offer.cheaperLater : null;
 
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl">
@@ -279,6 +284,21 @@ export function OfferCard({
 
         <div className="mt-auto pt-1">
           <PriceTag sale={sale} original={original} lead={priceLead} />
+          {later && (
+            // Two parts, the second never broken: on a 143 px phone card that
+            // is two tidy lines, on a wider card one.
+            <p className="mt-1 text-[11px] leading-snug text-brand sm:text-xs dark:text-brand-light">
+              <span className="font-semibold">
+                {t("card.cheaperFrom", { date: formatDate(new Date(later.validFrom)) })}
+              </span>{" "}
+              <span className="whitespace-nowrap">
+                {t("card.cheaperAt", {
+                  price: euro.format(Number(later.price)),
+                  store: later.supermarket.name,
+                })}
+              </span>
+            </p>
+          )}
         </div>
 
         <div className="mt-1 flex items-center justify-between border-t border-border pt-1.5 text-[11px] text-muted-foreground sm:mt-2 sm:pt-2.5 sm:text-xs">
