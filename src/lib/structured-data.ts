@@ -3,6 +3,7 @@
 // page data, so what the structured data says always matches the visible text
 // (Google requires that for FAQ and Product markup).
 import { APP_NAME, APP_DESCRIPTION, SITE_URL } from "@/lib/config";
+import { authorPath, type Author } from "@/lib/guides/authors";
 import { endDayNL } from "@/lib/seo";
 import type { OfferListItem } from "@/hooks/use-offers";
 
@@ -114,4 +115,112 @@ export function siteLd(): Json[] {
       logo: `${SITE_URL}/brand/bonusfinder-icon-512.png`,
     },
   ];
+}
+
+// ---------------------------------------------------------------------------
+// Bespaargids
+// ---------------------------------------------------------------------------
+
+// Publisher of the posts. "Bonusfinder.nu", not "Bonusfinder", in schema
+// (CLAUDE.md: BonusFinder.com is another company). Their author is a person
+// (src/lib/guides/authors.ts).
+const GUIDES_PUBLISHER: Json = {
+  "@type": "Organization",
+  name: "Bonusfinder.nu",
+  url: `${SITE_URL}/`,
+  logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/bonusfinder-icon-512.png`, width: 512, height: 512 },
+};
+
+/**
+ * An author as a Person, identified by their author page (`@id`), so the
+ * BlogPostings and the ProfilePage name the same person. Only what authors.ts
+ * holds: no photo or sameAs until they are supplied.
+ */
+export function personLd(a: Author): Json {
+  const url = `${SITE_URL}${authorPath(a.slug)}`;
+  return {
+    "@type": "Person",
+    "@id": `${url}#person`,
+    name: a.name,
+    url,
+    jobTitle: a.role,
+    description: a.summary,
+    ...(a.photo ? { image: `${SITE_URL}${a.photo.src}` } : {}),
+    ...(a.profiles.length > 0 ? { sameAs: a.profiles.map((p) => p.url) } : {}),
+  };
+}
+
+/** An author page: a ProfilePage about the person, with their posts. */
+export function profilePageLd(a: Author, posts: Array<{ title: string; path: string; datePublished: string }>): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url: `${SITE_URL}${authorPath(a.slug)}`,
+    inLanguage: "nl-NL",
+    mainEntity: personLd(a),
+    ...(posts.length > 0
+      ? {
+          hasPart: posts.map((p) => ({
+            "@type": "BlogPosting",
+            headline: p.title,
+            url: `${SITE_URL}${p.path}`,
+            datePublished: p.datePublished,
+          })),
+        }
+      : {}),
+  };
+}
+
+/** One post as a BlogPosting. */
+export function articleLd(a: {
+  title: string;
+  description: string;
+  path: string;
+  datePublished: string;
+  dateModified: string;
+  /** Absolute URL of the post's image (its cover, else its share image). */
+  image: string;
+  section: string;
+  author: Author;
+}): Json {
+  const url = `${SITE_URL}${a.path}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: a.title,
+    description: a.description,
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    datePublished: a.datePublished,
+    dateModified: a.dateModified,
+    image: [a.image],
+    inLanguage: "nl-NL",
+    articleSection: a.section,
+    author: personLd(a.author),
+    publisher: GUIDES_PUBLISHER,
+  };
+}
+
+/** The overview page as a Blog listing its posts. */
+export function blogLd(b: {
+  name: string;
+  description: string;
+  path: string;
+  posts: Array<{ title: string; path: string; datePublished: string }>;
+}): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: b.name,
+    description: b.description,
+    url: `${SITE_URL}${b.path}`,
+    inLanguage: "nl-NL",
+    publisher: GUIDES_PUBLISHER,
+    blogPost: b.posts.map((p) => ({
+      "@type": "BlogPosting",
+      headline: p.title,
+      url: `${SITE_URL}${p.path}`,
+      datePublished: p.datePublished,
+    })),
+  };
 }

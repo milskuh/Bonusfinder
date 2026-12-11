@@ -16,6 +16,7 @@ import {
   categoryPath,
   storePath,
 } from "@/lib/seo";
+import { GUIDES } from "@/lib/guides/config";
 
 /** Store logos in /public/logos, by database slug. */
 export const STORE_LOGOS: Record<string, string> = {
@@ -177,16 +178,25 @@ export function SiteMenu() {
 
   return (
     <div ref={rootRef} className="flex items-center">
-      {/* Desktop */}
-      <nav aria-label={text.nav} className="hidden items-center gap-1 md:flex">
+      {/* Desktop, from lg: four items next to the logo and the controls on the
+          right. Below 1024px they didn't fit (at 768px "Alle aanbiedingen" ran
+          under the theme button), so there the menu button takes over. */}
+      <nav aria-label={text.nav} className="hidden items-center gap-1 lg:flex">
         {trigger("stores", text.stores)}
         {trigger("categories", text.categories)}
         <Link
           href="/aanbiedingen"
           prefetch={false}
-          className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           {text.all}
+        </Link>
+        <Link
+          href={GUIDES.path}
+          prefetch={false}
+          className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        >
+          {locale === "en" ? GUIDES.nameEn : GUIDES.name}
         </Link>
         <div
           id="site-menu-stores"
@@ -215,7 +225,7 @@ export function SiteMenu() {
         aria-controls="site-menu-mobile"
         aria-label={mobileOpen ? text.close : text.menu}
         onClick={() => setMobileOpen(!mobileOpen)}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:hidden"
       >
         <svg
           aria-hidden
@@ -236,7 +246,7 @@ export function SiteMenu() {
         id="site-menu-mobile"
         aria-label={text.nav}
         hidden={!mobileOpen}
-        className={`${dropdown} max-h-[calc(100dvh-4rem)] overflow-y-auto md:hidden`}
+        className={`${dropdown} max-h-[calc(100dvh-4rem)] overflow-y-auto lg:hidden`}
       >
         <div className="space-y-4 px-4 py-4">
           <section>
@@ -258,6 +268,14 @@ export function SiteMenu() {
             className={`${linkClass} font-medium`}
           >
             {text.allStores}
+          </Link>
+          <Link
+            href={GUIDES.path}
+            prefetch={false}
+            onClick={close}
+            className={`${linkClass} font-medium`}
+          >
+            {locale === "en" ? GUIDES.nameEn : GUIDES.name}
           </Link>
         </div>
       </nav>

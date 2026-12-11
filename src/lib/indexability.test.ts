@@ -136,3 +136,12 @@ test("hub links go only to indexable combinations; the filter reaches the rest",
   assert.ok(!ahLinks.includes("/albert-heijn/vis"));
   assert.equal(filterPath(["ah"], [category("vis").category]), "/albert-heijn/vis");
 });
+
+test("the Bespaargids and an author page are indexable once they have a post; drafts never are", () => {
+  assert.equal(getIndexability({ kind: "guides", empty: false }), "index");
+  assert.deepEqual(robotsFor({ kind: "guides", empty: true }), { index: false, follow: true });
+  assert.equal(getIndexability({ kind: "guide", draft: false }), "index");
+  assert.deepEqual(robotsFor({ kind: "guide", draft: true }), { index: false, follow: true });
+  assert.equal(getIndexability({ kind: "author", posts: 1 }), "index");
+  assert.deepEqual(robotsFor({ kind: "author", posts: 0 }), { index: false, follow: true });
+});

@@ -12,6 +12,7 @@ import { openCookieSettings } from "@/components/cookie-consent";
 import { APP_NAME, OWNER } from "@/lib/config";
 import { categoryLabel } from "@/lib/categories";
 import { CATEGORY_PAGES, NEXT_WEEK_PATH, STORE_PAGES, categoryPath, storePath } from "@/lib/seo";
+import { GUIDES } from "@/lib/guides/config";
 
 const TEXT = {
   nl: {
@@ -91,6 +92,11 @@ export function SiteFooter() {
             <li>
               <Link href={NEXT_WEEK_PATH} prefetch={false} className={link}>
                 {text.nextWeek}
+              </Link>
+            </li>
+            <li>
+              <Link href={GUIDES.path} prefetch={false} className={link}>
+                {locale === "en" ? GUIDES.nameEn : GUIDES.name}
               </Link>
             </li>
             <li>
