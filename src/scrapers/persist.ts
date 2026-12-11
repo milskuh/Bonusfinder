@@ -23,6 +23,7 @@
 //                    on every (e.g. daily) run.
 import { CategorySource } from "@prisma/client";
 import { db } from "../lib/db";
+import { parseDeal, salePriceMeans } from "../lib/deal";
 import { buildOfferPlan, type OfferWrite } from "./offer-plan";
 import { productMatchKey } from "./product-match";
 import { matchSizeChanges } from "./size-change";
@@ -31,6 +32,9 @@ import type { ScrapedOffer, Scraper } from "./types";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const round4 = (n: number) => Math.round(n * 10000) / 10000;
+// Half a cent rounds up even when the float lands just under it: 2,99 / 2 is
+// 1.4949999… in binary, and is 1,50 on the card.
+const roundCents = (n: number) => Math.round(n * 100 + 1e-6) / 100;
 
 // Only persist http(s) links. Deep-links and image URLs are third-party data
 // scraped from supermarket sites; a `javascript:`/`data:` URL stored here would
@@ -260,9 +264,12 @@ export async function persistOffers(
 
   const writes: OfferWrite[] = resolved.map(({ offer, productId }) => {
     const salePrice = offer.salePrice != null ? round2(offer.salePrice) : null;
+    const deal = parseDeal(offer.offerText, salePrice, salePriceMeans(scraper.slug));
+    // Per item when buying the deal's quantity, so "2 voor 5,00" compares at
+    // 2,50 an item (it was 5,00 an item: the bundle price over one item's size).
     const pricePerUnit =
-      salePrice != null && offer.contentAmount && offer.contentAmount > 0
-        ? round4(salePrice / offer.contentAmount)
+      deal.itemPrice != null && offer.contentAmount && offer.contentAmount > 0
+        ? round4(deal.itemPrice / offer.contentAmount)
         : null;
     return {
       productId,
@@ -275,6 +282,9 @@ export async function persistOffers(
         pricePerUnitOf: pricePerUnit != null ? offer.contentUnit : null,
         storeCategory: offer.storeCategory,
         url: safeHttpUrl(offer.deepLink),
+        dealKind: deal.kind,
+        dealMinQuantity: deal.minQuantity,
+        itemPrice: deal.itemPrice != null ? roundCents(deal.itemPrice) : null,
         validFrom: offer.validFrom,
         validUntil: offer.validUntil,
       },

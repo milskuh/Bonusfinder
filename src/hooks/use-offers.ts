@@ -26,6 +26,12 @@ export type OfferListItem = {
   cheaperLater?: CheaperLater | null;
   /** This store's own page for the offer; see src/lib/offer-link.ts. */
   url?: string | null;
+  /** The deal behind offerText (src/lib/deal.ts); null until the offer is scraped again. */
+  dealKind?: string | null;
+  /** Items to buy to get the deal: 2 for "2 voor 5,00" and "1+1 gratis". */
+  dealMinQuantity?: number | null;
+  /** One item's price when buying dealMinQuantity. */
+  itemPrice?: string | null;
   supermarket: { slug: string; name: string; logoUrl: string | null };
   product: {
     id: string;

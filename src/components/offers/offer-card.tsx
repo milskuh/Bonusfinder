@@ -191,6 +191,12 @@ export function OfferCard({
     offer.pricePerUnit && offer.pricePerUnitOf
       ? `${euro.format(Number(offer.pricePerUnit))} / ${offer.pricePerUnitOf}`
       : null;
+  // A deal you only get by buying more than one: what one item then costs
+  // ("€ 2,50 per stuk bij 2" for "2 voor 5,00" or "1+1 gratis" at 4,99).
+  const perItem =
+    offer.dealMinQuantity != null && offer.dealMinQuantity > 1 && offer.itemPrice != null
+      ? t("card.perItemAt", { price: euro.format(Number(offer.itemPrice)), n: offer.dealMinQuantity })
+      : null;
   // No single sale price → the price area leads with the deal text ("1+1
   // gratis"), else the discount, else a neutral "Bonus".
   const priceLead = dealText ?? (discount > 0 ? `-${discount}%` : t("card.bonus"));
@@ -300,6 +306,12 @@ export function OfferCard({
             </p>
           )}
         </div>
+        {perItem && (
+          // Pulled up against the price (the column gap is 4 px, 8 px from sm).
+          <p className="-mt-0.5 truncate text-[11px] font-medium tabular-nums text-muted-foreground sm:-mt-1.5 sm:text-xs">
+            {perItem}
+          </p>
+        )}
 
         <div className="mt-1 flex items-center justify-between border-t border-border pt-1.5 text-[11px] text-muted-foreground sm:mt-2 sm:pt-2.5 sm:text-xs">
           <span className="tabular-nums">{unit ?? " "}</span>

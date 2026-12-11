@@ -16,6 +16,7 @@
 //     yet past its validUntil              -> left untouched (kept until it expires).
 // Removing past-date offers is a separate step in persist.ts; this planner never
 // deletes anything. That is what "only remove discounts when past the date" means.
+import type { DealKind } from "../lib/deal";
 
 /** An offer already in the DB that is still within its validity window. */
 export interface ExistingOffer {
@@ -41,6 +42,11 @@ export interface OfferData {
   storeCategory: string | null;
   /** This store's own page for the offer, or null when the store sends none. */
   url: string | null;
+  /** The deal behind offerText, read by src/lib/deal.ts. */
+  dealKind: DealKind | null;
+  dealMinQuantity: number | null;
+  /** One item's price when buying dealMinQuantity; null when unknown. */
+  itemPrice: number | null;
   validFrom: Date;
   validUntil: Date;
 }

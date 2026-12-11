@@ -2,6 +2,7 @@
 // Ingestion pipeline step: turns raw, source-specific price fields into the
 // normalized shape the rest of the app relies on. Kept separate from the
 // per-source adapters so the discount rules live in exactly one place.
+import { parseDeal } from "../lib/deal";
 
 export interface RawPrice {
   /** Lowest sale/offer price in euros (required). */
@@ -25,13 +26,14 @@ export interface NormalizedPrice {
  * discount, so we must not derive a percentage from it.
  */
 export function isMultiBuyOffer(offerText: string | null): boolean {
-  if (!offerText) return false;
+  // Read by src/lib/deal.ts. Hoogvliet's "2 voor" (no price in the text) stays
+  // out: its originalPrice is for the bundle too, so the percentage between the
+  // two is real.
+  const deal = parseDeal(offerText, null);
   return (
-    /\d+\s*\+\s*\d+/.test(offerText) || // 1+1, 2+1
-    /\bgratis\b/i.test(offerText) || // ... gratis
-    /\d+\s*(?:e|de)\s+(?:halve|gratis|artikel)/i.test(offerText) || // 2e halve prijs, 2e gratis
-    /halve\s+prijs/i.test(offerText) || // (2e) halve prijs
-    /\d+\s+voor\s+[\d.,]+/i.test(offerText) // 3 voor 5.00
+    deal.kind === "free_items" ||
+    deal.kind === "half_price" ||
+    (deal.kind === "multi_buy" && deal.textPrice != null)
   );
 }
 

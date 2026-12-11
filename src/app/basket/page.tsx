@@ -57,12 +57,18 @@ function ProductThumb({ src, alt }: { src: string | null; alt: string }) {
   );
 }
 
-/** "€1,29 × 3" — unit price, and the multiplier only when quantity > 1. */
-function UnitLabel({ unitCents, quantity }: { unitCents: number; quantity: number }) {
+/**
+ * "€1,29 × 3": the price of one item, and the multiplier only when more than
+ * one. "(+1 door de actie)" when the deal only comes in sets, so you get more
+ * than you asked for ("2 voor 5,00" for one item).
+ */
+function UnitLabel({ unitCents, quantity, received }: { unitCents: number; quantity: number; received: number }) {
+  const { t } = useLang();
   return (
     <span className="tabular-nums">
       {fmt(unitCents)}
-      {quantity > 1 ? ` × ${quantity}` : ""}
+      {received > 1 ? ` × ${received}` : ""}
+      {received > quantity ? ` (${t("basket.dealExtra", { n: received - quantity })})` : ""}
     </span>
   );
 }
@@ -166,7 +172,7 @@ function MultiStoreCard({ multi }: { multi: OptimizeBasketResult["multiStore"] }
                     <ProductName product={l.product} locale={locale} />
                   </p>
                   <span className="text-xs text-muted-foreground">
-                    <UnitLabel unitCents={l.unitPriceCents} quantity={l.quantity} />
+                    <UnitLabel unitCents={l.unitPriceCents} quantity={l.quantity} received={l.received} />
                   </span>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -226,7 +232,7 @@ function SingleStoreCard({ single }: { single: OptimizeBasketResult["singleStore
                   <ProductName product={l.product} locale={locale} />
                 </span>
                 <span className="shrink-0 text-muted-foreground">
-                  <UnitLabel unitCents={l.unitPriceCents} quantity={l.quantity} />
+                  <UnitLabel unitCents={l.unitPriceCents} quantity={l.quantity} received={l.received} />
                   {" · "}
                   <span className="font-medium text-foreground">{fmt(l.lineTotalCents)}</span>
                 </span>
