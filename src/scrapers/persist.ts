@@ -130,6 +130,7 @@ export async function persistOffers(
       id: true,
       productId: true,
       salePrice: true,
+      originalPrice: true,
       validFrom: true,
       product: {
         select: {
@@ -285,6 +286,7 @@ export async function persistOffers(
       id: o.id,
       productId: o.productId,
       salePrice: o.salePrice == null ? null : Number(o.salePrice),
+      originalPrice: o.originalPrice == null ? null : Number(o.originalPrice),
       validFrom: o.validFrom,
     })),
     writes,
@@ -293,7 +295,15 @@ export async function persistOffers(
 
   // 4. Apply everything in one transaction so readers never see a half-updated
   //    ad: prune past-date offers, refresh the ones still running, insert the new
-  //    ones, and append any price-history points.
+  //    ones, and append any price-history points (sale and regular prices, in
+  //    one insert).
+  const point = (isOffer: boolean) => (h: { productId: string; price: number }) => ({
+    productId: h.productId,
+    supermarketId: market.id,
+    price: h.price,
+    isOffer,
+    recordedAt: now,
+  });
   const [expired] = await db.$transaction([
     db.offer.deleteMany({
       where: { supermarketId: market.id, validUntil: { lt: now } },
@@ -302,17 +312,9 @@ export async function persistOffers(
     ...plan.creates.map((c) =>
       db.offer.create({ data: { productId: c.productId, supermarketId: market.id, ...c.data } }),
     ),
-    ...plan.history.map((h) =>
-      db.priceHistory.create({
-        data: {
-          productId: h.productId,
-          supermarketId: market.id,
-          price: h.price,
-          isOffer: true,
-          recordedAt: now,
-        },
-      }),
-    ),
+    db.priceHistory.createMany({
+      data: [...plan.history.map(point(true)), ...plan.regular.map(point(false))],
+    }),
   ]);
 
   await markScraped(market.id, now);

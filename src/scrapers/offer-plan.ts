@@ -23,6 +23,8 @@ export interface ExistingOffer {
   productId: string;
   /** Current sale price in euros, or null for price-less promos ("1+1 gratis"). */
   salePrice: number | null;
+  /** The store's own "was" price stored on the row, or null when it showed none. */
+  originalPrice: number | null;
   /** Start of the validity window — offers are matched within the same ISO week. */
   validFrom: Date;
 }
@@ -56,6 +58,13 @@ export interface OfferPlan {
   creates: OfferWrite[];
   /** Price points to append to PriceHistory: first sighting or a changed price. */
   history: { productId: string; price: number }[];
+  /**
+   * Regular-price points (PriceHistory.isOffer = false), on the same rule: first
+   * sighting or a changed price. Taken only from the "was" price the store itself
+   * shows next to the deal (Offer.originalPrice, never computed), so stores that
+   * show none (AH, Jumbo) add nothing here.
+   */
+  regular: { productId: string; price: number }[];
 }
 
 // Prices are 2-decimal euros; treat anything within half a cent as unchanged.
@@ -131,23 +140,30 @@ export function buildOfferPlan(
   const updates: OfferPlan["updates"] = [];
   const creates: OfferWrite[] = [];
   const history: OfferPlan["history"] = [];
+  const regular: OfferPlan["regular"] = [];
 
   for (const write of writes) {
     const match = pool.get(key(write.productId, write.data.validFrom))?.shift();
     const price = write.data.salePrice;
+    const was = write.data.originalPrice;
     // Only record history for offers whose window has actually started.
     const observed = write.data.validFrom.getTime() <= now.getTime();
-    if (match) {
-      updates.push({ id: match.id, data: write.data });
-      const priceChanged =
-        price != null &&
-        (match.salePrice == null || Math.abs(match.salePrice - price) >= PRICE_EPSILON);
-      if (priceChanged && observed) history.push({ productId: write.productId, price });
-    } else {
-      creates.push(write);
-      if (price != null && observed) history.push({ productId: write.productId, price });
+    if (match) updates.push({ id: match.id, data: write.data });
+    else creates.push(write);
+    if (!observed) continue;
+    // A new row has nothing stored to compare with, so any known price counts.
+    if (price != null && (!match || differs(match.salePrice, price))) {
+      history.push({ productId: write.productId, price });
+    }
+    if (was != null && (!match || differs(match.originalPrice, was))) {
+      regular.push({ productId: write.productId, price: was });
     }
   }
 
-  return { updates, creates, history };
+  return { updates, creates, history, regular };
+}
+
+/** True when nothing was stored, or the stored price is at least half a cent away. */
+function differs(stored: number | null, next: number): boolean {
+  return stored == null || Math.abs(stored - next) >= PRICE_EPSILON;
 }
