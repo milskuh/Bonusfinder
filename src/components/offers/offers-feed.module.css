@@ -148,6 +148,24 @@
   }
 }
 
+/* ── Filter bar auto-hide (below lg) ─────────────────────────────────────────
+   offers-feed.tsx sets data-hidden on the docked filter bar while you scroll
+   down through the offers, and removes it on any scroll up. Only below lg,
+   where the bar is three rows on a short screen. `translate` rather than
+   `transform`, so it composes with the .reveal animation instead of being
+   overridden by it; the extra 2rem takes the shadow along. */
+@media (max-width: 1023px) {
+  .filterBar[data-hidden] {
+    translate: 0 calc(-100% - 2rem);
+  }
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .filterBar {
+    transition: translate 0.2s ease;
+  }
+}
+
 /* ── Scroll reveal (nice-to-have) ────────────────────────────────────────────
    Each panel + offer card fades and rises 12px as it enters the viewport. The
    preferred path is a pure-CSS scroll-driven animation (animation-timeline:
