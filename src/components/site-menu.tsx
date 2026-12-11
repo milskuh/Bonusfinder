@@ -16,6 +16,7 @@ import {
   categoryPath,
   storePath,
 } from "@/lib/seo";
+import { GUIDES } from "@/lib/guides/config";
 
 /** Store logos in /public/logos, by database slug. */
 export const STORE_LOGOS: Record<string, string> = {
@@ -188,6 +189,16 @@ export function SiteMenu() {
         >
           {text.all}
         </Link>
+        {/* xl+ only: below 1280px the header has no room for a fourth item
+            (it ran into the theme button at 800 and 1024px). The footer links
+            it at every width, the mobile menu below md. */}
+        <Link
+          href={GUIDES.path}
+          prefetch={false}
+          className="hidden whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground xl:block"
+        >
+          {locale === "en" ? GUIDES.nameEn : GUIDES.name}
+        </Link>
         <div
           id="site-menu-stores"
           hidden={panel !== "stores"}
@@ -258,6 +269,14 @@ export function SiteMenu() {
             className={`${linkClass} font-medium`}
           >
             {text.allStores}
+          </Link>
+          <Link
+            href={GUIDES.path}
+            prefetch={false}
+            onClick={close}
+            className={`${linkClass} font-medium`}
+          >
+            {locale === "en" ? GUIDES.nameEn : GUIDES.name}
           </Link>
         </div>
       </nav>

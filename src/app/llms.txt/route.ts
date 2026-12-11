@@ -3,10 +3,13 @@
 // MCP endpoint for live data. Built from the same slug lists as the sitemap.
 import { APP_DESCRIPTION, SCRAPE_FREQUENCY, SITE_URL } from "@/lib/config";
 import { CATEGORY_PAGES, STORE_PAGES, categoryPath, dealsPhrase, storePath } from "@/lib/seo";
+import { GUIDES, guidePath } from "@/lib/guides/config";
+import { getGuides } from "@/lib/guides/content";
 
 export const revalidate = 86400;
 
 export function GET(): Response {
+  const guides = getGuides({ includeDrafts: false });
   const lines = [
     "# Bonusfinder",
     "",
@@ -30,6 +33,16 @@ export function GET(): Response {
     "",
     `Elke combinatie heeft een eigen pagina: ${SITE_URL}/<supermarkt>/<categorie>, bijvoorbeeld ${SITE_URL}/albert-heijn/alcohol. Zoeken, week en sortering gaan als parameters mee: ?q=koffie, ?timeframe=upcoming, ?sort=discount.`,
     "",
+    ...(guides.length > 0
+      ? [
+          `## ${GUIDES.name}`,
+          "",
+          `Artikelen met tips en uitleg over besparen op boodschappen: ${SITE_URL}${GUIDES.path}`,
+          "",
+          ...guides.map((g) => `- [${g.title}](${SITE_URL}${guidePath(g.slug)}): ${g.description}`),
+          "",
+        ]
+      : []),
     "## Overig",
     "",
     `- [Alle aanbiedingen, doorzoekbaar en filterbaar](${SITE_URL}/)`,

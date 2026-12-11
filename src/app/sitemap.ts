@@ -4,12 +4,15 @@ import { CATEGORY_PAGES, STORE_PAGES, categoryPath, storeCategoryPath, storeNext
 import { getIndexability, type IndexRoute } from "@/lib/indexability";
 import { getLastChanges } from "@/lib/queries/landing";
 import { PRIVACY_UPDATED } from "@/lib/config";
+import { GUIDES, guidePath } from "@/lib/guides/config";
+import { getGuides, lastChanged } from "@/lib/guides/content";
 
 // Served at /sitemap.xml (App Router file convention). Only pages that
 // getIndexability (src/lib/indexability.ts) calls "index" belong here: the
 // offers feed, the /aanbiedingen hub, one page per supermarket (/albert-heijn)
 // and per category (/alcohol), the allowlisted store+category pages
-// (/albert-heijn/alcohol), next week per store and the privacy page. The same
+// (/albert-heijn/alcohol), next week per store, the privacy page and the
+// Bespaargids (/bespaargids and its published posts). The same
 // function sets the pages' robots tag, so the sitemap never lists a noindex page.
 // /basket, /favorites and the sign-in/up routes are noindex and left out; robots.ts
 // lets Google crawl them, so it can see that noindex.
@@ -31,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Without the database the sitemap still lists the fixed pages.
   const changed = await getLastChanges().catch(() => null);
   const all = changed?.all ?? undefined;
+  const guides = getGuides({ includeDrafts: false });
   const combos = STORE_PAGES.flatMap((s) =>
     CATEGORY_PAGES.filter((c) => indexable({ kind: "landing", store: s, category: c })).map((c) =>
       page(storeCategoryPath(s, c), changed?.byStoreCategory.get(`${s.dbSlug}|${c.category}`)),
@@ -50,5 +54,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // then says when it is expected). No lastmod: not tracked for next week.
     ...STORE_PAGES.filter((s) => indexable({ kind: "nextWeek", store: s })).map((s) => page(storeNextWeekPath(s))),
     ...(indexable({ kind: "privacy" }) ? [page("/privacy", new Date(`${PRIVACY_UPDATED}T00:00:00Z`))] : []),
+    // The Bespaargids: the overview (lastmod: the newest change to any post)
+    // and every published post (lastmod: its `updated`, else its `date`).
+    ...(indexable({ kind: "guides", empty: guides.length === 0 })
+      ? [page(GUIDES.path, day(guides.map(lastChanged).sort().at(-1)!))]
+      : []),
+    ...guides
+      .filter((g) => indexable({ kind: "guide", draft: g.draft }))
+      .map((g) => page(guidePath(g.slug), day(lastChanged(g)))),
   ];
 }
+
+const day = (ymd: string) => new Date(`${ymd}T00:00:00Z`);

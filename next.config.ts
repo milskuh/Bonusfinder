@@ -21,6 +21,15 @@ const nextConfig: NextConfig = {
   // with an onError fallback — so nothing goes through the image optimizer. A
   // wildcard here would turn /_next/image into an open proxy for any host. If a
   // remote next/image is ever added, allowlist only that specific host below.
+  // The Bespaargids posts are Markdown files read with node:fs
+  // (src/lib/guides/content.ts). Their pages are built at build time, but the
+  // sitemap and llms.txt revalidate on the server, so those functions need the
+  // files deployed with them. Next's automatic tracing misses them for the
+  // sitemap (checked in .next/server/app/sitemap.xml/route.js.nft.json).
+  outputFileTracingIncludes: {
+    "/sitemap.xml": ["./content/bespaargids/**/*"],
+    "/llms.txt": ["./content/bespaargids/**/*"],
+  },
   // The store and category pages moved from /aanbiedingen/<winkel> and
   // /aanbiedingen/categorie/<categorie> to /<winkel> and /<categorie>; the old
   // URLs are indexed, so they redirect permanently. Order matters: the category

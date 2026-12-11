@@ -1,0 +1,68 @@
+# Bespaargids posts
+
+Every `.md` file in this folder is one post at `https://bonusfinder.nu/bespaargids/<file-name>`.
+`README.md` and files whose name starts with `_` are skipped.
+
+The pages are built at build time (`src/lib/guides/content.ts` reads this folder). A post
+with wrong frontmatter **fails the build** with the file name and the problem, so nothing
+half-broken goes live. Check locally with `npm run build` or `npm test`.
+
+## Adding a post
+
+1. Save it as `content/bespaargids/<slug>.md`. The file name is the URL: lower-case words
+   joined by hyphens, no dates or stop words needed (`hoe-werkt-1-1-gratis.md`).
+2. Put images in `public/bespaargids/<slug>/` and refer to them as `/bespaargids/<slug>/foto.jpg`.
+3. Open a PR. The post shows up on `/bespaargids`, in the sitemap, the RSS feed
+   (`/bespaargids/rss.xml`) and `llms.txt` once it is merged.
+
+## Frontmatter
+
+```yaml
+---
+title: "Hoe werkt 1+1 gratis bij de supermarkt?"   # required: the H1
+description: "Wat 1+1 gratis echt kost, ..."        # required: meta description, 50–155 characters
+date: 2026-12-11                                    # required: publication date, YYYY-MM-DD
+topic: aanbiedingen                                 # required: besparen | aanbiedingen | supermarkten | koken
+updated: 2026-12-20                                 # optional: last real content change
+seoTitle: "1+1 gratis uitgelegd"                    # optional: meta title when it should differ from the H1
+slug: hoe-werkt-1-1-gratis                          # optional: overrides the file name as URL
+image: /bespaargids/hoe-werkt-1-1-gratis/cover.jpg  # optional: cover image (16:9 works best)
+imageAlt: "Twee pakken koffie naast elkaar"         # required when there is an image
+stores: [albert-heijn, jumbo]                       # optional: store pages to link to
+categories: [koffie, zuivel]                        # optional: category pages to link to
+faq:                                                # optional: shown below the post + FAQPage schema
+  - q: "Is 1+1 gratis hetzelfde als 50% korting?"
+    a: "Per stuk wel, maar alleen als je beide producten gebruikt."
+draft: true                                         # optional: only visible in `npm run dev`
+---
+```
+
+- **Meta title**: `<seoTitle or title> | Bonusfinder` when that fits in 60 characters, else
+  the title alone.
+- **`stores`** and **`categories`** use the URL slugs of the site's pages
+  (`albert-heijn`, `jumbo`, `lidl`, `aldi`, `dirk`, `plus`, `hoogvliet`, `dekamarkt`,
+  `gall-en-gall`; categories as in `CATEGORY_PAGES` in `src/lib/seo.ts`, e.g. `koffie`,
+  `frisdrank`, `pasta-rijst`). They become the "Aanbiedingen van deze week" box under
+  the post. Without them the box links to all offers.
+- **Topics** are listed in `src/lib/guides/config.ts` (`GUIDE_TOPICS`). Add one there first.
+
+## Body
+
+Plain Markdown (GitHub flavour: tables, lists, links, images).
+
+- Don't repeat the title as `# Heading`: a leading H1 is dropped, the page already has it.
+  Start sections with `##`, sub-sections with `###`.
+- Three or more `##` sections get an "In dit artikel" table of contents.
+- Link to the site's own pages with relative links: `[AH bonus](/albert-heijn)`,
+  `[koffie aanbiedingen](/koffie)`. Absolute `https://bonusfinder.nu/...` links are made
+  relative automatically.
+- HTML is allowed, but keep to Markdown where you can so the site's styling applies.
+
+## House rules (CLAUDE.md)
+
+- Write "Bonusfinder.nu" when the text talks about the site to outsiders.
+- Every number must be traceable to a week and a count in the data; never invent figures,
+  quotes or facts about how the site works.
+- Keep Gall & Gall apart when comparing supermarkets: it is a drinks shop.
+- No personal details of the maker until they are supplied (`TODO(Milan)`). Posts are
+  published by "Bonusfinder.nu" as an organisation.

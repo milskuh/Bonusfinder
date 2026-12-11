@@ -115,3 +115,70 @@ export function siteLd(): Json[] {
     },
   ];
 }
+
+// ---------------------------------------------------------------------------
+// Bespaargids
+// ---------------------------------------------------------------------------
+
+// Publisher and author of the posts. "Bonusfinder.nu", not "Bonusfinder", in
+// schema (CLAUDE.md: BonusFinder.com is another company). The posts name no
+// person until the maker's details are supplied (CLAUDE.md, TODO(Milan)).
+const GUIDES_PUBLISHER: Json = {
+  "@type": "Organization",
+  name: "Bonusfinder.nu",
+  url: `${SITE_URL}/`,
+  logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/bonusfinder-icon-512.png`, width: 512, height: 512 },
+};
+
+/** One post as a BlogPosting. */
+export function articleLd(a: {
+  title: string;
+  description: string;
+  path: string;
+  datePublished: string;
+  dateModified: string;
+  /** Absolute URL of the post's image (its cover, else its share image). */
+  image: string;
+  section: string;
+}): Json {
+  const url = `${SITE_URL}${a.path}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: a.title,
+    description: a.description,
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    datePublished: a.datePublished,
+    dateModified: a.dateModified,
+    image: [a.image],
+    inLanguage: "nl-NL",
+    articleSection: a.section,
+    author: GUIDES_PUBLISHER,
+    publisher: GUIDES_PUBLISHER,
+  };
+}
+
+/** The overview page as a Blog listing its posts. */
+export function blogLd(b: {
+  name: string;
+  description: string;
+  path: string;
+  posts: Array<{ title: string; path: string; datePublished: string }>;
+}): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: b.name,
+    description: b.description,
+    url: `${SITE_URL}${b.path}`,
+    inLanguage: "nl-NL",
+    publisher: GUIDES_PUBLISHER,
+    blogPost: b.posts.map((p) => ({
+      "@type": "BlogPosting",
+      headline: p.title,
+      url: `${SITE_URL}${p.path}`,
+      datePublished: p.datePublished,
+    })),
+  };
+}
