@@ -58,10 +58,17 @@ Plain Markdown (GitHub flavour: tables, lists, links, images).
 
 - Don't repeat the title as `# Heading`: a leading H1 is dropped, the page already has it.
   Start sections with `##`, sub-sections with `###`.
-- Three or more `##` sections get an "In dit artikel" table of contents.
+- Three or more `##` sections get an "In dit artikel" table of contents (plus the FAQ):
+  at the top of the article on small screens, with an "Inhoud" button that opens it once
+  you have scrolled past; beside the article, marking the section being read, from 1024 px.
 - Link to the site's own pages with relative links: `[AH bonus](/albert-heijn)`,
   `[koffie aanbiedingen](/koffie)`. Absolute `https://bonusfinder.nu/...` links are made
   relative automatically.
+- A **published** post may only link to published posts (`/bespaargids/<slug>`): a link to
+  a draft or to a post that doesn't exist yet fails the build. Drafts may link ahead.
+- Images under `public/` get their width and height automatically. Animated GIFs are
+  served as they are: don't convert them or run them through an optimiser, or a GIF that
+  plays once may start looping. `[![alt](/x.gif)](/x.gif)` makes it tappable at full size.
 - HTML is allowed, but keep to Markdown where you can so the site's styling applies.
 
 ## House rules (CLAUDE.md)

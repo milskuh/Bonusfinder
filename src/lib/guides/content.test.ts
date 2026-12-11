@@ -9,7 +9,15 @@ import assert from "node:assert/strict";
 import { DESCRIPTION_MAX } from "@/lib/config";
 import { STORE_PAGES } from "@/lib/seo";
 import { AUTHORS, DEFAULT_AUTHOR, getAuthor, initials } from "./authors";
-import { getGuides, parseGuide, readingMinutes, renderMarkdown, slugify } from "./content";
+import {
+  getGuides,
+  linksToUnpublished,
+  localImageSize,
+  parseGuide,
+  readingMinutes,
+  renderMarkdown,
+  slugify,
+} from "./content";
 
 const post = (front: string, body = "Inleiding.\n\n## Eerste\n\nTekst.") => `---\n${front}\n---\n\n${body}`;
 
@@ -139,4 +147,26 @@ test("the store count in the bio matches the site's store pages", () => {
   const word = ["nul", "één", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen", "tien", "elf", "twaalf"][supermarkets];
   const bio = getAuthor(DEFAULT_AUTHOR)!.bio.join(" ");
   assert.ok(bio.includes(`${word} supermarkten en Gall & Gall`), `the bio should say "${word} supermarkten en Gall & Gall"`);
+});
+
+test("images under /public get their width and height, so they keep their room before loading", () => {
+  assert.deepEqual(localImageSize("/bespaargids/besparen-op-boodschappen/aanbiedingsweken-per-supermarkt.gif"), { width: 1440, height: 810 });
+  assert.deepEqual(localImageSize("/bespaargids/auteurs/milan-sluijter.jpg"), { width: 538, height: 610 });
+  assert.deepEqual(localImageSize("/brand/bonusfinder-icon-512.png"), { width: 512, height: 512 });
+  assert.equal(localImageSize("/bestaat/niet.gif"), null);
+  assert.equal(localImageSize("https://example.com/x.gif"), null);
+  const { html } = renderMarkdown("![Weken](/bespaargids/besparen-op-boodschappen/aanbiedingsweken-per-supermarkt.gif)");
+  assert.match(html, /<img src="[^"]+" alt="Weken" width="1440" height="810" loading="lazy"/);
+});
+
+test("a published post may not link to a post that is missing or a draft", () => {
+  const links = "Zie [deze](/bespaargids/concept), [die](/bespaargids/bestaat-niet#kop) en [de auteur](/bespaargids/auteur/milan-sluijter).";
+  const published = parseGuide("gepubliceerd.md", post(VALID, links));
+  const draft = parseGuide("concept.md", post(`${VALID}\ndraft: true`, "[terug](/bespaargids/gepubliceerd) en [nergens](/bespaargids/nergens)"));
+  assert.deepEqual(linksToUnpublished([published, draft]), [
+    "gepubliceerd → /bespaargids/concept",
+    "gepubliceerd → /bespaargids/bestaat-niet",
+  ]);
+  const fixed = parseGuide("gepubliceerd.md", post(VALID, "Zie [de auteur](/bespaargids/auteur/milan-sluijter)."));
+  assert.deepEqual(linksToUnpublished([fixed, draft]), []);
 });

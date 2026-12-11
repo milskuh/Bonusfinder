@@ -14,6 +14,7 @@ import {
   panelClass,
 } from "@/components/guides/guide-ui";
 import styles from "@/components/guides/guide-prose.module.css";
+import { GuideTocButton, GuideTocSidebar, type TocEntry } from "@/components/guides/guide-toc";
 import { APP_NAME, SITE_URL, TITLE_MAX, TITLE_SEPARATOR } from "@/lib/config";
 import { GUIDES, GUIDES_FEED_PATH, guidePath, topicLabel } from "@/lib/guides/config";
 import { getGuide, getGuides, lastChanged, relatedGuides, type Guide } from "@/lib/guides/content";
@@ -37,6 +38,7 @@ function metaTitleFor(g: Guide): string {
 }
 
 const FAQ_ID = "veelgestelde-vragen";
+const TOC_ID = "inhoud";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const g = getGuide((await params).slug);
@@ -72,11 +74,14 @@ export default async function GuidePage({ params }: Props) {
 
   const path = guidePath(g.slug);
   const related = relatedGuides(g);
-  // The table of contents: the body's H2s, plus the FAQ below it.
-  const toc = [
-    ...g.toc.filter((t) => t.level === 2),
-    ...(g.faq.length > 0 ? [{ id: FAQ_ID, text: "Veelgestelde vragen", level: 2 as const }] : []),
+  // The table of contents: the body's H2s, plus the FAQ below it. Shown from
+  // three entries: at the top of the article below lg, beside it from lg up,
+  // and behind the "Inhoud" button once the top list is out of view.
+  const toc: TocEntry[] = [
+    ...g.toc.filter((t) => t.level === 2).map(({ id, text }) => ({ id, text })),
+    ...(g.faq.length > 0 ? [{ id: FAQ_ID, text: "Veelgestelde vragen" }] : []),
   ];
+  const hasToc = toc.length >= 3;
   const image = g.image
     ? g.image.src.startsWith("/")
       ? `${SITE_URL}${g.image.src}`
@@ -106,79 +111,96 @@ export default async function GuidePage({ params }: Props) {
         ]}
       />
 
-      <div className="mx-auto max-w-3xl">
-        <Breadcrumbs items={[{ name: APP_NAME, href: "/" }, { name: GUIDES.name, href: GUIDES.path }]} />
+      <div
+        className={`mx-auto max-w-3xl ${
+          hasToc ? "lg:grid lg:max-w-none lg:grid-cols-[minmax(0,48rem)_15rem] lg:justify-center lg:gap-10" : ""
+        }`}
+      >
+        <div className="min-w-0">
+          <Breadcrumbs items={[{ name: APP_NAME, href: "/" }, { name: GUIDES.name, href: GUIDES.path }]} />
 
-        <article className={`${panelClass} mt-4 px-5 py-8 sm:px-10 sm:py-10`}>
-          <header>
-            <TopicLabel guide={g} />
-            <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
-              {g.title}
-            </h1>
-            <div className="mt-5">
-              <AuthorByline guide={g} />
-            </div>
-          </header>
+          {/* The posts are Dutch, also when the site is switched to English (and hyphenation needs the language). */}
+          <article lang="nl" className={`${panelClass} mt-4 px-5 py-8 sm:px-10 sm:py-10`}>
+            <header>
+              <TopicLabel guide={g} />
+              <h1 className="mt-2 hyphens-auto break-words text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
+                {g.title}
+              </h1>
+              <div className="mt-5">
+                <AuthorByline guide={g} />
+              </div>
+            </header>
 
-          {g.image && (
-            // eslint-disable-next-line @next/next/no-img-element -- local or remote cover of unknown size
-            <img
-              src={g.image.src}
-              alt={g.image.alt}
-              className="mt-6 aspect-[16/9] w-full rounded-xl object-cover"
-              fetchPriority="high"
-            />
-          )}
+            {g.image && (
+              // eslint-disable-next-line @next/next/no-img-element -- local or remote cover of unknown size
+              <img
+                src={g.image.src}
+                alt={g.image.alt}
+                className="mt-6 aspect-[16/9] w-full rounded-xl object-cover"
+                fetchPriority="high"
+              />
+            )}
 
-          {toc.length >= 3 && (
-            <nav aria-labelledby="toc-title" className="mt-8 rounded-xl bg-muted/60 p-5">
-              <p id="toc-title" className="text-sm font-semibold text-foreground">
-                In dit artikel
-              </p>
-              <ol className="mt-2 space-y-1.5 text-sm">
-                {toc.map((t) => (
-                  <li key={t.id}>
-                    <a href={`#${t.id}`} className="text-muted-foreground hover:text-foreground hover:underline">
-                      {t.text}
-                    </a>
+            {hasToc && (
+              <nav id={TOC_ID} aria-labelledby="toc-title" className="mt-8 scroll-mt-6 rounded-xl bg-muted/60 p-5 lg:hidden">
+                <p id="toc-title" className="text-sm font-semibold text-foreground">
+                  In dit artikel
+                </p>
+                <ol className="mt-2 space-y-1.5 text-sm">
+                  {toc.map((t) => (
+                    <li key={t.id}>
+                      <a href={`#${t.id}`} className="text-muted-foreground hover:text-foreground hover:underline">
+                        {t.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            )}
+
+            <div className={`${styles.prose} mt-8`} dangerouslySetInnerHTML={{ __html: g.html }} />
+
+            {g.faq.length > 0 && (
+              <section aria-labelledby={FAQ_ID} className={`${styles.prose} mt-12`}>
+                <h2 id={FAQ_ID}>Veelgestelde vragen</h2>
+                {g.faq.map((f) => (
+                  <div key={f.q}>
+                    <h3>{f.q}</h3>
+                    <p dangerouslySetInnerHTML={{ __html: f.html }} />
+                  </div>
+                ))}
+              </section>
+            )}
+
+            <AuthorBox author={g.author} />
+          </article>
+
+          <DealsBox stores={g.stores} categories={g.categories} />
+
+          {related.length > 0 && (
+            <section aria-labelledby="related" className="mt-10">
+              <h2 id="related" className="text-xl font-semibold tracking-tight text-foreground">
+                Lees ook
+              </h2>
+              <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {related.map((r) => (
+                  <li key={r.slug}>
+                    <GuideCard guide={r} headingLevel="h3" />
                   </li>
                 ))}
-              </ol>
-            </nav>
-          )}
-
-          <div className={`${styles.prose} mt-8`} dangerouslySetInnerHTML={{ __html: g.html }} />
-
-          {g.faq.length > 0 && (
-            <section aria-labelledby={FAQ_ID} className={`${styles.prose} mt-12`}>
-              <h2 id={FAQ_ID}>Veelgestelde vragen</h2>
-              {g.faq.map((f) => (
-                <div key={f.q}>
-                  <h3>{f.q}</h3>
-                  <p dangerouslySetInnerHTML={{ __html: f.html }} />
-                </div>
-              ))}
+              </ul>
             </section>
           )}
+        </div>
 
-          <AuthorBox author={g.author} />
-        </article>
-
-        <DealsBox stores={g.stores} categories={g.categories} />
-
-        {related.length > 0 && (
-          <section aria-labelledby="related" className="mt-10">
-            <h2 id="related" className="text-xl font-semibold tracking-tight text-foreground">
-              Lees ook
-            </h2>
-            <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {related.map((r) => (
-                <li key={r.slug}>
-                  <GuideCard guide={r} headingLevel="h3" />
-                </li>
-              ))}
-            </ul>
-          </section>
+        {hasToc && (
+          <>
+            {/* Starts level with the article panel, below the breadcrumbs. */}
+            <aside className="hidden lg:block lg:pt-9">
+              <GuideTocSidebar items={toc} />
+            </aside>
+            <GuideTocButton items={toc} anchorId={TOC_ID} />
+          </>
         )}
       </div>
     </main>

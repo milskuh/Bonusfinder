@@ -18,6 +18,13 @@
   margin-top: 0;
 }
 
+/* Long Dutch compounds ("supermarktaanbiedingen") are hyphenated, not pushed past the edge. */
+.prose h2,
+.prose h3 {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
 .prose h2 {
   margin-top: 2.25em;
   font-size: 1.5rem;
@@ -139,4 +146,14 @@
   border-bottom: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
   padding: 0.6em 1em 0.6em 0;
   vertical-align: top;
+}
+
+/* A picture that links to its full size (the GIFs): no underline under it. */
+.prose a:has(img) {
+  text-decoration: none;
+}
+
+/* Light illustrations shouldn't glow on the dark page. */
+:global(.dark) .prose img {
+  filter: brightness(0.92);
 }

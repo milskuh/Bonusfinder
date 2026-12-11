@@ -5,7 +5,7 @@
 // localStorage (like the theme/locale) and mounts <GoogleAnalytics> only once
 // consent is "granted" — before that no gtag script, cookie, or /collect request
 // fires at all. Declining persists so the banner stays dismissed.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { useLang } from "@/components/language-provider";
@@ -46,6 +46,23 @@ export function CookieConsent() {
     setConsent(value);
   };
 
+  // While the banner is up, its height is on <html> as --cookie-banner-height,
+  // so things fixed to the bottom of the screen (the Bespaargids "Inhoud"
+  // button) can sit above it instead of under it.
+  const banner = useRef<HTMLDivElement>(null);
+  const showing = Boolean(GA_ID) && consent === null;
+  useEffect(() => {
+    const el = banner.current;
+    if (!showing || !el) return;
+    const root = document.documentElement;
+    const ro = new ResizeObserver(() => root.style.setProperty("--cookie-banner-height", `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--cookie-banner-height");
+    };
+  }, [showing]);
+
   // No Measurement ID configured → nothing to gate; render nothing.
   if (!GA_ID) return null;
 
@@ -57,6 +74,7 @@ export function CookieConsent() {
 
   return (
     <div
+      ref={banner}
       role="dialog"
       aria-label={t("consent.message")}
       // Kept small (one short line plus two buttons) so it never outsizes the

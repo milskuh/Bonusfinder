@@ -12,7 +12,7 @@ import { z } from "zod";
 import { DESCRIPTION_MAX, SITE_URL } from "@/lib/config";
 import { CATEGORY_PAGES, STORE_PAGES, type CategoryPage, type StorePage } from "@/lib/seo";
 import { AUTHORS, DEFAULT_AUTHOR, getAuthor, type Author } from "./authors";
-import { GUIDE_TOPICS, type GuideTopicSlug } from "./config";
+import { GUIDE_TOPICS, guidePath, type GuideTopicSlug } from "./config";
 
 // The sitemap and llms.txt read this folder at runtime (they revalidate on the
 // server): next.config.ts (outputFileTracingIncludes) deploys it with them.
@@ -163,10 +163,60 @@ const inlineRenderer: MarkedExtension["renderer"] = {
     return `<a href="${escapeAttr(url)}"${t}${rel}>${inner}</a>`;
   },
   image({ href, title, text }) {
+    const src = localHref(href);
     const t = title ? ` title="${escapeAttr(title)}"` : "";
-    return `<img src="${escapeAttr(localHref(href))}" alt="${escapeAttr(text)}"${t} loading="lazy" decoding="async">`;
+    // With its size the browser keeps the image's room free before it loads,
+    // so a jump to a section isn't pushed away by an image above it.
+    const size = localImageSize(src);
+    const wh = size ? ` width="${size.width}" height="${size.height}"` : "";
+    return `<img src="${escapeAttr(src)}" alt="${escapeAttr(text)}"${t}${wh} loading="lazy" decoding="async">`;
   },
 };
+
+/** Width and height from an image file's header: GIF, PNG and JPEG; null for anything else. */
+export function imageSize(b: Buffer): { width: number; height: number } | null {
+  if (b.length >= 10 && b.toString("latin1", 0, 4) === "GIF8") {
+    return { width: b.readUInt16LE(6), height: b.readUInt16LE(8) };
+  }
+  if (b.length >= 24 && b.readUInt32BE(0) === 0x89504e47) {
+    return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+  }
+  if (b.length >= 4 && b[0] === 0xff && b[1] === 0xd8) {
+    // Walk the JPEG segments to the first frame header (SOF0–SOF15, not DHT/JPG/DAC).
+    let i = 2;
+    while (i + 9 < b.length) {
+      if (b[i] !== 0xff) return null;
+      const marker = b[i + 1];
+      if (marker === 0xff) {
+        i++;
+        continue;
+      }
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        return { height: b.readUInt16BE(i + 5), width: b.readUInt16BE(i + 7) };
+      }
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}
+
+const sizes = new Map<string, { width: number; height: number } | null>();
+
+/** The size of an image under /public ("/bespaargids/…"), read once; null when it isn't there or isn't known. */
+export function localImageSize(src: string): { width: number; height: number } | null {
+  if (!src.startsWith("/") || src.startsWith("//")) return null;
+  const file = decodeURIComponent(src.split(/[?#]/)[0]);
+  if (!sizes.has(file)) {
+    let size: { width: number; height: number } | null = null;
+    try {
+      size = imageSize(fs.readFileSync(path.join(process.cwd(), "public", file)));
+    } catch {
+      // Not in public/ (or not deployed with this server function): no size.
+    }
+    sizes.set(file, size);
+  }
+  return sizes.get(file)!;
+}
 
 const inlineMd = new Marked({ gfm: true, renderer: inlineRenderer });
 
@@ -277,7 +327,35 @@ function readAll(): Guide[] {
     if (seen.has(g.slug)) throw new Error(`Bespaargids: two posts have the slug "${g.slug}"`);
     seen.add(g.slug);
   }
+  const broken = linksToUnpublished(guides);
+  if (broken.length > 0) {
+    throw new Error(
+      `Bespaargids: published posts link to posts that are missing or still a draft. Publish those first, or remove the links:\n${broken.map((b) => `  - ${b}`).join("\n")}`,
+    );
+  }
   return guides.sort(byNewest);
+}
+
+/** The other posts a post links to (/bespaargids/<slug>), from its body and FAQ answers. */
+export function linkedGuideSlugs(g: Pick<Guide, "html" | "faq">): string[] {
+  const html = g.html + g.faq.map((f) => f.html).join("");
+  return [...new Set([...html.matchAll(/href="\/bespaargids\/([a-z0-9-]+)(?=["#?])/g)].map((m) => m[1]))];
+}
+
+/**
+ * "<post> → /bespaargids/<slug>" for each link from a published post to a post
+ * that is missing or a draft: such a link would be a 404 on the live site.
+ * Drafts may link anywhere (they exist in `next dev` only).
+ */
+export function linksToUnpublished(guides: Guide[]): string[] {
+  const published = new Set(guides.filter((g) => !g.draft).map((g) => g.slug));
+  return guides
+    .filter((g) => !g.draft)
+    .flatMap((g) =>
+      linkedGuideSlugs(g)
+        .filter((s) => !published.has(s))
+        .map((s) => `${g.slug} → ${guidePath(s)}`),
+    );
 }
 
 // Parsed once per production server; re-read on every call in development so
