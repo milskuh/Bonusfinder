@@ -58,7 +58,13 @@ const orderByMap: Record<OfferSort, Prisma.OfferOrderByWithRelationInput[]> = {
   // discountPercent is nullable (deals like "1+1 gratis" have none) — keep those
   // out of the top of the "highest discount" sort.
   discount: [{ discountPercent: { sort: "desc", nulls: "last" } }, { id: "asc" }],
-  price: [{ salePrice: { sort: "asc", nulls: "last" } }, { id: "asc" }],
+  // One item's price, so "2 voor 5,00" sorts at 2,50 (src/lib/deal.ts); then the
+  // sale price, for offers scraped before itemPrice existed.
+  price: [
+    { itemPrice: { sort: "asc", nulls: "last" } },
+    { salePrice: { sort: "asc", nulls: "last" } },
+    { id: "asc" },
+  ],
   unitPrice: [{ pricePerUnit: { sort: "asc", nulls: "last" } }, { id: "asc" }],
 };
 

@@ -3,6 +3,7 @@
 // them) into words that read well in a sentence: the FAQ answers on the store
 // and category pages. Pure and DB-free.
 import { euroLabel } from "@/lib/seo";
+import { parseDeal } from "@/lib/deal";
 
 /**
  * True when a "product name" is really a promo label, not a product: no
@@ -32,25 +33,14 @@ export function productPhrase(name: string): string {
   return allCapitalised ? `alle producten van ${rest}` : `alle ${rest}`;
 }
 
-/** "3.99", "3,99", "69,-" → 3.99 / 69; null when it isn't a price. */
-function parsePrice(raw: string): number | null {
-  const t = raw.replace(/,-$/, "").replace(",", ".");
-  const n = Number(t);
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-
 /**
  * A multi-buy promo ("2 VOOR 3.99", "2 voor 69,-") as count and bundle price;
  * null for any other label. For such an offer the sale price is the price of
  * the bundle, and a sentence has to say so.
  */
 export function parseMultiBuy(offerText: string | null | undefined): { count: number; price: number } | null {
-  if (!offerText) return null;
-  const m = /^\s*(\d+)\s*voor\s*€?\s*(\d+(?:[.,]\d{1,2}|,-)?)\s*$/i.exec(offerText);
-  if (!m) return null;
-  const count = Number(m[1]);
-  const price = parsePrice(m[2]);
-  return price != null && count > 1 ? { count, price } : null;
+  const deal = parseDeal(offerText, null);
+  return deal.kind === "multi_buy" && deal.textPrice != null ? { count: deal.minQuantity, price: deal.textPrice } : null;
 }
 
 /** "2 voor € 3,99". */

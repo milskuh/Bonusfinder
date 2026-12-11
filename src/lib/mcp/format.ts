@@ -6,6 +6,7 @@
 import { Category } from "@prisma/client";
 import { SITE_URL } from "@/lib/config";
 import { clampQuery, filterPath } from "@/lib/seo";
+import { parseDeal } from "@/lib/deal";
 import type { Timeframe } from "@/lib/validation/filters";
 
 // ---------------------------------------------------------------------------
@@ -226,8 +227,10 @@ export function cleanText(s: string | null | undefined, max = MAX_TEXT): string 
 
 /** "25% korting" / "25% KORTING" → 25. Only reads what the label says. */
 export function discountFromText(text: string | null): number | null {
-  const m = text?.match(/(\d{1,2})\s*%\s*korting/i);
-  return m ? Number(m[1]) : null;
+  // Only a plain "25% korting"; a tiered "6 blik = 5% korting tot 24 blik = 20%
+  // korting" has no one percentage (src/lib/deal.ts).
+  const deal = parseDeal(text, null);
+  return deal.kind === "percent_off" ? deal.percent : null;
 }
 
 const eur = (n: number) => `€${n.toFixed(2).replace(".", ",")}`;
