@@ -258,3 +258,29 @@ model CategoryOverride {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }
+
+/// How one store's scrape went in one run of run.ts (dry runs write nothing). The
+/// relative check in ingestion-health.ts compares a run with the store's recent
+/// `running` counts. Keyed by store slug, not a relation, so a store that fails
+/// before it has a Supermarket row still gets its run written.
+model IngestionRun {
+  id         String          @id @default(cuid())
+  store      String // Supermarket.slug
+  startedAt  DateTime
+  durationMs Int
+  status     IngestionStatus
+  offers     Int? // offers the scraper returned (both weeks); null when it threw
+  running    Int? // of those, running at scrape time: the number the check compares
+  created    Int? // offer rows inserted, when the run was saved
+  updated    Int? // offer rows updated in place, when the run was saved
+  error      String? // start of the error message, for error runs
+
+  @@index([store, startedAt])
+}
+
+enum IngestionStatus {
+  ok // saved
+  dropped // saved, but under half the store's recent runs (ingestion-health.ts)
+  below_floor // fewer offers than the freshness floor in run.ts: not saved
+  error // the scraper or the save threw: not saved
+}

@@ -22,6 +22,13 @@
 -- TO ROLL BACK (if a non-owner connection role turns out to be in use and the app
 -- starts returning empty results), disable it again:
 --   ALTER TABLE "Supermarket"  DISABLE ROW LEVEL SECURITY;  -- (repeat per table)
+--
+-- Production also has a Supabase event trigger, `ensure_rls` (function
+-- rls_auto_enable), that turns RLS on for every new table in `public`. That is
+-- how ProductClassification and CategoryOverride had it before they were listed
+-- here (checked 11 December 2026). Keep listing every table here, and enabling
+-- RLS in each new table's migration, anyway: a new Supabase project may not
+-- have the trigger.
 
 ALTER TABLE "Supermarket"  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "Product"      ENABLE ROW LEVEL SECURITY;
@@ -30,3 +37,6 @@ ALTER TABLE "PriceHistory" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "User"         ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "Favorite"     ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "BasketItem"   ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "IngestionRun" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "ProductClassification" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "CategoryOverride"      ENABLE ROW LEVEL SECURITY;
