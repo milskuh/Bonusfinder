@@ -285,12 +285,13 @@ export function OfferCard({
 
         <div className="mt-auto pt-1">
           <PriceTag sale={sale} original={original} lead={priceLead} />
-          {perItem && (
-            <p className="mt-0.5 truncate text-[11px] font-medium tabular-nums text-muted-foreground sm:text-xs">
-              {perItem}
-            </p>
-          )}
         </div>
+        {perItem && (
+          // Pulled up against the price (the column gap is 4 px, 8 px from sm).
+          <p className="-mt-0.5 truncate text-[11px] font-medium tabular-nums text-muted-foreground sm:-mt-1.5 sm:text-xs">
+            {perItem}
+          </p>
+        )}
 
         <div className="mt-1 flex items-center justify-between border-t border-border pt-1.5 text-[11px] text-muted-foreground sm:mt-2 sm:pt-2.5 sm:text-xs">
           <span className="tabular-nums">{unit ?? " "}</span>
