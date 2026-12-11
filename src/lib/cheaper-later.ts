@@ -7,8 +7,11 @@
 //
 // Only confirmed offers count (published folders, never a prediction), and the
 // rule leans towards saying nothing:
-//   * Both prices are single sale prices. A multi-buy ("1+1 gratis", "2 voor
-//     € 4,99") carries no per-item price, so it is never compared.
+//   * Both offers are priced per single item: the deal read at scrape time
+//     (src/lib/deal.ts, stored on Offer) needs one item. A multi-buy ("1+1
+//     gratis", "2 voor € 4,99", Hoogvliet's bare "2 voor") is never compared,
+//     and neither is a price per weight or a "vanaf" price. An offer whose deal
+//     fields are still empty is skipped.
 //   * The same Product (product-match.ts).
 //   * At another store the product also needs a pack size and a brand (brand,
 //     or the brand read from the name): without a pack size "Coca-Cola" is a
@@ -21,7 +24,7 @@
 //   * The saving is at least MIN_SAVING.
 // The card names the start date, not "next week": Lidl's Thursday deals start
 // later this same week.
-import { isMultiBuyOffer } from "@/scrapers/normalize";
+import type { DealKind } from "@/lib/deal";
 import { isLabelName } from "@/lib/offer-text";
 import { storeByDbSlug } from "@/lib/seo";
 
@@ -30,9 +33,12 @@ const isDrinksShop = (slug: string) => storeByDbSlug(slug)?.drinksShop === true;
 /** Smallest saving worth a line on the card, in euros. */
 export const MIN_SAVING = 0.1;
 
+/** The deal fields persist.ts stores on an offer; null until they are filled. */
 export interface PricedOffer {
-  salePrice: number | null;
-  offerText: string | null;
+  dealKind: DealKind | null;
+  dealMinQuantity: number | null;
+  /** What one item costs when buying dealMinQuantity, in euros. */
+  itemPrice: number | null;
 }
 
 /** An offer of the same product that has not started yet. */
@@ -49,9 +55,10 @@ export interface CheaperLater {
   supermarket: { slug: string; name: string };
 }
 
-/** The offer's single per-item price, or null when it has none to compare. */
-function itemPrice(o: PricedOffer): number | null {
-  return o.salePrice != null && o.salePrice > 0 && !isMultiBuyOffer(o.offerText) ? o.salePrice : null;
+/** The offer's price for one item bought alone, or null when it has none to compare. */
+function singleItemPrice(o: PricedOffer): number | null {
+  if (o.dealMinQuantity !== 1 || o.dealKind === "from_price") return null;
+  return o.itemPrice != null && o.itemPrice > 0 ? o.itemPrice : null;
 }
 
 /**
@@ -66,13 +73,13 @@ export function cheaperLater(
   },
   later: LaterOffer[],
 ): CheaperLater | null {
-  const now = itemPrice(current);
+  const now = singleItemPrice(current);
   if (now == null || isLabelName(current.product.name)) return null;
   const { brand, nameBrand, contentAmount } = current.product;
   const sameArticleEverywhere = Boolean((brand || nameBrand) && contentAmount);
   let best: { offer: LaterOffer; price: number } | null = null;
   for (const offer of later) {
-    const price = itemPrice(offer);
+    const price = singleItemPrice(offer);
     if (price == null || now - price < MIN_SAVING - 1e-9) continue;
     if (offer.supermarket.slug !== current.supermarketSlug) {
       if (!sameArticleEverywhere) continue;
