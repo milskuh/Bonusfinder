@@ -2,16 +2,26 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cheaperLater, type LaterOffer } from "./cheaper-later";
+import { parseDeal, salePriceMeans } from "./deal";
 
 const MON = new Date("2026-12-14T00:00:00+01:00");
 const THU = new Date("2026-12-10T00:00:00+01:00");
 const jumbo = { slug: "jumbo", name: "Jumbo" };
 const ah = { slug: "ah", name: "Albert Heijn" };
 
+// The deal fields as persist.ts stores them for this sale price and offer text.
+const stored = (salePrice: number | null, offerText: string | null, storeSlug: string) => {
+  const deal = parseDeal(offerText, salePrice, salePriceMeans(storeSlug));
+  return {
+    dealKind: deal.kind,
+    dealMinQuantity: deal.minQuantity,
+    itemPrice: deal.itemPrice == null ? null : Math.round(deal.itemPrice * 100) / 100,
+  };
+};
+
 type Over = { offerText?: string | null; brand?: string | null; nameBrand?: string | null; name?: string; contentAmount?: string | null };
 const current = (salePrice: number | null, over: Over = {}) => ({
-  salePrice,
-  offerText: over.offerText ?? null,
+  ...stored(salePrice, over.offerText ?? null, "ah"),
   supermarketSlug: "ah",
   product: {
     name: over.name ?? "Douwe Egberts Aroma Rood",
@@ -21,8 +31,7 @@ const current = (salePrice: number | null, over: Over = {}) => ({
   },
 });
 const later = (salePrice: number | null, supermarket = jumbo, validFrom = MON, offerText: string | null = null): LaterOffer => ({
-  salePrice,
-  offerText,
+  ...stored(salePrice, offerText, supermarket.slug),
   validFrom,
   supermarket,
 });
@@ -55,6 +64,26 @@ test("multi-buy deals are never compared, on either side", () => {
   assert.equal(cheaperLater(current(5.49), [later(2.49, jumbo, MON, "2e halve prijs")]), null);
   // A plain price label is fine.
   assert.ok(cheaperLater(current(5.49), [later(4.99, jumbo, MON, "nu 4.99")]));
+});
+
+test("Hoogvliet's bare \"2 voor\" is the price of two, so it is never compared", () => {
+  const hoogvliet = { slug: "hoogvliet", name: "Hoogvliet" };
+  // 3,98 buys two (1,99 each): a single 2,49 next week is not cheaper.
+  const now = { ...current(3.98, { offerText: "2 voor" }), supermarketSlug: "hoogvliet" };
+  assert.equal(cheaperLater(now, [later(2.49, hoogvliet)]), null);
+  assert.equal(cheaperLater(current(3.49), [later(2.98, hoogvliet, MON, "2 voor")]), null);
+});
+
+test("a price per weight or a \"vanaf\" price is not compared", () => {
+  assert.equal(cheaperLater(current(5.49), [later(1.99, ah, MON, "100 gram voor 1.99")]), null);
+  assert.equal(cheaperLater(current(5.49), [later(3.99, jumbo, MON, "vanaf 3,99")]), null);
+  assert.equal(cheaperLater(current(5.49, { offerText: "vanaf 5,49" }), [later(3.99)]), null);
+});
+
+test("an offer whose deal fields are not filled yet is skipped", () => {
+  const empty = { dealKind: null, dealMinQuantity: null, itemPrice: null };
+  assert.equal(cheaperLater({ ...current(5.49), ...empty }, [later(4.99)]), null);
+  assert.equal(cheaperLater(current(5.49), [{ ...later(4.99), ...empty }]), null);
 });
 
 test("offers without a sale price are skipped", () => {

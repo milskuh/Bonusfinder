@@ -296,8 +296,9 @@ async function getOffersFromDb(filters: OfferFilters) {
     isBestDeal: bestDealIds.has(o.id),
     cheaperLater: cheaperLater(
       {
-        salePrice: o.salePrice == null ? null : Number(o.salePrice),
-        offerText: o.offerText,
+        dealKind: o.dealKind,
+        dealMinQuantity: o.dealMinQuantity,
+        itemPrice: o.itemPrice == null ? null : Number(o.itemPrice),
         supermarketSlug: o.supermarket.slug,
         product: {
           ...o.product,
@@ -327,8 +328,9 @@ async function laterOffersByProduct(productIds: string[], now: Date): Promise<Ma
     where: { productId: { in: [...new Set(productIds)] }, validFrom: { gt: now } },
     select: {
       productId: true,
-      salePrice: true,
-      offerText: true,
+      dealKind: true,
+      dealMinQuantity: true,
+      itemPrice: true,
       validFrom: true,
       supermarket: { select: { slug: true, name: true } },
     },
@@ -336,8 +338,9 @@ async function laterOffersByProduct(productIds: string[], now: Date): Promise<Ma
   for (const r of rows) {
     const list = byProduct.get(r.productId) ?? [];
     list.push({
-      salePrice: r.salePrice == null ? null : Number(r.salePrice),
-      offerText: r.offerText,
+      dealKind: r.dealKind,
+      dealMinQuantity: r.dealMinQuantity,
+      itemPrice: r.itemPrice == null ? null : Number(r.itemPrice),
       validFrom: r.validFrom,
       supermarket: r.supermarket,
     });
