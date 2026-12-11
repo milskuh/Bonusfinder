@@ -73,7 +73,10 @@ async function main() {
   const dumpPath = dumpAt >= 0 ? args[dumpAt + 1] : undefined;
   if (dumpAt >= 0 && (!dry || !dumpPath)) throw new Error("--dump <file> needs --dry");
   const dumped: object[] = [];
-  const slugs = args.filter((a, i) => !a.startsWith("--") && i !== dumpAt + 1);
+  // Every bare argument is a store slug, except the file name after --dump.
+  // (Without --dump, dumpAt + 1 is 0: the first slug used to be dropped, and
+  // `db:scrape -- gall` scraped every store.)
+  const slugs = args.filter((a, i) => !a.startsWith("--") && !(dumpAt >= 0 && i === dumpAt + 1));
 
   const selected = slugs.length
     ? SCRAPERS.filter((s) => slugs.includes(s.slug))
