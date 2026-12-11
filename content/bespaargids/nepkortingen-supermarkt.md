@@ -62,7 +62,7 @@ Producten met een "ten minste houdbaar tot"-datum, zoals rijst en droge pasta, v
 
 De twee andere uitzonderingen zijn kortingen die in stappen oplopen, tot drie maanden lang, en producten die korter dan 30 dagen te koop zijn. Bij [groente aanbiedingen](/groente) en [vlees aanbiedingen](/vlees) zegt een doorgestreepte prijs dus minder dan bij koffie of wasmiddel.
 
-Acties waarvoor je meer moet kopen, zoals 1+1 gratis, vallen volgens de [uitleg van de Europese Commissie](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ%3AC%3A2021%3A526%3AFULL) helemaal niet onder de 30-dagenregel. Dat geldt ook voor "3 halen, 2 betalen". Zulke acties moeten wel voldoen aan de regels tegen misleiding.
+Acties waarvoor je meer moet kopen, zoals 1+1 gratis, vallen volgens de [uitleg van de Europese Commissie](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ%3AC%3A2021%3A526%3AFULL) helemaal niet onder de 30-dagenregel. Dat geldt ook voor "3 halen, 2 betalen". Zulke acties moeten wel voldoen aan de regels tegen misleiding. Hoeveel korting ze echt geven, reken je zelf uit met [1+1 gratis of 2e halve prijs: welke actie geeft de meeste korting?](/bespaargids/1-1-gratis-of-2e-halve-prijs)
 
 ## Hoe herken je een nepkorting in de supermarktfolder?
 

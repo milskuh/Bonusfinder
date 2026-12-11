@@ -61,7 +61,7 @@ Supermarktacties verschillen vooral in hoeveel je moet kopen en hoe de korting w
 
 Welke acties er nu lopen, zie je per winkel en categorie bij de [supermarktaanbiedingen van deze week](/aanbiedingen).
 
-1+1 gratis geeft de hoogste korting per stuk, maar alleen als je beide producten gebruikt. 2e halve prijs klinkt als 50% korting, maar is 25% op het totaal van twee producten.
+1+1 gratis geeft de hoogste korting per stuk, maar alleen als je beide producten gebruikt. 2e halve prijs klinkt als 50% korting, maar is 25% op het totaal van twee producten. Hoe je elke actie omrekent, staat in [1+1 gratis of 2e halve prijs: welke actie geeft de meeste korting?](/bespaargids/1-1-gratis-of-2e-halve-prijs)
 
 Persoonlijke aanbiedingen, die je krijgt als je een klantenkaart of app koppelt, zie je alleen in de app van de winkel zelf.
 
