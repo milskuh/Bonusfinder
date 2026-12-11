@@ -169,6 +169,8 @@ export const storeSells = (s: StorePage, c: Category) => !s.categories || s.cate
 export const storePath = (p: StorePage) => `/${p.urlSlug}`;
 /** A store's offers for next week: /albert-heijn/volgende-week. */
 export const storeNextWeekPath = (p: StorePage) => `${storePath(p)}/volgende-week`;
+/** Every store's offers for next week. */
+export const NEXT_WEEK_PATH = "/volgende-week";
 
 // ---------------------------------------------------------------------------
 // Categories
@@ -241,7 +243,7 @@ export const storeCategoryPath = (s: StorePage, c: CategoryPage) => `/${s.urlSlu
 export function filterPath(
   supermarkets: readonly string[],
   categories: readonly string[],
-  /** "upcoming" with one store and no category: /albert-heijn/volgende-week. */
+  /** "upcoming" with one store and no category: /albert-heijn/volgende-week; with neither: /volgende-week. */
   timeframe?: "current" | "upcoming",
 ): string | null {
   if (supermarkets.length > 1 || categories.length > 1) return null;
@@ -252,7 +254,7 @@ export function filterPath(
   if (store && category) return storeSells(store, category.category) ? storeCategoryPath(store, category) : null;
   if (store) return timeframe === "upcoming" ? storeNextWeekPath(store) : storePath(store);
   if (category) return categoryPath(category);
-  return "/";
+  return timeframe === "upcoming" ? NEXT_WEEK_PATH : "/";
 }
 
 export const absoluteUrl = (path: string) => `${SITE_URL}${path}`;

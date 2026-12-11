@@ -359,6 +359,7 @@ function pageType(p, stores, categories) {
     return stores.includes(parts[0]) ? "pagination (store)" : "pagination (category)";
   }
   if (parts.length === 0) return "homepage";
+  if (parts.length === 1 && parts[0] === "volgende-week") return "volgende week";
   if (parts.length === 1) {
     if (stores.includes(parts[0])) return "store";
     if (categories.includes(parts[0])) return "category";

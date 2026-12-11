@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nextFolderWindow, nextWeekCopy } from "./next-week";
+import { allStoresNextWeekCopy, nextFolderWindow, nextWeekCopy } from "./next-week";
 import { nextWeekFaq } from "./landing-copy";
-import { storeByDbSlug } from "./seo";
-import type { NextWeekData } from "./queries/landing";
+import { filterPath, storeByDbSlug } from "./seo";
+import type { NextWeekData, StoreUpcoming } from "./queries/landing";
 
 const ah = storeByDbSlug("ah")!;
 const lidl = storeByDbSlug("lidl")!;
@@ -80,4 +80,69 @@ test("no publication day or time for a store without a source", () => {
   assert.match(nextWeekFaq(storeByDbSlug("hoogvliet")!, 0, true).nl.a, /Hoogvliet publiceert de nieuwe folder meestal op zaterdag\.$/);
   assert.match(nextWeekFaq(ah, 0, false).nl.q, /^Staan de Albert Heijn aanbiedingen van volgende week al online\?$/);
   assert.match(nextWeekFaq(ah, 120, true).nl.a, /120 acties, hierboven op deze pagina\.$/);
+});
+
+// /volgende-week: every supermarket at once.
+
+const up = (slug: string, total: number, usualFrom: string, usualUntil: string): StoreUpcoming => ({
+  slug,
+  total,
+  usualFrom,
+  usualUntil,
+});
+
+test("/volgende-week before any folder is out: every supermarket waiting, known moments named", () => {
+  const c = allStoresNextWeekCopy([], wednesday);
+  assert.equal(c.online, false);
+  assert.equal(c.title, "Supermarkt aanbiedingen volgende week | Bonusfinder");
+  assert.equal(c.intro.nl.h1, "Supermarkt aanbiedingen volgende week (week 51)");
+  assert.equal(
+    c.intro.nl.answer,
+    "De aanbiedingen van volgende week (week 51) staan nog bij geen enkele supermarkt online. " +
+      "Albert Heijn publiceert de nieuwe folder meestal op vrijdagmiddag rond 13.00 uur, Dirk op vrijdag om 18.00 uur en Hoogvliet op zaterdag. " +
+      "Zodra een folder uit is, staan de aanbiedingen op deze pagina.",
+  );
+  assert.match(c.intro.en.answer, /^No supermarket has its deals for next week \(week 51\) online yet\. Albert Heijn usually publishes/);
+  // Eight supermarkets; Gall & Gall is a drinks shop and stays out.
+  assert.deepEqual(
+    c.stores.map((s) => s.store.name),
+    ["Albert Heijn", "Jumbo", "Lidl", "Aldi", "Dirk", "PLUS", "Hoogvliet", "DekaMarkt"],
+  );
+  assert.equal(c.stores[0].nl, "Nog niet online. Meestal op vrijdagmiddag rond 13.00 uur.");
+  // No moment for stores that don't name one themselves.
+  assert.equal(c.stores[1].nl, "Nog niet online.");
+  assert.equal(c.stores[1].en, "Not online yet.");
+  assert.ok(c.description.length <= 155);
+});
+
+test("/volgende-week with some folders out: counts and dates per store, later-this-week offers excluded", () => {
+  const c = allStoresNextWeekCopy(
+    [
+      up("jumbo", 77, "2026-12-14", "2026-12-20"),
+      up("plus", 121, "2026-12-16", "2026-12-22"),
+      up("lidl", 17, "2026-12-10", "2026-12-13"), // Thursday deals: this week, not next
+      up("gall", 30, "2026-12-14", "2027-01-03"), // a drinks shop: not counted
+    ],
+    wednesday,
+  );
+  assert.equal(c.online, true);
+  assert.match(c.intro.nl.answer, /^Voor volgende week \(week 51\) staan al 198 aanbiedingen online, van Jumbo en PLUS\. /);
+  // Only the stores still waiting are in the "expected" sentence.
+  assert.match(c.intro.nl.answer, / Albert Heijn publiceert de nieuwe folder meestal op vrijdagmiddag rond 13\.00 uur, Dirk op vrijdag om 18\.00 uur en Hoogvliet op zaterdag\. /);
+  assert.match(c.intro.en.answer, /^198 deals are already online for next week \(week 51\), from Jumbo and PLUS\. /);
+  const jumbo = c.stores.find((s) => s.store.dbSlug === "jumbo")!;
+  assert.equal(jumbo.online, 77);
+  assert.equal(jumbo.nl, "77 aanbiedingen online, 14 t/m 20 december");
+  assert.equal(c.stores.find((s) => s.store.dbSlug === "lidl")!.online, 0);
+  assert.equal(c.faq.nl[1].a, "Jumbo (77) en PLUS (121), samen 198 aanbiedingen.");
+  assert.match(c.faq.nl[0].a, /^Albert Heijn publiceert .* Hoogvliet op zaterdag\. Voor Jumbo, Lidl, Aldi, PLUS en DekaMarkt is geen vast moment bekend;/);
+  assert.ok(c.description.length <= 155);
+  assert.match(c.description, /198 acties van Jumbo en PLUS staan al online\./);
+});
+
+test("filterPath: the unfiltered next-week view is /volgende-week, this week stays /", () => {
+  assert.equal(filterPath([], [], "upcoming"), "/volgende-week");
+  assert.equal(filterPath([], []), "/");
+  assert.equal(filterPath([], [], "current"), "/");
+  assert.equal(filterPath(["ah"], [], "upcoming"), "/albert-heijn/volgende-week");
 });
