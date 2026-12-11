@@ -10,7 +10,7 @@ import { db } from "@/lib/db";
 import { cached } from "@/lib/cache";
 import { getOffers } from "./offers";
 import { timeframeWhere } from "./timeframe";
-import { dayNL, endDayNL } from "@/lib/seo";
+import { STORE_PAGES, dayNL, endDayNL, isSupermarket } from "@/lib/seo";
 import { isLabelName } from "@/lib/offer-text";
 import type { OfferListItem, OffersResponse } from "@/hooks/use-offers";
 import { parseOfferFilters } from "@/lib/validation/filters";
@@ -191,6 +191,57 @@ export function getNextWeekData(storeSlug: string): Promise<NextWeekData> {
   });
 }
 
+/** One store's offers that have not started yet, for /volgende-week. */
+export interface StoreUpcoming {
+  /** Supermarket.slug. */
+  slug: string;
+  total: number;
+  /** Most common validity window among them (YYYY-MM-DD). */
+  usualFrom: string | null;
+  usualUntil: string | null;
+}
+
+export interface NextWeekOverview {
+  /** First feed page of every store's upcoming offers (newest first). */
+  firstPage: OffersResponse;
+  /** Per store with upcoming offers; stores without any are absent. */
+  stores: StoreUpcoming[];
+  /** When any store was last fetched (ISO). */
+  updatedAt: string | null;
+}
+
+/** Every store's offers that have not started yet: /volgende-week. */
+export function getNextWeekOverview(): Promise<NextWeekOverview> {
+  return cached("landing:next:all", TTL_MS, async () => {
+    const now = new Date();
+    const [firstPage, windows, times] = await Promise.all([
+      pageOf({ sort: "newest", timeframe: "upcoming", pageSize: FEED_PAGE_SIZE }, 1),
+      db.offer.findMany({
+        where: timeframeWhere("upcoming", now),
+        select: { validFrom: true, validUntil: true, supermarket: { select: { slug: true } } },
+        take: 5000,
+      }),
+      getScrapeTimes(),
+    ]);
+    const bySlug = new Map<string, Array<{ validFrom: Date; validUntil: Date }>>();
+    for (const w of windows) {
+      const list = bySlug.get(w.supermarket.slug);
+      if (list) list.push(w);
+      else bySlug.set(w.supermarket.slug, [w]);
+    }
+    return {
+      firstPage,
+      stores: [...bySlug].map(([slug, ws]) => ({
+        slug,
+        total: ws.length,
+        usualFrom: mode(ws.map((w) => dayNL(w.validFrom))),
+        usualUntil: mode(ws.map((w) => endDayNL(w.validUntil))),
+      })),
+      updatedAt: latestScrape(times, [...times.keys()]),
+    };
+  });
+}
+
 /** One store's row in a category page's comparison table (CategoryComparison). */
 export interface StoreComparisonRow {
   /** Supermarket.slug. */
@@ -247,11 +298,13 @@ export const NEXT_WEEK_PREVIEW = 8;
 
 /**
  * A store's offers this week with the biggest discount, for
- * /albert-heijn/volgende-week before next week's offers are online.
+ * /albert-heijn/volgende-week before next week's offers are online. Without a
+ * store: across the supermarkets (Gall & Gall left out), for /volgende-week.
  */
-export function getTopThisWeek(storeSlug: string): Promise<OffersResponse> {
-  return cached(`landing:top:${storeSlug}`, TTL_MS, () =>
-    pageOf({ sort: "discount", timeframe: "current", pageSize: NEXT_WEEK_PREVIEW, supermarkets: [storeSlug] }, 1),
+export function getTopThisWeek(storeSlug?: string): Promise<OffersResponse> {
+  const supermarkets = storeSlug ? [storeSlug] : STORE_PAGES.filter(isSupermarket).map((s) => s.dbSlug);
+  return cached(`landing:top:${storeSlug ?? "supermarkets"}`, TTL_MS, () =>
+    pageOf({ sort: "discount", timeframe: "current", pageSize: NEXT_WEEK_PREVIEW, supermarkets }, 1),
   );
 }
 
