@@ -1,9 +1,11 @@
 // src/components/guides/guide-ui.tsx
 // Building blocks of the Bespaargids pages (src/app/bespaargids): the post card,
-// the breadcrumb trail and the box that sends readers on to this week's deals.
+// the author's byline and box, the breadcrumb trail and the box that sends
+// readers on to this week's deals.
 // Server components; the pages are static, built from content/bespaargids.
 // Links don't prefetch: a burst of page prefetches overloads the database.
 import Link from "next/link";
+import { authorPath, initials, type Author } from "@/lib/guides/authors";
 import { guidePath, topicLabel } from "@/lib/guides/config";
 import type { Guide } from "@/lib/guides/content";
 import { categoryPath, dealsPhrase, storePath, type CategoryPage, type StorePage } from "@/lib/seo";
@@ -49,6 +51,103 @@ export function GuideMeta({ guide, showUpdated = false }: { guide: Guide; showUp
       )}
       {` · ${guide.readingMinutes} min lezen`}
     </p>
+  );
+}
+
+/**
+ * The author's face in a circle (their `avatar` crop, else the photo), or their
+ * initials on the brand colour while there is no photo. Decorative: the name is
+ * always next to it.
+ */
+export function AuthorAvatar({ author, size, priority = false }: { author: Author; size: number; priority?: boolean }) {
+  const src = author.avatar ?? author.photo?.src;
+  if (src) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- a small local photo, stored near its display size
+      <img
+        src={src}
+        alt=""
+        width={size}
+        height={size}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        className="shrink-0 rounded-full object-cover"
+        style={{ width: size, height: size }}
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden
+      className="inline-flex shrink-0 select-none items-center justify-center rounded-full bg-brand font-semibold text-white"
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }}
+    >
+      {initials(author.name)}
+    </span>
+  );
+}
+
+const authorLinkClass = "font-medium text-foreground underline-offset-2 hover:underline";
+
+/** Under a post's title: who wrote it, when, and how long it takes to read. */
+export function AuthorByline({ guide }: { guide: Guide }) {
+  return (
+    <div className="flex items-center gap-3">
+      <AuthorAvatar author={guide.author} size={44} priority />
+      <div className="min-w-0">
+        <p className="text-sm text-foreground">
+          {"Door "}
+          <Link href={authorPath(guide.author.slug)} prefetch={false} rel="author" className={authorLinkClass}>
+            {guide.author.name}
+          </Link>
+        </p>
+        <GuideMeta guide={guide} showUpdated />
+      </div>
+    </div>
+  );
+}
+
+/** The author's profiles elsewhere (LinkedIn), as links that say they leave the site. */
+export function ProfileLinks({ author }: { author: Author }) {
+  if (author.profiles.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {author.profiles.map((p) => (
+        <li key={p.url}>
+          <a href={p.url} rel="me noopener" className={chipClass}>
+            {p.label}
+            <span aria-hidden className="ml-1">
+              ↗
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** At the end of a post: who wrote it, with a link to their page. */
+export function AuthorBox({ author }: { author: Author }) {
+  return (
+    <aside aria-labelledby="over-de-auteur" className="mt-12 flex gap-4 rounded-xl bg-muted/60 p-5 sm:gap-5 sm:p-6">
+      <AuthorAvatar author={author} size={64} />
+      <div className="min-w-0">
+        <h2 id="over-de-auteur" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          Over de auteur
+        </h2>
+        <p className="mt-1 text-base">
+          <Link href={authorPath(author.slug)} prefetch={false} rel="author" className={authorLinkClass}>
+            {author.name}
+          </Link>
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">{author.summary}</p>
+        {author.profiles.length > 0 && (
+          <div className="mt-3">
+            <ProfileLinks author={author} />
+          </div>
+        )}
+      </div>
+    </aside>
   );
 }
 

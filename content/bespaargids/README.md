@@ -23,6 +23,7 @@ title: "Hoe werkt 1+1 gratis bij de supermarkt?"   # required: the H1
 description: "Wat 1+1 gratis echt kost, ..."        # required: meta description, 50–155 characters
 date: 2026-12-11                                    # required: publication date, YYYY-MM-DD
 topic: aanbiedingen                                 # required: besparen | aanbiedingen | supermarkten | koken
+author: milan-sluijter                              # optional: default milan-sluijter
 updated: 2026-12-20                                 # optional: last real content change
 seoTitle: "1+1 gratis uitgelegd"                    # optional: meta title when it should differ from the H1
 slug: hoe-werkt-1-1-gratis                          # optional: overrides the file name as URL
@@ -45,6 +46,11 @@ draft: true                                         # optional: only visible in 
   `frisdrank`, `pasta-rijst`). They become the "Aanbiedingen van deze week" box under
   the post. Without them the box links to all offers.
 - **Topics** are listed in `src/lib/guides/config.ts` (`GUIDE_TOPICS`). Add one there first.
+- **Authors** are listed in `src/lib/guides/authors.ts` (name, role, bio, photo, LinkedIn).
+  Each has a page at `/bespaargids/auteur/<slug>`; the post shows a byline under the title
+  and an "Over de auteur" box at the end, and its schema names the author as a Person.
+  Author photos go in `public/bespaargids/auteurs/`: the portrait as `<slug>.jpg` and a
+  square crop of the face as `<slug>-avatar.jpg` (192 × 192) for the round avatar.
 
 ## Body
 
@@ -64,5 +70,5 @@ Plain Markdown (GitHub flavour: tables, lists, links, images).
 - Every number must be traceable to a week and a count in the data; never invent figures,
   quotes or facts about how the site works.
 - Keep Gall & Gall apart when comparing supermarkets: it is a drinks shop.
-- No personal details of the maker until they are supplied (`TODO(Milan)`). Posts are
-  published by "Bonusfinder.nu" as an organisation.
+- Personal details of an author (bio, photo, profiles) only as they supplied them; what is
+  missing stays `TODO(Milan)`. Posts are published by "Bonusfinder.nu" as an organisation.

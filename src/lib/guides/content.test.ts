@@ -2,8 +2,13 @@
 // fail loudly with the file name, the body never gets a second H1, headings get
 // stable ids for the table of contents, and site links become relative. Also
 // parses every real post in content/bespaargids, so a broken post fails `npm test`.
+import fs from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { DESCRIPTION_MAX } from "@/lib/config";
+import { STORE_PAGES } from "@/lib/seo";
+import { AUTHORS, DEFAULT_AUTHOR, getAuthor, initials } from "./authors";
 import { getGuides, parseGuide, readingMinutes, renderMarkdown, slugify } from "./content";
 
 const post = (front: string, body = "Inleiding.\n\n## Eerste\n\nTekst.") => `---\n${front}\n---\n\n${body}`;
@@ -105,4 +110,33 @@ test("reading time is at least one minute", () => {
 
 test("every post in content/bespaargids parses", () => {
   assert.doesNotThrow(() => getGuides({ includeDrafts: true }));
+});
+
+test("a post without an author gets the default author; an unknown one is rejected", () => {
+  assert.equal(parseGuide("x.md", post(VALID)).author.slug, DEFAULT_AUTHOR);
+  assert.equal(parseGuide("x.md", post(`${VALID}\nauthor: ${DEFAULT_AUTHOR}`)).author.name, "Milan Sluijter");
+  assert.throws(() => parseGuide("x.md", post(`${VALID}\nauthor: niemand`)), /author: one of: milan-sluijter/);
+});
+
+test("every author has a valid slug, a summary that fits a meta description and only local photos", () => {
+  assert.ok(AUTHORS.some((a) => a.slug === DEFAULT_AUTHOR));
+  for (const a of AUTHORS) {
+    assert.match(a.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.ok(a.summary.length >= 50 && a.summary.length <= DESCRIPTION_MAX, `${a.slug}: summary is ${a.summary.length} characters`);
+    for (const src of [a.photo?.src, a.avatar]) {
+      assert.ok(!src || (src.startsWith("/bespaargids/auteurs/") && fs.existsSync(path.join("public", src))), `${a.slug}: ${src} is not in public/bespaargids/auteurs`);
+    }
+    assert.ok(!a.photo || a.photo.alt.length >= 10, `${a.slug}: the photo needs alt text`);
+    for (const p of a.profiles) assert.match(p.url, /^https:\/\//);
+  }
+  assert.equal(initials("Milan Sluijter"), "MS");
+  assert.equal(initials("Anna van der Berg"), "AB");
+});
+
+test("the store count in the bio matches the site's store pages", () => {
+  // Gall & Gall is a drinks shop, named apart from the supermarkets (CLAUDE.md).
+  const supermarkets = STORE_PAGES.filter((s) => s.urlSlug !== "gall-en-gall").length;
+  const word = ["nul", "één", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen", "tien", "elf", "twaalf"][supermarkets];
+  const bio = getAuthor(DEFAULT_AUTHOR)!.bio.join(" ");
+  assert.ok(bio.includes(`${word} supermarkten en Gall & Gall`), `the bio should say "${word} supermarkten en Gall & Gall"`);
 });

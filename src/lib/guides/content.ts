@@ -11,6 +11,7 @@ import { Marked, type MarkedExtension } from "marked";
 import { z } from "zod";
 import { DESCRIPTION_MAX, SITE_URL } from "@/lib/config";
 import { CATEGORY_PAGES, STORE_PAGES, type CategoryPage, type StorePage } from "@/lib/seo";
+import { AUTHORS, DEFAULT_AUTHOR, getAuthor, type Author } from "./authors";
 import { GUIDE_TOPICS, type GuideTopicSlug } from "./config";
 
 // The sitemap and llms.txt read this folder at runtime (they revalidate on the
@@ -41,6 +42,8 @@ export interface Guide {
   /** Last real content change, YYYY-MM-DD. */
   updated?: string;
   topic: GuideTopicSlug;
+  /** From frontmatter `author` (src/lib/guides/authors.ts), else DEFAULT_AUTHOR. */
+  author: Author;
   image?: { src: string; alt: string };
   /** Store pages the post links to in its "deze week" box. */
   stores: StorePage[];
@@ -71,6 +74,7 @@ const ymd = z.union([z.date(), z.string()]).transform((v, ctx) => {
 
 const storeSlugs = STORE_PAGES.map((s) => s.urlSlug);
 const categorySlugs = CATEGORY_PAGES.map((c) => c.urlSlug);
+const authorSlugs = AUTHORS.map((a) => a.slug);
 const topicSlugs = GUIDE_TOPICS.map((t) => t.slug) as [GuideTopicSlug, ...GuideTopicSlug[]];
 
 const frontmatterSchema = z
@@ -86,6 +90,9 @@ const frontmatterSchema = z
     date: ymd,
     updated: ymd.optional(),
     topic: z.enum(topicSlugs),
+    author: z
+      .enum(authorSlugs as [string, ...string[]], { message: `one of: ${authorSlugs.join(", ")} (src/lib/guides/authors.ts)` })
+      .default(DEFAULT_AUTHOR),
     image: z
       .string()
       .refine((s) => s.startsWith("/") || s.startsWith("https://"), "a path under /public (/bespaargids/…) or an https URL")
@@ -241,6 +248,7 @@ export function parseGuide(fileName: string, raw: string): Guide {
     date: f.date,
     updated: f.updated,
     topic: f.topic,
+    author: getAuthor(f.author)!,
     image: f.image && f.imageAlt ? { src: f.image, alt: f.imageAlt } : undefined,
     stores: f.stores.map((s) => STORE_PAGES.find((p) => p.urlSlug === s)!),
     categories: f.categories.map((c) => CATEGORY_PAGES.find((p) => p.urlSlug === c)!),
@@ -297,3 +305,8 @@ export function relatedGuides(guide: Guide, n = 3): Guide[] {
 
 /** The day a post last changed: its sitemap lastmod and schema dateModified. */
 export const lastChanged = (g: Guide) => g.updated ?? g.date;
+
+/** An author's posts, newest first; drafts as in getGuides. */
+export function guidesBy(authorSlug: string, opts: { includeDrafts?: boolean } = {}): Guide[] {
+  return getGuides(opts).filter((g) => g.author.slug === authorSlug);
+}

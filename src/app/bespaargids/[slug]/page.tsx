@@ -5,10 +5,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
+  AuthorBox,
+  AuthorByline,
   Breadcrumbs,
   DealsBox,
   GuideCard,
-  GuideMeta,
   TopicLabel,
   panelClass,
 } from "@/components/guides/guide-ui";
@@ -94,6 +95,7 @@ export default async function GuidePage({ params }: Props) {
             dateModified: lastChanged(g),
             image,
             section: topicLabel(g.topic),
+            author: g.author,
           }),
           breadcrumbLd([
             { name: APP_NAME, path: "/" },
@@ -113,8 +115,8 @@ export default async function GuidePage({ params }: Props) {
             <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
               {g.title}
             </h1>
-            <div className="mt-4">
-              <GuideMeta guide={g} showUpdated />
+            <div className="mt-5">
+              <AuthorByline guide={g} />
             </div>
           </header>
 
@@ -158,6 +160,8 @@ export default async function GuidePage({ params }: Props) {
               ))}
             </section>
           )}
+
+          <AuthorBox author={g.author} />
         </article>
 
         <DealsBox stores={g.stores} categories={g.categories} />

@@ -5,6 +5,7 @@ import { getIndexability, type IndexRoute } from "@/lib/indexability";
 import { getLastChanges } from "@/lib/queries/landing";
 import { PRIVACY_UPDATED } from "@/lib/config";
 import { GUIDES, guidePath } from "@/lib/guides/config";
+import { AUTHORS, authorPath } from "@/lib/guides/authors";
 import { getGuides, lastChanged } from "@/lib/guides/content";
 
 // Served at /sitemap.xml (App Router file convention). Only pages that
@@ -12,7 +13,8 @@ import { getGuides, lastChanged } from "@/lib/guides/content";
 // offers feed, the /aanbiedingen hub, one page per supermarket (/albert-heijn)
 // and per category (/alcohol), the allowlisted store+category pages
 // (/albert-heijn/alcohol), next week per store, the privacy page and the
-// Bespaargids (/bespaargids and its published posts). The same
+// Bespaargids (/bespaargids, its published posts and the pages of their
+// authors). The same
 // function sets the pages' robots tag, so the sitemap never lists a noindex page.
 // /basket, /favorites and the sign-in/up routes are noindex and left out; robots.ts
 // lets Google crawl them, so it can see that noindex.
@@ -62,6 +64,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...guides
       .filter((g) => indexable({ kind: "guide", draft: g.draft }))
       .map((g) => page(guidePath(g.slug), day(lastChanged(g)))),
+    // An author page once it has a published post (lastmod: their newest change).
+    ...AUTHORS.flatMap((a) => {
+      const theirs = guides.filter((g) => g.author.slug === a.slug);
+      return indexable({ kind: "author", posts: theirs.length })
+        ? [page(authorPath(a.slug), day(theirs.map(lastChanged).sort().at(-1)!))]
+        : [];
+    }),
   ];
 }
 

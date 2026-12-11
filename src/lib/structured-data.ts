@@ -3,6 +3,7 @@
 // page data, so what the structured data says always matches the visible text
 // (Google requires that for FAQ and Product markup).
 import { APP_NAME, APP_DESCRIPTION, SITE_URL } from "@/lib/config";
+import { authorPath, type Author } from "@/lib/guides/authors";
 import { endDayNL } from "@/lib/seo";
 import type { OfferListItem } from "@/hooks/use-offers";
 
@@ -120,15 +121,55 @@ export function siteLd(): Json[] {
 // Bespaargids
 // ---------------------------------------------------------------------------
 
-// Publisher and author of the posts. "Bonusfinder.nu", not "Bonusfinder", in
-// schema (CLAUDE.md: BonusFinder.com is another company). The posts name no
-// person until the maker's details are supplied (CLAUDE.md, TODO(Milan)).
+// Publisher of the posts. "Bonusfinder.nu", not "Bonusfinder", in schema
+// (CLAUDE.md: BonusFinder.com is another company). Their author is a person
+// (src/lib/guides/authors.ts).
 const GUIDES_PUBLISHER: Json = {
   "@type": "Organization",
   name: "Bonusfinder.nu",
   url: `${SITE_URL}/`,
   logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/bonusfinder-icon-512.png`, width: 512, height: 512 },
 };
+
+/**
+ * An author as a Person, identified by their author page (`@id`), so the
+ * BlogPostings and the ProfilePage name the same person. Only what authors.ts
+ * holds: no photo or sameAs until they are supplied.
+ */
+export function personLd(a: Author): Json {
+  const url = `${SITE_URL}${authorPath(a.slug)}`;
+  return {
+    "@type": "Person",
+    "@id": `${url}#person`,
+    name: a.name,
+    url,
+    jobTitle: a.role,
+    description: a.summary,
+    ...(a.photo ? { image: `${SITE_URL}${a.photo.src}` } : {}),
+    ...(a.profiles.length > 0 ? { sameAs: a.profiles.map((p) => p.url) } : {}),
+  };
+}
+
+/** An author page: a ProfilePage about the person, with their posts. */
+export function profilePageLd(a: Author, posts: Array<{ title: string; path: string; datePublished: string }>): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url: `${SITE_URL}${authorPath(a.slug)}`,
+    inLanguage: "nl-NL",
+    mainEntity: personLd(a),
+    ...(posts.length > 0
+      ? {
+          hasPart: posts.map((p) => ({
+            "@type": "BlogPosting",
+            headline: p.title,
+            url: `${SITE_URL}${p.path}`,
+            datePublished: p.datePublished,
+          })),
+        }
+      : {}),
+  };
+}
 
 /** One post as a BlogPosting. */
 export function articleLd(a: {
@@ -140,6 +181,7 @@ export function articleLd(a: {
   /** Absolute URL of the post's image (its cover, else its share image). */
   image: string;
   section: string;
+  author: Author;
 }): Json {
   const url = `${SITE_URL}${a.path}`;
   return {
@@ -154,7 +196,7 @@ export function articleLd(a: {
     image: [a.image],
     inLanguage: "nl-NL",
     articleSection: a.section,
-    author: GUIDES_PUBLISHER,
+    author: personLd(a.author),
     publisher: GUIDES_PUBLISHER,
   };
 }

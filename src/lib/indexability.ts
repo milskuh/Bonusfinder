@@ -14,6 +14,8 @@
 //   /bespaargids and its published posts                              index
 //   /bespaargids while it has no published post                      noindex, follow
 //   a draft post (exists in `next dev` only)                         noindex, follow
+//   /bespaargids/auteur/<slug> with a published post                  index
+//   /bespaargids/auteur/<slug> without one                            noindex, follow
 import type { Metadata } from "next";
 import { INDEXABLE_COMBOS } from "@/lib/indexable-combos";
 import { storeSells, type CategoryPage, type StorePage } from "@/lib/seo";
@@ -26,6 +28,8 @@ export type IndexRoute =
   | { kind: "guides"; empty: boolean }
   /** /bespaargids/<slug>. */
   | { kind: "guide"; draft: boolean }
+  /** /bespaargids/auteur/<slug>; `posts` counts their published posts. */
+  | { kind: "author"; posts: number }
   | { kind: "nextWeek"; store: StorePage }
   /** /albert-heijn, /groente, /albert-heijn/groente; `page` 2+ is ?pagina=N. */
   | { kind: "landing"; store?: StorePage; category?: CategoryPage; page?: number };
@@ -38,6 +42,8 @@ export function getIndexability(route: IndexRoute): Indexability {
       return route.empty ? "noindex" : "index";
     case "guide":
       return route.draft ? "noindex" : "index";
+    case "author":
+      return route.posts > 0 ? "index" : "noindex";
     case "landing": {
       const { store, category } = route;
       if (store && category) {
