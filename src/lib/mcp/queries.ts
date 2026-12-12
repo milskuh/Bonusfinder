@@ -1,15 +1,16 @@
 // src/lib/mcp/queries.ts
 // Database access for the three MCP tools. Built on the same pieces as the site:
-// the feed's timeframe predicate, the same full-text search column + prefix query
-// (toPrefixTsQuery/likeEscape) and the pure basket optimiser (optimizeBasket).
+// the feed's timeframe predicate, the site's search (src/lib/queries/search.ts:
+// whole words of the search terms, name and brand, plus the typing rule) and the
+// pure basket optimiser (optimizeBasket).
 //
 // Cost is bounded per call, whatever the input:
 //   - every tool runs a fixed, small number of parameterised queries (the
 //     shopping list is matched for all items in one query, not one per item);
 //   - each search query runs with a 3-second statement_timeout, so no input,
 //     however broad, can hold the database connection longer than that;
-//   - the broad substring fallback needs at least 3 characters, so stopwords
-//     like "en" never turn into a scan that matches every product;
+//   - the broad mode (completing an unfinished last word) needs at least 3
+//     characters, as the site's typing rule does;
 //   - results go in the MCP's own small cache (not the site's), so a burst of
 //     unique assistant queries can't evict the pages' cache entries.
 // Only offer, product and store columns are ever selected — no user data is
@@ -18,7 +19,8 @@
 import { Prisma, type Category } from "@prisma/client";
 import { db } from "@/lib/db";
 import { createCache } from "@/lib/cache";
-import { toPrefixTsQuery, likeEscape } from "@/lib/queries/search";
+import { completeLastWords, findProducts, onOfferScope } from "@/lib/queries/search";
+import { matchSql, queryWords, wordsTsQuery } from "@/lib/search/query";
 import { optimizeBasket, type BasketLine, type BasketOffer } from "@/lib/queries/basket";
 import { endDayNL } from "@/lib/seo";
 import type { Timeframe } from "@/lib/validation/filters";
@@ -47,7 +49,7 @@ const TTL_MS = 120_000;
 const COMPARE_LIMIT = 200;
 /** Per-query ceiling; a normal tool query takes a few to a few hundred ms. */
 export const STATEMENT_TIMEOUT_MS = 3000;
-/** Shortest term the broad (substring) fallback runs for. */
+/** Shortest term the broad mode (completing the last word) runs for. */
 export const MIN_BROAD_CHARS = 3;
 
 const cached = createCache(100);
@@ -66,7 +68,7 @@ async function bounded<T>(query: Prisma.PrismaPromise<T>): Promise<T> {
   return result;
 }
 
-/** Whether a term is long enough for the broad (substring) fallback. */
+/** Whether a term is long enough for the broad mode. */
 export const broadAllowed = (term: string) => term.trim().length >= MIN_BROAD_CHARS;
 
 // ---------------------------------------------------------------------------
@@ -74,24 +76,22 @@ export const broadAllowed = (term: string) => term.trim().length >= MIN_BROAD_CH
 // ---------------------------------------------------------------------------
 
 /**
- * "exact": every word must occur as a whole (stemmed) word in the product name
- *          or brand — "melk" matches "Halfvolle melk", not "Melkchocolade".
- * "breed": the site's own search — word prefixes plus a substring fallback.
+ * "exact": every word must be a whole word of the product (its search terms, name
+ *          or brand) — "melk" matches "Halfvolle melk", not "Melkchocolade".
+ * "breed": the site's own search — as "exact", but when nothing on offer matches,
+ *          an unfinished last word completes ("choc" → chocolade).
  */
 type MatchMode = "exact" | "breed";
 
-function textSql(q: string, mode: MatchMode): Prisma.Sql {
-  if (mode === "exact") {
-    return Prisma.sql`p."searchVector" @@ plainto_tsquery('dutch', ${q})`;
-  }
-  // Same predicate as getOffers (src/lib/queries/offers.ts), so a "breed" match
-  // and the bonusfinder.nu link built from the same term agree.
-  const tsq = toPrefixTsQuery(q);
-  const like = `%${likeEscape(q)}%`;
-  const fallback = Prisma.sql`p."name" ILIKE ${like} OR p."nameEn" ILIKE ${like} OR p."brand" ILIKE ${like}`;
-  return tsq
-    ? Prisma.sql`(p."searchVector" @@ to_tsquery('dutch', ${tsq}) OR ${fallback})`
-    : Prisma.sql`(${fallback})`;
+/**
+ * The words a query matches on, as the site resolves them (getOffers), so a
+ * "breed" match and the bonusfinder.nu link built from the same term agree.
+ * `completed`: the last word was completed.
+ */
+async function resolveWords(q: string, mode: MatchMode, now: Date): Promise<{ words: string[]; completed: boolean }> {
+  if (mode === "exact") return { words: queryWords(q), completed: false };
+  const search = await findProducts(q, { scope: onOfferScope(now), limit: 1 });
+  return { words: search.words, completed: search.mode === "prefix" };
 }
 
 /** Mirrors timeframeWhere() (src/lib/queries/timeframe.ts) for raw SQL. */
@@ -104,8 +104,8 @@ function timeframeSql(timeframe: Timeframe, now: Date): Prisma.Sql {
 interface OfferFilter {
   timeframe: Timeframe;
   now: Date;
-  q?: string;
-  mode?: MatchMode;
+  /** Search words, resolved (resolveWords); empty matches nothing. */
+  words?: string[];
   promo?: PromoType;
   supermarket?: SupermarketSlug;
   category?: Category;
@@ -114,7 +114,7 @@ interface OfferFilter {
 
 function whereSql(f: OfferFilter): Prisma.Sql {
   const conds: Prisma.Sql[] = [timeframeSql(f.timeframe, f.now)];
-  if (f.q) conds.push(textSql(f.q, f.mode ?? "breed"));
+  if (f.words) conds.push(f.words.length ? matchSql(f.words) : Prisma.sql`FALSE`);
   if (f.promo) {
     // offerText is the store's raw label ("1 + 1 GRATIS"); squash case and
     // whitespace, then match the fixed server-side pattern for this promo type.
@@ -260,6 +260,7 @@ export function searchOffers(input: SearchOffersInput, now = new Date()) {
 async function searchOffersFromDb(input: SearchOffersInput, now: Date) {
   const timeframe = timeframeForWeek(input.week);
   const query = input.query?.trim() || undefined;
+  const words = query ? (await resolveWords(query, broadAllowed(query) ? "breed" : "exact", now)).words : undefined;
 
   // One query: filter, rank, page, and the total via a window count.
   const rows = await bounded(db.$queryRaw<Array<{ id: string; total: number }>>(Prisma.sql`
@@ -268,8 +269,7 @@ async function searchOffersFromDb(input: SearchOffersInput, now: Date) {
     WHERE ${whereSql({
       timeframe,
       now,
-      q: query,
-      mode: query && broadAllowed(query) ? "breed" : "exact",
+      words,
       promo: input.promo,
       supermarket: input.supermarket,
       category: input.category,
@@ -310,11 +310,11 @@ export function compareProduct(input: CompareProductInput, now = new Date()) {
   );
 }
 
-async function compareIds(input: CompareProductInput, timeframe: Timeframe, now: Date, mode: MatchMode) {
+async function compareIds(input: CompareProductInput, timeframe: Timeframe, now: Date, words: string[]) {
   const rows = await bounded(db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT o.id
     ${FROM_SQL}
-    WHERE ${whereSql({ timeframe, now, q: input.product, mode, category: input.category })}
+    WHERE ${whereSql({ timeframe, now, words, category: input.category })}
     ORDER BY o."pricePerUnit" ASC NULLS LAST, o."salePrice" ASC NULLS LAST, o.id
     LIMIT ${COMPARE_LIMIT}
   `));
@@ -324,10 +324,13 @@ async function compareIds(input: CompareProductInput, timeframe: Timeframe, now:
 async function compareProductFromDb(input: CompareProductInput, now: Date) {
   const timeframe = timeframeForWeek(input.week);
   let match: "exact" | "breed" | "geen" = "exact";
-  let ids = await compareIds(input, timeframe, now, "exact");
+  let ids = await compareIds(input, timeframe, now, queryWords(input.product));
   if (ids.length === 0 && broadAllowed(input.product)) {
-    match = "breed";
-    ids = await compareIds(input, timeframe, now, "breed");
+    const broad = await resolveWords(input.product, "breed", now);
+    if (broad.completed) {
+      match = "breed";
+      ids = await compareIds(input, timeframe, now, broad.words);
+    }
   }
   if (ids.length === 0) match = "geen";
   // Already ordered: lowest unit price first; offers without a unit price (the
@@ -365,8 +368,8 @@ async function compareProductFromDb(input: CompareProductInput, now: Date) {
     zoekterm: input.product,
     ...(input.category && { categorie: categoryKey(input.category) }),
     week: input.week,
-    // "exact" = whole-word match; "breed" = nothing matched exactly, so these are
-    // partial/prefix matches and more likely to be a different product.
+    // "exact" = whole-word match; "breed" = nothing matched exactly, so the last
+    // word was completed ("choc" → chocolade) and may mean a different product.
     match,
     aantal_supermarkten: perStore.length,
     per_supermarkt: perStore,
@@ -405,7 +408,8 @@ async function matchListFromDb(input: ShoppingListInput, now: Date) {
   const timeframe = timeframeForWeek(input.week);
   const { items } = input;
   // Whole-word match for every item first; items with no hit get the broad
-  // site search. At most two matching queries plus one load, for any list.
+  // site search. At most two matching queries, one completion query and one
+  // load, for any list.
   const all = items.map((_, i) => i);
   const exact = await matchListItems(items, all, "exact", timeframe, now);
   const hit = new Set(exact.map((m) => m.idx));
@@ -431,25 +435,26 @@ async function matchListItems(
   timeframe: Timeframe,
   now: Date,
 ): Promise<Array<{ idx: number; id: string }>> {
-  if (mode === "breed") indexes = indexes.filter((i) => broadAllowed(items[i].product));
+  // Each item's words; in broad mode the last one completed, as the site's search
+  // does when nothing matches. Items with nothing to match are left out.
+  let words = indexes.map((i) => queryWords(items[i].product));
+  if (mode === "breed") {
+    const completions = await completeLastWords(
+      words.map((w, k) => (broadAllowed(items[indexes[k]].product) ? w : [])),
+      onOfferScope(now),
+    );
+    words = words.map((w, k) => (completions[k] ? [...w.slice(0, -1), completions[k]!] : []));
+  }
+  const keep = indexes.map((_, k) => k).filter((k) => words[k].length > 0);
+  indexes = keep.map((k) => indexes[k]);
   if (indexes.length === 0) return [];
+  const tsqs = keep.map((k) => wordsTsQuery(words[k]));
   const cats = indexes.map((i) => items[i].category ?? "");
-  const productMatch =
-    mode === "exact"
-      ? Prisma.sql`p."searchVector" @@ plainto_tsquery('dutch', t.term)`
-      : Prisma.sql`(
-          (t.tsq <> '' AND p."searchVector" @@ to_tsquery('dutch', t.tsq))
-          OR p."name" ILIKE t.lk OR p."nameEn" ILIKE t.lk OR p."brand" ILIKE t.lk
-        )`;
-  const terms = indexes.map((i) => items[i].product);
-  const tsqs = terms.map((t) => toPrefixTsQuery(t) ?? "");
-  const likes = terms.map((t) => `%${likeEscape(t)}%`);
 
   const rows = await bounded(db.$queryRaw<Array<{ pos: number; id: string }>>(Prisma.sql`
     SELECT DISTINCT ON (t.pos, o."supermarketId") t.pos::int AS pos, o.id
-    FROM unnest(${terms}::text[], ${tsqs}::text[], ${likes}::text[], ${cats}::text[])
-         WITH ORDINALITY AS t(term, tsq, lk, cat, pos)
-    JOIN "Product" p ON ${productMatch} AND (t.cat = '' OR p."category"::text = t.cat)
+    FROM unnest(${tsqs}::text[], ${cats}::text[]) WITH ORDINALITY AS t(tsq, cat, pos)
+    JOIN "Product" p ON p."searchWords" @@ to_tsquery('simple', t.tsq) AND (t.cat = '' OR p."category"::text = t.cat)
     JOIN "Offer" o ON o."productId" = p.id AND ${timeframeSql(timeframe, now)}
     ORDER BY t.pos, o."supermarketId", o."salePrice" ASC NULLS LAST, o.id
   `));

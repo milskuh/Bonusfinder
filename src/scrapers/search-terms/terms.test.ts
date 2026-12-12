@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { checkBatches, readInputs, readPromptVersion, splitReusable, writeBatches, writePromptVersion } from "./batches";
 import { checkResult, inputHash, normalizeTerms, prompt, promptVersion, type SearchTermsInput } from "./terms";
+import { termList, withFix } from "./overrides";
 
 const input: SearchTermsInput = { id: "p1", name: "Coca-Cola", brand: null, description: null, labels: ["Frisdrank"] };
 
@@ -87,4 +88,13 @@ test("the prompt version an export records reads back; none recorded is null", (
   assert.equal(readPromptVersion(dir), null);
   writePromptVersion(dir, promptVersion());
   assert.equal(readPromptVersion(dir), promptVersion());
+});
+
+test("a one-off fix removes and adds terms, normalised and without duplicates", () => {
+  assert.deepEqual(withFix(["siroop", "cassis", "Siroop "]), ["siroop", "cassis"]);
+  assert.deepEqual(withFix(["siroop", "cassis"], { add: ["frisdrank", "Cassis"], remove: ["SIROOP"] }), ["cassis", "frisdrank"]);
+  assert.deepEqual(withFix(["kip", "pate"], { add: [], remove: ["kip"] }), ["pate"]);
+  assert.deepEqual(withFix([], { add: ["water"], remove: [] }), ["water"]);
+  assert.deepEqual(termList(" frisdrank, soft drink ,,"), ["frisdrank", "soft drink"]);
+  assert.deepEqual(termList(undefined), []);
 });

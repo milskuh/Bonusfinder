@@ -8,7 +8,7 @@
 //   "cola" never finds "chocolade".
 // - The last query word may match the start of a word, only when the whole-word
 //   search finds nothing, the word has at least PREFIX_MIN letters, and it isn't
-//   a whole word anywhere in the catalogue (then it's finished, not half-typed).
+//   a finished word (then it's finished, not half-typed; see matchProducts).
 //   It completes to one word: the most common indexed word that starts with it
 //   (among products matching the earlier words), as a search box suggestion
 //   would. So "choc" finds chocolate while typing, "kaa" finds kaas and not
@@ -89,10 +89,12 @@ export interface MatchResult {
  * The products a query finds, in index order, and how the last word matched.
  * An empty query (no letters or digits) finds nothing.
  *
- * `isKnownWord` says whether a word is a whole word anywhere in the catalogue,
- * also for products not on offer now. A known word is a finished word, so it is
- * never widened to a prefix: with no ham on offer, "ham" finds nothing rather
- * than hamburgers. It defaults to the words of `index` itself.
+ * `isKnownWord` says whether a word is a finished word, which is never widened
+ * to a prefix: with no ham on offer, "ham" finds nothing rather than hamburgers.
+ * It defaults to the words of `index` itself. The site (src/lib/queries/search.ts)
+ * also counts the search terms of every product, on offer or not, but not the
+ * name words of products outside the search: "choc" in an old "OREO Milk choc"
+ * mustn't stop "choc" completing to chocolade.
  */
 export function matchProducts(
   index: readonly IndexedProduct[],

@@ -265,7 +265,7 @@ export const absoluteUrl = (path: string) => `${SITE_URL}${path}`;
 
 // The feed's `q` param is capped at 100 characters (offerFiltersSchema); a
 // longer one makes the feed request fail. Cut at a word boundary — the site's
-// ILIKE fallback still matches the product on the leading part of its name.
+// search matches whole words, so the leading words of a name still find it.
 const MAX_Q = 100;
 
 export function clampQuery(q: string): string {

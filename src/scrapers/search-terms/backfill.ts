@@ -17,7 +17,18 @@
 //       Upserts valid results into ProductSearchTerms, one product at a time.
 //       Always run --dry first; the real import needs the owner's OK.
 //   npm run db:search-terms:backfill -- verify [--dir …]
-//       READ-ONLY. Compares ProductSearchTerms with the files.
+//       READ-ONLY. Compares ProductSearchTerms with the files, and each product's
+//       Product.searchTerms with what apply would write.
+//   npm run db:search-terms:backfill -- apply --dry
+//   npm run db:search-terms:backfill -- apply
+//       Copies each product's terms, with its SearchTermOverride applied, to
+//       Product.searchTerms, which the search index is built from (step 4). Writes
+//       only the products whose copy differs, one at a time. --dry first; the real
+//       run needs the owner's OK.
+//   npm run db:search-terms:backfill -- override --product <id> [--add a,b] [--remove c] [--note "…"] [--dry]
+//       A one-off fix (D4), stored under the product's match key, then applied.
+//       --add and --remove replace the product's earlier fix; with neither, the
+//       fix is removed. Production write: --dry first, the owner's OK for each.
 //
 // Score a directory against the golden set with
 //   npm run eval:search -- --system terms --results <dir>
@@ -26,6 +37,8 @@ import path from "node:path";
 import { db } from "../../lib/db";
 import { checkBatches, readInputs, readPromptVersion, splitReusable, writeBatches, writePromptVersion } from "./batches";
 import { SEARCH_TERMS_SELECT, searchTermsInput } from "./input";
+import { termList, withFix } from "./overrides";
+import { productMatchKey } from "../product-match";
 import { inputHash, promptVersion } from "./terms";
 
 /** Recorded as ProductSearchTerms.model for results from Claude Code subagents. */
@@ -161,9 +174,93 @@ async function verify(dir: string) {
     else if (s.inputHash === inputHash(inputs.get(id)!) && JSON.stringify(s.terms) === JSON.stringify(r.terms)) same++;
     else differ++;
   }
-  const scope = await db.product.findMany({ where: { ...inScope(new Date()), searchTerms: null }, select: { id: true } });
+  const scope = await db.product.findMany({ where: { ...inScope(new Date()), searchTermsCache: null }, select: { id: true } });
   console.log(`Files vs ProductSearchTerms: ${same} the same, ${differ} different, ${absent} not stored.`);
   console.log(`Products with a current or upcoming offer and no search terms now: ${scope.length}.`);
+  const copies = await wantedTerms();
+  const stale = copies.filter(changed).length;
+  console.log(`Product.searchTerms: ${copies.length - stale} up to date, ${stale} for apply to write.`);
+}
+
+type MatchKeyFields = { name: string; brand: string | null; contentAmount: { toString(): string } | null; contentUnit: string | null };
+const matchKey = (p: MatchKeyFields) =>
+  productMatchKey({ name: p.name, brand: p.brand, contentAmount: p.contentAmount == null ? null : Number(p.contentAmount), contentUnit: p.contentUnit });
+
+/**
+ * Every product with what its Product.searchTerms holds and should hold: its
+ * cached terms with its one-off fix applied (overrides.ts). Read-only, three
+ * reads one after the other.
+ */
+async function wantedTerms() {
+  const products = await db.product.findMany({
+    select: { id: true, name: true, brand: true, contentAmount: true, contentUnit: true, searchTerms: true },
+  });
+  const cache = new Map((await db.productSearchTerms.findMany({ select: { productId: true, terms: true } })).map((r) => [r.productId, r.terms]));
+  const fixes = new Map((await db.searchTermOverride.findMany()).map((f) => [f.productMatchKey, f]));
+  return products.map((p) => {
+    const fix = fixes.get(matchKey(p));
+    return { id: p.id, name: p.name, have: p.searchTerms, want: withFix(cache.get(p.id) ?? [], fix), fixed: Boolean(fix) };
+  });
+}
+
+const changed = (r: { have: string[]; want: string[] }) => JSON.stringify(r.have) !== JSON.stringify(r.want);
+
+async function apply(dry: boolean) {
+  const rows = (await wantedTerms()).filter(changed);
+  const set = rows.filter((r) => r.have.length === 0).length;
+  const cleared = rows.filter((r) => r.want.length === 0).length;
+  const fixed = rows.filter((r) => r.fixed).length;
+  console.log(
+    `${dry ? "[dry] Would write" : "Writing"} Product.searchTerms for ${rows.length} products: ` +
+      `${set} that have none yet, ${rows.length - set - cleared} that change, ${cleared} to clear; ${fixed} of them with a one-off fix.`,
+  );
+  if (dry) {
+    for (const r of rows.filter((r) => r.fixed || r.have.length > 0).slice(0, 20)) {
+      console.log(`  ${r.name}: [${r.have.join(", ")}] → [${r.want.join(", ")}]`);
+    }
+    return;
+  }
+  // Sequential, one row at a time: no parallel bursts at production. Raw SQL so
+  // Product.updatedAt (a Prisma @updatedAt) stays as it was: only the search
+  // changes. The trigger in prisma/search_setup.sql rebuilds searchWords.
+  let done = 0;
+  for (const r of rows) {
+    await db.$executeRaw`UPDATE "Product" SET "searchTerms" = ${r.want} WHERE id = ${r.id}`;
+    if (++done % 250 === 0) console.log(`  ${done}/${rows.length}`);
+  }
+  console.log(`Wrote ${rows.length}.`);
+}
+
+async function override(dry: boolean) {
+  const id = arg("product");
+  if (!id) throw new Error("override needs --product <id>");
+  const p = await db.product.findUnique({
+    where: { id },
+    select: { id: true, name: true, brand: true, contentAmount: true, contentUnit: true, searchTerms: true, searchTermsCache: { select: { terms: true } } },
+  });
+  if (!p) throw new Error(`no product ${id}`);
+  const key = matchKey(p);
+  const fix = { add: termList(arg("add")), remove: termList(arg("remove")) };
+  const clear = fix.add.length === 0 && fix.remove.length === 0;
+  const before = await db.searchTermOverride.findUnique({ where: { productMatchKey: key } });
+  const cached = p.searchTermsCache?.terms ?? [];
+  console.log(`${p.name}${p.brand ? ` (${p.brand})` : ""}, match key ${key}`);
+  console.log(`  cached terms: [${cached.join(", ")}]`);
+  console.log(`  fix now:      ${before ? `add [${before.add.join(", ")}], remove [${before.remove.join(", ")}]` : "none"}`);
+  console.log(`  fix after:    ${clear ? "none" : `add [${fix.add.join(", ")}], remove [${fix.remove.join(", ")}]`}`);
+  console.log(`  terms after:  [${withFix(cached, clear ? null : fix).join(", ")}]`);
+  if (dry) return console.log("[dry] Nothing written.");
+  if (clear) await db.searchTermOverride.deleteMany({ where: { productMatchKey: key } });
+  else {
+    const note = arg("note") ?? null;
+    await db.searchTermOverride.upsert({
+      where: { productMatchKey: key },
+      create: { productMatchKey: key, ...fix, note },
+      update: { ...fix, ...(note != null && { note }) },
+    });
+  }
+  // Every product with this match key gets it; apply writes only what changed.
+  await apply(false);
 }
 
 async function main() {
@@ -173,7 +270,9 @@ async function main() {
   else if (cmd === "check") check(dir);
   else if (cmd === "import") await importResults(dir, flag("dry"));
   else if (cmd === "verify") await verify(dir);
-  else throw new Error("Usage: backfill.ts export|check|import|verify [--dir <dir>] [--dry] [--reuse <dir>] [--snapshot <file>] [--size N]");
+  else if (cmd === "apply") await apply(flag("dry"));
+  else if (cmd === "override") await override(flag("dry"));
+  else throw new Error("Usage: backfill.ts export|check|import|verify|apply|override [--dir <dir>] [--dry] [--reuse <dir>] [--snapshot <file>] [--size N] [--product <id> --add a,b --remove c --note …]");
 }
 
 if (require.main === module) {

@@ -45,6 +45,8 @@ const DICT = {
     "search.clear": "Wis zoekopdracht",
     "sort.label": "Sorteer op",
     "sort.newest": "Nieuwste",
+    // The default sort while searching: ordered by relevance (SEARCH_REDESIGN.md D2).
+    "sort.relevance": "Beste match",
     "sort.discount": "Hoogste korting",
     "sort.price": "Laagste prijs",
     "sort.unitPrice": "Prijs per eenheid",
@@ -152,6 +154,7 @@ const DICT = {
     "search.clear": "Clear search",
     "sort.label": "Sort by",
     "sort.newest": "Newest",
+    "sort.relevance": "Best match",
     "sort.discount": "Highest discount",
     "sort.price": "Lowest price",
     "sort.unitPrice": "Unit price",

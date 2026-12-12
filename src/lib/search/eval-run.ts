@@ -8,6 +8,7 @@
 //   npm run eval:search -- --json results.json   # also write each query's result ids
 //   npm run eval:search -- --limit 30            # list up to 30 wrong/missed products per query
 //   npm run eval:search -- --system terms --results <dir>   # search terms from batch files
+//   npm run eval:search -- --system site                     # the site's search, in the database
 //
 // Systems:
 //   today  The search predicate as it was at origin/master 6f35ae0 (offers.ts,
@@ -19,6 +20,12 @@
 //          terms the Max-plan subagents wrote to <dir>/results (written by
 //          db:search-terms:backfill, validated as in batches.ts). Needs no database.
 //          Products without valid terms are matched on their name and brand only.
+//   site   The site's own search (src/lib/queries/search.ts) on Product.searchWords,
+//          restricted to the snapshot's products, as the feed restricts it to the
+//          products on offer. Also checks it against match.ts on the same data
+//          (each product's stored Product.searchTerms; as finished words, the
+//          search terms of every product plus every word of the snapshot's
+//          products): every query must give the same products.
 //
 // The snapshot (snapshot.json) is the set of products judged in golden-queries.json.
 // Products that were deleted or merged since the snapshot are reported and simply
@@ -27,10 +34,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Prisma } from "@prisma/client";
 import { db } from "../db";
-import { likeEscape, toPrefixTsQuery } from "../queries/search";
+import { likeEscape, toPrefixTsQuery } from "./today";
 import { checkBatches } from "../../scrapers/search-terms/batches";
 import { formatReport, score, type GoldenQueries, type Snapshot } from "./eval";
 import { indexProduct, matchProducts } from "./match";
+import { findProducts } from "../queries/search";
 
 const GOLDEN_PATH = path.join(__dirname, "golden-queries.json");
 const SNAPSHOT_PATH = path.join(__dirname, "snapshot.json");
@@ -79,10 +87,58 @@ function runTerms(dir: string, golden: GoldenQueries, snapshot: Snapshot) {
   return { results, note };
 }
 
+/**
+ * The site's search per query, restricted to the snapshot's products, and the
+ * same rules in TypeScript (match.ts) on the same data for comparison.
+ */
+async function runSite(golden: GoldenQueries, ids: string[]) {
+  const scope = Prisma.sql`p.id = ANY(${ids})`;
+  const results = new Map<string, string[]>();
+  const completions: string[] = [];
+  for (const g of golden.queries) {
+    // One query at a time: production database, no bursts.
+    const s = await findProducts(g.q, { scope });
+    results.set(g.q, s.hits.map((h) => h.id));
+    if (s.mode === "prefix") completions.push(`"${g.q}" → ${s.completion}`);
+  }
+
+  const products = await db.product.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, name: true, nameEn: true, brand: true, searchTerms: true },
+  });
+  // Finished words as the site counts them: every product's search terms (weight
+  // A), plus every word of the products being searched.
+  const termWords = new Set(
+    (await db.$queryRaw<Array<{ word: string }>>(
+      Prisma.sql`SELECT DISTINCT unnest(tsvector_to_array(ts_filter("searchWords", '{a}'))) AS word FROM "Product"`,
+    )).map((r) => r.word),
+  );
+  const index = products.map((p) => indexProduct(p, p.searchTerms));
+  const scopeWords = new Set(index.flatMap((p) => [...p.termWords, ...p.nameWords, ...p.brandWords]));
+  const known = (w: string) => termWords.has(w) || scopeWords.has(w);
+  const differ: string[] = [];
+  for (const g of golden.queries) {
+    const want = new Set(matchProducts(index, g.q, known).ids);
+    const got = results.get(g.q)!;
+    if (got.length !== want.size || got.some((id) => !want.has(id))) {
+      differ.push(`"${g.q}": SQL ${got.length}, match.ts ${want.size}`);
+    }
+  }
+  const withTerms = products.filter((p) => p.searchTerms.length > 0).length;
+  const notes = [
+    `Search terms: ${withTerms} of ${ids.length} snapshot products have Product.searchTerms.`,
+    `Completed while typing: ${completions.length ? completions.join(", ") : "none"}.`,
+    differ.length
+      ? `PARITY FAILED: ${differ.length} of ${golden.queries.length} queries differ from match.ts: ${differ.join("; ")}.`
+      : `Parity: all ${golden.queries.length} queries give the same products as match.ts on the same data.`,
+  ];
+  return { results, notes };
+}
+
 async function main() {
   const system = arg("system") ?? "today";
-  if (system !== "terms" && !SQL_SYSTEMS[system]) {
-    throw new Error(`unknown --system ${system} (known: terms, ${Object.keys(SQL_SYSTEMS).join(", ")})`);
+  if (system !== "terms" && system !== "site" && !SQL_SYSTEMS[system]) {
+    throw new Error(`unknown --system ${system} (known: terms, site, ${Object.keys(SQL_SYSTEMS).join(", ")})`);
   }
 
   const golden: GoldenQueries = JSON.parse(readFileSync(GOLDEN_PATH, "utf8"));
@@ -105,7 +161,13 @@ async function main() {
       Prisma.sql`SELECT count(*)::int AS n FROM "Product" WHERE id = ANY(${ids})`,
     );
     if (present < ids.length) notes.push(`${ids.length - present} snapshot products no longer exist in the database; they count as missed.`);
-    results = await runSql(SQL_SYSTEMS[system], golden, ids);
+    if (system === "site") {
+      const run = await runSite(golden, ids);
+      results = run.results;
+      notes.push(...run.notes);
+    } else {
+      results = await runSql(SQL_SYSTEMS[system], golden, ids);
+    }
   }
 
   const result = score(golden, snapshot, results);

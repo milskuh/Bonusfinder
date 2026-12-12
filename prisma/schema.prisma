@@ -112,15 +112,24 @@ model Product {
   // added out-of-band via prisma/fts_setup.sql (run after migrate).
   searchVector Unsupported("tsvector")?
 
+  // The search (SEARCH_REDESIGN.md §4.2). searchTerms is the copy of this
+  // product's ProductSearchTerms with any SearchTermOverride applied, written by
+  // `db:search-terms:backfill -- apply`. searchWords is the whole-word index the
+  // site searches: built by a trigger from the terms (weight A), name and nameEn
+  // (B) and brand (C). Its trigger and GIN index are added out-of-band via
+  // prisma/search_setup.sql (npm run db:search-setup), like searchVector's.
+  searchTerms String[]                 @default([])
+  searchWords Unsupported("tsvector")?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  offers         Offer[]
-  priceHistory   PriceHistory[]
-  favorites      Favorite[]
-  basketItems    BasketItem[]
-  classification ProductClassification?
-  searchTerms    ProductSearchTerms?
+  offers           Offer[]
+  priceHistory     PriceHistory[]
+  favorites        Favorite[]
+  basketItems      BasketItem[]
+  classification   ProductClassification?
+  searchTermsCache ProductSearchTerms?
 
   @@index([category])
   @@index([subcategory])
