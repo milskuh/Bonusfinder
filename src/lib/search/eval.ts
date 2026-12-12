@@ -49,6 +49,8 @@ export interface GoldenQueries {
   /** Date the owner reviewed the judgements, or false. */
   reviewed: string | false;
   judgedBy?: string;
+  /** Rules the owner decided while reviewing the judgements. */
+  reviewRules?: string[];
   queries: GoldenQuery[];
 }
 

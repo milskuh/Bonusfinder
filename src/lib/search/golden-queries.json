@@ -1,8 +1,17 @@
 {
- "version": 1,
+ "version": 2,
  "snapshot": "2026-12-12T12:15:58.853Z",
- "reviewed": false,
- "judgedBy": "Claude Code subagents (claude-sonnet-5-5), rules in SEARCH_GOLDEN_REVIEW.md; to be reviewed by the owner",
+ "reviewed": "2026-12-12",
+ "judgedBy": "Claude Code subagents (claude-sonnet-5-5), reviewed by the owner on 12 December 2026 (reviewRules)",
+ "reviewRules": [
+  "Alcohol shows only under searches that ask for it: a drink type (wijn, bier, likeur), alcoholvrij, or the brand or product name. A flavour or soft-drink search (chocolade, cola, coca-cola) never shows alcoholic products; someone who wants Bacardi cola types that.",
+  "Kinderchampagne is frisdrank, not wijn or alcoholvrij. Alcohol-free bubbles (Paparito, Njoy, VINADA) do count as wijn.",
+  "Dishes that contain cheese (pizza quattro formaggi, filled pasta, salads) are not kaas; cheese rolls and cheese spreads are.",
+  "Margarine counts under boter. Fabric softener counts under wasmiddel. Oreo counts under chocolade. Chorizo counts under vleeswaren.",
+  "Spinach is groente, not sla.",
+  "Gall & Gall bottles that the judges took for wine stay wine; Tafelflessen is beer (its description names Tripel Karmeliet).",
+  "All other judge calls stand as drafted."
+ ],
  "queries": [
   {
    "q": "cola",
@@ -10,7 +19,6 @@
    "reported": true,
    "note": "Reported by the owner on 12 December 2026: chocolade showed up.",
    "relevant": [
-    "cmts4fyb800fy4xvpjeimhbns",
     "cms609u7c00a0vtp4hnfms7ps",
     "cmtckx9s200jm2byd5otpaha8",
     "cmxg66dcy000tvtloaptfy1xn",
@@ -26,11 +34,6 @@
    ],
    "borderline": [
     {
-     "id": "cmts4fyb800fy4xvpjeimhbns",
-     "verdict": "yes",
-     "why": "premix met Coca-Cola"
-    },
-    {
      "id": "cmxczomlf003n0j5165oni8pt",
      "verdict": "no",
      "why": "whisky-colamix, alcohol"
@@ -39,6 +42,11 @@
      "id": "cmx8mzjxt001f0j26wmzb2si4",
      "verdict": "no",
      "why": "Dr Pepper is geen cola"
+    },
+    {
+     "id": "cmts4fyb800fy4xvpjeimhbns",
+     "verdict": "no",
+     "why": "owner, 12 Dec: alcohol only when the search asks for it"
     }
    ]
   },
@@ -55,14 +63,10 @@
     "cmskkp3g0001qvtq0h3gjyus5",
     "cmskkp2zp001nvtq06v4pxr3n",
     "cmxg66e0v000wvtlodbsm9on6",
-    "cmv0icg9z00dg4csvcjnez58k",
-    "cmx2v4ltz00rbpb1ae0ezp32p",
-    "cmx2v4ldh00rapb1azxbrzlir",
-    "cmw32utd200a94e27u3cbxb6i",
-    "cmwkb89eg00fb4y2u651jc2o1",
     "cmx8mzvjz001u0j26ukd70jry",
     "cmx8mzwn0001x0j26hvslpxjt",
     "cmx8ab9st000u0j32wauo4drl",
+    "cmugfwf6d00e92gxsm1isgzcf",
     "cmx8ab9j8000t0j32j7w9c6f6",
     "cmtckil41000w2bydqd9rtct0",
     "cmstsw0js001l6huakigfjvhy",
@@ -89,6 +93,7 @@
     "cmxcznalk001p0j51s0413qps",
     "cmtqoe3h1000a4x15fi2srnd3",
     "cmudkbubd00be2grt7ph1dwi2",
+    "cmx1dtpk2001121x34jbxfrqo",
     "cmx8mzz0m00220j26shmj7o3p",
     "cmwstn3ej001b1qwtz4g3xc06",
     "cmx1dtqeb001421x3e1uw7l80",
@@ -128,44 +133,14 @@
      "why": "cacaopoeder, chocolademelk"
     },
     {
-     "id": "cmv0icg9z00dg4csvcjnez58k",
-     "verdict": "yes",
-     "why": "chocoladelikeur Choco Pistachio"
-    },
-    {
      "id": "cmt6pcjnd00b2yyw94zgjmt2h",
      "verdict": "no",
      "why": "espresso-smaak"
     },
     {
-     "id": "cmx2v4ltz00rbpb1ae0ezp32p",
-     "verdict": "yes",
-     "why": "cacaolikeur, chocoladelikeur"
-    },
-    {
-     "id": "cmx2v4ldh00rapb1azxbrzlir",
-     "verdict": "yes",
-     "why": "cacaolikeur, chocoladelikeur"
-    },
-    {
-     "id": "cmw32utd200a94e27u3cbxb6i",
-     "verdict": "yes",
-     "why": "chocoladelikeur"
-    },
-    {
-     "id": "cmwkb89eg00fb4y2u651jc2o1",
-     "verdict": "yes",
-     "why": "chocoladelikeur"
-    },
-    {
      "id": "cmx8mzwn0001x0j26hvslpxjt",
      "verdict": "yes",
      "why": "Harlekijntjes zijn chocolade"
-    },
-    {
-     "id": "cmugfwf6d00e92gxsm1isgzcf",
-     "verdict": "no",
-     "why": "koek met cacao, niet chocolade"
     },
     {
      "id": "cmstsw0js001l6huakigfjvhy",
@@ -201,6 +176,41 @@
      "id": "cmx1dtq47001321x3tv33v0fk",
      "verdict": "yes",
      "why": "Verkade Crunchy is chocoladereep, aanname"
+    },
+    {
+     "id": "cmv0icg9z00dg4csvcjnez58k",
+     "verdict": "no",
+     "why": "owner, 12 Dec: alcohol only when the search asks for it; chocolade means chocolate"
+    },
+    {
+     "id": "cmx2v4ltz00rbpb1ae0ezp32p",
+     "verdict": "no",
+     "why": "owner, 12 Dec: alcohol only when the search asks for it; chocolade means chocolate"
+    },
+    {
+     "id": "cmx2v4ldh00rapb1azxbrzlir",
+     "verdict": "no",
+     "why": "owner, 12 Dec: alcohol only when the search asks for it; chocolade means chocolate"
+    },
+    {
+     "id": "cmw32utd200a94e27u3cbxb6i",
+     "verdict": "no",
+     "why": "owner, 12 Dec: alcohol only when the search asks for it; chocolade means chocolate"
+    },
+    {
+     "id": "cmwkb89eg00fb4y2u651jc2o1",
+     "verdict": "no",
+     "why": "owner, 12 Dec: alcohol only when the search asks for it; chocolade means chocolate"
+    },
+    {
+     "id": "cmugfwf6d00e92gxsm1isgzcf",
+     "verdict": "yes",
+     "why": "owner, 12 Dec: Oreo counts as chocolate"
+    },
+    {
+     "id": "cmx1dtpk2001121x34jbxfrqo",
+     "verdict": "yes",
+     "why": "owner, 12 Dec: Oreo counts as chocolate"
     }
    ]
   },
@@ -690,7 +700,6 @@
     "cmwkb5o9c00eg4y2u0hjkpyvo",
     "cmt0yxeec000iyywmmm7m31eh",
     "cmukqjdwr004d2gw1yql7go0e",
-    "cmxe2tijm000d0j024cv1bqqd",
     "cmxczygnu00tw0j51bknh2b7c",
     "cmtz9nzh3000942sezkzxhs4y",
     "cmx63257a0014vt1kxynxqfbt",
@@ -737,11 +746,6 @@
      "why": "alcoholvrije spritz, geen wijn"
     },
     {
-     "id": "cmxe2tijm000d0j024cv1bqqd",
-     "verdict": "yes",
-     "why": "tafelflessen 75cl, bijv. wijn"
-    },
-    {
      "id": "cmtz9nzh3000942sezkzxhs4y",
      "verdict": "yes",
      "why": "waarschijnlijk wijn (fles 750 ml, Spanje), kleur onbekend"
@@ -775,6 +779,11 @@
      "id": "cmxe2yth800f30j02qi3i4117",
      "verdict": "yes",
      "why": "alcoholvrij wijnpakket"
+    },
+    {
+     "id": "cmxe2tijm000d0j024cv1bqqd",
+     "verdict": "no",
+     "why": "owner, 12 Dec: description: 75 cl bottles, e.g. Tripel Karmeliet, so beer"
     }
    ]
   },
@@ -1174,8 +1183,7 @@
    "kind": "type",
    "relevant": [
     "cmw26qdyr03tavtxoiqnwdjhk",
-    "cmskkp0c00016vtq0d4in7ke4",
-    "cmsdbksgc00g0vtokftkewpjz"
+    "cmskkp0c00016vtq0d4in7ke4"
    ],
    "borderline": [
     {
@@ -1185,8 +1193,8 @@
     },
     {
      "id": "cmsdbksgc00g0vtokftkewpjz",
-     "verdict": "yes",
-     "why": "spinazie is bladgroen"
+     "verdict": "no",
+     "why": "owner, 12 Dec: spinach is groente, not sla"
     }
    ]
   },
@@ -1215,7 +1223,8 @@
     "cmu3k7oit009m42yedq37a41h",
     "cmtxtuiki000n42ts8gr6sr6e",
     "cmxbiy5x4000s0jwl3eu3uczm",
-    "cmxe2u3gk00100j02u8wtsb7n"
+    "cmxe2u3gk00100j02u8wtsb7n",
+    "cmtp93npr00214xy9lovfivf3"
    ],
    "borderline": [
     {
@@ -1230,8 +1239,8 @@
     },
     {
      "id": "cmtp93npr00214xy9lovfivf3",
-     "verdict": "no",
-     "why": "bak-/margarine, geen boter"
+     "verdict": "yes",
+     "why": "owner, 12 Dec: margarine counts under boter"
     }
    ]
   },
@@ -1812,42 +1821,75 @@
     "cmx8ab6cg000p0j325klpw9jp",
     "cmx1dtbse000d21x3o69qx7r7",
     "cmx8n065i002b0j26ww60joq8",
+    "cmsdbjqk4002avtokqbl6rcpi",
     "cmx8ab4r4000o0j32yei1wp9t",
     "cms609z3g00awvtp41ngx709z",
+    "cmt59nkhb0008yywghajn82qi",
+    "cmtwe6lbv002b42ygkdsz5r3f",
     "cmxg66ipb0019vtlo2cronmwe",
     "cmsri961a00gfvt0ojkkxh8k7",
     "cmxfcjgio004m0jwtjlrr14va",
+    "cmttjnyr300ao4xz6r4jhg6xj",
     "cmstsveon000m6hua3v4gd8jc",
     "cms83cvhc002ivtp4kwfauai1",
+    "cms5bts38001qvt6c4e0p8zbr",
     "cmx1dt9ty000b21x35vpewag7",
+    "cmsri8100002nvt0o00bpwsik",
     "cmxczon0b003o0j51ngeeicug",
+    "cmsqvkxe60055vt60yftffpam",
+    "cmv69kuka000m4ctviipsf3qx",
     "cmsdbvy0z001rvt4o40yf33bk"
    ],
    "borderline": [
     {
-     "id": "cmsdbjqk4002avtokqbl6rcpi",
-     "verdict": "no",
-     "why": "Lenor is wasverzachter"
-    },
-    {
-     "id": "cmt59nkhb0008yywghajn82qi",
-     "verdict": "no",
-     "why": "wasverzachter"
-    },
-    {
-     "id": "cmtwe6lbv002b42ygkdsz5r3f",
-     "verdict": "no",
-     "why": "wasverzachter"
-    },
-    {
-     "id": "cms5bts38001qvt6c4e0p8zbr",
-     "verdict": "no",
-     "why": "wasverzachter"
-    },
-    {
      "id": "cmx1dt9ty000b21x35vpewag7",
      "verdict": "yes",
      "why": "Robijn wasmiddel"
+    },
+    {
+     "id": "cmsdbjqk4002avtokqbl6rcpi",
+     "verdict": "yes",
+     "why": "owner, 12 Dec: fabric softener counts under wasmiddel"
+    },
+    {
+     "id": "cmt59nkhb0008yywghajn82qi",
+     "verdict": "yes",
+     "why": "owner, 12 Dec: fabric softener counts under wasmiddel"
+    },
+    {
+     "id": "cmtwe6lbv002b42ygkdsz5r3f",
+     "verdict": "yes",
+     "why": "owner, 12 Dec: fabric softener counts under wasmiddel"
+    },
+    {
+     "id": "cmsri961a00gfvt0ojkkxh8k7",
+     "verdict": "yes",
+     "why": "owner, 12 Dec: fabric softener counts under wasmiddel"
+    },
+    {
+     "id": "cmttjnyr300ao4xz6r4jhg6xj",
+     "verdict": "yes",
+     "why": "owner, 12 Dec: fabric softener counts under wasmiddel"
+    },
+    {
+     "id": "cms5bts38001qvt6c4e0p8zbr",
+     "verdict": "yes",
+     "why": "owner, 12 Dec: fabric softener counts under wasmiddel"
+    },
+    {
+     "id": "cmsri8100002nvt0o00bpwsik",
+     "verdict": "yes",
+     "why": "owner, 12 Dec: fabric softener counts under wasmiddel"
+    },
+    {
+     "id": "cmsqvkxe60055vt60yftffpam",
+     "verdict": "yes",
+     "why": "owner, 12 Dec: fabric softener counts under wasmiddel"
+    },
+    {
+     "id": "cmv69kuka000m4ctviipsf3qx",
+     "verdict": "yes",
+     "why": "owner, 12 Dec: fabric softener counts under wasmiddel"
     }
    ]
   },
@@ -2021,6 +2063,11 @@
      "id": "cmx2v4evg00r6pb1ad4qe5oyr",
      "verdict": "no",
      "why": "sparkling tea"
+    },
+    {
+     "id": "cmxczo2k900350j51ua0101ic",
+     "verdict": "yes",
+     "why": "owner, 12 Dec: Kinderchampagne is frisdrank"
     }
    ]
   },
@@ -2091,6 +2138,7 @@
     "cmv3btwq8000i4c188yxu2nt0",
     "cmv4rqhkd000o4czw5qmdkgzl",
     "cmxe2tqcn000m0j02uklrtmpr",
+    "cmxczm7e9000b0j5120vgo4zr",
     "cmt3t6fc40011yyxz7cbthu5h",
     "cmxg669ob000cvtlo32kejlpc",
     "cmxhnodwy00130jg5x18q8jbo",
@@ -2130,8 +2178,8 @@
     },
     {
      "id": "cmxczm7e9000b0j5120vgo4zr",
-     "verdict": "no",
-     "why": "chorizo meer snack/kookworst"
+     "verdict": "yes",
+     "why": "owner, 12 Dec: chorizo is vleeswaren"
     }
    ]
   },
@@ -2481,7 +2529,6 @@
    "q": "coca-cola",
    "kind": "brand",
    "relevant": [
-    "cmts4fyb800fy4xvpjeimhbns",
     "cms609u7c00a0vtp4hnfms7ps",
     "cmtckx9s200jm2byd5otpaha8",
     "cmxg66dcy000tvtloaptfy1xn",
@@ -2494,8 +2541,8 @@
    "borderline": [
     {
      "id": "cmts4fyb800fy4xvpjeimhbns",
-     "verdict": "yes",
-     "why": "bevat Coca-Cola"
+     "verdict": "no",
+     "why": "owner, 12 Dec: alcohol only when the search asks for it"
     }
    ]
   },
@@ -2572,7 +2619,6 @@
    "q": "coca cola",
    "kind": "phrase",
    "relevant": [
-    "cmts4fyb800fy4xvpjeimhbns",
     "cms609u7c00a0vtp4hnfms7ps",
     "cmtckx9s200jm2byd5otpaha8",
     "cmxg66dcy000tvtloaptfy1xn",
@@ -2585,8 +2631,8 @@
    "borderline": [
     {
      "id": "cmts4fyb800fy4xvpjeimhbns",
-     "verdict": "yes",
-     "why": "bevat Coca-Cola"
+     "verdict": "no",
+     "why": "owner, 12 Dec: alcohol only when the search asks for it"
     }
    ]
   },
