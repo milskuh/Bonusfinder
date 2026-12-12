@@ -120,6 +120,7 @@ model Product {
   favorites      Favorite[]
   basketItems    BasketItem[]
   classification ProductClassification?
+  searchTerms    ProductSearchTerms?
 
   @@index([category])
   @@index([subcategory])
@@ -153,6 +154,35 @@ model ProductClassification {
   promptVersion  String
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+}
+
+/// The words a shopper types to find a product (SEARCH_REDESIGN.md §4.1): the cache
+/// the search index is built from. A product is redone only when inputHash (its
+/// evidence plus the prompt version) changes, as with ProductClassification.
+model ProductSearchTerms {
+  id        String  @id @default(cuid())
+  productId String  @unique
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  inputHash     String
+  terms         String[]
+  /// e.g. "claude-haiku-5-5", or "claude-code/claude-haiku-5-5" for the Max-plan backfill.
+  model         String
+  promptVersion String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+/// A one-off fix to a product's search terms (SEARCH_REDESIGN.md §4.6, D4): the
+/// search version of CategoryOverride, keyed the same way so it survives a
+/// product being merged or created again.
+model SearchTermOverride {
+  productMatchKey String   @id // the key from productMatchKey(); the join to a Product
+  add             String[]
+  remove          String[]
+  note            String? // why this fix exists, for the next reader
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 model Offer {

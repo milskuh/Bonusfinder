@@ -17,7 +17,7 @@
 //          the site's own search changes.
 //   terms  The redesigned matching (match.ts) over the snapshot, with the search
 //          terms the Max-plan subagents wrote to <dir>/results (written by
-//          db:search-terms:export, validated as in batches.ts). Needs no database.
+//          db:search-terms:backfill, validated as in batches.ts). Needs no database.
 //          Products without valid terms are matched on their name and brand only.
 //
 // The snapshot (snapshot.json) is the set of products judged in golden-queries.json.

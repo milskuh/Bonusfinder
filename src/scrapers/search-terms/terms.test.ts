@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { checkBatches, writeBatches } from "./batches";
+import { checkBatches, readInputs, readPromptVersion, splitReusable, writeBatches, writePromptVersion } from "./batches";
 import { checkResult, inputHash, normalizeTerms, prompt, promptVersion, type SearchTermsInput } from "./terms";
 
 const input: SearchTermsInput = { id: "p1", name: "Coca-Cola", brand: null, description: null, labels: ["Frisdrank"] };
@@ -51,4 +51,40 @@ test("batches round-trip: valid, missing, invalid and duplicate results", () => 
   assert.deepEqual(check.retry.map((r) => r.id), ["b", "c", "d"]);
   assert.deepEqual(check.retry.slice(1).map((r) => r.error), ["missing", "2 results"]);
   assert.equal(check.perBatch[0].extra, 2); // "x" and the unparsable line
+});
+
+test("splitReusable keeps an earlier result only when the product's input is unchanged", () => {
+  const earlier = {
+    inputs: [{ ...input, id: "a" }, { ...input, id: "b" }, { ...input, id: "c" }],
+    results: new Map([["a", { id: "a", terms: ["cola"] }], ["b", { id: "b", terms: ["cola"] }]]),
+  };
+  const now = [
+    { ...input, id: "a" }, // same input, valid result: reused
+    { ...input, id: "b", description: "nieuw" }, // input changed: redone
+    { ...input, id: "c" }, // no valid result then: redone
+    { ...input, id: "d" }, // new product
+  ];
+  const { reused, fresh } = splitReusable(now, earlier);
+  assert.deepEqual(reused.map((i) => i.id), ["a"]);
+  assert.deepEqual(fresh.map((i) => i.id), ["b", "c", "d"]);
+});
+
+test("writeBatches numbers from `first` and can write reused results alongside", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "search-terms-"));
+  const reused = ["a", "b", "c"].map((id) => ({ ...input, id }));
+  const results = new Map(reused.map((i) => [i.id, { id: i.id, terms: [`t-${i.id}`] }]));
+  assert.deepEqual(writeBatches(reused, dir, 2, 1, results), ["batch-001.jsonl", "batch-002.jsonl"]);
+  assert.deepEqual(writeBatches([{ ...input, id: "d" }], dir, 2, 3), ["batch-003.jsonl"]);
+  const check = checkBatches(dir);
+  assert.deepEqual([...check.results.keys()], ["a", "b", "c"]);
+  assert.deepEqual(check.retry, [{ id: "d", batch: "batch-003.jsonl", error: "missing" }]);
+  assert.deepEqual(readInputs(dir).map((i) => i.id), ["a", "b", "c", "d"]);
+  assert.throws(() => writeBatches([{ ...input, id: "z" }], dir, 2, 4, results), /no result to write for z/);
+});
+
+test("the prompt version an export records reads back; none recorded is null", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "search-terms-"));
+  assert.equal(readPromptVersion(dir), null);
+  writePromptVersion(dir, promptVersion());
+  assert.equal(readPromptVersion(dir), promptVersion());
 });
