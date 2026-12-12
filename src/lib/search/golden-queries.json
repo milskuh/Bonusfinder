@@ -1,0 +1,2739 @@
+{
+ "version": 1,
+ "snapshot": "2026-12-12T12:15:58.853Z",
+ "reviewed": false,
+ "judgedBy": "Claude Code subagents (claude-sonnet-5-5), rules in SEARCH_GOLDEN_REVIEW.md; to be reviewed by the owner",
+ "queries": [
+  {
+   "q": "cola",
+   "kind": "type",
+   "reported": true,
+   "note": "Reported by the owner on 12 December 2026: chocolade showed up.",
+   "relevant": [
+    "cmts4fyb800fy4xvpjeimhbns",
+    "cms609u7c00a0vtp4hnfms7ps",
+    "cmtckx9s200jm2byd5otpaha8",
+    "cmxg66dcy000tvtloaptfy1xn",
+    "cmxgmfsun000r0jwuu05h3t64",
+    "cms609uns00a3vtp4mwrzg9s8",
+    "cmx8aat9z00050j32n4k02a60",
+    "cmwa9rk1c001f4e56qgyjqg27",
+    "cmxbixgt6000e0jwloa8nv6do",
+    "cmtwekz8n00fk42yg0rknuinw",
+    "cmxfciyya00420jwtqpnqsjhi",
+    "cmxe2ugkh00170j02lt04jsug",
+    "cmxg66cth000rvtlol2pbgkkt"
+   ],
+   "borderline": [
+    {
+     "id": "cmts4fyb800fy4xvpjeimhbns",
+     "verdict": "yes",
+     "why": "premix met Coca-Cola"
+    },
+    {
+     "id": "cmxczomlf003n0j5165oni8pt",
+     "verdict": "no",
+     "why": "whisky-colamix, alcohol"
+    },
+    {
+     "id": "cmx8mzjxt001f0j26wmzb2si4",
+     "verdict": "no",
+     "why": "Dr Pepper is geen cola"
+    }
+   ]
+  },
+  {
+   "q": "chocolade",
+   "kind": "type",
+   "reported": true,
+   "note": "Reported together with cola: a search for chocolade should give chocolate only.",
+   "relevant": [
+    "cmxbj4eki00860jwlrpf5xpvf",
+    "cmsl3gydb007qvtpou2w7n5yg",
+    "cmxbj48re007w0jwl5xkckthi",
+    "cmxbix6wv00060jwl0gz7dycg",
+    "cmskkp3g0001qvtq0h3gjyus5",
+    "cmskkp2zp001nvtq06v4pxr3n",
+    "cmxg66e0v000wvtlodbsm9on6",
+    "cmv0icg9z00dg4csvcjnez58k",
+    "cmx2v4ltz00rbpb1ae0ezp32p",
+    "cmx2v4ldh00rapb1azxbrzlir",
+    "cmw32utd200a94e27u3cbxb6i",
+    "cmwkb89eg00fb4y2u651jc2o1",
+    "cmx8mzvjz001u0j26ukd70jry",
+    "cmx8mzwn0001x0j26hvslpxjt",
+    "cmx8ab9st000u0j32wauo4drl",
+    "cmx8ab9j8000t0j32j7w9c6f6",
+    "cmtckil41000w2bydqd9rtct0",
+    "cmstsw0js001l6huakigfjvhy",
+    "cmt83wjvt004nyyzlh03xt3sw",
+    "cmx1dtqoe001521x3nv46s9a3",
+    "cmxczokg0003j0j514hzgffnv",
+    "cmxcznb0g001q0j51y4dn31dw",
+    "cmxgzlrrl00030jwuij1zqx9z",
+    "cmxczn9rr001n0j518gha26bb",
+    "cmxczn57v001h0j51tc52oc6s",
+    "cmxczoczv003c0j5104gmbjlc",
+    "cmxczmi98000p0j510jqzd7hk",
+    "cmxczn08l00150j51metnd95e",
+    "cmxczm65i00090j51zw7fciwr",
+    "cmxcznhpr00230j51fmuv0z11",
+    "cmtxtu6qs000642ts8rs16tno",
+    "cmu250yga004w42zcrlf8vklm",
+    "cmxfcit8w003t0jwtngrcz6aw",
+    "cmxbixp2l000h0jwlhu2t9oq5",
+    "cmswod0i700416hukctx9qf1g",
+    "cmxbixr4a000i0jwlcdzl1q03",
+    "cmsl3e23b001hvtpofbn9wygr",
+    "cmxczoidk003g0j51yes9ghtr",
+    "cmxcznalk001p0j51s0413qps",
+    "cmtqoe3h1000a4x15fi2srnd3",
+    "cmudkbubd00be2grt7ph1dwi2",
+    "cmx8mzz0m00220j26shmj7o3p",
+    "cmwstn3ej001b1qwtz4g3xc06",
+    "cmx1dtqeb001421x3e1uw7l80",
+    "cmx1dtq47001321x3tv33v0fk",
+    "cmt3t6hkx0019yyxzki50a3lh",
+    "cmx8mzikx001b0j26az759yu3"
+   ],
+   "borderline": [
+    {
+     "id": "cmxbiy787000t0jwlj50fvyfa",
+     "verdict": "no",
+     "why": "chocomousse is slechts een van de desserts"
+    },
+    {
+     "id": "cmxbj48re007w0jwl5xkckthi",
+     "verdict": "yes",
+     "why": "chocoladebroodje"
+    },
+    {
+     "id": "cmxbix6wv00060jwl0gz7dycg",
+     "verdict": "yes",
+     "why": "chocoladebroodjes"
+    },
+    {
+     "id": "cmskkp3g0001qvtq0h3gjyus5",
+     "verdict": "yes",
+     "why": "chocolademuffins"
+    },
+    {
+     "id": "cmskkp2zp001nvtq06v4pxr3n",
+     "verdict": "yes",
+     "why": "chocolade in kies & mix"
+    },
+    {
+     "id": "cmxg66e0v000wvtlodbsm9on6",
+     "verdict": "yes",
+     "why": "cacaopoeder, chocolademelk"
+    },
+    {
+     "id": "cmv0icg9z00dg4csvcjnez58k",
+     "verdict": "yes",
+     "why": "chocoladelikeur Choco Pistachio"
+    },
+    {
+     "id": "cmt6pcjnd00b2yyw94zgjmt2h",
+     "verdict": "no",
+     "why": "espresso-smaak"
+    },
+    {
+     "id": "cmx2v4ltz00rbpb1ae0ezp32p",
+     "verdict": "yes",
+     "why": "cacaolikeur, chocoladelikeur"
+    },
+    {
+     "id": "cmx2v4ldh00rapb1azxbrzlir",
+     "verdict": "yes",
+     "why": "cacaolikeur, chocoladelikeur"
+    },
+    {
+     "id": "cmw32utd200a94e27u3cbxb6i",
+     "verdict": "yes",
+     "why": "chocoladelikeur"
+    },
+    {
+     "id": "cmwkb89eg00fb4y2u651jc2o1",
+     "verdict": "yes",
+     "why": "chocoladelikeur"
+    },
+    {
+     "id": "cmx8mzwn0001x0j26hvslpxjt",
+     "verdict": "yes",
+     "why": "Harlekijntjes zijn chocolade"
+    },
+    {
+     "id": "cmugfwf6d00e92gxsm1isgzcf",
+     "verdict": "no",
+     "why": "koek met cacao, niet chocolade"
+    },
+    {
+     "id": "cmstsw0js001l6huakigfjvhy",
+     "verdict": "yes",
+     "why": "Hero B'tween is chocoladereep"
+    },
+    {
+     "id": "cmt83wjvt004nyyzlh03xt3sw",
+     "verdict": "yes",
+     "why": "Hero B'tween is chocoladereep"
+    },
+    {
+     "id": "cmu250yga004w42zcrlf8vklm",
+     "verdict": "yes",
+     "why": "Choceur chocolade-flakes"
+    },
+    {
+     "id": "cmxfcit8w003t0jwtngrcz6aw",
+     "verdict": "yes",
+     "why": "Hero B'tween is chocoladereep"
+    },
+    {
+     "id": "cmx8mzz0m00220j26shmj7o3p",
+     "verdict": "yes",
+     "why": "chocolade-pinda's en -rozijnen in mix"
+    },
+    {
+     "id": "cmxcznf8c001z0j518qibbaqf",
+     "verdict": "no",
+     "why": "praline met karamel, niet primair chocolade"
+    },
+    {
+     "id": "cmx1dtq47001321x3tv33v0fk",
+     "verdict": "yes",
+     "why": "Verkade Crunchy is chocoladereep, aanname"
+    }
+   ]
+  },
+  {
+   "q": "kaas",
+   "kind": "type",
+   "relevant": [
+    "cmxfcivz7003z0jwthboz4lfw",
+    "cmw4hvjdl000p4eafmmey7c0y",
+    "cms609pq60097vtp4t0um8mdo",
+    "cmsdbjhyx000rvtokd931f7gx",
+    "cmv0hshte000n4csvumd8q8l6",
+    "cmx8aaz4c000j0j327b5p44im",
+    "cmx1dty0f001j21x3r60tzp20",
+    "cmx8aayus000i0j32nm9uinms",
+    "cmskkoz58000yvtq04686lytr",
+    "cms609p9l0094vtp4om0zzdhm",
+    "cmt841bhb00ulyyzloah8claq",
+    "cmuhuyw2g000n2gy2w4fysz8l",
+    "cmskkp0s30019vtq0ynma1gai",
+    "cmsri7yaw0026vt0op9l3bkcp",
+    "cmwvrfly200wv1qwzfg5u7j8d",
+    "cmxczmpsn000t0j51oimgdjkj",
+    "cmx7p716w00a80j4zns1ewoql",
+    "cmwvr1sgz000e1qwzeci6glix",
+    "cmxg6698k000bvtlor1tib4p1",
+    "cmt841br600umyyzls1t8ckc1",
+    "cmugfvg1200cx2gxsxii8taxz",
+    "cmxfciuqc003x0jwt05dm1m2a",
+    "cmsqvkbv90018vt60nkxsozb0",
+    "cms7ldli70009vtx8dwtt1bdu",
+    "cmuc4vtrn000n42yicscknzri",
+    "cmsdbvtwy000yvt4o7vdmn9x3",
+    "cmxe2u20j000y0j02i7zovq2y",
+    "cmsdbm5j9014yvtokao6amiu0",
+    "cmu9a9uc0001942ydfeurjyw9",
+    "cmtjj200500af2bzlvw6hkq1h",
+    "cmxg6690r000avtloooqdxd3f",
+    "cmxbj4ff600880jwlgw92v5x8",
+    "cmxbj4ft400890jwlp2592w67",
+    "cmwbltqma000s4ex84b4xhrdn",
+    "cmshp9tyt001bvt98tqc62kgt",
+    "cmxczndzp001w0j5160qiazpf",
+    "cmx1dtxgb001i21x3brp25p08",
+    "cmx8mzbsk00130j2651qr2jkp",
+    "cmstsvu3t001a6hua4o92sj1p",
+    "cmwrct36g000z1q0q1eken56f",
+    "cmstsvsit00176hua1pwyplgw",
+    "cmxbiy10i000p0jwl5na4yjru",
+    "cmxg669s2000dvtloxo6qmrkc",
+    "cmt2ezprh00d0yytvyn71siu6",
+    "cmu256vjq00tp42zczqgxbrme",
+    "cmxg66c9m000nvtlofbjldixv",
+    "cmswod4mk004g6hukp7kk8dbr",
+    "cmxczmeiy000i0j512o6yh7wn"
+   ],
+   "borderline": [
+    {
+     "id": "cmwvrfly200wv1qwzfg5u7j8d",
+     "verdict": "yes",
+     "why": "tapas bak, waarschijnlijk kaas en worst"
+    },
+    {
+     "id": "cmsdbm5j9014yvtokao6amiu0",
+     "verdict": "yes",
+     "why": "kaasspread"
+    },
+    {
+     "id": "cmx1dtxgb001i21x3brp25p08",
+     "verdict": "yes",
+     "why": "kaasmerken Paturain/Chavroux"
+    },
+    {
+     "id": "cmstsvu3t001a6hua4o92sj1p",
+     "verdict": "yes",
+     "why": "Président is kaasmerk (brie, camembert)"
+    },
+    {
+     "id": "cmxg669s2000dvtloxo6qmrkc",
+     "verdict": "yes",
+     "why": "Zandvliet is kaasmerk, categorie kaas"
+    },
+    {
+     "id": "cmt2ezprh00d0yytvyn71siu6",
+     "verdict": "yes",
+     "why": "Beemster kaasbroodje"
+    },
+    {
+     "id": "cmu256vjq00tp42zczqgxbrme",
+     "verdict": "yes",
+     "why": "Beemsterkaasbroodje"
+    },
+    {
+     "id": "cmxg66c9m000nvtlofbjldixv",
+     "verdict": "yes",
+     "why": "Beemsterkaasbroodje"
+    },
+    {
+     "id": "cmxbiyezt00120jwlub90djt3",
+     "verdict": "no",
+     "why": "gevulde pasta, kaas is vulling"
+    },
+    {
+     "id": "cmwojre1p00fp1q2mllbtl38y",
+     "verdict": "no",
+     "why": "pizza met kaas, niet kaas zelf"
+    },
+    {
+     "id": "cmxczmeiy000i0j512o6yh7wn",
+     "verdict": "yes",
+     "why": "kaas is de hoofdingredient van de salade"
+    },
+    {
+     "id": "cmwojrdg100fn1q2mdxu032on",
+     "verdict": "no",
+     "why": "salade met geitenkaas, niet kaas"
+    }
+   ]
+  },
+  {
+   "q": "ham",
+   "kind": "type",
+   "relevant": [
+    "cmv4rqhkd000o4czw5qmdkgzl",
+    "cmxe2tqcn000m0j02uklrtmpr",
+    "cmt9jzfpj005vyyzhya07ehia",
+    "cmxg669ob000cvtlo32kejlpc",
+    "cmxczmh0h000m0j5115fu6wp3",
+    "cmxhnodwy00130jg5x18q8jbo",
+    "cmxbiy1tw000r0jwljkfj5eln",
+    "cmti58q3k001g2brgvlhpkdhp",
+    "cmx8mzct800150j26v50oi9zh",
+    "cmtckwzvq00ix2bydpknzcwbf",
+    "cmx8mzcgz00140j26ujhgjk5t",
+    "cmxczo5vf00380j51dx6kl9c2",
+    "cmxbj4g72008a0jwlj4c4tcbj"
+   ],
+   "borderline": [
+    {
+     "id": "cmuw8otim00vi1outnjkjsaoa",
+     "verdict": "no",
+     "why": "hamburger is geen ham"
+    },
+    {
+     "id": "cmskkpha20046vtq0tm53x6n3",
+     "verdict": "no",
+     "why": "hamlappen zijn varkensvlees, geen ham"
+    }
+   ]
+  },
+  {
+   "q": "ei",
+   "kind": "type",
+   "note": "No eggs were on offer in the snapshot week: the right answer is no results.",
+   "relevant": []
+  },
+  {
+   "q": "melk",
+   "kind": "type",
+   "relevant": [
+    "cmx8mzfj000170j26dzfp4ah4",
+    "cmx1du1dc001q21x3hfbmync7",
+    "cms609o15008wvtp40j93iw9x",
+    "cmsdbvu6f0010vt4oz17zh0y0",
+    "cmxe2u2z8000z0j02wq2rnatb",
+    "cmu25701700ty42zc6jn3baly",
+    "cmu24zc3z000u42zcxrt2nwuo",
+    "cmxbj4eki00860jwlrpf5xpvf",
+    "cmsl3gydb007qvtpou2w7n5yg",
+    "cmv69tr8e00gc4ctvm1i6fcam",
+    "cmshp9ujh001fvt983kb7ur8h",
+    "cms5btni2000rvt6c1vqzcoik"
+   ],
+   "borderline": [
+    {
+     "id": "cmx8mzfj000170j26dzfp4ah4",
+     "verdict": "yes",
+     "why": "bevat plantaardige melkdrank"
+    },
+    {
+     "id": "cmsdbvu6f0010vt4oz17zh0y0",
+     "verdict": "yes",
+     "why": "bevat plantaardige melkdrank"
+    },
+    {
+     "id": "cmxe2u2z8000z0j02wq2rnatb",
+     "verdict": "yes",
+     "why": "bevat plantaardige melkdrank"
+    },
+    {
+     "id": "cmx1du1dc001q21x3hfbmync7",
+     "verdict": "yes",
+     "why": "melkdrank"
+    },
+    {
+     "id": "cmu25701700ty42zc6jn3baly",
+     "verdict": "yes",
+     "why": "Arla biologisch 1 liter waarschijnlijk melk"
+    },
+    {
+     "id": "cmv69tr8e00gc4ctvm1i6fcam",
+     "verdict": "yes",
+     "why": "Friesche Vlag pak 455-500 ml waarschijnlijk melk"
+    },
+    {
+     "id": "cmu256xyo00tv42zctof075pi",
+     "verdict": "no",
+     "why": "yoghurtdrank, geen melk"
+    },
+    {
+     "id": "cmxbj4e6l00850jwltx2uf9fi",
+     "verdict": "no",
+     "why": "yoghurtdrank, geen melk"
+    },
+    {
+     "id": "cmshp9ujh001fvt983kb7ur8h",
+     "verdict": "yes",
+     "why": "melkdrank"
+    },
+    {
+     "id": "cms5btni2000rvt6c1vqzcoik",
+     "verdict": "yes",
+     "why": "melkdrank"
+    },
+    {
+     "id": "cmxfcj5ry004c0jwt335trjoy",
+     "verdict": "no",
+     "why": "kokosmelk om te koken, geen drinkmelk"
+    },
+    {
+     "id": "cmts4c20600214xvp25z5qdj7",
+     "verdict": "no",
+     "why": "babymelkpoeder, geen gewone melk"
+    }
+   ]
+  },
+  {
+   "q": "pasta",
+   "kind": "type",
+   "relevant": [
+    "cmssvqrd6001d6hzit37r6xe2",
+    "cmv7krs8900934c0lwaw20b2r",
+    "cmshp9roo000vvt989nqsdui9",
+    "cmsdbvt91000tvt4o7s3ghmgm",
+    "cmt9jzxtg006vyyzh43bh1kdb",
+    "cmxbiyezt00120jwlub90djt3",
+    "cmszj9j4a00a46hzbnoiej5zw",
+    "cmwbm2mqc00wl4ex83556wv95"
+   ],
+   "borderline": [
+    {
+     "id": "cmszj9hix00a16hzbylhs0o81",
+     "verdict": "no",
+     "why": "noodles, geen pasta"
+    },
+    {
+     "id": "cmszj9j4a00a46hzbnoiej5zw",
+     "verdict": "yes",
+     "why": "pastasalade, pasta bepalend"
+    },
+    {
+     "id": "cmsy3ud5d001k6hzpiromm4yx",
+     "verdict": "no",
+     "why": "meerdere gerechten, lasagne slechts een optie"
+    }
+   ]
+  },
+  {
+   "q": "thee",
+   "kind": "type",
+   "relevant": [
+    "cmx8abgr000180j324wthihtw",
+    "cmx1dtlmz000w21x3ijyfmov8",
+    "cmx1dtlx2000x21x3uh6k7zv4",
+    "cmssw4up400p56hziffwt7cxz",
+    "cmu24zq0k001m42zc09jzep5x",
+    "cmsri7vay001pvt0os4l4ybwy",
+    "cmxg66jd0001dvtlot1yp2s60",
+    "cmx4r6raa000e212v68l1wbwp",
+    "cmxgmgmtj001m0jwuy8u829mk",
+    "cmtp92xyu000l4xy9xtowkvqw",
+    "cms7kuloe000wvtk4ld8matet",
+    "cmxe2ugkh00170j02lt04jsug",
+    "cmxbixk5w000g0jwlhslap2vx",
+    "cmtp9303m000q4xy9nlxaizq7",
+    "cmx1dtm74000y21x3ds4om834",
+    "cmx2v4dhz00r4pb1acd0kxewc",
+    "cmx2v4evg00r6pb1ad4qe5oyr"
+   ],
+   "borderline": [
+    {
+     "id": "cmx1dtlmz000w21x3ijyfmov8",
+     "verdict": "yes",
+     "why": "Pickwick instant lattes, theemerk"
+    },
+    {
+     "id": "cmx7pcty200oe0j4zvwlpkce1",
+     "verdict": "no",
+     "why": "hard iced tea met alcohol"
+    },
+    {
+     "id": "cmxe2thkv000b0j02rjhqblvf",
+     "verdict": "no",
+     "why": "hard iced tea met alcohol"
+    },
+    {
+     "id": "cmts4g13q00g54xvpf4uumz4v",
+     "verdict": "no",
+     "why": "hard iced tea met alcohol"
+    },
+    {
+     "id": "cmshpccuu00kpvt98xs1yrhm2",
+     "verdict": "no",
+     "why": "hard iced tea met alcohol"
+    },
+    {
+     "id": "cmx4r6raa000e212v68l1wbwp",
+     "verdict": "yes",
+     "why": "ice tea"
+    },
+    {
+     "id": "cmxgmgmtj001m0jwuy8u829mk",
+     "verdict": "yes",
+     "why": "ice tea"
+    },
+    {
+     "id": "cmtp92xyu000l4xy9xtowkvqw",
+     "verdict": "yes",
+     "why": "ice tea"
+    },
+    {
+     "id": "cms7kuloe000wvtk4ld8matet",
+     "verdict": "yes",
+     "why": "ice tea"
+    },
+    {
+     "id": "cmxe2ugkh00170j02lt04jsug",
+     "verdict": "yes",
+     "why": "Lipton ice tea"
+    },
+    {
+     "id": "cmtp9303m000q4xy9nlxaizq7",
+     "verdict": "yes",
+     "why": "Baru is theemerk (matcha)"
+    },
+    {
+     "id": "cmx1dtm74000y21x3ds4om834",
+     "verdict": "yes",
+     "why": "ice tea"
+    }
+   ]
+  },
+  {
+   "q": "vis",
+   "kind": "type",
+   "relevant": [
+    "cmx8abjxl001b0j32go1ha83y",
+    "cmtwe5vw6000j42yg4e9q5u7d",
+    "cmv69ki01000g4ctvpk160s69",
+    "cmxfciohq003j0jwt3og7t4bu",
+    "cmuw8oi5000v21outf3td1kli",
+    "cmsv92uzx00136hvp8twj8b1a",
+    "cmxbiyc4v00100jwlbuj49vox",
+    "cmxdoetat00be0j4sr4ssbrpd",
+    "cmxbiydcz00110jwl67s5h622",
+    "cmu3k7i5m009242yea7cq2bsq",
+    "cmw26lm3x01uivtxouwxsih49",
+    "cmx8mzars00120j26w8jfvb3i",
+    "cmu6f6ote00dz42xufozqk941",
+    "cmsi072r9006xvt2sgvxfe1nn",
+    "cmxfcimpg003i0jwtq9quiyqn",
+    "cmxg668dd0008vtlo3y6a47gk",
+    "cms7kunlz001avtk43i9pgxb8",
+    "cmv0ht00000164csvssgwbgu1",
+    "cmx8ab87g000s0j320uhzkpqs",
+    "cms83cu4x0028vtp4yqpp1s45",
+    "cmxg66b19000gvtloqkplmnqn",
+    "cmxfcjcns004j0jwtqcrlldst",
+    "cmssw517b00pm6hzi6p7oe0al",
+    "cmxbj4f1800870jwl6k3upkud",
+    "cmxczn355001c0j5139o4ws8c",
+    "cmxczn1w700190j51g3sknqh6"
+   ],
+   "borderline": [
+    {
+     "id": "cmv0ht00000164csvssgwbgu1",
+     "verdict": "yes",
+     "why": "vlees of vis"
+    },
+    {
+     "id": "cmx8mz7b1000y0j26nbzt8mtl",
+     "verdict": "no",
+     "why": "poke bowl, vis onzeker"
+    }
+   ]
+  },
+  {
+   "q": "wijn",
+   "kind": "type",
+   "relevant": [
+    "cmxbj4iwr008f0jwlczjpuns4",
+    "cmx8abe1l000z0j32uaik5fmd",
+    "cmx8abf3u00120j32nt06tu2x",
+    "cmshpbmfa00fovt989r99u2jl",
+    "cmsiztfth00bqvtvg77ud5gqn",
+    "cmsl3l5e200p4vtpocn5k0eky",
+    "cmshpc6r400jjvt98gax7uxcf",
+    "cmt6pcvd600bzyyw956vfp728",
+    "cmt6pcvxo00c0yyw9b4wcz8zv",
+    "cmsriat9700tlvt0o3t0v8oqz",
+    "cmwylu99q00d71q35hpzd02e0",
+    "cmt2eto7300azyytvu434kznj",
+    "cmt6pdc0j00ctyyw9jvng2c2i",
+    "cmshpbma000fnvt98kvp8ej5k",
+    "cmshpbmki00fpvt98bzdcd0bw",
+    "cmwpz0qeq005r1q2ud8rr4sum",
+    "cmx1dtgtp000p21x3d1zwwo8x",
+    "cmt2etqty00b1yytvm1bu8jol",
+    "cmwpz0q1s005q1q2uv8xklh1w",
+    "cmu509qci000c4205zctwbve8",
+    "cmt6pd8je00cmyyw91t6e13u6",
+    "cmts4eh9l00el4xvp3x6jhg5j",
+    "cmsl3gvdm0072vtpo99a6c80w",
+    "cmx9h0hpq00070j2fexezesph",
+    "cmx8abghg00170j32vbcdk8dz",
+    "cmsribno700u1vt0o8v79hpxx",
+    "cmshpc6m600jivt98h3b38muc",
+    "cmx2v5g8d00rkpb1ao0q3dfa1",
+    "cmts4fpib00fs4xvpil7qfq8f",
+    "cmx2v5dhi00rjpb1ap32cvd7p",
+    "cmt6pcv2w00byyyw9sr60y3sw",
+    "cmt6pcuso00bxyyw9vrz0f50l",
+    "cmt6pctxw00bvyyw9v7spv700",
+    "cmx8mv77z000c0j2660i2p19x",
+    "cmxczo1qf00340j51z3mrzr51",
+    "cmuw8homw003t1outrhrf3lqg",
+    "cmx2v3d2400r0pb1axjlpfduk",
+    "cmt6pd8tn00cnyyw9au0n4kk5",
+    "cmt6pd9yr00cpyyw91zm1jzii",
+    "cmt6pdbg100cryyw9yppamm2y",
+    "cmt6pdb5s00cqyyw9dsh6cuvv",
+    "cmxg66e99000xvtlot0x1bmc0",
+    "cmxj4w46300100jyimch30p7o",
+    "cmxe2u5vb00120j02po5itlr9",
+    "cmt3t6ocu001uyyxzz57crjut",
+    "cmshpc76j00jmvt984ct5qkes",
+    "cmwkb7x8s00f54y2uxsgfncwf",
+    "cmx2v5d1100ripb1asot40ith",
+    "cmwuf5ulu00g11qwn0a72ueo5",
+    "cmskkpoo4005evtq0klew7u3b",
+    "cmwylzqh600ea1q35y7j1p8mw",
+    "cmtjj24tt00ar2bzlp0zqeske",
+    "cmtntebs1001h4xy4g8sawjke",
+    "cmu259s2p017m42zcjprbm96v",
+    "cmxbixa9k00090jwlznfwdjv6",
+    "cmxbix9uu00080jwl99geh0jm",
+    "cmx9h0gt100050j2fc1q6r67n",
+    "cmx8abeks00110j32rri2pb0j",
+    "cmwkb7u6y00f14y2um2nqqxwx",
+    "cmwkb7up900f24y2ug0lueuyz",
+    "cmx8abfwh00150j32x7e0mzit",
+    "cmuur7ynn00cs1oz888qvh4eg",
+    "cmshpbnhb00fvvt983dqsgoe0",
+    "cmshpbnmj00fwvt983elx6dh1",
+    "cmtmeo9ko00dm2b0d4at3e0m8",
+    "cmwpz0poe005p1q2uqq8s83eo",
+    "cmwirreej00pt4y2ywpmwbare",
+    "cmxgmqx6d00bm0jwub1q4256s",
+    "cmwkb5nr000ef4y2un69p0stg",
+    "cmuur7w8r00cn1oz8y2vjtcb1",
+    "cmwkb8o5300fd4y2u50yplea0",
+    "cmuur809b00cv1oz81b12ngtl",
+    "cmt6pbo4n009vyyw9oqfmh8sd",
+    "cmt9k719q00jgyyzh9aou4u2v",
+    "cmts4ecdo00eg4xvp0m3zeunj",
+    "cmxbixd4p000c0jwlo0xi6lqs",
+    "cmszj9b1p009p6hzbjdeilcez",
+    "cmx2v3dio00r1pb1a2cgb1gg7",
+    "cmt0yxcv6000fyywmy9sf4i88",
+    "cmshp9x5a001wvt98fjyubsq7",
+    "cmxe2xydl00f20j02gsoso54p",
+    "cmshpbnbw00fuvt98m0hj7njr",
+    "cmwojmyiv00ek1q2mutxo56wa",
+    "cmshpbn6q00ftvt9803x4ajx8",
+    "cmxbixdje000d0jwldi327ecc",
+    "cmx00koru006n211kor1h0lu1",
+    "cmwkb5o9c00eg4y2u0hjkpyvo",
+    "cmt0yxeec000iyywmmm7m31eh",
+    "cmukqjdwr004d2gw1yql7go0e",
+    "cmxe2tijm000d0j024cv1bqqd",
+    "cmxczygnu00tw0j51bknh2b7c",
+    "cmtz9nzh3000942sezkzxhs4y",
+    "cmx63257a0014vt1kxynxqfbt",
+    "cmx9h0h9e00060j2frqna3ai0",
+    "cmx8abg7w00160j32tngub4yf",
+    "cmuapom3000bg42yex5tx1ml9",
+    "cmuapol8x00be42ye4s4yk9eb",
+    "cmxi61cal000l0jwjhn7lwv3q",
+    "cmwojs4nh00gt1q2muqpy11ia",
+    "cmt6pdcas00cuyyw9k81ixcmg",
+    "cmsdbk85900c7vtokrocqfiqx",
+    "cmwojs65o00gx1q2maro33rqi",
+    "cmwojs2ui00gn1q2mwp9o08z8",
+    "cmwkb8lj800fc4y2u38re8ryq",
+    "cmx2v3b7w00qzpb1az4ujq66x",
+    "cmuc52kvs00xq42yi2jbsrkxj",
+    "cmsy3xwo300ed6hzp0xcpss4s",
+    "cmwylua2a00d81q359mziqk9k",
+    "cmshpbulm00h8vt98c80hwvz3",
+    "cmshpbuqy00h9vt987gusmney",
+    "cmshpbv6z00hcvt98wlq5pyei",
+    "cmx2v4g8u00r9pb1a2d4y2bj4",
+    "cmxe2yth800f30j02qi3i4117"
+   ],
+   "borderline": [
+    {
+     "id": "cmshpche700lkvt9802cztwi1",
+     "verdict": "no",
+     "why": "cocktailkit met champagne/cassis, geen wijn"
+    },
+    {
+     "id": "cmsl3m0qt00p7vtpok5wd9shp",
+     "verdict": "no",
+     "why": "cocktailkit met champagne/cassis, geen wijn"
+    },
+    {
+     "id": "cmx9h0hpq00070j2fexezesph",
+     "verdict": "yes",
+     "why": "Divino is een wijnmerk, categorie bier/wijn"
+    },
+    {
+     "id": "cmx2v4fbw00r7pb1aidwndxxy",
+     "verdict": "no",
+     "why": "alcoholvrije spritz, geen wijn"
+    },
+    {
+     "id": "cmxe2tijm000d0j024cv1bqqd",
+     "verdict": "yes",
+     "why": "tafelflessen 75cl, bijv. wijn"
+    },
+    {
+     "id": "cmtz9nzh3000942sezkzxhs4y",
+     "verdict": "yes",
+     "why": "waarschijnlijk wijn (fles 750 ml, Spanje), kleur onbekend"
+    },
+    {
+     "id": "cmx63257a0014vt1kxynxqfbt",
+     "verdict": "yes",
+     "why": "label bier, wijn; fles 0.75 l is wijn"
+    },
+    {
+     "id": "cmx9h0h9e00060j2frqna3ai0",
+     "verdict": "yes",
+     "why": "Ulisse is Italiaanse wijn"
+    },
+    {
+     "id": "cmsdbk85900c7vtokrocqfiqx",
+     "verdict": "yes",
+     "why": "fles 750 ml Zuid-Afrika, waarschijnlijk wijn"
+    },
+    {
+     "id": "cmuc52kvs00xq42yi2jbsrkxj",
+     "verdict": "yes",
+     "why": "alcoholvrije bubbels"
+    },
+    {
+     "id": "cmxczo2k900350j51ua0101ic",
+     "verdict": "no",
+     "why": "alcoholvrij kinderdrankje"
+    },
+    {
+     "id": "cmxe2yth800f30j02qi3i4117",
+     "verdict": "yes",
+     "why": "alcoholvrij wijnpakket"
+    }
+   ]
+  },
+  {
+   "q": "bier",
+   "kind": "type",
+   "relevant": [
+    "cmwylvpfe00da1q35borwy8fk",
+    "cms609vw400abvtp44n8ws0oq",
+    "cmx8abeb800100j322lu7zvyh",
+    "cmx8abfde00130j32hjq6aelv",
+    "cmx8abfmx00140j32zd5ubbcz",
+    "cmwblu3da001b4ex8hlmu93s6",
+    "cmsy3um2300266hzpf0sgaurt",
+    "cmwkb7cps00eq4y2uydytiq09",
+    "cmv4rqpwg001b4czwn4n827oa",
+    "cmwylx2qp00dc1q35dvn41g5p",
+    "cmxa4e6io00480jwd3z8y8jic",
+    "cmx7pca8n00oc0j4za8hfnt88",
+    "cmxa4e9na00490jwd8qy72nqv",
+    "cmx7pd9ud00of0j4zbh0qt2dw",
+    "cmx7pcdk700od0j4zppchwaiw",
+    "cmw26pi4o0305vtxosl0dx5u6",
+    "cmwkb7ieo00ew4y2uu2ciicep",
+    "cmxcznjs700260j51i2icfb64",
+    "cmw26hrbc0017vtxof63z2z6c",
+    "cmxg66fhb0011vtlo0mffdfjy",
+    "cmwkb7hwc00ev4y2upvnv02ru",
+    "cmts4fgpo00fl4xvpbtv68vkq",
+    "cmtckulwu00fv2byd7932ity7",
+    "cmwvrm8p4017o1qwzobffiozi",
+    "cmw26p48002znvtxowwzojms8",
+    "cmx8mzo30001i0j26m0ge1qv3",
+    "cmwkb8zrw00ff4y2u8v6ij2m7",
+    "cmx8mzof7001j0j264ybhp5uq",
+    "cmx7p23qw000w0j4zsopq2idw",
+    "cmxg66f9j000zvtloz1jzklje",
+    "cmxcznlfr00280j518x1crevs",
+    "cmw5wjjn200594eyhdj74peqo",
+    "cmwkb7he200eu4y2uvlubvo8z",
+    "cmwn4k8ta000i4y3wr3pssjn8",
+    "cmxbj4oc8008q0jwlnijpry2p",
+    "cmxbj4ny6008p0jwlols6fg56",
+    "cmxbj4p45008r0jwld4ntmpb5",
+    "cmt3t6mcb001nyyxzsrlahifm",
+    "cmw26hrjr0019vtxo18al27wo",
+    "cmxfcj27s00460jwtt0kgjpa3",
+    "cmxfcj2if00470jwt5fc2cqj5",
+    "cmxfcj1x300450jwtpfq7czz3",
+    "cmxg66fdf0010vtlosnnl483d",
+    "cmskkp5u60026vtq0rt36nfhx",
+    "cmsi078g60081vt2sepchu1s7",
+    "cmshpc1qh00ilvt98km5cjkky",
+    "cmshpc1vv00imvt98d6t2pikz",
+    "cmxe2u8rf00150j02741ktu9j",
+    "cmsri90g600fjvt0o5a9arzqy",
+    "cmum7fg9t00152gy59tatmjzn",
+    "cmwkb5io400ee4y2u4654536a",
+    "cmxfcj2t400480jwtyvfomt36",
+    "cmxe2uaou00160j02kcd0o15f",
+    "cmx8mznqt001h0j26vwpcyjmb",
+    "cms5btrb0001kvt6cwbtqi6yi",
+    "cmxbixcpz000b0jwlvrdkkozy",
+    "cmxfcj3p600490jwtrwlb1avn",
+    "cmxelrr08008j0jmn688kfzpb",
+    "cmwylvtdr00db1q35v5407dc0",
+    "cmtckugig00fm2bydghq9njbw",
+    "cmwkb92a300fh4y2u87vydu6b",
+    "cmujb00ai000p2gs9rf8s9cmw",
+    "cms83cr0u001lvtp4h1xnqjge",
+    "cmx1dtg9l000o21x3xwv6d4qf",
+    "cmtp92uh3000g4xy96gpxlhwp",
+    "cmxcznl0w00270j51fv7sjz5j",
+    "cmw26pi0g0304vtxoskj1q93g",
+    "cmxczo7xx00390j510ss2yw2w",
+    "cmxe2tijm000d0j024cv1bqqd",
+    "cmxe2ti2a000c0j02ialmgrbz",
+    "cmsy3un2o00286hzphm09da5z",
+    "cmxg66flf0012vtlozj2lxsi1",
+    "cmtjj249d00ap2bzlynnrjhwj",
+    "cmx2v4aao00r2pb1acaycob88",
+    "cmsri90lz00fkvt0ollp9ro1c",
+    "cmxbj4iit008e0jwlybo6wxsr",
+    "cmxbj4i4u008d0jwl8vuj82gi"
+   ],
+   "borderline": [
+    {
+     "id": "cmwkb92a300fh4y2u87vydu6b",
+     "verdict": "yes",
+     "why": "bierpakket, geen bier genoemd"
+    },
+    {
+     "id": "cmw26pi0g0304vtxoskj1q93g",
+     "verdict": "yes",
+     "why": "Texels bierpakket vermoedelijk"
+    },
+    {
+     "id": "cmxe2tijm000d0j024cv1bqqd",
+     "verdict": "yes",
+     "why": "voorbeeld Tripel Karmeliet"
+    },
+    {
+     "id": "cmshpcg1m00lbvt984pdmgh9o",
+     "verdict": "no",
+     "why": "alcoholvrij gemberbier, geen bier"
+    }
+   ]
+  },
+  {
+   "q": "chips",
+   "kind": "type",
+   "relevant": [
+    "cmx8ab21l000l0j32k24pp8is",
+    "cmtwelgnc00h042yg3oue7wat",
+    "cmsv92koa000p6hvpygld8wz6",
+    "cmxfcjjue004q0jwtcdj26373",
+    "cmt59o1oa000uyywgxtd0f9sc",
+    "cmu3k89pa00b442yeu2xdv9nh",
+    "cms7ledk50057vtx8zntp08mo",
+    "cmutcdzgd000x1o13bc74qa07",
+    "cmw7b7ybp00504ewkgmhxu1mr",
+    "cmtp9a10m00914xy94qcr1ei7",
+    "cmv3btkx400084c180rbxhxmz",
+    "cmx1dtpa0001021x3nxhmgr11",
+    "cmskkpako0032vtq0vpzc6uyy",
+    "cmxg66glq0014vtlodqc0kdei",
+    "cmtp9agu6009t4xy9ehofctpo",
+    "cmsi07dd10091vt2slzs5etv4",
+    "cmtwelgdh00gz42ygr1yx5j1n",
+    "cmx1dtnvp000z21x3dgviwgi7",
+    "cmsdbmau90160vtoko3u18ul1",
+    "cmtz9tlbh005p42sedynvya15",
+    "cmsdbvwp8001ivt4odkvmjrty",
+    "cmwa9rsum001m4e56miu9he4f",
+    "cmx1dtcmm000f21x387gqr3pq"
+   ],
+   "borderline": [
+    {
+     "id": "cmu3k89pa00b442yeu2xdv9nh",
+     "verdict": "yes",
+     "why": "Pom-bär/Chio zoutsnacks"
+    },
+    {
+     "id": "cmx1dtcmm000f21x387gqr3pq",
+     "verdict": "yes",
+     "why": "Wavey chips"
+    }
+   ]
+  },
+  {
+   "q": "koffie",
+   "kind": "type",
+   "relevant": [
+    "cmsdbjm2r001gvtokvp7abjr8",
+    "cmtp92zoa000p4xy9dp4nswld",
+    "cmsdbkag200cnvtokf5aesq4f",
+    "cmskkpo2v005avtq0hqwwbdmq",
+    "cmxbixk5w000g0jwlhslap2vx",
+    "cmx8mzm1n001g0j26906w63uu",
+    "cmugfb1me00142gxsmk7aya2l",
+    "cmxbj4cmt00820jwluc9lc38v",
+    "cmxczoc63003b0j51tnj9ibid",
+    "cmx1dtlcx000v21x3zghcfwbg",
+    "cmxfcj0qe00430jwt1smuw4xr",
+    "cmxfcj1mf00440jwt5qgq3c0i",
+    "cmu3k7vds00a242yemf1zzk1h",
+    "cmt841ehy00uwyyzlqi02kwoe",
+    "cmukqj70y00442gw1wa084og4",
+    "cmsl3e0is0014vtpojlq02j8k",
+    "cmsdbk9h600chvtokjspoizf9",
+    "cmsv92k5v000o6hvp6s2lur1y",
+    "cmxbixjr6000f0jwlj0oj3vo5",
+    "cmt83wnq70051yyzlkptf7lsb",
+    "cms7lebf8004tvtx8vexzli26",
+    "cmskkp5jj0024vtq0a368zxrx",
+    "cms5btk330003vt6cp1f2qbb8",
+    "cmt9jzqdc006jyyzh6wnyu38c",
+    "cmxg66dko000uvtlo6wi6qfh1",
+    "cmxg66dwv000vvtlotjrxqxc6",
+    "cmssw4th000p26hzielj5x681",
+    "cmurviohg000r1o1uofzjp7d3",
+    "cmshp9oqn000dvt98b60z84sx",
+    "cmxe2u6u000140j02eyeanj7f"
+   ]
+  },
+  {
+   "q": "kip",
+   "kind": "type",
+   "relevant": [
+    "cmxbj4kgj008j0jwloniqikwl",
+    "cmxbj4bgy00800jwl8swx99xl",
+    "cmu3k7kwh009a42ye2eq1k8dp",
+    "cmw4hv9ky000f4eaf3a9dy7w2",
+    "cmx8ab0g4000k0j32y3hb7if7",
+    "cmsdbjgx5000mvtok4kyrvhzt",
+    "cmv4rqhkd000o4czw5qmdkgzl",
+    "cmsdbvquk000cvt4oeb8sauwa",
+    "cmxg6689m0007vtlobppfgzsq",
+    "cmti59n6c00372brg9cu2ppdw",
+    "cmti58q3k001g2brgvlhpkdhp",
+    "cmxczmhfe000n0j510yq9u6e4",
+    "cmxdoetky00bf0j4sd54fiktf",
+    "cmxczmoyv000s0j51upyemesi",
+    "cmti5i8l100v42brg3rysbv6r",
+    "cmskkoy3w000rvtq0ooykmkvf",
+    "cmx8mz8e600100j26y76we8nj",
+    "cmx8mzcgz00140j26ujhgjk5t",
+    "cmtqoe1mr00064x15l7ia1vic",
+    "cmsri8u7f00ekvt0oh9ovusyj",
+    "cmxfcipz6003l0jwtjw1qwz2i",
+    "cmx6321xq000qvt1km5lbjg8f",
+    "cmuc5238g00wm42yigk09q90i"
+   ],
+   "borderline": [
+    {
+     "id": "cmsdbvquk000cvt4oeb8sauwa",
+     "verdict": "yes",
+     "why": "bevat gepaneerde kipburger"
+    }
+   ]
+  },
+  {
+   "q": "appel",
+   "kind": "type",
+   "relevant": [
+    "cmx8aax9f000g0j324gd3ttmy",
+    "cmxe2tkyg000g0j021pfx2wai",
+    "cmu24zhkt001342zc17gynjpe",
+    "cmuaphli7000b42yeb50549ns",
+    "cmt6p4qm7000gyyw9qn80w2rw",
+    "cmxg667q80003vtloy8vsco7j",
+    "cmx8mz1v0000v0j26uz4dcsvd",
+    "cmxbiygmo00160jwlqpxya37m",
+    "cmx8aav4w000c0j32yw0kasdz"
+   ],
+   "borderline": [
+    {
+     "id": "cmxczm5bn00080j51rd8uxpen",
+     "verdict": "no",
+     "why": "vla met appelsmaak, niet appel zelf"
+    },
+    {
+     "id": "cmx8aav4w000c0j32yw0kasdz",
+     "verdict": "yes",
+     "why": "appelflappen, appel is de vulling"
+    }
+   ]
+  },
+  {
+   "q": "brood",
+   "kind": "type",
+   "relevant": [
+    "cmw7b8bhs005o4ewksi9hzlnt",
+    "cmw26llep01ucvtxoall8ca1y",
+    "cmw4hvpr7000w4eaflhrzl8in",
+    "cmx8aauvb000b0j32ct4qy79c",
+    "cmx8aavo3000e0j32wruig4tc",
+    "cmx1du3ly001u21x3swkbmuks",
+    "cmsdbkv8m00gjvtok80ymsco9",
+    "cmxfcis21003p0jwtwgwo5nni",
+    "cmxbj48re007w0jwl5xkckthi",
+    "cmu3k81qx00ai42yeb3vb78c3",
+    "cmsri8wg700eyvt0ovc01j2xx",
+    "cmxbiy8gd000u0jwli7rl0b01",
+    "cmxbix6wv00060jwl0gz7dycg",
+    "cmxbiy99t000w0jwl0re43g8r",
+    "cmv69lntb001j4ctvgiqgh894",
+    "cmt83wh2z004eyyzl7zwsn1an",
+    "cmxe2tx3m000r0j02rqd45y18",
+    "cmxe2ty2b000t0j023sreei2u",
+    "cmxfcisne003r0jwtmazw1opj",
+    "cmsizqzmz0011vtvgz8u6xl14",
+    "cmx8mzhwi001a0j26s4ue1ime",
+    "cmunm2avi00l62gxxihwkwyu3",
+    "cmskkpkdk004pvtq0cvi8mt3c",
+    "cmskkpkis004qvtq009k02jb1",
+    "cmskkp2ec001jvtq0bukigy8t",
+    "cmw26lktp01u7vtxod8za1ndd",
+    "cmxfcisy3003s0jwtdp5ji490",
+    "cmxfciscq003q0jwttovf24i2",
+    "cmxczneel001x0j51qr3u80qo",
+    "cmxbiy8v3000v0jwljd18gszy",
+    "cmu7tzy6y000v42rwxdnx0bu8"
+   ],
+   "borderline": [
+    {
+     "id": "cmxdocdjy00010j4sl2npdgbj",
+     "verdict": "no",
+     "why": "kerststol is gebak/brood-achtig"
+    },
+    {
+     "id": "cmxbiyg7y00150jwlulzjt2z3",
+     "verdict": "no",
+     "why": "snackbroodjes met worst/vlees, bladerdeeg"
+    },
+    {
+     "id": "cmx8mzjll001e0j269zud0evf",
+     "verdict": "no",
+     "why": "knackebrod/koek, geen brood"
+    },
+    {
+     "id": "cmxg66chx000pvtlomfb6g1ix",
+     "verdict": "no",
+     "why": "beschuit/knackebrod"
+    },
+    {
+     "id": "cmxfcis21003p0jwtwgwo5nni",
+     "verdict": "yes",
+     "why": "toast is geroosterd brood"
+    },
+    {
+     "id": "cmxbj48re007w0jwl5xkckthi",
+     "verdict": "yes",
+     "why": "zoet broodje"
+    },
+    {
+     "id": "cmv7krfwz008r4c0lg4oeiabr",
+     "verdict": "no",
+     "why": "frikandelbroodje is bladerdeeg met vlees"
+    },
+    {
+     "id": "cmxbix6wv00060jwl0gz7dycg",
+     "verdict": "yes",
+     "why": "broodjes"
+    },
+    {
+     "id": "cmv69lntb001j4ctvgiqgh894",
+     "verdict": "yes",
+     "why": "zoet broodje, kaneelbroodjes"
+    },
+    {
+     "id": "cmxe2ty2b000t0j023sreei2u",
+     "verdict": "yes",
+     "why": "suikerbrood"
+    },
+    {
+     "id": "cmxfcisne003r0jwtmazw1opj",
+     "verdict": "yes",
+     "why": "buns"
+    },
+    {
+     "id": "cmt2ezprh00d0yytvyn71siu6",
+     "verdict": "no",
+     "why": "bladerdeeg broodjes"
+    },
+    {
+     "id": "cmxfcirrd003o0jwt3qcc516a",
+     "verdict": "no",
+     "why": "pretzel is zouten gebak"
+    },
+    {
+     "id": "cmxe2tyjn000u0j02wsqt9wo7",
+     "verdict": "no",
+     "why": "brioche is gebak"
+    },
+    {
+     "id": "cmxe2u035000w0j023xdf1j5m",
+     "verdict": "no",
+     "why": "knackebrod"
+    }
+   ]
+  },
+  {
+   "q": "noten",
+   "kind": "type",
+   "relevant": [
+    "cmxbj4msb008o0jwljzvalrkc",
+    "cmurviwwp00141o1ufowxd101",
+    "cmxczncqz001t0j51rjz58hq0",
+    "cmx8mzyof00210j26jdijbquw",
+    "cmxczmda9000f0j517gljd78c",
+    "cmskkpafe0031vtq08h8wfab5",
+    "cmx8mzz0m00220j26shmj7o3p",
+    "cmtwekk1v00ei42ygs2507r0q",
+    "cmxbixt5t000j0jwllqt7rkh1"
+   ],
+   "borderline": [
+    {
+     "id": "cmxg1h9s000dz0j2r6hwibd6t",
+     "verdict": "no",
+     "why": "notenstol is gebak"
+    },
+    {
+     "id": "cmxbixt5t000j0jwllqt7rkh1",
+     "verdict": "yes",
+     "why": "amandelpasta is notenproduct"
+    },
+    {
+     "id": "cmuc4vu20000o42yiu1063v0o",
+     "verdict": "no",
+     "why": "zonnebloempitten zijn zaden"
+    }
+   ]
+  },
+  {
+   "q": "sla",
+   "kind": "type",
+   "relevant": [
+    "cmw26qdyr03tavtxoiqnwdjhk",
+    "cmskkp0c00016vtq0d4in7ke4",
+    "cmsdbksgc00g0vtokftkewpjz"
+   ],
+   "borderline": [
+    {
+     "id": "cmskkp0c00016vtq0d4in7ke4",
+     "verdict": "yes",
+     "why": "onbepaalde salade, waarschijnlijk bladsla"
+    },
+    {
+     "id": "cmsdbksgc00g0vtokftkewpjz",
+     "verdict": "yes",
+     "why": "spinazie is bladgroen"
+    }
+   ]
+  },
+  {
+   "q": "rijst",
+   "kind": "type",
+   "relevant": [
+    "cmx8mzqst001m0j26t9jhhwp7",
+    "cmxfcj4vx004b0jwtyqprh2fo"
+   ],
+   "borderline": [
+    {
+     "id": "cmssvqrd6001d6hzit37r6xe2",
+     "verdict": "no",
+     "why": "Grand'Italia vooral pasta"
+    }
+   ]
+  },
+  {
+   "q": "boter",
+   "kind": "type",
+   "relevant": [
+    "cmv0hsjuw000p4csvljupcvqp",
+    "cmx8aar3j00030j323wh7tihy",
+    "cmt2eh23a000myytv545120y3",
+    "cmu3k7oit009m42yedq37a41h",
+    "cmtxtuiki000n42ts8gr6sr6e",
+    "cmxbiy5x4000s0jwl3eu3uczm",
+    "cmxe2u3gk00100j02u8wtsb7n"
+   ],
+   "borderline": [
+    {
+     "id": "cmx8aar3j00030j323wh7tihy",
+     "verdict": "yes",
+     "why": "margarine"
+    },
+    {
+     "id": "cmu3k7oit009m42yedq37a41h",
+     "verdict": "yes",
+     "why": "margarine"
+    },
+    {
+     "id": "cmtp93npr00214xy9lovfivf3",
+     "verdict": "no",
+     "why": "bak-/margarine, geen boter"
+    }
+   ]
+  },
+  {
+   "q": "yoghurt",
+   "kind": "type",
+   "relevant": [
+    "cmtdz1jsy000m2bxsxxtz6eqq",
+    "cmx1du0t8001o21x3niy4dh8e",
+    "cmx8mzfj000170j26dzfp4ah4",
+    "cmwojboee000n1q2mhkj7bjjj",
+    "cmtwekuue00fc42ygpgxxo3lw",
+    "cmsdbvu6f0010vt4oz17zh0y0",
+    "cmxe2u2z8000z0j02wq2rnatb",
+    "cmxg66ah9000evtlobrlpqy3d",
+    "cmtp93ozr00234xy9mb1bjdmx",
+    "cmsl3gydb007qvtpou2w7n5yg",
+    "cmu256xyo00tv42zctof075pi",
+    "cmxbj4e6l00850jwltx2uf9fi",
+    "cms83cqdk001hvtp4efpv9lcj",
+    "cmxe2u4fa00110j02iaocnqcx"
+   ],
+   "borderline": [
+    {
+     "id": "cmx8mzfj000170j26dzfp4ah4",
+     "verdict": "yes",
+     "why": "bevat plantaardige yoghurt"
+    },
+    {
+     "id": "cmsdbvu6f0010vt4oz17zh0y0",
+     "verdict": "yes",
+     "why": "bevat plantaardige yoghurt"
+    },
+    {
+     "id": "cmxe2u2z8000z0j02wq2rnatb",
+     "verdict": "yes",
+     "why": "bevat plantaardige yoghurt"
+    },
+    {
+     "id": "cmxg66ah9000evtlobrlpqy3d",
+     "verdict": "yes",
+     "why": "Greek style kwark"
+    },
+    {
+     "id": "cmsl3gydb007qvtpou2w7n5yg",
+     "verdict": "yes",
+     "why": "Fristi is drinkyoghurt"
+    },
+    {
+     "id": "cmu256xyo00tv42zctof075pi",
+     "verdict": "yes",
+     "why": "Fristi is drinkyoghurt"
+    },
+    {
+     "id": "cmxbj4e6l00850jwltx2uf9fi",
+     "verdict": "yes",
+     "why": "Fristi is drinkyoghurt"
+    }
+   ]
+  },
+  {
+   "q": "worst",
+   "kind": "type",
+   "relevant": [
+    "cmxbj4kug008k0jwl9uejnb4o",
+    "cmx1dylxp009j21x3lh3ijh20",
+    "cmx8abb4k000x0j32uevzx0c6",
+    "cmw26j2hs00jfvtxo6swqmcfw",
+    "cmx8abalg000w0j32twv9vyjt",
+    "cmu3k81h100ah42yelnsd6nfh",
+    "cmxczm7e9000b0j5120vgo4zr",
+    "cmt3t6fc40011yyxz7cbthu5h",
+    "cmxg667xy0005vtlo5evjlifo",
+    "cmxczmoyv000s0j51upyemesi",
+    "cmxe2tpdy000l0j02uhtx86k4",
+    "cmuc4xct7004w42yi29o2z9rd",
+    "cmti58rx5001j2brge3s4666x",
+    "cmtqoejs000104x155grbqjmx",
+    "cmw7b8ame005m4ewkg3wf92mz",
+    "cmxg66c5k000mvtlorg9ff5gx",
+    "cmssvqdk8000o6hzinmux39tg",
+    "cmukqhs8f00202gw1kuf5q8xv",
+    "cms7rgjva000vvtjsyklycxsz",
+    "cmugfwaz200e22gxs7vbw765e"
+   ],
+   "borderline": [
+    {
+     "id": "cmu3k81h100ah42yelnsd6nfh",
+     "verdict": "yes",
+     "why": "salamisnack"
+    },
+    {
+     "id": "cmxg66c5k000mvtlorg9ff5gx",
+     "verdict": "yes",
+     "why": "curryworst"
+    },
+    {
+     "id": "cmu256vjq00tp42zczqgxbrme",
+     "verdict": "no",
+     "why": "saucijzenbroodje is bladerdeeg"
+    },
+    {
+     "id": "cmxg66c9m000nvtlofbjldixv",
+     "verdict": "no",
+     "why": "saucijzenbroodje is bladerdeeg"
+    }
+   ]
+  },
+  {
+   "q": "zalm",
+   "kind": "type",
+   "relevant": [
+    "cmv69ki01000g4ctvpk160s69",
+    "cmsv92uzx00136hvp8twj8b1a",
+    "cmxbiyc4v00100jwlbuj49vox",
+    "cmxbiydcz00110jwl67s5h622",
+    "cmw26lm3x01uivtxouwxsih49",
+    "cmu6f6ote00dz42xufozqk941",
+    "cms7kunlz001avtk43i9pgxb8",
+    "cmxfcjcns004j0jwtqcrlldst"
+   ]
+  },
+  {
+   "q": "pizza",
+   "kind": "type",
+   "relevant": [
+    "cmsi072w2006yvt2sda6iduyw",
+    "cmujazw75000i2gs9ystb3m4x",
+    "cmsv92chy000d6hvpt8gznc6j",
+    "cmw7b1m2d000f4ewkfiouz9ly",
+    "cmu9a9d9t000f42yd7xkuqay1",
+    "cmskkpbbk0036vtq0tswvkldu",
+    "cmxbj49j9007x0jwlf7zu0ol8",
+    "cmxe2uiz8001a0j02wd66p833",
+    "cms609m0u008jvtp4yn5skgx0",
+    "cms609mi2008mvtp4wpw9a4h7",
+    "cmx8mz7nb000z0j26bcjshvfr",
+    "cmxbiyft800140jwlnjcd6omm",
+    "cmwojre1p00fp1q2mllbtl38y"
+   ],
+   "borderline": [
+    {
+     "id": "cmsi072w2006yvt2sda6iduyw",
+     "verdict": "yes",
+     "why": "Turkse pizza (lahmacun)"
+    },
+    {
+     "id": "cmw7b1m2d000f4ewkfiouz9ly",
+     "verdict": "yes",
+     "why": "Topking diepvriespizza, aanname"
+    },
+    {
+     "id": "cmxbj49j9007x0jwlf7zu0ol8",
+     "verdict": "yes",
+     "why": "calzone is een dichtgevouwen pizza"
+    },
+    {
+     "id": "cms609m0u008jvtp4yn5skgx0",
+     "verdict": "yes",
+     "why": "pinsa is pizza-achtig"
+    },
+    {
+     "id": "cmxbiyft800140jwlnjcd6omm",
+     "verdict": "yes",
+     "why": "pinsa is pizza-achtig"
+    }
+   ]
+  },
+  {
+   "q": "ijs",
+   "kind": "type",
+   "relevant": [
+    "cmw26j9fy00k6vtxortjxl0lm",
+    "cmtwelhgz00h242ygpr75pzvt",
+    "cmx1dtf5a000l21x3htypfe69",
+    "cmx8ab7oc000r0j32nwo7mwgz",
+    "cmx8mzzcu00230j267rp1avz1",
+    "cmstsv2ye00026huacbkhd3v1",
+    "cmtjj295300b42bzlvjtmbscz",
+    "cmxi5pihx00040jwj2jwgsctt",
+    "cmxe2te7f00070j02u9pw0ro9",
+    "cmxbix7t900070jwl05ndknjg"
+   ]
+  },
+  {
+   "q": "sap",
+   "kind": "type",
+   "relevant": [
+    "cmswod5g8004j6hukeer6u51b",
+    "cms609lk0008gvtp459k4w12m",
+    "cmu3k7sd4009u42yec0s8sibj",
+    "cmxczoj7c003h0j51ohd8cf53",
+    "cmtwel0m200fp42ygkx97kbna",
+    "cmt841dy800uuyyzl2qpvqvas",
+    "cmxe2tgm6000a0j02l2uvcy5n",
+    "cmsdbk8oj00cbvtokauelw0py"
+   ],
+   "borderline": [
+    {
+     "id": "cmswod5g8004j6hukeer6u51b",
+     "verdict": "yes",
+     "why": "100% sap"
+    },
+    {
+     "id": "cmu3k7sd4009u42yec0s8sibj",
+     "verdict": "yes",
+     "why": "Appelsientje is sap"
+    },
+    {
+     "id": "cmxczoj7c003h0j51ohd8cf53",
+     "verdict": "yes",
+     "why": "cranberrysap-drank"
+    },
+    {
+     "id": "cmtwel0m200fp42ygkx97kbna",
+     "verdict": "yes",
+     "why": "Maaza is sapdrank"
+    },
+    {
+     "id": "cmt841dy800uuyyzl2qpvqvas",
+     "verdict": "yes",
+     "why": "Maaza is sapdrank"
+    },
+    {
+     "id": "cmsdbk8oj00cbvtokauelw0py",
+     "verdict": "yes",
+     "why": "Innocent sappen en smoothies"
+    }
+   ]
+  },
+  {
+   "q": "water",
+   "kind": "type",
+   "relevant": [
+    "cmx1dtk8m000t21x3ycofvign",
+    "cmsi077vs007xvt2s7ja9plsj",
+    "cmx1dtjyk000s21x3x3ks8q4a",
+    "cms83crj6001ovtp48lgmn3o0",
+    "cmxczo0hs00320j5138f53f7l",
+    "cmw26hpvn0013vtxooh454woi",
+    "cmtwekz8n00fk42yg0rknuinw",
+    "cmxg66cth000rvtlol2pbgkkt"
+   ],
+   "borderline": [
+    {
+     "id": "cmx1dtk8m000t21x3ycofvign",
+     "verdict": "yes",
+     "why": "smaakwater/bruiswater"
+    },
+    {
+     "id": "cmsi077vs007xvt2s7ja9plsj",
+     "verdict": "yes",
+     "why": "vitaminewater, gearomatiseerd water"
+    },
+    {
+     "id": "cmw26hpvn0013vtxooh454woi",
+     "verdict": "yes",
+     "why": "Crystal Clear is smaakwater"
+    },
+    {
+     "id": "cmtwekz8n00fk42yg0rknuinw",
+     "verdict": "yes",
+     "why": "Sourcy Vitaminwater"
+    },
+    {
+     "id": "cmxg66cth000rvtlol2pbgkkt",
+     "verdict": "yes",
+     "why": "Sourcy Vitaminwater"
+    }
+   ]
+  },
+  {
+   "q": "koekjes",
+   "kind": "type",
+   "relevant": [
+    "cmxfciqvb003n0jwtkkq107ea",
+    "cmxg66bxk000lvtlow8h3qz4g",
+    "cmskkp3g0001qvtq0h3gjyus5",
+    "cmskkp2zp001nvtq06v4pxr3n",
+    "cmw26j8mt00k0vtxo3sguhvp4",
+    "cms609qyh009fvtp4n2ji3rsk",
+    "cmx8mzuvh001t0j26puodmpeu",
+    "cmugfwf6d00e92gxsm1isgzcf",
+    "cmszj8ueu008y6hzbby8c30zl",
+    "cmxczom3k003m0j511ww082gv",
+    "cmxczn57v001h0j51tc52oc6s",
+    "cmxczoczv003c0j5104gmbjlc",
+    "cmxczna6o001o0j515ikj7x7s",
+    "cmxczoder003d0j51qf5sdqlg",
+    "cmxczoenh003e0j51was105la",
+    "cmxczm3lo00050j51f4jman9n",
+    "cms83cp770018vtp4oep7jx59",
+    "cmx1dtpk2001121x34jbxfrqo",
+    "cmxbj4hqw008c0jwlpdhmz9pc",
+    "cmuc4xd3j004x42yimrrezr1b",
+    "cmxfciq9v003m0jwtn8i8pgiv",
+    "cmu256w8j00tr42zcvvtpy6nz",
+    "cmszj8twx008x6hzb63t0i6m2"
+   ],
+   "borderline": [
+    {
+     "id": "cmxfciqvb003n0jwtkkq107ea",
+     "verdict": "yes",
+     "why": "Gangmakers zijn koekjes"
+    },
+    {
+     "id": "cmx8mzjll001e0j269zud0evf",
+     "verdict": "no",
+     "why": "Liga Vitalu is graanreep/koek, cracotte is cracker"
+    },
+    {
+     "id": "cmxg66bxk000lvtlow8h3qz4g",
+     "verdict": "yes",
+     "why": "gevulde koek is een koek"
+    },
+    {
+     "id": "cmskkp3g0001qvtq0h3gjyus5",
+     "verdict": "yes",
+     "why": "cookies"
+    },
+    {
+     "id": "cmskkp2zp001nvtq06v4pxr3n",
+     "verdict": "yes",
+     "why": "koek in kies & mix"
+    },
+    {
+     "id": "cmxczna6o001o0j515ikj7x7s",
+     "verdict": "yes",
+     "why": "gingerbread koek"
+    },
+    {
+     "id": "cmszj8twx008x6hzb63t0i6m2",
+     "verdict": "yes",
+     "why": "Verkade Originals zijn biscuits"
+    }
+   ]
+  },
+  {
+   "q": "drop",
+   "kind": "type",
+   "relevant": [
+    "cmx8mzvw6001v0j26teebhcaq",
+    "cmxe2tdna00060j02vstx2a3f",
+    "cmxczo1bk00330j51ruiv7qhw",
+    "cmsi07d3j008zvt2swfuvwxo1",
+    "cmts4c09g001y4xvp7exq5cmq"
+   ],
+   "borderline": [
+    {
+     "id": "cmx8mzvw6001v0j26teebhcaq",
+     "verdict": "yes",
+     "why": "Venco is dropmerk"
+    },
+    {
+     "id": "cmts4c09g001y4xvp7exq5cmq",
+     "verdict": "yes",
+     "why": "Venco is dropmerk"
+    }
+   ]
+  },
+  {
+   "q": "gehakt",
+   "kind": "type",
+   "relevant": [
+    "cmuxmkx6c009l4cyz6iyxe5hs",
+    "cmsdbm4zh014vvtokaqtxcsj2",
+    "cmv3c0h7g004r4c18i1kc78it",
+    "cmxczni4n00240j512hb5nx0p",
+    "cms7leayk004qvtx8cri5dqe2",
+    "cmxcznfn800200j51y4h4g48j",
+    "cms7ldrpl001bvtx8ntmh6sux",
+    "cmv0iir2300ej4csvzbtufgue"
+   ],
+   "borderline": [
+    {
+     "id": "cmuw8otim00vi1outnjkjsaoa",
+     "verdict": "no",
+     "why": "hamburger is geen ham; burger niet als gehakt gezocht"
+    },
+    {
+     "id": "cmxczni4n00240j512hb5nx0p",
+     "verdict": "yes",
+     "why": "gehaktballen zijn gehakt"
+    },
+    {
+     "id": "cms7leayk004qvtx8cri5dqe2",
+     "verdict": "yes",
+     "why": "gehaktschnitzels zijn gehakt"
+    },
+    {
+     "id": "cmxcznfn800200j51y4h4g48j",
+     "verdict": "yes",
+     "why": "slavinken zijn van gehakt"
+    },
+    {
+     "id": "cmxfcj9zm004g0jwtby3fgndv",
+     "verdict": "no",
+     "why": "burger, niet als gehakt verkocht"
+    }
+   ]
+  },
+  {
+   "q": "pindakaas",
+   "kind": "type",
+   "relevant": [
+    "cmx9h03zh00040j2fdhvw33d7",
+    "cmxbixtz9000l0jwlflb4z05u",
+    "cmx8mzikx001b0j26az759yu3"
+   ],
+   "borderline": [
+    {
+     "id": "cmxczmrg8000v0j51rtorjg9e",
+     "verdict": "no",
+     "why": "vogelvoer"
+    }
+   ]
+  },
+  {
+   "q": "likeur",
+   "kind": "type",
+   "relevant": [
+    "cmti5ir4w00vs2brg9zdoj9yw",
+    "cmx4rex4t00c5212vdruucjtw",
+    "cmv0icg9z00dg4csvcjnez58k",
+    "cmt6pcjnd00b2yyw94zgjmt2h",
+    "cmshpbxiu00hsvt98jhc8en3x",
+    "cmt6pci8f00azyyw9ftnmn3fu",
+    "cmt6pcisr00b0yyw96qfzpwbj",
+    "cmujazhzt00062gs9kckbfkwq",
+    "cmt6pcssv00buyyw9f7nwtk9t",
+    "cmxg66kok001lvtlo0lvqlpca",
+    "cmuapp9ua00c242yerxnbkitj",
+    "cmx2v4mqx00rcpb1aeyzqxaj8",
+    "cmx2v4ltz00rbpb1ae0ezp32p",
+    "cmx2v4ldh00rapb1azxbrzlir",
+    "cmshpbxt000huvt981pvpdjir",
+    "cmx4ri52t00px212vjmfuu0hv",
+    "cmts4f5tr00fa4xvplz4yusyw",
+    "cmxg66l86001pvtloccqcnify",
+    "cmuc55x7q019u42yiaqpa4alg",
+    "cmxg66k8i001ivtlo69hs347s",
+    "cmxg66kwk001mvtlosr2tfxnm",
+    "cmshpby3j00hwvt9820xk7fj8",
+    "cmshpc8e100juvt98we9w2w8z",
+    "cmshpc8jk00jvvt98337nucm4",
+    "cmshpc8tz00jxvt98hfcgxmiy",
+    "cmxilf08y00cj0jyqncu9xn7w",
+    "cmxilf0ml00ck0jyqu1u63wps",
+    "cmshpca0j00k5vt98u2ysyjci",
+    "cmshpc8z500jyvt98ddkwem9g",
+    "cmshpc9ki00k2vt987brgrx40",
+    "cmshpc99n00k0vt986cqfht1a",
+    "cmx2v5y9p00rmpb1ag6six340",
+    "cmx4riymz00py212vbpwg4o56",
+    "cmshpbwyv00hovt983nc0du7f",
+    "cmt6pchy700ayyyw963ws5w3m",
+    "cmw32utd200a94e27u3cbxb6i",
+    "cmshpbxno00htvt982wu1yga3",
+    "cmshpbx9600hqvt98uc041wwj",
+    "cmuappao900c442yepxia0yp1",
+    "cmx2v4d1i00r3pb1asu2dn7nz",
+    "cmsizthxi00bsvtvgs1k4wweb",
+    "cmxg66l0e001nvtlo56d8xjv5",
+    "cmts4f9qd00fh4xvp8mqqkrnj",
+    "cmshpbx3z00hpvt989juoddtw",
+    "cmw26pb850301vtxo6wygq08w",
+    "cmwkb89eg00fb4y2u651jc2o1",
+    "cmx2v5pxq00rlpb1ag4dux890",
+    "cmxg66eh9000yvtlo5gb35kt9"
+   ],
+   "borderline": [
+    {
+     "id": "cmti5ir4w00vs2brg9zdoj9yw",
+     "verdict": "yes",
+     "why": "Kahlua is koffielikeur"
+    },
+    {
+     "id": "cmv0icg9z00dg4csvcjnez58k",
+     "verdict": "yes",
+     "why": "Baileys is roomlikeur"
+    },
+    {
+     "id": "cmt6pcssv00buyyw9f7nwtk9t",
+     "verdict": "yes",
+     "why": "Belle de Brillet is perenlikeur op cognac"
+    },
+    {
+     "id": "cmxg66kok001lvtlo0lvqlpca",
+     "verdict": "yes",
+     "why": "Jägermeister is kruidenlikeur"
+    },
+    {
+     "id": "cmshpcfwm00lavt983jk5zo0k",
+     "verdict": "no",
+     "why": "cocktailkit met limoncello, geen losse likeur"
+    },
+    {
+     "id": "cmshpc8e100juvt98we9w2w8z",
+     "verdict": "yes",
+     "why": "kruidenlikeur"
+    },
+    {
+     "id": "cmshpc8jk00jvvt98337nucm4",
+     "verdict": "yes",
+     "why": "kruidenlikeur"
+    },
+    {
+     "id": "cmshpc8tz00jxvt98hfcgxmiy",
+     "verdict": "yes",
+     "why": "kruidenlikeur"
+    },
+    {
+     "id": "cmxilf08y00cj0jyqncu9xn7w",
+     "verdict": "yes",
+     "why": "kruidenlikeur"
+    },
+    {
+     "id": "cmxilf0ml00ck0jyqu1u63wps",
+     "verdict": "yes",
+     "why": "kruidenlikeur"
+    },
+    {
+     "id": "cmshpca0j00k5vt98u2ysyjci",
+     "verdict": "yes",
+     "why": "kruidenlikeur"
+    },
+    {
+     "id": "cmshpc8z500jyvt98ddkwem9g",
+     "verdict": "yes",
+     "why": "kruidenlikeur"
+    },
+    {
+     "id": "cmshpc9ki00k2vt987brgrx40",
+     "verdict": "yes",
+     "why": "kruidenlikeur"
+    },
+    {
+     "id": "cmshpc99n00k0vt986cqfht1a",
+     "verdict": "yes",
+     "why": "kruidenlikeur"
+    },
+    {
+     "id": "cmx2v5y9p00rmpb1ag6six340",
+     "verdict": "yes",
+     "why": "Klopfer-shots zijn likeur"
+    },
+    {
+     "id": "cmx4riymz00py212vbpwg4o56",
+     "verdict": "yes",
+     "why": "Klopfer-shots zijn likeur"
+    },
+    {
+     "id": "cmx2v4d1i00r3pb1asu2dn7nz",
+     "verdict": "yes",
+     "why": "mixlikeur"
+    },
+    {
+     "id": "cmw26pb850301vtxo6wygq08w",
+     "verdict": "yes",
+     "why": "advocaat is eierlikeur"
+    },
+    {
+     "id": "cmx2v5pxq00rlpb1ag4dux890",
+     "verdict": "yes",
+     "why": "advocaat is eierlikeur"
+    },
+    {
+     "id": "cmxg66eh9000yvtlo5gb35kt9",
+     "verdict": "yes",
+     "why": "advocaat/tokkelroom crèmelikeur"
+    }
+   ]
+  },
+  {
+   "q": "wasmiddel",
+   "kind": "type",
+   "relevant": [
+    "cmx8ab6cg000p0j325klpw9jp",
+    "cmx1dtbse000d21x3o69qx7r7",
+    "cmx8n065i002b0j26ww60joq8",
+    "cmx8ab4r4000o0j32yei1wp9t",
+    "cms609z3g00awvtp41ngx709z",
+    "cmxg66ipb0019vtlo2cronmwe",
+    "cmsri961a00gfvt0ojkkxh8k7",
+    "cmxfcjgio004m0jwtjlrr14va",
+    "cmstsveon000m6hua3v4gd8jc",
+    "cms83cvhc002ivtp4kwfauai1",
+    "cmx1dt9ty000b21x35vpewag7",
+    "cmxczon0b003o0j51ngeeicug",
+    "cmsdbvy0z001rvt4o40yf33bk"
+   ],
+   "borderline": [
+    {
+     "id": "cmsdbjqk4002avtokqbl6rcpi",
+     "verdict": "no",
+     "why": "Lenor is wasverzachter"
+    },
+    {
+     "id": "cmt59nkhb0008yywghajn82qi",
+     "verdict": "no",
+     "why": "wasverzachter"
+    },
+    {
+     "id": "cmtwe6lbv002b42ygkdsz5r3f",
+     "verdict": "no",
+     "why": "wasverzachter"
+    },
+    {
+     "id": "cms5bts38001qvt6c4e0p8zbr",
+     "verdict": "no",
+     "why": "wasverzachter"
+    },
+    {
+     "id": "cmx1dt9ty000b21x35vpewag7",
+     "verdict": "yes",
+     "why": "Robijn wasmiddel"
+    }
+   ]
+  },
+  {
+   "q": "tandpasta",
+   "kind": "type",
+   "relevant": [
+    "cmx8abivd00190j3244088ra8",
+    "cmx1dtd6s000h21x3eppmotrf",
+    "cmx8n022u00250j26344otjs3",
+    "cms7kuj37000dvtk4sexhe7cr",
+    "cmxg66j55001cvtlofg62pfnb",
+    "cmszj9m3x00aa6hzbw10kg4bb",
+    "cmt841m8g00vfyyzl7vqb4sko"
+   ],
+   "borderline": [
+    {
+     "id": "cmx1dtd6s000h21x3eppmotrf",
+     "verdict": "yes",
+     "why": "Oral-B tandpasta"
+    },
+    {
+     "id": "cmxfcjdju004k0jwt7nxbfago",
+     "verdict": "no",
+     "why": "tandenborstel, geen tandpasta"
+    },
+    {
+     "id": "cmt841m8g00vfyyzl7vqb4sko",
+     "verdict": "yes",
+     "why": "Oral-B tandpasta"
+    }
+   ]
+  },
+  {
+   "q": "shampoo",
+   "kind": "type",
+   "relevant": [
+    "cmtckivkh001u2byd3svm076z",
+    "cmx8n02f100260j26agsn5op8",
+    "cmx1dteb3000j21x3vlp6siq1",
+    "cms7kujdk000fvtk4ygkjie4w",
+    "cmtdz267l001n2bxs06zdpaa6"
+   ],
+   "borderline": [
+    {
+     "id": "cmtckivkh001u2byd3svm076z",
+     "verdict": "yes",
+     "why": "haarverzorging omvat shampoo"
+    }
+   ]
+  },
+  {
+   "q": "luiers",
+   "kind": "type",
+   "relevant": [
+    "cms7kuixz000cvtk4xkjgc6ws",
+    "cmskkpbmc0038vtq0af4ig0ba",
+    "cmt2ehnzt001ryytvtfaia575",
+    "cmx1dtcck000e21x3v4sh58h4"
+   ]
+  },
+  {
+   "q": "toiletpapier",
+   "kind": "type",
+   "relevant": [
+    "cmx8n04gc00280j26gm5mkdp3",
+    "cmx8ab462000n0j32yvmm2o2a",
+    "cmx8n04sm00290j265tbrppza",
+    "cmw26llvf01ugvtxo6lci91n3",
+    "cmsl3gtx3006qvtpojxjs5gkc",
+    "cmts4c31u00244xvputs9rwdb",
+    "cmshpa00b002gvt98puc43ldc",
+    "cmtxtu31h000142tstxu0twn3",
+    "cmwojr3qu00f81q2mauodpak6",
+    "cmsdbvrnb000ivt4o2365qdg7"
+   ]
+  },
+  {
+   "q": "frisdrank",
+   "kind": "general",
+   "relevant": [
+    "cmx8aatjj00060j32wuf016a5",
+    "cmu3k7sd4009u42yec0s8sibj",
+    "cmtwel0m200fp42ygkx97kbna",
+    "cmt841dy800uuyyzl2qpvqvas",
+    "cms83crny001pvtp4zxe0m2pg",
+    "cmxczmrv5000w0j515ypwzfjl",
+    "cms609u7c00a0vtp4hnfms7ps",
+    "cmx8aas5r00040j32pb0p0ruy",
+    "cmx8aauc700090j3221p9ldzm",
+    "cmx8aaulr000a0j32va1heco8",
+    "cmx8aatt300070j32hghgx64h",
+    "cmx8aau2n00080j32eznwxc1b",
+    "cmssvqzag001u6hziorpfih23",
+    "cmx4r6raa000e212v68l1wbwp",
+    "cmtckx9s200jm2byd5otpaha8",
+    "cmxg66dcy000tvtloaptfy1xn",
+    "cmxgmfsun000r0jwuu05h3t64",
+    "cms609uns00a3vtp4mwrzg9s8",
+    "cmx8aat9z00050j32n4k02a60",
+    "cmwa9rk1c001f4e56qgyjqg27",
+    "cmxbixgt6000e0jwloa8nv6do",
+    "cmu6f70ds00eo42xuvplgj687",
+    "cmx8mzjxt001f0j26wmzb2si4",
+    "cmshpcfh700l7vt98reav26tm",
+    "cmshpcg1m00lbvt984pdmgh9o",
+    "cmshpcfbl00l6vt98g2xmgrte",
+    "cmshpcfmf00l8vt98n2usokvu",
+    "cmshpcfrh00l9vt98nh1x4zjq",
+    "cmshpcg7800lcvt985upzu3ba",
+    "cmxgmgmtj001m0jwuy8u829mk",
+    "cmtp92xyu000l4xy9xtowkvqw",
+    "cms7kuloe000wvtk4ld8matet",
+    "cmtwekz8n00fk42yg0rknuinw",
+    "cmxfciyya00420jwtqpnqsjhi",
+    "cmxe2ugkh00170j02lt04jsug",
+    "cmskkp4gy001xvtq0i4ucxh9m",
+    "cmx1dtjed000r21x3i5m3rc74",
+    "cmxg66cth000rvtlol2pbgkkt",
+    "cmxg66d1k000svtlohildq5lq",
+    "cmx1dtm74000y21x3ds4om834",
+    "cmxczo2k900350j51ua0101ic"
+   ],
+   "borderline": [
+    {
+     "id": "cms7kuljj000vvtk4a5xgn1wz",
+     "verdict": "no",
+     "why": "limonadesiroop/dikdrank"
+    },
+    {
+     "id": "cmx8aatjj00060j32wuf016a5",
+     "verdict": "yes",
+     "why": "fruitdrank in pakjes"
+    },
+    {
+     "id": "cmu3k7sd4009u42yec0s8sibj",
+     "verdict": "yes",
+     "why": "Dubbelfrisss/Maaza sapdrank"
+    },
+    {
+     "id": "cmtwel0m200fp42ygkx97kbna",
+     "verdict": "yes",
+     "why": "Dubbeldrank is sapdrank"
+    },
+    {
+     "id": "cmt841dy800uuyyzl2qpvqvas",
+     "verdict": "yes",
+     "why": "Dubbeldrank is sapdrank"
+    },
+    {
+     "id": "cmskkpncg0056vtq0zfh7sptx",
+     "verdict": "no",
+     "why": "limonadesiroop"
+    },
+    {
+     "id": "cmxczmrv5000w0j515ypwzfjl",
+     "verdict": "yes",
+     "why": "fruitpunch drank"
+    },
+    {
+     "id": "cmts4fyb800fy4xvpjeimhbns",
+     "verdict": "no",
+     "why": "alcoholische premix"
+    },
+    {
+     "id": "cmx2v4dhz00r4pb1acd0kxewc",
+     "verdict": "no",
+     "why": "sparkling tea"
+    },
+    {
+     "id": "cmx2v4evg00r6pb1ad4qe5oyr",
+     "verdict": "no",
+     "why": "sparkling tea"
+    }
+   ]
+  },
+  {
+   "q": "snoep",
+   "kind": "general",
+   "relevant": [
+    "cmx8mzvjz001u0j26ukd70jry",
+    "cmsdbjkqp0016vtokjqdrtxoh",
+    "cmx8mzwn0001x0j26hvslpxjt",
+    "cmx8ab9st000u0j32wauo4drl",
+    "cmx8mzvw6001v0j26teebhcaq",
+    "cmx8ab9j8000t0j32j7w9c6f6",
+    "cmtckil41000w2bydqd9rtct0",
+    "cmxe2tdna00060j02vstx2a3f",
+    "cmstsw0js001l6huakigfjvhy",
+    "cmt83wjvt004nyyzlh03xt3sw",
+    "cmx1dtqoe001521x3nv46s9a3",
+    "cmxczokg0003j0j514hzgffnv",
+    "cmxcznb0g001q0j51y4dn31dw",
+    "cmxgzlrrl00030jwuij1zqx9z",
+    "cmxczn9rr001n0j518gha26bb",
+    "cmxczmi98000p0j510jqzd7hk",
+    "cmxczn08l00150j51metnd95e",
+    "cmxczm65i00090j51zw7fciwr",
+    "cmtxtu6qs000642ts8rs16tno",
+    "cmu250yga004w42zcrlf8vklm",
+    "cmxczo1bk00330j51ruiv7qhw",
+    "cmx8mzwat001w0j26pbjc8vel",
+    "cmtdz15do00032bxs9e2zapqv",
+    "cmxfcit8w003t0jwtngrcz6aw",
+    "cmxbixp2l000h0jwlhu2t9oq5",
+    "cmxfcjj91004o0jwtksekssai",
+    "cmxcznhau00220j514kk2d6ia",
+    "cmsi07d3j008zvt2swfuvwxo1",
+    "cmswod0i700416hukctx9qf1g",
+    "cmxbixr4a000i0jwlcdzl1q03",
+    "cmsl3e23b001hvtpofbn9wygr",
+    "cmxczoidk003g0j51yes9ghtr",
+    "cmxcznalk001p0j51s0413qps",
+    "cms7kum880010vtk4drmtalx4",
+    "cmtqoe3h1000a4x15fi2srnd3",
+    "cmudkbubd00be2grt7ph1dwi2",
+    "cmwstn3ej001b1qwtz4g3xc06",
+    "cmts4c09g001y4xvp7exq5cmq",
+    "cmxfcjjjp004p0jwt9ae18q7b",
+    "cmxcznf8c001z0j518qibbaqf",
+    "cmx1dtqeb001421x3e1uw7l80",
+    "cmw26qrsa03usvtxov08eaqra",
+    "cmxczmb4o000e0j51d1eaq25h",
+    "cmx1dtq47001321x3tv33v0fk",
+    "cmx8mzwz8001y0j260ipkeqqw"
+   ]
+  },
+  {
+   "q": "vleeswaren",
+   "kind": "general",
+   "relevant": [
+    "cmx1dylxp009j21x3lh3ijh20",
+    "cmsri7q13000rvt0oo0iu0uql",
+    "cmu3k7kwh009a42ye2eq1k8dp",
+    "cmx8ababw000v0j32x8a1fcmg",
+    "cmx8abb4k000x0j32uevzx0c6",
+    "cms609oyl0092vtp45mdz3u2q",
+    "cms609ot30091vtp4bjmg57wi",
+    "cmx8abalg000w0j32twv9vyjt",
+    "cmsdbjgx5000mvtok4kyrvhzt",
+    "cmv3btwq8000i4c188yxu2nt0",
+    "cmv4rqhkd000o4czw5qmdkgzl",
+    "cmxe2tqcn000m0j02uklrtmpr",
+    "cmt3t6fc40011yyxz7cbthu5h",
+    "cmxg669ob000cvtlo32kejlpc",
+    "cmxhnodwy00130jg5x18q8jbo",
+    "cmxbiy1tw000r0jwljkfj5eln",
+    "cmxbiy1f7000q0jwl13yel2ct",
+    "cmti59n6c00372brg9cu2ppdw",
+    "cmti58q3k001g2brgvlhpkdhp",
+    "cmxe2tpdy000l0j02uhtx86k4",
+    "cmx8mzct800150j26v50oi9zh",
+    "cmv0ij1na00f04csvi7bdmsu5",
+    "cmskkp0mu0018vtq0oclwrhs1",
+    "cmx8mzcgz00140j26ujhgjk5t",
+    "cmtqoe1mr00064x15l7ia1vic",
+    "cmxczo5vf00380j51dx6kl9c2",
+    "cmxbj4g72008a0jwlj4c4tcbj"
+   ],
+   "borderline": [
+    {
+     "id": "cmx8ababw000v0j32x8a1fcmg",
+     "verdict": "yes",
+     "why": "carpaccio als broodbeleg"
+    },
+    {
+     "id": "cmv3btwq8000i4c188yxu2nt0",
+     "verdict": "yes",
+     "why": "carpaccio als broodbeleg"
+    },
+    {
+     "id": "cmudk1tp200022grt4nnaije6",
+     "verdict": "no",
+     "why": "onduidelijk wat ovenspecialiteiten zijn"
+    },
+    {
+     "id": "cms609oyl0092vtp45mdz3u2q",
+     "verdict": "yes",
+     "why": "paté als broodbeleg"
+    },
+    {
+     "id": "cmxczm7e9000b0j5120vgo4zr",
+     "verdict": "no",
+     "why": "chorizo meer snack/kookworst"
+    }
+   ]
+  },
+  {
+   "q": "groente",
+   "kind": "general",
+   "relevant": [
+    "cmtjj1mvx009j2bzlpv8yigse",
+    "cmx8aapgv00020j32d1gkbuhx",
+    "cms609kn8008avtp4nac4494z",
+    "cmxg666t30001vtlos3tt1zif",
+    "cmxbj47zj007u0jwl8d0c19uu",
+    "cmxbj46tn007s0jwlskjw6ax4",
+    "cmw26qdyr03tavtxoiqnwdjhk",
+    "cmu9aa288001m42yd3dt79x8q",
+    "cms7kup59001lvtk4d4c0xw34",
+    "cmuc4wbwx001t42yioo1dr819",
+    "cmxfcijzr003h0jwtny41haa7",
+    "cmxbj461q007r0jwlvabc6htq",
+    "cmwvr1kgn00051qwzjaxusrqk",
+    "cmxbiyke400180jwlgq6fcv76",
+    "cmxe2tj0y000e0j026bqce7xn",
+    "cmsi070pk006ivt2srociez36",
+    "cmtqoecey000p4x15stzc3ptg",
+    "cmuc525to00wu42yi5ypmceyh",
+    "cmsy3u8px00186hzpr3iff8mq",
+    "cmxbiyl7l00190jwlzyf6lhrz",
+    "cmxbiym13001b0jwl8a6laizk",
+    "cmxbiymfs001c0jwln8hkmn0h",
+    "cmxbiylmd001a0jwl9ek02bmb",
+    "cmt59okkq001jyywgjxej6w2y",
+    "cmv3bu5lt000q4c18io1f9frh",
+    "cmxbj48dg007v0jwlv5s0du3v",
+    "cmtfan2ro005d2brop5vsk7ku",
+    "cmt83vds4000qyyzl4ajvukky",
+    "cmw4ik6sy00ci4eaf5o2ktzsu",
+    "cmx8mz4xh000x0j26kcrqoroy",
+    "cmskkow0a000dvtq0yqex5h68",
+    "cmskkovpm000bvtq0ggwu9edk",
+    "cmweib3uc00bs4ez2txod81xk",
+    "cmwei97pu00bj4ez219yrykca",
+    "cmskkp0c00016vtq0d4in7ke4",
+    "cmtckwutj00ii2bydstepbi6j",
+    "cmskkowb0000fvtq09fjvb4gv",
+    "cmuqh7evu00c31ot2k99pwb6b",
+    "cmti582mj000c2brgmmmjtzgx",
+    "cmuc4vucc000p42yilpfjyiap",
+    "cmsdbksgc00g0vtokftkewpjz",
+    "cmswoc2tj000y6hukvj0fqcdm",
+    "cmxg6671z0002vtloa75mqi6v",
+    "cmsdbkub600gdvtok5njbip5o",
+    "cmxbj47lm007t0jwl4h655jn2",
+    "cmxbj45ns007q0jwl929sxqju",
+    "cmtwekhut00ec42yg6gojsugk",
+    "cmuc4w3vr001642yig3vuqck3",
+    "cmx8aawzv000f0j32x4u6lt8h",
+    "cmtcki5c700042byd57er7ng8",
+    "cmxczn3k1001d0j5188kz8717",
+    "cmu3k7c38008u42ye47uhi2vw",
+    "cmt2f044e00e1yytv6rj750vy"
+   ],
+   "borderline": [
+    {
+     "id": "cmxbj47zj007u0jwl8d0c19uu",
+     "verdict": "yes",
+     "why": "aardappel, vaak onder groente"
+    },
+    {
+     "id": "cmtqoecey000p4x15stzc3ptg",
+     "verdict": "yes",
+     "why": "aardappel, vaak onder groente"
+    },
+    {
+     "id": "cmuc525to00wu42yi5ypmceyh",
+     "verdict": "yes",
+     "why": "aardappel, vaak onder groente"
+    },
+    {
+     "id": "cmxbiyl7l00190jwlzyf6lhrz",
+     "verdict": "yes",
+     "why": "aardappel, vaak onder groente"
+    },
+    {
+     "id": "cmxbiym13001b0jwl8a6laizk",
+     "verdict": "yes",
+     "why": "aardappel, vaak onder groente"
+    },
+    {
+     "id": "cmv3bu5lt000q4c18io1f9frh",
+     "verdict": "yes",
+     "why": "aardappel, vaak onder groente"
+    },
+    {
+     "id": "cmxbj48dg007v0jwlv5s0du3v",
+     "verdict": "yes",
+     "why": "aardappel, vaak onder groente"
+    },
+    {
+     "id": "cmxg6671z0002vtloa75mqi6v",
+     "verdict": "yes",
+     "why": "aardappel, vaak onder groente"
+    },
+    {
+     "id": "cmuqh7evu00c31ot2k99pwb6b",
+     "verdict": "yes",
+     "why": "aardappel, vaak onder groente"
+    },
+    {
+     "id": "cmskkowb0000fvtq09fjvb4gv",
+     "verdict": "yes",
+     "why": "verspakket bevat groente"
+    },
+    {
+     "id": "cmsi070pk006ivt2srociez36",
+     "verdict": "yes",
+     "why": "avocado staat vaak bij groente"
+    },
+    {
+     "id": "cmxbj45ns007q0jwl929sxqju",
+     "verdict": "yes",
+     "why": "avocado staat vaak bij groente"
+    },
+    {
+     "id": "cmtwekhut00ec42yg6gojsugk",
+     "verdict": "yes",
+     "why": "avocado staat vaak bij groente"
+    },
+    {
+     "id": "cmuc4w3vr001642yig3vuqck3",
+     "verdict": "yes",
+     "why": "avocado staat vaak bij groente"
+    },
+    {
+     "id": "cmx8aawzv000f0j32x4u6lt8h",
+     "verdict": "yes",
+     "why": "Hak potten: groente/peulvruchten in pot"
+    },
+    {
+     "id": "cmtcki5c700042byd57er7ng8",
+     "verdict": "yes",
+     "why": "Hak: groenteconserven"
+    }
+   ]
+  },
+  {
+   "q": "fruit",
+   "kind": "general",
+   "relevant": [
+    "cmsi070pk006ivt2srociez36",
+    "cmwojr89k00fh1q2ma8upivqs",
+    "cmtckomje00f42bydnke3bn31",
+    "cms83cm3d000kvtp40o4c57rb",
+    "cmw26lx5l01zpvtxoni927r0a",
+    "cms83clyq000jvtp41ce8hbd2",
+    "cmx8aaxiz000h0j325erfvnl9",
+    "cmwpyhp7m000b1q2ujjxyg8q2",
+    "cmwojbbbl00051q2m2sbuj611",
+    "cmx8aax9f000g0j324gd3ttmy",
+    "cmszj8hao008d6hzb64ef0c11",
+    "cmxbj45ns007q0jwl929sxqju",
+    "cmxe2tkyg000g0j021pfx2wai",
+    "cmsi0594z000cvt2sv6ler51r",
+    "cmsy3u7mq00166hzpae7p17cj",
+    "cms609lep008fvtp4zi9aqukx",
+    "cms7ldp3o000wvtx8l2ck9qqm",
+    "cmtz9ossv001542se5m8fdk4b",
+    "cmuw8fb5l000c1out8hfmljyn",
+    "cmtwekhut00ec42yg6gojsugk",
+    "cmuc4w3vr001642yig3vuqck3",
+    "cmu24zhkt001342zc17gynjpe",
+    "cmuaphli7000b42yeb50549ns",
+    "cmu9aa2zb001o42yd8b9gcmro",
+    "cmxbj459o007p0jwlxqmtaf4d",
+    "cmt6p4qm7000gyyw9qn80w2rw",
+    "cmxg667q80003vtloy8vsco7j",
+    "cmw26lwt101znvtxo7hpyk9i5",
+    "cmxe2tkh4000f0j022elyfgtf",
+    "cmx8mz1v0000v0j26uz4dcsvd",
+    "cmx7p6tag009s0j4zrtz4coyo",
+    "cmwhcabiw00ak4y46wc188cjs",
+    "cmsdbku6f00gcvtokg1as3ta2",
+    "cmtz9t9ij004x42se1z85dktb",
+    "cmsri8t3m00edvt0o0oeznbq2",
+    "cmujb0lec001f2gs9gr06cqp4",
+    "cmuaphlu3000c42ye5flqkos3",
+    "cmxbiygmo00160jwlqpxya37m",
+    "cmsl3h04w0082vtposu2gtm3m",
+    "cmskkouo00004vtq0zgfr4jim",
+    "cmskkov470007vtq08dqhmibf",
+    "cmx8mz27p000w0j266ip6zemv",
+    "cmskkowlv000hvtq0y0zfi98x",
+    "cmw26hjn80008vtxooe8x92ik",
+    "cmsdbkv3r00givtok5zraytx4",
+    "cmw26hk07000avtxo5jf8k9za",
+    "cmxbiyjkm00170jwl0m3846oe",
+    "cmxcznd5x001u0j51oxctcdyx",
+    "cmxczn2q8001b0j512lrmz9ae",
+    "cmxcznyra002z0j51uca440ob",
+    "cms60a0ar00b4vtp48t7tnpvi"
+   ],
+   "borderline": [
+    {
+     "id": "cmxcznd5x001u0j51oxctcdyx",
+     "verdict": "yes",
+     "why": "compote van fruit"
+    },
+    {
+     "id": "cms60a0ar00b4vtp48t7tnpvi",
+     "verdict": "yes",
+     "why": "fruitpuree in knijpzakje"
+    }
+   ]
+  },
+  {
+   "q": "schoonmaakmiddel",
+   "kind": "general",
+   "relevant": [
+    "cmx8n03fp00270j26jvxrtff0",
+    "cmu3k864y00au42yev7ar12zt",
+    "cmxg66igp0018vtlo4cpor4tj",
+    "cmsdbjqa90028vtoknat01tix",
+    "cmsl3gtoq006ovtpoagv3q5wy",
+    "cmx1dtbse000d21x3o69qx7r7",
+    "cmtp92msv00044xy9bkaf1ifk",
+    "cmssvr9ht002d6hzig3ez7lxn",
+    "cms609zur00b1vtp4ohfrlxqm",
+    "cmsl3gtkq006nvtpo7q5g9mpc",
+    "cmx8n06ty002c0j26urlt1ozr",
+    "cmx8n054u002a0j26q7e4ni38",
+    "cmsdbjqos002bvtokmbu8zec2",
+    "cmx1dtbib000c21x3du8y8xaw",
+    "cmsqvkqx90043vt60teq3m4pn",
+    "cmxczm886000c0j51onhy7ye7",
+    "cmxg66icf0017vtloii1owxtg",
+    "cmxe2unw6001c0j02fmzste0t",
+    "cmszj9o3q00ae6hzbw0qva71d",
+    "cmx1dt9ty000b21x35vpewag7",
+    "cmxczoloo003l0j51776ll7vo",
+    "cmxbj4deo00830jwlbo1kp8qu"
+   ],
+   "borderline": [
+    {
+     "id": "cmsqvkqx90043vt60teq3m4pn",
+     "verdict": "yes",
+     "why": "afvoerontstopper"
+    },
+    {
+     "id": "cmxe2unw6001c0j02fmzste0t",
+     "verdict": "yes",
+     "why": "Dubro is reiniger, Glade luchtverfrisser"
+    }
+   ]
+  },
+  {
+   "q": "alcoholvrij",
+   "kind": "general",
+   "relevant": [
+    "cmskkp5u60026vtq0rt36nfhx",
+    "cmxe2uaou00160j02kcd0o15f",
+    "cmx2v4fbw00r7pb1aidwndxxy",
+    "cmtp92uh3000g4xy96gpxlhwp",
+    "cmxczo7xx00390j510ss2yw2w",
+    "cmuc52kvs00xq42yi2jbsrkxj",
+    "cmx2v4dhz00r4pb1acd0kxewc",
+    "cmx2v4evg00r6pb1ad4qe5oyr",
+    "cmxg66flf0012vtlozj2lxsi1",
+    "cmsy3xwo300ed6hzp0xcpss4s",
+    "cmwylua2a00d81q359mziqk9k",
+    "cmshpbw8n00hjvt98zdztkr6d",
+    "cmtjj249d00ap2bzlynnrjhwj",
+    "cmx2v4aao00r2pb1acaycob88",
+    "cmsri90lz00fkvt0ollp9ro1c",
+    "cmxbj4iit008e0jwlybo6wxsr",
+    "cmx2v4eey00r5pb1agsdrvmha",
+    "cmxbj4i4u008d0jwl8vuj82gi",
+    "cmshpbulm00h8vt98c80hwvz3",
+    "cmshpbuqy00h9vt987gusmney",
+    "cmshpbv6z00hcvt98wlq5pyei",
+    "cmshpbwtj00hnvt985lnynz3y",
+    "cmuw8tdc0019v1out892cslsx",
+    "cmx2v4fsd00r8pb1agwvc5y17",
+    "cmx2v4g8u00r9pb1a2d4y2bj4",
+    "cmxe2yth800f30j02qi3i4117"
+   ],
+   "borderline": [
+    {
+     "id": "cmxczo2k900350j51ua0101ic",
+     "verdict": "no",
+     "why": "kinderdrank, frisdrank-achtig"
+    },
+    {
+     "id": "cmx2v4dhz00r4pb1acd0kxewc",
+     "verdict": "yes",
+     "why": "alcoholvrij alternatief voor mimosa"
+    },
+    {
+     "id": "cmx2v4evg00r6pb1ad4qe5oyr",
+     "verdict": "yes",
+     "why": "alcoholvrij alternatief voor spritz"
+    },
+    {
+     "id": "cmxg66flf0012vtlozj2lxsi1",
+     "verdict": "yes",
+     "why": "Texels 0,0 in deal, mogelijk niet alles 0,0"
+    },
+    {
+     "id": "cmshpbwtj00hnvt985lnynz3y",
+     "verdict": "yes",
+     "why": "alcoholvrij elixer/aperitief"
+    },
+    {
+     "id": "cmuw8tdc0019v1out892cslsx",
+     "verdict": "yes",
+     "why": "alcoholvrij elixer/aperitief"
+    },
+    {
+     "id": "cmx2v4fsd00r8pb1agwvc5y17",
+     "verdict": "yes",
+     "why": "mocktails"
+    }
+   ]
+  },
+  {
+   "q": "milka",
+   "kind": "brand",
+   "relevant": [
+    "cmudkbubd00be2grt7ph1dwi2"
+   ]
+  },
+  {
+   "q": "heineken",
+   "kind": "brand",
+   "relevant": [
+    "cmx8abeb800100j322lu7zvyh",
+    "cmxg66fdf0010vtlosnnl483d",
+    "cmskkp5u60026vtq0rt36nfhx",
+    "cmsi078g60081vt2sepchu1s7",
+    "cmshpc1qh00ilvt98km5cjkky",
+    "cmshpc1vv00imvt98d6t2pikz",
+    "cmxcznl0w00270j51fv7sjz5j",
+    "cmxg66flf0012vtlozj2lxsi1",
+    "cmtjj249d00ap2bzlynnrjhwj",
+    "cmx2v4aao00r2pb1acaycob88"
+   ]
+  },
+  {
+   "q": "coca-cola",
+   "kind": "brand",
+   "relevant": [
+    "cmts4fyb800fy4xvpjeimhbns",
+    "cms609u7c00a0vtp4hnfms7ps",
+    "cmtckx9s200jm2byd5otpaha8",
+    "cmxg66dcy000tvtloaptfy1xn",
+    "cmxgmfsun000r0jwuu05h3t64",
+    "cms609uns00a3vtp4mwrzg9s8",
+    "cmx8aat9z00050j32n4k02a60",
+    "cmwa9rk1c001f4e56qgyjqg27",
+    "cmxbixgt6000e0jwloa8nv6do"
+   ],
+   "borderline": [
+    {
+     "id": "cmts4fyb800fy4xvpjeimhbns",
+     "verdict": "yes",
+     "why": "bevat Coca-Cola"
+    }
+   ]
+  },
+  {
+   "q": "tony's",
+   "kind": "brand",
+   "relevant": [
+    "cmx1dtqeb001421x3e1uw7l80"
+   ]
+  },
+  {
+   "q": "lay's",
+   "kind": "brand",
+   "relevant": [
+    "cmx8ab21l000l0j32k24pp8is",
+    "cmtwelgnc00h042yg3oue7wat",
+    "cmv3btkx400084c180rbxhxmz",
+    "cmx1dtpa0001021x3nxhmgr11",
+    "cmxg66glq0014vtlodqc0kdei",
+    "cmtp9agu6009t4xy9ehofctpo",
+    "cmsi07dd10091vt2slzs5etv4",
+    "cmtwelgdh00gz42ygr1yx5j1n",
+    "cmx1dtnvp000z21x3dgviwgi7"
+   ]
+  },
+  {
+   "q": "pepsi",
+   "kind": "brand",
+   "relevant": [
+    "cmtwekz8n00fk42yg0rknuinw",
+    "cmxfciyya00420jwtqpnqsjhi",
+    "cmxe2ugkh00170j02lt04jsug",
+    "cmxg66cth000rvtlol2pbgkkt"
+   ]
+  },
+  {
+   "q": "douwe egberts",
+   "kind": "brand",
+   "relevant": [
+    "cmtp92zoa000p4xy9dp4nswld",
+    "cmsdbkag200cnvtokf5aesq4f",
+    "cmx1dtlcx000v21x3zghcfwbg",
+    "cmxfcj0qe00430jwt1smuw4xr",
+    "cmxfcj1mf00440jwt5qgq3c0i",
+    "cmu3k7vds00a242yemf1zzk1h",
+    "cmt841ehy00uwyyzlqi02kwoe",
+    "cmukqj70y00442gw1wa084og4"
+   ]
+  },
+  {
+   "q": "jägermeister",
+   "kind": "brand",
+   "relevant": [
+    "cmxg66kok001lvtlo0lvqlpca",
+    "cmshpc8e100juvt98we9w2w8z",
+    "cmshpc8jk00jvvt98337nucm4",
+    "cmshpc8tz00jxvt98hfcgxmiy",
+    "cmxilf08y00cj0jyqncu9xn7w",
+    "cmxilf0ml00ck0jyqu1u63wps",
+    "cmshpca0j00k5vt98u2ysyjci",
+    "cmshpc8z500jyvt98ddkwem9g",
+    "cmshpc9ki00k2vt987brgrx40",
+    "cmshpc99n00k0vt986cqfht1a"
+   ],
+   "borderline": [
+    {
+     "id": "cmxg66kok001lvtlo0lvqlpca",
+     "verdict": "yes",
+     "why": "Jägermeister in deal"
+    }
+   ]
+  },
+  {
+   "q": "coca cola",
+   "kind": "phrase",
+   "relevant": [
+    "cmts4fyb800fy4xvpjeimhbns",
+    "cms609u7c00a0vtp4hnfms7ps",
+    "cmtckx9s200jm2byd5otpaha8",
+    "cmxg66dcy000tvtloaptfy1xn",
+    "cmxgmfsun000r0jwuu05h3t64",
+    "cms609uns00a3vtp4mwrzg9s8",
+    "cmx8aat9z00050j32n4k02a60",
+    "cmwa9rk1c001f4e56qgyjqg27",
+    "cmxbixgt6000e0jwloa8nv6do"
+   ],
+   "borderline": [
+    {
+     "id": "cmts4fyb800fy4xvpjeimhbns",
+     "verdict": "yes",
+     "why": "bevat Coca-Cola"
+    }
+   ]
+  },
+  {
+   "q": "rode wijn",
+   "kind": "phrase",
+   "relevant": [
+    "cmxbj4iwr008f0jwlczjpuns4",
+    "cmx8abe1l000z0j32uaik5fmd",
+    "cmt6pdc0j00ctyyw9jvng2c2i",
+    "cmwpz0q1s005q1q2uv8xklh1w",
+    "cmu509qci000c4205zctwbve8",
+    "cmt6pd8je00cmyyw91t6e13u6",
+    "cmxczo1qf00340j51z3mrzr51",
+    "cmuw8homw003t1outrhrf3lqg",
+    "cmt6pd8tn00cnyyw9au0n4kk5",
+    "cmt6pd9yr00cpyyw91zm1jzii",
+    "cmt6pdbg100cryyw9yppamm2y",
+    "cmt6pdb5s00cqyyw9dsh6cuvv",
+    "cmxg66e99000xvtlot0x1bmc0",
+    "cmxe2u5vb00120j02po5itlr9",
+    "cmwylzqh600ea1q35y7j1p8mw",
+    "cmwkb5nr000ef4y2un69p0stg",
+    "cmwkb8o5300fd4y2u50yplea0",
+    "cmt6pbo4n009vyyw9oqfmh8sd",
+    "cmt9k719q00jgyyzh9aou4u2v",
+    "cmts4ecdo00eg4xvp0m3zeunj",
+    "cmx2v3dio00r1pb1a2cgb1gg7",
+    "cmt0yxcv6000fyywmy9sf4i88",
+    "cmxbixdje000d0jwldi327ecc",
+    "cmx00koru006n211kor1h0lu1",
+    "cmwkb5o9c00eg4y2u0hjkpyvo",
+    "cmxczygnu00tw0j51bknh2b7c",
+    "cmuapom3000bg42yex5tx1ml9",
+    "cmxi61cal000l0jwjhn7lwv3q",
+    "cmt6pdcas00cuyyw9k81ixcmg",
+    "cmx2v3b7w00qzpb1az4ujq66x",
+    "cmshpbv6z00hcvt98wlq5pyei"
+   ],
+   "borderline": [
+    {
+     "id": "cmx1dtgtp000p21x3d1zwwo8x",
+     "verdict": "no",
+     "why": "glühwein, kleur onbekend"
+    },
+    {
+     "id": "cmt6pdcas00cuyyw9k81ixcmg",
+     "verdict": "yes",
+     "why": "Crianza is rood, plus Verdejo wit"
+    }
+   ]
+  },
+  {
+   "q": "alcoholvrij bier",
+   "kind": "phrase",
+   "relevant": [
+    "cmskkp5u60026vtq0rt36nfhx",
+    "cmxe2uaou00160j02kcd0o15f",
+    "cmtp92uh3000g4xy96gpxlhwp",
+    "cmxczo7xx00390j510ss2yw2w",
+    "cmxg66flf0012vtlozj2lxsi1",
+    "cmtjj249d00ap2bzlynnrjhwj",
+    "cmx2v4aao00r2pb1acaycob88",
+    "cmsri90lz00fkvt0ollp9ro1c",
+    "cmxbj4iit008e0jwlybo6wxsr",
+    "cmxbj4i4u008d0jwl8vuj82gi"
+   ]
+  },
+  {
+   "q": "pure chocolade",
+   "kind": "phrase",
+   "relevant": [
+    "cmwstn3ej001b1qwtz4g3xc06"
+   ]
+  },
+  {
+   "q": "cola zero",
+   "kind": "phrase",
+   "note": "No sugar-free cola was on offer in the snapshot week: the right answer is no results.",
+   "relevant": []
+  },
+  {
+   "q": "geraspte kaas",
+   "kind": "phrase",
+   "relevant": [
+    "cmxfcivz7003z0jwthboz4lfw",
+    "cms609pq60097vtp4t0um8mdo",
+    "cmugfvg1200cx2gxsxii8taxz",
+    "cmsqvkbv90018vt60nkxsozb0",
+    "cmstsvsit00176hua1pwyplgw"
+   ]
+  },
+  {
+   "q": "cheese",
+   "kind": "english",
+   "sameAs": "kaas"
+  },
+  {
+   "q": "beer",
+   "kind": "english",
+   "sameAs": "bier"
+  },
+  {
+   "q": "chocolate",
+   "kind": "english",
+   "sameAs": "chocolade"
+  },
+  {
+   "q": "coffee",
+   "kind": "english",
+   "sameAs": "koffie"
+  },
+  {
+   "q": "chicken",
+   "kind": "english",
+   "sameAs": "kip"
+  },
+  {
+   "q": "wine",
+   "kind": "english",
+   "sameAs": "wijn"
+  },
+  {
+   "q": "choc",
+   "kind": "typing",
+   "sameAs": "chocolade"
+  },
+  {
+   "q": "kaa",
+   "kind": "typing",
+   "sameAs": "kaas"
+  },
+  {
+   "q": "fris",
+   "kind": "typing",
+   "sameAs": "frisdrank"
+  },
+  {
+   "q": "hein",
+   "kind": "typing",
+   "sameAs": "heineken"
+  },
+  {
+   "q": "jagermeister",
+   "kind": "brand",
+   "sameAs": "jägermeister",
+   "note": "Typed without the umlaut."
+  }
+ ]
+}
