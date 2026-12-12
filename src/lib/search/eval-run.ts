@@ -7,6 +7,7 @@
 //   npm run eval:search -- --out report.md       # also write the report to a file
 //   npm run eval:search -- --json results.json   # also write each query's result ids
 //   npm run eval:search -- --limit 30            # list up to 30 wrong/missed products per query
+//   npm run eval:search -- --system terms --results <dir>   # search terms from batch files
 //
 // Systems:
 //   today  The search predicate as it was at origin/master 6f35ae0 (offers.ts,
@@ -14,6 +15,10 @@
 //          full-text match on name + brand, OR a substring ILIKE on name, nameEn
 //          and brand. Kept here as a copy so the baseline stays measurable after
 //          the site's own search changes.
+//   terms  The redesigned matching (match.ts) over the snapshot, with the search
+//          terms the Max-plan subagents wrote to <dir>/results (written by
+//          db:search-terms:export, validated as in batches.ts). Needs no database.
+//          Products without valid terms are matched on their name and brand only.
 //
 // The snapshot (snapshot.json) is the set of products judged in golden-queries.json.
 // Products that were deleted or merged since the snapshot are reported and simply
@@ -23,7 +28,9 @@ import path from "node:path";
 import { Prisma } from "@prisma/client";
 import { db } from "../db";
 import { likeEscape, toPrefixTsQuery } from "../queries/search";
+import { checkBatches } from "../../scrapers/search-terms/batches";
 import { formatReport, score, type GoldenQueries, type Snapshot } from "./eval";
+import { indexProduct, matchProducts } from "./match";
 
 const GOLDEN_PATH = path.join(__dirname, "golden-queries.json");
 const SNAPSHOT_PATH = path.join(__dirname, "snapshot.json");
@@ -47,12 +54,36 @@ function todayPredicate(q: string): Prisma.Sql {
     : Prisma.sql`(p."name" ILIKE ${like} OR p."nameEn" ILIKE ${like} OR p."brand" ILIKE ${like})`;
 }
 
-const SYSTEMS: Record<string, (q: string) => Prisma.Sql> = { today: todayPredicate };
+const SQL_SYSTEMS: Record<string, (q: string) => Prisma.Sql> = { today: todayPredicate };
+
+/** Run a SQL predicate per query, restricted to the snapshot's products. */
+async function runSql(predicate: (q: string) => Prisma.Sql, golden: GoldenQueries, ids: string[]) {
+  const results = new Map<string, string[]>();
+  for (const g of golden.queries) {
+    // One query at a time: production database, no bursts.
+    const rows = await db.$queryRaw<Array<{ id: string }>>(
+      Prisma.sql`SELECT p.id FROM "Product" p WHERE p.id = ANY(${ids}) AND ${predicate(g.q)}`,
+    );
+    results.set(g.q, rows.map((r) => r.id));
+  }
+  return results;
+}
+
+/** Match every query in memory against the snapshot plus the terms in <dir>/results. */
+function runTerms(dir: string, golden: GoldenQueries, snapshot: Snapshot) {
+  const check = checkBatches(dir);
+  const index = snapshot.products.map((p) => indexProduct(p, check.results.get(p.id)?.terms));
+  const results = new Map(golden.queries.map((g) => [g.q, matchProducts(index, g.q).ids]));
+  const covered = snapshot.products.filter((p) => check.results.has(p.id)).length;
+  const note = `Search terms: ${covered} of ${snapshot.products.length} snapshot products have valid terms (${check.retry.length} to retry).`;
+  return { results, note };
+}
 
 async function main() {
   const system = arg("system") ?? "today";
-  const predicate = SYSTEMS[system];
-  if (!predicate) throw new Error(`unknown --system ${system} (known: ${Object.keys(SYSTEMS).join(", ")})`);
+  if (system !== "terms" && !SQL_SYSTEMS[system]) {
+    throw new Error(`unknown --system ${system} (known: terms, ${Object.keys(SQL_SYSTEMS).join(", ")})`);
+  }
 
   const golden: GoldenQueries = JSON.parse(readFileSync(GOLDEN_PATH, "utf8"));
   const snapshot: Snapshot = JSON.parse(readFileSync(SNAPSHOT_PATH, "utf8"));
@@ -60,25 +91,26 @@ async function main() {
     throw new Error(`golden-queries.json was judged against ${golden.snapshot}, snapshot.json is ${snapshot.takenAt}`);
   }
   const ids = snapshot.products.map((p) => p.id);
+  const notes: string[] = [];
+  let results: Map<string, string[]>;
 
-  const [{ n: present }] = await db.$queryRaw<Array<{ n: number }>>(
-    Prisma.sql`SELECT count(*)::int AS n FROM "Product" WHERE id = ANY(${ids})`,
-  );
-
-  // One query at a time: production database, no bursts.
-  const results = new Map<string, string[]>();
-  for (const g of golden.queries) {
-    const rows = await db.$queryRaw<Array<{ id: string }>>(
-      Prisma.sql`SELECT p.id FROM "Product" p WHERE p.id = ANY(${ids}) AND ${predicate(g.q)}`,
+  if (system === "terms") {
+    const dir = arg("results");
+    if (!dir) throw new Error("--system terms needs --results <dir>");
+    const run = runTerms(path.resolve(dir), golden, snapshot);
+    results = run.results;
+    notes.push(run.note);
+  } else {
+    const [{ n: present }] = await db.$queryRaw<Array<{ n: number }>>(
+      Prisma.sql`SELECT count(*)::int AS n FROM "Product" WHERE id = ANY(${ids})`,
     );
-    results.set(g.q, rows.map((r) => r.id));
+    if (present < ids.length) notes.push(`${ids.length - present} snapshot products no longer exist in the database; they count as missed.`);
+    results = await runSql(SQL_SYSTEMS[system], golden, ids);
   }
 
   const result = score(golden, snapshot, results);
   let report = formatReport(result, snapshot, { system, listLimit: Number(arg("limit") ?? 15) });
-  if (present < ids.length) {
-    report += `\n\nNote: ${ids.length - present} snapshot products no longer exist in the database; they count as missed.`;
-  }
+  for (const n of notes) report += `\n\nNote: ${n}`;
   if (!golden.reviewed) report += "\n\nNote: the judgements in golden-queries.json have not been reviewed by the owner yet.";
 
   console.log(report);

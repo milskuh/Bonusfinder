@@ -21,6 +21,7 @@
     "db:categories:audit": "tsx src/scrapers/categories-audit.ts",
     "eval:categories": "tsx src/scrapers/classifier/eval-run.ts",
     "eval:search": "tsx src/lib/search/eval-run.ts",
+    "db:search-terms:export": "tsx src/scrapers/search-terms/export.ts",
     "db:classify": "tsx src/scrapers/classify-run.ts",
     "db:classify:backfill": "tsx src/scrapers/classifier/backfill.ts",
     "db:purge-store": "tsx src/scrapers/purge-store.ts",
