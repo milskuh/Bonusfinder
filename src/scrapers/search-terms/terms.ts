@@ -9,7 +9,7 @@ import path from "node:path";
 import { z } from "zod";
 
 /** Bump when prompt.md changes meaning; every cached result is then redone. */
-export const PROMPT_VERSION = "2";
+export const PROMPT_VERSION = "3";
 
 const PROMPT_PATH = path.join(__dirname, "prompt.md");
 let promptText: string | null = null;

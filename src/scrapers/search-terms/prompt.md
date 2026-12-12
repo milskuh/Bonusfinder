@@ -28,13 +28,15 @@ One JSON object per product, one per line, in the input order:
    `cold cuts`. Every beer gets `beer` (also alcohol-free beer, multipacks and gift
    packs), every wine `wine` (also port, cava, prosecco and alcohol-free wine), every
    cheese `cheese`.
-3. **Every product in a multi-product deal.** "Koek, cake en chocolade" gets `koek`,
-   `koekjes`, `cake`, `chocolade`. A deal that names brands also gets each brand's
+3. **Every product in a multi-product deal.** "Drop, wijngums en pepermunt" gets
+   `drop`, `wijngums`, `pepermunt`, `snoep`. A deal that names brands also gets each brand's
    product type: a deal with Pepsi gets `cola`, one with Lipton Ice Tea `ijsthee`.
-   For a deal like "Alle A-merk zoet broodbeleg", use only what the name and
-   description say: it doesn't say chocolate spread or hagelslag, so neither term.
-   A brand alone ("Alle XXL Fit zuivel") gets the shelf (`zuivel`), not a guess at
-   which products (`yoghurt`).
+   **A deal for a whole brand** gets the main kinds of product that brand is known
+   for: "Alle Persil" gets `wasmiddel`, "Alle Lassie" gets `rijst`. Only when you
+   don't know what the brand makes, give the shelf word from the labels and
+   description, not a guess.
+   **A deal for a whole category** gets only what the name and description say:
+   "Alle A-merk koffie" gets `koffie`, not `koffiepads` or `koffiebonen`.
 4. **Singular and plural** when people type both: `ei`, `eieren`; `noot`, `noten`;
    `koekje`, `koekjes`; `luier`, `luiers`.
    **And the parts of a compound word that people search for**, when they are true
@@ -73,8 +75,10 @@ One JSON object per product, one per line, in the input order:
 
 ## Shelf words
 
-Add the shelf word when the product belongs on that shelf, and only then. These
-are what shoppers mean by them:
+Give every product a row covers that row's shelf word, also when the name already
+says the narrower kind: wasverzachter also gets `wasmiddel`, margarine `boter`,
+spinazie `groente`. Leave the word off everything the row
+doesn't cover. These are what shoppers mean by them:
 
 | Word | Covers | Does not cover |
 |---|---|---|
@@ -117,11 +121,14 @@ are what shoppers mean by them:
 {"id": "e5", "name": "Jumbo Rucola 75 g", "brand": "Jumbo", "description": null, "labels": ["Aardappels, groente en fruit"]}
 → {"id": "e5", "terms": ["rucola", "sla", "bladgroente", "groente", "jumbo", "rocket", "salad greens", "vegetables"]}
 
-{"id": "e6", "name": "Alle Ariel en Lenor", "brand": null, "description": "Wasmiddel en wasverzachter, alle soorten", "labels": ["Huishouden"]}
-→ {"id": "e6", "terms": ["wasmiddel", "wasverzachter", "wasmiddelen", "ariel", "lenor", "laundry detergent", "fabric softener"]}
+{"id": "e6", "name": "Kuschelweich wasverzachter Sommerwind 1 liter", "brand": "Kuschelweich", "description": null, "labels": ["Huishouden"]}
+→ {"id": "e6", "terms": ["wasverzachter", "wasmiddel", "kuschelweich", "sommerwind", "fabric softener", "laundry"]}
 
 {"id": "e7", "name": "Dubbelfrisss appel-perzik", "brand": null, "description": "Pak 1,5 liter", "labels": []}
 → {"id": "e7", "terms": ["dubbelfrisss", "fruitdrank", "frisdrank", "sap", "appel", "perzik", "soft drink", "juice"]}
 
-{"id": "e8", "name": "Kipfilet of rosbief flinterdun", "brand": null, "description": "Vleeswaren, 2 bakjes", "labels": ["Vleeswaren"]}
-→ {"id": "e8", "terms": ["kipfilet", "kip", "rosbief", "flinterdun", "vleeswaren", "beleg", "chicken", "roast beef", "cold cuts"]}
+{"id": "e8", "name": "Kalkoenfilet of rookvlees", "brand": null, "description": "Vleeswaren, 2 bakjes", "labels": ["Vleeswaren"]}
+→ {"id": "e8", "terms": ["kalkoenfilet", "kalkoen", "rookvlees", "vleeswaren", "beleg", "turkey", "smoked beef", "cold cuts"]}
+
+{"id": "e9", "name": "Alle Lassie", "brand": null, "description": "Combineren mogelijk", "labels": ["Pasta, rijst, wereldkeuken"]}
+→ {"id": "e9", "terms": ["rijst", "lassie", "zilvervliesrijst", "toverrijst", "rice"]}
