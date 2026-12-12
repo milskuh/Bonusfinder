@@ -15,8 +15,8 @@ faq:
     a: "Een nepkorting meld je bij ACM ConsuWijzer, het loket voor consumenten van de Autoriteit Consument & Markt. Een fout op je kassabon los je meteen op bij de servicebalie van de winkel."
   - q: "Wat doe je als de kassa meer rekent dan de aanbiedingsprijs?"
     a: "Ga met je kassabon naar de servicebalie als de kassa meer rekent dan het schap of het aanbiedingsbord. Bij veel supermarkten krijg je het product dan gratis mee; de Consumentenbond meldde in oktober 2026 dat steeds meer ketens zo'n afspraak hebben."
-  - q: "Controleert Bonusfinder.nu of een korting klopt?"
-    a: "Bonusfinder.nu controleert niet of een van-prijs voldoet aan de 30-dagenregel. De site toont de prijzen van de winkel, en een kortingspercentage alleen als de winkel een van- en voorprijs of zelf een percentage geeft."
+  - q: "Controleert Bonusfinder of een korting klopt?"
+    a: "Bonusfinder controleert niet of een van-prijs voldoet aan de 30-dagenregel. De site toont de prijzen van de winkel, en een kortingspercentage alleen als de winkel een van- en voorprijs of zelf een percentage geeft."
 ---
 
 Een nepkorting is een korting vanaf een van-prijs die niet de laagste prijs van de 30 dagen ervoor was; de ACM controleert dat ook in de supermarkt. Voor verse producten en voor acties als 1+1 gratis gelden andere regels, en een korting kan ook binnen de regels weinig opleveren.
@@ -58,7 +58,7 @@ De regel tegen nepkortingen kent drie uitzonderingen, en de eerste raakt veel su
 - verse zuivel en eieren, vers vlees en vleeswaren, verse vis en verse vervangers daarvan;
 - verse bloemen.
 
-Producten met een "ten minste houdbaar tot"-datum, zoals rijst en droge pasta, vallen niet onder die uitzondering. Van de 370 supermarktaanbiedingen met een van- en voorprijs op Bonusfinder.nu in week 50 (7 t/m 13 december 2026) vielen er 138 in categorieën als groente, fruit, vlees, vis, zuivel en brood. De indeling van Bonusfinder.nu valt niet precies samen met de wettelijke lijst, maar het geeft een beeld: bij ruim een derde van die acties gaat het vaak om vers.
+Producten met een "ten minste houdbaar tot"-datum, zoals rijst en droge pasta, vallen niet onder die uitzondering. Van de 370 supermarktaanbiedingen met een van- en voorprijs op [Bonusfinder](/) in week 50 (7 t/m 13 december 2026) vielen er 138 in categorieën als groente, fruit, vlees, vis, zuivel en brood. De indeling van Bonusfinder valt niet precies samen met de wettelijke lijst, maar het geeft een beeld: bij ruim een derde van die acties gaat het vaak om vers.
 
 De twee andere uitzonderingen zijn kortingen die in stappen oplopen, tot drie maanden lang, en producten die korter dan 30 dagen te koop zijn. Bij [groente aanbiedingen](/groente) en [vlees aanbiedingen](/vlees) zegt een doorgestreepte prijs dus minder dan bij koffie of wasmiddel.
 
@@ -76,7 +76,7 @@ Je eigen kassabonnen en de bestelgeschiedenis in de app van de supermarkt laten 
 
 ### Reken de korting om naar de prijs per kilo
 
-Een korting op een duur formaat kan per kilo nog steeds meer kosten dan het gewone formaat ernaast. Zet daarom de kiloprijs van de actie naast die van de andere verpakkingen in het schap.
+Een korting op een duur formaat kan per kilo nog steeds meer kosten dan het gewone formaat ernaast. Zet daarom de kiloprijs van de actie naast die van de andere verpakkingen in het schap. Hoe je dat doet, staat in [prijs per kilo vergelijken](/bespaargids/prijs-per-kilo-vergelijken).
 
 ### Let op "alle soorten" en "vanaf"
 
@@ -84,11 +84,11 @@ Een korting die "tot" een percentage gaat of voor "alle soorten" geldt, levert v
 
 ### Kijk of je meer moet kopen voor de korting
 
-Een korting die pas geldt bij twee of drie stuks, bespaart alleen als je alles gebruikt. In week 50 gold bij 280 van de 1.272 supermarktaanbiedingen op Bonusfinder.nu een minimum van twee of meer stuks.
+Een korting die pas geldt bij twee of drie stuks, bespaart alleen als je alles gebruikt. In week 50 gold bij 280 van de 1.272 supermarktaanbiedingen op Bonusfinder een minimum van twee of meer stuks. Wanneer dat loont, lees je in [inslaan bij aanbiedingen](/bespaargids/inslaan-bij-aanbiedingen).
 
 ### Wees alert bij hoge kortingen
 
-Een heel hoge korting is op zich geen bewijs van een nepkorting, maar wel een reden om de van-prijs te checken. In week 50 hadden 33 van de 370 supermarktaanbiedingen met een van- en voorprijs op Bonusfinder.nu een korting van 50% of meer.
+Een heel hoge korting is op zich geen bewijs van een nepkorting, maar wel een reden om de van-prijs te checken. In week 50 hadden 33 van de 370 supermarktaanbiedingen met een van- en voorprijs op Bonusfinder een korting van 50% of meer.
 
 ## Nepkorting, flutaanbieding of kassafout: wat is het verschil?
 
@@ -104,7 +104,7 @@ Kassafouten komen vooral voor bij papieren aanbiedingsborden, bleek in oktober 2
 
 ## Wat doe je als je een nepkorting of kassafout ontdekt?
 
-Een kassafout los je het snelst op met je kassabon bij de servicebalie, nog in de winkel. Van de acht supermarkten op Bonusfinder.nu hadden er in oktober 2026 vier een afspraak dat je het product gratis krijgt als de kassa meer rekent dan het schap, of voerden die weer in. De andere vier kondigden een vergelijkbare regeling aan. Dat meldde de Consumentenbond; bij één keten gold de afspraak nog niet in elk filiaal.
+Een kassafout los je het snelst op met je kassabon bij de servicebalie, nog in de winkel. Van de acht supermarkten op Bonusfinder hadden er in oktober 2026 vier een afspraak dat je het product gratis krijgt als de kassa meer rekent dan het schap, of voerden die weer in. De andere vier kondigden een vergelijkbare regeling aan. Dat meldde de Consumentenbond; bij één keten gold de afspraak nog niet in elk filiaal.
 
 Een nepkorting meld je bij het [meldpunt van ACM ConsuWijzer](https://consument.acm.nl/doe-uw-melding-bij-acm-consuwijzer). Zet in je melding de winkel, het product, de datum en de van-prijs, en voeg een foto van het kaartje of de folder toe.
 
@@ -118,15 +118,15 @@ ACM ConsuWijzer noemt drie checks tegen nepkortingen: let op hoge kortingen, con
 - **De Consumentenbond.** De bond publiceert een paar keer per jaar prijspeilingen en steekproeven naar kassafouten en flutaanbiedingen.
 - **Andere winkels.** Een product dat bij de ene supermarkt in de aanbieding is, kan bij een andere supermarkt zonder actie even weinig kosten. Die vergelijking maak je bij de [supermarktaanbiedingen per winkel en categorie](/aanbiedingen).
 
-## Nepkortingen en Bonusfinder.nu: wat de site wel en niet controleert
+## Nepkortingen en Bonusfinder: wat de site wel en niet controleert
 
-Bonusfinder.nu toont de aanbiedingen van Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt en Gall & Gall met de prijzen van de winkels. Bonusfinder.nu toont alleen een kortingspercentage als de supermarkt een van- en voorprijs of zelf een percentage geeft, en verzint geen korting bij acties als 1+1 gratis.
+Bonusfinder toont de aanbiedingen van Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt en Gall & Gall met de prijzen van de winkels. Bonusfinder toont alleen een kortingspercentage als de supermarkt een van- en voorprijs of zelf een percentage geeft, en verzint geen korting bij acties als 1+1 gratis.
 
-Met een van- en voorprijs is het percentage de van-prijs min de actieprijs, gedeeld door de van-prijs en afgerond op een heel getal. In week 50 hadden 370 van de 1.272 supermarktaanbiedingen op Bonusfinder.nu zo'n van- en voorprijs, en bij 22 noemde de supermarkt zelf een percentage. Bij de rest gaf de winkel alleen een actieprijs of een actietekst.
+Met een van- en voorprijs is het percentage de van-prijs min de actieprijs, gedeeld door de van-prijs en afgerond op een heel getal. In week 50 hadden 370 van de 1.272 supermarktaanbiedingen op Bonusfinder zo'n van- en voorprijs, en bij 22 noemde de supermarkt zelf een percentage. Bij de rest gaf de winkel alleen een actieprijs of een actietekst.
 
-### Wat Bonusfinder.nu niet doet
+### Wat Bonusfinder niet doet
 
-Bonusfinder.nu controleert niet of een van-prijs de laagste prijs van de 30 dagen ervoor was, en geeft geen oordeel over de korting van een winkel. De site kent ook de gewone prijzen buiten de aanbiedingen niet. Een korting op Bonusfinder.nu is dus de korting zoals de winkel die aankondigt.
+Bonusfinder controleert niet of een van-prijs de laagste prijs van de 30 dagen ervoor was, en geeft geen oordeel over de korting van een winkel. De site kent ook de gewone prijzen buiten de aanbiedingen niet. Een korting op Bonusfinder is dus de korting zoals de winkel die aankondigt.
 
 ## Hoe check je deze week een aanbieding op een nepkorting?
 

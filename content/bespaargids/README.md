@@ -73,7 +73,10 @@ Plain Markdown (GitHub flavour: tables, lists, links, images).
 
 ## House rules (CLAUDE.md)
 
-- Write "Bonusfinder.nu" when the text talks about the site to outsiders.
+- In a post, call the site "Bonusfinder", not "Bonusfinder.nu" (Milan, 12 December 2026). The
+  first mention in the body links to the homepage, `[Bonusfinder](/)`, so every post links to
+  `/` at least once with the brand as its anchor. Texts for outsiders (pitches, directories,
+  schema) keep "Bonusfinder.nu", as CLAUDE.md says.
 - Every number must be traceable to a week and a count in the data; never invent figures,
   quotes or facts about how the site works.
 - Keep Gall & Gall apart when comparing supermarkets: it is a drinks shop.

@@ -120,6 +120,14 @@ test("every post in content/bespaargids parses", () => {
   assert.doesNotThrow(() => getGuides({ includeDrafts: true }));
 });
 
+test('every published post links "Bonusfinder" to the homepage and never says "Bonusfinder.nu"', () => {
+  for (const g of getGuides({ includeDrafts: false })) {
+    assert.match(g.html, /<a href="\/">Bonusfinder<\/a>/, `${g.slug}: link the first "Bonusfinder" to the homepage, [Bonusfinder](/)`);
+    const text = [g.title, g.description, g.html, JSON.stringify(g.faq)].join("\n");
+    assert.doesNotMatch(text, /Bonusfinder\.nu/, `${g.slug}: write "Bonusfinder", not "Bonusfinder.nu"`);
+  }
+});
+
 test("a post without an author gets the default author; an unknown one is rejected", () => {
   assert.equal(parseGuide("x.md", post(VALID)).author.slug, DEFAULT_AUTHOR);
   assert.equal(parseGuide("x.md", post(`${VALID}\nauthor: ${DEFAULT_AUTHOR}`)).author.name, "Milan Sluijter");

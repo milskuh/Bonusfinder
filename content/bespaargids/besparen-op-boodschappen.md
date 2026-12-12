@@ -16,12 +16,12 @@ faq:
   - q: "Mag een supermarkt de prijs verhogen vlak voor een aanbieding?"
     a: "Een supermarkt mag een prijs verhogen, maar een korting moet uitgaan van de laagste prijs uit de 30 dagen ervoor. Die regel geldt sinds 1 januari 2023. Voor producten die snel bederven geldt een uitzondering, meldt de ACM."
   - q: "Hoe zie je de aanbiedingen van volgende week?"
-    a: "De aanbiedingen van volgende week staan online zodra een supermarkt ze zelf publiceert; Albert Heijn zet de nieuwe bonus op vrijdag online. Op vrijdag 11 december 2026 stonden de acties van volgende week van Albert Heijn, Jumbo en PLUS al op Bonusfinder.nu."
+    a: "De aanbiedingen van volgende week staan online zodra een supermarkt ze zelf publiceert; Albert Heijn zet de nieuwe bonus op vrijdag online. Op vrijdag 11 december 2026 stonden de acties van volgende week van Albert Heijn, Jumbo en PLUS al op Bonusfinder."
 ---
 
 Besparen op boodschappen met aanbiedingen lukt als je alleen koopt wat je nodig hebt: acties gaven gemiddeld ongeveer 35% korting, volgens de Consumentenbond. Die korting haal je pas als je een actie omrekent naar de prijs per stuk of per kilo, en als je het product voor de datum opmaakt.
 
-Bonusfinder.nu zette voor deze gids de cijfers van week 50 (7 t/m 13 december 2026) op een rij: 1.272 aanbiedingen bij acht supermarkten. Daarnaast staan hier de onderzoeken van de Consumentenbond, het CBS en de ACM over prijzen, acties en kortingen.
+[Bonusfinder](/) zette voor deze gids de cijfers van week 50 (7 t/m 13 december 2026) op een rij: 1.272 aanbiedingen bij acht supermarkten. Daarnaast staan hier de onderzoeken van de Consumentenbond, het CBS en de ACM over prijzen, acties en kortingen.
 
 > **Kort gezegd**
 >
@@ -38,7 +38,7 @@ Vier vragen bepalen of een aanbieding de moeite waard is. Stond het product op j
 
 Een doorsnee huishouden geeft ongeveer € 585 per maand uit aan boodschappen, zo'n € 150 per week, blijkt uit een analyse van [ABN AMRO](https://www.abnamro.com/research/nl/onze-research/transactie-trends-bestaanszekerheid-toegenomen-ondanks-duurdere-boodschappen). De bank keek naar de banktransacties van ongeveer 150.000 huishoudens met een salaris als belangrijkste inkomen, tussen september 2024 en augustus 2025.
 
-Hoeveel je daarvan met aanbiedingen afhaalt, hangt af van hoeveel van je lijstje in de aanbieding is en hoe groot de korting is. Bij de 392 supermarktaanbiedingen met een kortingspercentage op Bonusfinder.nu was de korting in week 50 gemiddeld 26%. Bij 370 daarvan kwam het percentage uit de van- en voorprijs, bij 22 noemde de supermarkt zelf een percentage. Acties als 1+1 gratis zitten niet in dat gemiddelde, want daarbij rekent Bonusfinder.nu geen percentage uit.
+Hoeveel je daarvan met aanbiedingen afhaalt, hangt af van hoeveel van je lijstje in de aanbieding is en hoe groot de korting is. Bij de 392 supermarktaanbiedingen met een kortingspercentage op Bonusfinder was de korting in week 50 gemiddeld 26%. Bij 370 daarvan kwam het percentage uit de van- en voorprijs, bij 22 noemde de supermarkt zelf een percentage. Acties als 1+1 gratis zitten niet in dat gemiddelde, want daarbij rekent Bonusfinder geen percentage uit.
 
 Een rekenvoorbeeld: koop je elke week producten op actie die normaal samen € 40 kosten en die je anders ook had gekocht, dan betaal je bij 25% korting € 30. Over een jaar scheelt dat € 520. Die som klopt alleen als je zonder de actie precies dezelfde producten had gekocht.
 
@@ -46,7 +46,7 @@ Voedingsmiddelen, dranken en tabak waren in november 2026 1,0% goedkoper dan een
 
 ## Welke soorten aanbiedingen helpen je besparen op boodschappen?
 
-Supermarktacties verschillen vooral in hoeveel je moet kopen en hoe de korting wordt berekend. De tabel zet de soorten naast elkaar, met het aantal per soort op Bonusfinder.nu in week 50.
+Supermarktacties verschillen vooral in hoeveel je moet kopen en hoe de korting wordt berekend. De tabel zet de soorten naast elkaar, met het aantal per soort op Bonusfinder in week 50.
 
 | Soort actie | Wat je betaalt | Korting per stuk | Aantal in week 50 |
 | --- | --- | --- | --- |
@@ -57,7 +57,7 @@ Supermarktacties verschillen vooral in hoeveel je moet kopen en hoe de korting w
 | "2 voor € 5" | een vaste prijs voor meer stuks | hangt af van de gewone prijs | 136 |
 | "25% korting" op een product of groep | de gewone prijs min het percentage | het genoemde percentage | 112 |
 
-*Telling van Bonusfinder.nu op 11 december 2026, acht supermarkten zonder Gall & Gall. Eén aanbieding kan een hele productgroep zijn, zoals alle soorten van één merk. Een aanbieding met een van- en voorprijs kan ook in een andere rij staan, bijvoorbeeld bij "25% korting".*
+*Telling van Bonusfinder op 11 december 2026, acht supermarkten zonder Gall & Gall. Eén aanbieding kan een hele productgroep zijn, zoals alle soorten van één merk. Een aanbieding met een van- en voorprijs kan ook in een andere rij staan, bijvoorbeeld bij "25% korting".*
 
 Welke acties er nu lopen, zie je per winkel en categorie bij de [supermarktaanbiedingen van deze week](/aanbiedingen).
 
@@ -79,15 +79,15 @@ De prijs per kilo, liter of stuk laat zien wat je betaalt voor de hoeveelheid di
 
 Groter is niet altijd goedkoper: een doosje van 6 eieren was in februari 2026 vaak goedkoper per ei dan een doos van 20 of 30, zag de [Consumentenbond](https://www.consumentenbond.nl/nieuws/2026/prijs-eieren-naar-recordhoogte-bijna-40-duurder-in-5-jaar-tijd). Kijk daarom bij [eieren aanbiedingen](/eieren) en andere producten in meerdere formaten altijd naar de kleine letters op het schapkaartje.
 
-Bonusfinder.nu rekent de prijs per eenheid uit als de supermarkt de inhoud van de verpakking vermeldt en de actie een bruikbare prijs heeft; in week 50 lukte dat bij 461 van de 1.272 supermarktaanbiedingen. Bij de rest reken je hem zelf uit: deel de prijs door het aantal gram en vermenigvuldig met 1.000. Op de [vergelijker voor supermarktaanbiedingen](/) sorteer je de acties op prijs per eenheid.
+Bonusfinder rekent de prijs per eenheid uit als de supermarkt de inhoud van de verpakking vermeldt en de actie een bruikbare prijs heeft; in week 50 lukte dat bij 461 van de 1.272 supermarktaanbiedingen. Bij de rest reken je hem zelf uit: deel de prijs door het aantal gram en vermenigvuldig met 1.000. Op de [vergelijker voor supermarktaanbiedingen](/) sorteer je de acties op prijs per eenheid, en meer voorbeelden staan in [prijs per kilo vergelijken](/bespaargids/prijs-per-kilo-vergelijken).
 
 ## Loont inslaan om op boodschappen te besparen?
 
 Inslaan loont bij producten die lang goed blijven en die je zeker gebruikt, zoals koffie, pasta, rijst en wasmiddel. Bij [koffie aanbiedingen](/koffie) en [pasta en rijst aanbiedingen](/pasta-rijst) koop je in een actieweek voor een paar weken vooruit, zolang je ruimte hebt.
 
-Acties waarbij je meer stuks moet kopen, verleiden tot extra aankopen: mensen kopen daardoor tot 27% meer dan ze van plan waren, schrijft de [Consumentenbond](https://www.consumentenbond.nl/acties-claims/nieuws/2026/albert-heijn-koploper-bulkaanbiedingen-consumentenbond-roept-op-tot-afbouw). In week 50 gold bij 280 van de 1.272 supermarktaanbiedingen op Bonusfinder.nu een minimum van twee of meer stuks.
+Acties waarbij je meer stuks moet kopen, verleiden tot extra aankopen: mensen kopen daardoor tot 27% meer dan ze van plan waren, schrijft de [Consumentenbond](https://www.consumentenbond.nl/acties-claims/nieuws/2026/albert-heijn-koploper-bulkaanbiedingen-consumentenbond-roept-op-tot-afbouw). In week 50 gold bij 280 van de 1.272 supermarktaanbiedingen op Bonusfinder een minimum van twee of meer stuks.
 
-Vers eten dat je weggooit, maakt elke korting ongedaan. Gebruik je bij 1+1 gratis maar één zak sla, dan heb je de volle prijs betaald en niets bespaard.
+Vers eten dat je weggooit, maakt elke korting ongedaan. Gebruik je bij 1+1 gratis maar één zak sla, dan heb je de volle prijs betaald en niets bespaard. Wanneer inslaan wel en niet loont, staat in [inslaan bij aanbiedingen](/bespaargids/inslaan-bij-aanbiedingen).
 
 ## Bespaar je meer op boodschappen met een A-merk in de aanbieding of met het huismerk?
 
@@ -105,7 +105,7 @@ Een weekmenu rond de aanbiedingen werkt het best als je weet op welke dag elke s
 
 Bij Albert Heijn, Lidl en Aldi liep de grootste groep acties in week 50 van maandag 7 t/m zondag 13 december. Bij PLUS, Hoogvliet en Dirk begon de grootste groep op woensdag en liep die van 9 t/m 15 december. DekaMarkt liep van dinsdag 8 t/m maandag 14 december, en de meeste acties van Jumbo van woensdag 9 t/m zondag 13 december. Drankwinkel Gall & Gall had acties die drie weken liepen, van 23 november t/m 13 december.
 
-De aanbiedingen van volgende week zie je zodra een supermarkt ze publiceert; Albert Heijn zet de nieuwe bonus op vrijdag online. Op vrijdag 11 december 2026 stonden de acties van volgende week al op Bonusfinder.nu voor Albert Heijn, Jumbo en PLUS. Je vindt ze bij de [AH bonus volgende week](/albert-heijn/volgende-week) en bij [alle aanbiedingen van volgende week](/volgende-week).
+De aanbiedingen van volgende week zie je zodra een supermarkt ze publiceert; Albert Heijn zet de nieuwe bonus op vrijdag online. Op vrijdag 11 december 2026 stonden de acties van volgende week al op Bonusfinder voor Albert Heijn, Jumbo en PLUS. Je vindt ze bij de [AH bonus volgende week](/albert-heijn/volgende-week) en bij [alle aanbiedingen van volgende week](/volgende-week).
 
 Een weekmenu rond de aanbiedingen maak je in drie stappen:
 
@@ -121,18 +121,18 @@ Voor gewone prijzen zijn de prijspeilingen van de Consumentenbond de beste bron;
 
 Op de pagina met [supermarktaanbiedingen per winkel en categorie](/aanbiedingen) zie je hoeveel acties elke winkel deze week heeft. Twee winkels bezoeken loont vooral als de tweede winkel op je route ligt; een extra rit kost tijd en soms benzine.
 
-## Besparen op boodschappen met Bonusfinder.nu
+## Besparen op boodschappen met Bonusfinder
 
-Bonusfinder.nu zet de aanbiedingen van Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt en Gall & Gall op één rij. Bonusfinder.nu haalt de aanbiedingen meerdere keren per dag op bij de supermarkten zelf, met prijs, korting en geldigheid.
+Bonusfinder zet de aanbiedingen van Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt en Gall & Gall op één rij. Bonusfinder haalt de aanbiedingen meerdere keren per dag op bij de supermarkten zelf, met prijs, korting en geldigheid.
 
-- **Prijs per eenheid.** Bonusfinder.nu rekent acties om naar prijs per kilo, liter of stuk als de winkel de inhoud van de verpakking vermeldt, zodat je hetzelfde product bij verschillende supermarkten vergelijkt.
-- **Eerlijk over korting.** Bonusfinder.nu toont alleen een kortingspercentage als de supermarkt een van- en voorprijs of zelf een percentage geeft, en verzint geen korting bij acties als 1+1 gratis.
-- **Boodschappenlijst.** Met een account verdeelt Bonusfinder.nu je boodschappenlijst over de supermarkten met de goedkoopste aanbiedingen van deze week.
-- **Volgende week.** Bonusfinder.nu zet de aanbiedingen van volgende week online zodra een supermarkt ze zelf publiceert.
+- **Prijs per eenheid.** Bonusfinder rekent acties om naar prijs per kilo, liter of stuk als de winkel de inhoud van de verpakking vermeldt, zodat je hetzelfde product bij verschillende supermarkten vergelijkt.
+- **Eerlijk over korting.** Bonusfinder toont alleen een kortingspercentage als de supermarkt een van- en voorprijs of zelf een percentage geeft, en verzint geen korting bij acties als 1+1 gratis.
+- **Boodschappenlijst.** Met een account verdeelt Bonusfinder je boodschappenlijst over de supermarkten met de goedkoopste aanbiedingen van deze week.
+- **Volgende week.** Bonusfinder zet de aanbiedingen van volgende week online zodra een supermarkt ze zelf publiceert.
 
-### Wat Bonusfinder.nu niet weet
+### Wat Bonusfinder niet weet
 
-Bonusfinder.nu kent alleen aanbiedingen en geen gewone schapprijzen, dus de site kan niet zeggen welke supermarkt over je hele lijstje het goedkoopst is. De aanbiedingen zijn het landelijke aanbod van elke keten: een filiaal kan afwijken of door een product heen zijn. Check bij twijfel de prijs in de app of in de winkel. Bonusfinder.nu controleert ook niet of een doorgestreepte prijs voldoet aan de regel van 30 dagen.
+Bonusfinder kent alleen aanbiedingen en geen gewone schapprijzen, dus de site kan niet zeggen welke supermarkt over je hele lijstje het goedkoopst is. De aanbiedingen zijn het landelijke aanbod van elke keten: een filiaal kan afwijken of door een product heen zijn. Check bij twijfel de prijs in de app of in de winkel. Bonusfinder controleert ook niet of een doorgestreepte prijs voldoet aan de regel van 30 dagen.
 
 ## Hoe begin je deze week met besparen op boodschappen?
 
