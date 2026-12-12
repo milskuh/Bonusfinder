@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { Category } from "@prisma/client";
 import {
   extractPeriods,
+  parseContent,
   parseHvDate,
   parsePeriods,
   priceNumbers,
@@ -78,6 +79,29 @@ test("priceNumbers: strings, ranges and numbers", () => {
   assert.deepEqual(priceNumbers(2.89), [2.89]);
   assert.deepEqual(priceNumbers(0), []);
   assert.deepEqual(priceNumbers(null), []);
+});
+
+test("parseContent: a crate or pack counts every bottle or can", () => {
+  // Descriptions as Hoogvliet sent them on 12 December 2026.
+  const size = (d: string) => {
+    const c = parseContent(d);
+    return c.contentAmount == null ? null : `${c.contentAmount} ${c.contentUnit}`;
+  };
+  assert.equal(size("Krat met 24 flesjes van 0,3 liter 25% korting"), "7.2 l");
+  assert.equal(size("Pak met 4 blikken van 0,25 liter per pak"), "1 l");
+  assert.equal(size("Pak met 4 flessen van 0,5 liter per pak"), "2 l");
+  assert.equal(size("Pak met 12 blikken van 0.33 liter per stuk"), "3.96 l");
+  // A choice of pack or bottle size: no size rather than the first one.
+  assert.equal(size("Pak met 6 blikken of flesjes van 0,3 - 0,5 liter 25% korting"), null);
+  assert.equal(size("2 pakken met 4 of 6 blikken of flesjes van 0,25 - 0,33 liter 1 + 1 Gratis"), null);
+  // How many you buy, not what is in a pack: still one item.
+  assert.equal(size("3 blikjes van 0.25 liter 3 voor"), "0.25 l");
+  assert.equal(size("2 flessen van 0.75 liter 2 voor"), "0.75 l");
+  // Unchanged: plain sizes and counts.
+  assert.equal(size("Alle pakken met 4 stuks per pak"), "4 stuk");
+  assert.equal(size("Pak van 1 liter per pak"), "1 l");
+  assert.equal(size("Pakken van 300 gram of met 10 stuks per pak"), "0.3 kg");
+  assert.equal(size("Zakken met 48 stuks per zak"), "48 stuk");
 });
 
 test("parseHvDate: naive values are local, Z/+00 values are UTC", () => {

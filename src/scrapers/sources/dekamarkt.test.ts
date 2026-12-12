@@ -46,6 +46,18 @@ test("parseDekaContent keeps the last number of a range, multiplies 'N x M'", ()
   assert.deepEqual(parseDekaContent(null), { contentAmount: null, contentUnit: null });
 });
 
+test("parseDekaContent counts a multipack the deal chip names", () => {
+  // Subtitles and chips as DekaMarkt showed them on 12 December 2026.
+  assert.deepEqual(parseDekaContent("Blik 33 cl.", "12-pack 8,49"), { contentAmount: 3.96, contentUnit: "l" });
+  assert.deepEqual(parseDekaContent("Fles 25 cl. op=op.", "12-pack 12,49"), { contentAmount: 3, contentUnit: "l" });
+  assert.deepEqual(parseDekaContent("Hard iced tea. Blik 25 cl. op=op.", "6-pack 7,99"), { contentAmount: 1.5, contentUnit: "l" });
+  // A crate that names its own count isn't counted twice; other chips change nothing.
+  assert.deepEqual(parseDekaContent("Krat 24 x 30 cl.", "per krat 15,49"), { contentAmount: 7.2, contentUnit: "l" });
+  assert.deepEqual(parseDekaContent("Krat 24 x 30 cl.", "24-pack 15,49"), { contentAmount: 7.2, contentUnit: "l" });
+  assert.deepEqual(parseDekaContent("Fles 75 cl.", "3 voor 9,99"), { contentAmount: 0.75, contentUnit: "l" });
+  assert.deepEqual(parseDekaContent("Met timer. 25 cm.", "2-pack 1,99"), { contentAmount: null, contentUnit: null });
+});
+
 // --- validity ---------------------------------------------------------------
 
 test("parseDutchDate reads abbreviated + full Dutch months", () => {

@@ -146,6 +146,6 @@ Zo vind je deze week de laagste prijs per kilo:
 
 ### Wat Bonusfinder niet doet
 
-Bonusfinder kent alleen de aanbiedingen en geen gewone prijzen buiten de actie. Noemt een winkel de inhoud van de verpakking niet, dan staat er ook geen prijs per eenheid. Bij sommige kratten en multipacks rekent de site met de inhoud van één flesje of blikje, waardoor de prijs per liter te hoog uitvalt: reken die zelf na. De categorieën komen uit de labels van de winkels en een automatische indeling, en zijn niet altijd foutloos.
+Bonusfinder kent alleen de aanbiedingen en geen gewone prijzen buiten de actie. Noemt een winkel de inhoud van de verpakking niet, dan staat er ook geen prijs per eenheid. Geldt een actie voor meerdere soorten of formaten, dan hoort de prijs per eenheid bij één ervan: reken hem voor jouw keuze zelf na. De categorieën komen uit de labels van de winkels en een automatische indeling, en zijn niet altijd foutloos.
 
 Wie vaker zo vergelijkt, haalt meer uit elke folder. De andere stappen staan in de gids over [besparen op boodschappen](/bespaargids/besparen-op-boodschappen), en alle acties staan klaar bij het [vergelijken van supermarktaanbiedingen](/).

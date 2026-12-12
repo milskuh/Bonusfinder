@@ -81,26 +81,46 @@ export function priceNumbers(text: string | number | null | undefined): number[]
   return matches.map((m) => parseFloat(m.replace(",", "."))).filter((n) => n > 0);
 }
 
-/** Parse a pack size out of the description, normalised to kg / l / stuk. */
-export function parseContent(description: string | null): {
-  contentAmount: number | null;
-  contentUnit: string | null;
-} {
-  if (!description) return { contentAmount: null, contentUnit: null };
-  const m = description
-    .toLowerCase()
-    .match(/(\d+(?:[.,]\d+)?)\s*(?:-\s*\d+(?:[.,]\d+)?\s*)?(kilogram|kilo|kg|gram|gr|g|liter|litre|ml|cl|l|stuks|stuk)\b/);
-  if (!m) return { contentAmount: null, contentUnit: null };
-  const value = parseFloat(m[1].replace(",", "."));
-  switch (m[2]) {
+type Content = { contentAmount: number | null; contentUnit: string | null };
+const NO_CONTENT: Content = { contentAmount: null, contentUnit: null };
+
+function toBaseUnit(value: number, unit: string): Content {
+  switch (unit) {
     case "kilogram": case "kilo": case "kg": return { contentAmount: value, contentUnit: "kg" };
     case "gram": case "gr": case "g": return { contentAmount: value / 1000, contentUnit: "kg" };
     case "liter": case "litre": case "l": return { contentAmount: value, contentUnit: "l" };
     case "ml": return { contentAmount: value / 1000, contentUnit: "l" };
     case "cl": return { contentAmount: value / 100, contentUnit: "l" };
     case "stuks": case "stuk": return { contentAmount: value, contentUnit: "stuk" };
-    default: return { contentAmount: null, contentUnit: null };
+    default: return NO_CONTENT;
   }
+}
+
+// A crate or pack of single bottles or cans: "Krat met 24 flesjes van 0,3 liter",
+// "Pak met 4 blikken van 0,25 liter". Before 12 December 2026 the parser took the
+// first size it saw, one flesje, so a crate of Hertog Jan for 15,49 came out at
+// 51,63 per litre. A number before the pack ("2 pakken met …" on a 1 + 1 gratis)
+// is how many packs the deal takes, not part of the size, and is left out here.
+const PACK =
+  /\b(?:krat|kratten|pak|pakken|tray|doos|dozen)\s+met\s+(\d+(?:\s*(?:of|-)\s*\d+)?)\s+(?:blikken|blikjes|flesjes|flessen|bekers|bekertjes|pakjes|potjes)(?:\s+of\s+(?:blikken|blikjes|flesjes|flessen))?\s+(?:van|à)\s+(\d+(?:[.,]\d+)?(?:\s*-\s*\d+(?:[.,]\d+)?)?)\s*(kilogram|kilo|kg|gram|gr|g|liter|litre|ml|cl|l)\b/;
+
+/** Parse a pack size out of the description, normalised to kg / l / stuk. */
+export function parseContent(description: string | null): Content {
+  if (!description) return NO_CONTENT;
+  const text = description.toLowerCase();
+  const pack = text.match(PACK);
+  if (pack) {
+    const [, count, size, unit] = pack;
+    // "4 of 6 blikken", "van 0,3 - 0,5 liter": the price is for any of them, so
+    // no size (and no price per litre) beats a wrong one.
+    if (!/^\d+$/.test(count) || size.includes("-")) return NO_CONTENT;
+    const one = toBaseUnit(parseFloat(size.replace(",", ".")), unit);
+    if (one.contentAmount == null) return NO_CONTENT;
+    return { contentAmount: Math.round(Number(count) * one.contentAmount * 1e4) / 1e4, contentUnit: one.contentUnit };
+  }
+  const m = text.match(/(\d+(?:[.,]\d+)?)\s*(?:-\s*\d+(?:[.,]\d+)?\s*)?(kilogram|kilo|kg|gram|gr|g|liter|litre|ml|cl|l|stuks|stuk)\b/);
+  if (!m) return NO_CONTENT;
+  return toBaseUnit(parseFloat(m[1].replace(",", ".")), m[2]);
 }
 
 /**

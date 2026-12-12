@@ -67,8 +67,12 @@ export function parseDekaPrice(text: string | null): number | null {
  * "Doos 15 stuks.", "Blik 25 cl.", "Stuk 650 - 675 gram.") to a base unit
  * (kg / l / stuk). A range keeps the LAST number ("650 - 675 gram" → 0.675 kg);
  * anything unparseable → null (best-effort, as in the other sources).
+ *
+ * The deal chip can name a multipack the subtitle doesn't: "12-pack 8,49" over
+ * "Blik 33 cl." is twelve cans for 8,49. Until 12 December 2026 the size was one
+ * can, so the price per litre came out twelve times too high (25,73 for cola).
  */
-export function parseDekaContent(text: string | null): {
+export function parseDekaContent(text: string | null, offerText: string | null = null): {
   contentAmount: number | null;
   contentUnit: string | null;
 } {
@@ -93,6 +97,9 @@ export function parseDekaContent(text: string | null): {
   } else {
     return { contentAmount: null, contentUnit: null };
   }
+  // "12-pack 8,49", "6-pack 7,99". A subtitle that already says "24 x 30 cl" counts itself.
+  const packOf = mult ? 1 : Number(offerText?.match(/^\s*(\d+)\s*-?\s*pack\b/i)?.[1] ?? 1);
+  if (packOf >= 2) value *= packOf;
   switch (unit) {
     case "kilogram":
     case "kilo":
@@ -241,7 +248,7 @@ export function parseOffersPage(html: string, today = new Date()): ScrapedOffer[
       const packaging = card.find(".packaging").first().text().replace(/\s+/g, " ").trim() || null;
 
       const norm = normalizePrice({ salePrice, originalPrice, offerText: chip });
-      const { contentAmount, contentUnit } = parseDekaContent(addition);
+      const { contentAmount, contentUnit } = parseDekaContent(addition, chip);
       const singleDay = parseSingleDayValidity(packaging, today);
       const validity = singleDay ?? period;
 
