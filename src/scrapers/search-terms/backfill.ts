@@ -36,9 +36,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { db } from "../../lib/db";
 import { checkBatches, readInputs, readPromptVersion, splitReusable, writeBatches, writePromptVersion } from "./batches";
+import { changed, matchKey, wantedTerms, writeCopies } from "./apply";
 import { SEARCH_TERMS_SELECT, searchTermsInput } from "./input";
 import { termList, withFix } from "./overrides";
-import { productMatchKey } from "../product-match";
 import { inputHash, promptVersion } from "./terms";
 
 /** Recorded as ProductSearchTerms.model for results from Claude Code subagents. */
@@ -182,29 +182,6 @@ async function verify(dir: string) {
   console.log(`Product.searchTerms: ${copies.length - stale} up to date, ${stale} for apply to write.`);
 }
 
-type MatchKeyFields = { name: string; brand: string | null; contentAmount: { toString(): string } | null; contentUnit: string | null };
-const matchKey = (p: MatchKeyFields) =>
-  productMatchKey({ name: p.name, brand: p.brand, contentAmount: p.contentAmount == null ? null : Number(p.contentAmount), contentUnit: p.contentUnit });
-
-/**
- * Every product with what its Product.searchTerms holds and should hold: its
- * cached terms with its one-off fix applied (overrides.ts). Read-only, three
- * reads one after the other.
- */
-async function wantedTerms() {
-  const products = await db.product.findMany({
-    select: { id: true, name: true, brand: true, contentAmount: true, contentUnit: true, searchTerms: true },
-  });
-  const cache = new Map((await db.productSearchTerms.findMany({ select: { productId: true, terms: true } })).map((r) => [r.productId, r.terms]));
-  const fixes = new Map((await db.searchTermOverride.findMany()).map((f) => [f.productMatchKey, f]));
-  return products.map((p) => {
-    const fix = fixes.get(matchKey(p));
-    return { id: p.id, name: p.name, have: p.searchTerms, want: withFix(cache.get(p.id) ?? [], fix), fixed: Boolean(fix) };
-  });
-}
-
-const changed = (r: { have: string[]; want: string[] }) => JSON.stringify(r.have) !== JSON.stringify(r.want);
-
 async function apply(dry: boolean) {
   const rows = (await wantedTerms()).filter(changed);
   const set = rows.filter((r) => r.have.length === 0).length;
@@ -220,14 +197,7 @@ async function apply(dry: boolean) {
     }
     return;
   }
-  // Sequential, one row at a time: no parallel bursts at production. Raw SQL so
-  // Product.updatedAt (a Prisma @updatedAt) stays as it was: only the search
-  // changes. The trigger in prisma/search_setup.sql rebuilds searchWords.
-  let done = 0;
-  for (const r of rows) {
-    await db.$executeRaw`UPDATE "Product" SET "searchTerms" = ${r.want} WHERE id = ${r.id}`;
-    if (++done % 250 === 0) console.log(`  ${done}/${rows.length}`);
-  }
+  await writeCopies(rows, (done) => done % 250 === 0 && console.log(`  ${done}/${rows.length}`));
   console.log(`Wrote ${rows.length}.`);
 }
 

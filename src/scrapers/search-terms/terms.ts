@@ -2,7 +2,9 @@
 // Search terms per product (SEARCH_REDESIGN.md §4.1): one shared prompt
 // (prompt.md), one validated list of terms per product, cached per product by
 // inputHash. The Max-plan backfill writes results through batch files (batches.ts);
-// the daily scrape will call Haiku 5.5 with the same prompt and checks (step 5).
+// the daily scrape calls Haiku 5.5 through the API with the same prompt and checks
+// (termsWithApi below, run by `npm run db:search-terms`; SEARCH_DAILY_PLAN.md).
+import Anthropic from "@anthropic-ai/sdk";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -90,4 +92,159 @@ export function checkResult(
   const long = terms.find((t) => t.length > MAX_TERM_LENGTH);
   if (long) return { ok: false, error: `term longer than ${MAX_TERM_LENGTH} characters: "${long}"` };
   return { ok: true, value: { id: input.id, terms } };
+}
+
+// --- API route (rollout step 5) ----------------------------------------------
+
+/** The model prompt v3 was written and scored for (SEARCH_PILOT_EVAL.md). */
+export const HAIKU_MODEL = "claude-haiku-5-5";
+
+/** Products per API request, as for the classifier. */
+export const API_BATCH_SIZE = 50;
+
+/** USD per million tokens for HAIKU_MODEL: input, output, and cache reads (0.1×) and writes (1.25×). */
+export const HAIKU_PRICES = { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 };
+
+// `strict` isn't in SDK 0.68's types; the API accepts it (every object sets
+// additionalProperties: false, as strict tool use requires). The limits on the
+// number and length of terms are checked by checkResult, not the schema.
+const TOOL = {
+  name: "record_search_terms",
+  description: "Record the search terms for every input product.",
+  strict: true,
+  input_schema: {
+    type: "object",
+    properties: {
+      results: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: { id: { type: "string" }, terms: { type: "array", items: { type: "string" } } },
+          required: ["id", "terms"],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ["results"],
+    additionalProperties: false,
+  },
+} as Anthropic.Tool;
+
+/** The one API method used, so tests can pass a stub. */
+export type CreateMessage = (params: Anthropic.MessageCreateParamsNonStreaming) => Promise<Anthropic.Message>;
+
+export interface TermsUsage {
+  /** Uncached input tokens (the API's input_tokens, which excludes cache reads and writes). */
+  inputTokens: number;
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
+  outputTokens: number;
+}
+
+export interface TermsRun {
+  results: Map<string, SearchTerms>;
+  /** Inputs with no valid result, and why: the next run tries them again. */
+  failed: { id: string; error: string }[];
+  usage: TermsUsage;
+  requests: number;
+}
+
+/** True when an API key is available. */
+export function hasApiKey(): boolean {
+  return Boolean(process.env.ANTHROPIC_API_KEY);
+}
+
+/** What a run cost in USD at HAIKU_PRICES. */
+export function costOf(u: TermsUsage): number {
+  const p = HAIKU_PRICES;
+  return (u.inputTokens * p.input + u.cacheReadTokens * p.cacheRead + u.cacheWriteTokens * p.cacheWrite + u.outputTokens * p.output) / 1e6;
+}
+
+/**
+ * The rough cost of sending `products` products, before a run: about 55 input and
+ * 50 output tokens per product (measured on the 13 December batches), and the
+ * ~3,000-token prompt written to the cache once and read by every later request.
+ */
+export function roughCost(products: number): number {
+  const requests = Math.ceil(products / API_BATCH_SIZE);
+  if (requests === 0) return 0;
+  return costOf({ inputTokens: products * 55, outputTokens: products * 50, cacheWriteTokens: 3000, cacheReadTokens: (requests - 1) * 3000 });
+}
+
+/**
+ * Write search terms through the API, API_BATCH_SIZE products per request: Haiku
+ * 5.5 with thinking off and a forced, strict tool call, the prompt cached. A failed
+ * request fails only its own batch, and every result goes through checkResult.
+ * Never throws for model or network errors: those land in `failed`.
+ */
+export async function termsWithApi(
+  inputs: readonly SearchTermsInput[],
+  opts: { create?: CreateMessage; onBatch?: (done: number, total: number) => void } = {},
+): Promise<TermsRun> {
+  const create: CreateMessage = opts.create ?? ((p) => new Anthropic().messages.create(p));
+  const run: TermsRun = {
+    results: new Map(),
+    failed: [],
+    usage: { inputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0 },
+    requests: 0,
+  };
+
+  for (let i = 0; i < inputs.length; i += API_BATCH_SIZE) {
+    const batch = inputs.slice(i, i + API_BATCH_SIZE);
+    const done = () => opts.onBatch?.(Math.min(i + API_BATCH_SIZE, inputs.length), inputs.length);
+    let raw: unknown[];
+    try {
+      run.requests++;
+      const res = await create({
+        model: HAIKU_MODEL,
+        max_tokens: 16000,
+        // Writing terms doesn't need thinking (thinking tokens are billed as output).
+        thinking: { type: "disabled" },
+        // The prompt is the same for every request: cache it.
+        system: [{ type: "text", text: prompt(), cache_control: { type: "ephemeral" } }],
+        tools: [TOOL],
+        tool_choice: { type: "tool", name: TOOL.name },
+        messages: [
+          {
+            role: "user",
+            content:
+              `Write the search terms for these ${batch.length} products. Record them with the ${TOOL.name} tool, ` +
+              "one entry in `results` per product, in the input order, instead of JSON lines.\n\n" +
+              batch.map(inputLine).join("\n"),
+          },
+        ],
+      });
+      run.usage.inputTokens += res.usage.input_tokens;
+      run.usage.outputTokens += res.usage.output_tokens;
+      run.usage.cacheReadTokens += res.usage.cache_read_input_tokens ?? 0;
+      run.usage.cacheWriteTokens += res.usage.cache_creation_input_tokens ?? 0;
+      const call = res.content.find((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
+      const results = (call?.input as { results?: unknown } | undefined)?.results;
+      if (!Array.isArray(results)) throw new Error(`no results array (stop_reason ${res.stop_reason})`);
+      raw = results;
+    } catch (err) {
+      const error = `request failed: ${err instanceof Error ? err.message : String(err)}`;
+      for (const input of batch) run.failed.push({ id: input.id, error });
+      done();
+      continue;
+    }
+
+    const byId = new Map<string, unknown>();
+    for (const r of raw) {
+      const id = (r as { id?: unknown })?.id;
+      if (typeof id === "string" && !byId.has(id)) byId.set(id, r);
+    }
+    for (const input of batch) {
+      const r = byId.get(input.id);
+      if (r === undefined) {
+        run.failed.push({ id: input.id, error: "missing from the reply" });
+        continue;
+      }
+      const checked = checkResult(input, r);
+      if (checked.ok) run.results.set(input.id, checked.value);
+      else run.failed.push({ id: input.id, error: checked.error });
+    }
+    done();
+  }
+  return run;
 }
