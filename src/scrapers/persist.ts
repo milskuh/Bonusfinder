@@ -23,6 +23,10 @@
 //                    on every (e.g. daily) run. A sale point keeps the offer's
 //                    deal (kind, minimum quantity, item price), so a set price
 //                    is never read as one item's (history-note.ts).
+//
+// Only what changed is written: a product or running offer the scrape sends
+// with the values it already has is left alone (write-diff.ts), which is most
+// of every run.
 import { CategorySource } from "@prisma/client";
 import { db } from "../lib/db";
 import { parseDeal, salePriceMeans } from "../lib/deal";
@@ -31,6 +35,7 @@ import { buildOfferPlan, type HistoryPoint, type OfferWrite } from "./offer-plan
 import { productMatchKey } from "./product-match";
 import { matchSizeChanges } from "./size-change";
 import { redecide, writeDecisions } from "./redecide";
+import { changedFields } from "./write-diff";
 import type { ScrapedOffer, Scraper } from "./types";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -63,8 +68,10 @@ export interface PersistResult {
   offers: number;
   /** Offers inserted for the first time. */
   created: number;
-  /** Existing active offers refreshed in place. */
+  /** Existing active offers refreshed in place (only those that changed). */
   updated: number;
+  /** Existing active offers the scrape sent with the values they already had. */
+  unchanged: number;
   /** Past-date offers removed. */
   expired: number;
   /** Products whose category came from a cached classifier result (`llm`). */
@@ -95,10 +102,15 @@ export async function persistOffers(
   });
 
   // 2. Resolve products, creating any we haven't seen before. Pre-load the
-  //    existing catalogue once to avoid a query per offer.
+  //    existing catalogue once to avoid a query per offer, with the columns the
+  //    loop below writes, so an unchanged product isn't written again.
   const existing = await db.product.findMany({
-    select: { id: true, name: true, brand: true, contentAmount: true, contentUnit: true },
+    select: {
+      id: true, name: true, brand: true, contentAmount: true, contentUnit: true,
+      category: true, categorySource: true, subcategory: true, description: true, imageUrl: true, url: true,
+    },
   });
+  const storedProduct = new Map<string, Record<string, unknown>>(existing.map((p) => [p.id, p]));
   // Build the match index from the SAME normaliser applied to stored products, so
   // an incoming offer and an existing product that denote the same article land
   // on the same key. contentAmount is a Prisma Decimal → plain number.
@@ -139,6 +151,17 @@ export async function persistOffers(
       salePrice: true,
       originalPrice: true,
       validFrom: true,
+      // The rest of what step 4 writes, to leave an unchanged offer alone.
+      discountPercent: true,
+      offerText: true,
+      pricePerUnit: true,
+      pricePerUnitOf: true,
+      storeCategory: true,
+      url: true,
+      dealKind: true,
+      dealMinQuantity: true,
+      itemPrice: true,
+      validUntil: true,
       product: {
         select: {
           name: true,
@@ -231,31 +254,37 @@ export async function persistOffers(
       });
       productId = product.id;
       idByKey.set(key, productId);
+      storedProduct.set(productId, product);
       created++;
     } else {
       // Keep category/image fresh — the source is the source of truth (except a
       // manual pin, applied above). A classified product's category is set after
       // the offers are written, from all its stores' labels and the cached result.
       const decideLater = !pinned && classified.has(productId);
-      await db.product.update({
-        where: { id: productId },
-        data: {
-          ...(decideLater ? {} : { category, categorySource }),
-          subcategory: offer.subcategory,
-          // Validate when a value is supplied; leave the stored value untouched
-          // when the source omitted it (undefined = "no change" in Prisma). The
-          // description works the same way: a product sold at several stores keeps
-          // the last description any of them sent.
-          description: offer.description ?? undefined,
-          imageUrl: offer.imageUrl ? safeHttpUrl(offer.imageUrl) : undefined,
-          url: offer.deepLink ? safeHttpUrl(offer.deepLink) : undefined,
-          // A taken-over product gets the size exactly as now sent, none
-          // included: it is on offer at this store only, and its key must match
-          // the next scrape's.
-          contentAmount: resizedId ? (offer.contentAmount ?? null) : (offer.contentAmount ?? undefined),
-          contentUnit: resizedId ? (offer.contentUnit ?? null) : (offer.contentUnit ?? undefined),
-        },
-      });
+      const data = {
+        ...(decideLater ? {} : { category, categorySource }),
+        subcategory: offer.subcategory,
+        // Validate when a value is supplied; leave the stored value untouched
+        // when the source omitted it (undefined = "no change" in Prisma). The
+        // description works the same way: a product sold at several stores keeps
+        // the last description any of them sent.
+        description: offer.description ?? undefined,
+        imageUrl: offer.imageUrl ? safeHttpUrl(offer.imageUrl) : undefined,
+        url: offer.deepLink ? safeHttpUrl(offer.deepLink) : undefined,
+        // A taken-over product gets the size exactly as now sent, none
+        // included: it is on offer at this store only, and its key must match
+        // the next scrape's.
+        contentAmount: resizedId ? (offer.contentAmount ?? null) : (offer.contentAmount ?? undefined),
+        contentUnit: resizedId ? (offer.contentUnit ?? null) : (offer.contentUnit ?? undefined),
+      };
+      // Only what differs from the stored row. A product sent twice in one run
+      // compares against what the first write left.
+      const stored = storedProduct.get(productId);
+      const changes = stored ? changedFields(stored, data) : data;
+      if (changes) {
+        await db.product.update({ where: { id: productId }, data: changes });
+        if (stored) Object.assign(stored, changes);
+      }
     }
     resolved.push({ offer, productId });
   }
@@ -325,11 +354,18 @@ export async function persistOffers(
     itemPrice: h.itemPrice ?? null,
     recordedAt: now,
   });
+  // A running offer the scrape sent with the values it already has is not
+  // written again (it would only cost a query).
+  const storedOffer = new Map<string, Record<string, unknown>>(activeExisting.map((o) => [o.id, o]));
+  const updates = plan.updates.filter((u) => {
+    const stored = storedOffer.get(u.id);
+    return !stored || changedFields(stored, { ...u.data }) !== null;
+  });
   const [expired] = await db.$transaction([
     db.offer.deleteMany({
       where: { supermarketId: market.id, validUntil: { lt: now } },
     }),
-    ...plan.updates.map((u) => db.offer.update({ where: { id: u.id }, data: u.data })),
+    ...updates.map((u) => db.offer.update({ where: { id: u.id }, data: u.data })),
     ...plan.creates.map((c) =>
       db.offer.create({ data: { productId: c.productId, supermarketId: market.id, ...c.data } }),
     ),
@@ -345,9 +381,10 @@ export async function persistOffers(
     supermarket: scraper.slug,
     products: created,
     resized,
-    offers: plan.updates.length + plan.creates.length,
+    offers: updates.length + plan.creates.length,
     created: plan.creates.length,
-    updated: plan.updates.length,
+    updated: updates.length,
+    unchanged: plan.updates.length - updates.length,
     expired: expired.count,
     ...decided,
   };
