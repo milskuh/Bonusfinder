@@ -10,8 +10,9 @@ Live inspection on **2026-07-30**. Unofficial and subject to change.
   (graphical leaflet, no structured data) — avoided as instructed.
 - **robots.txt** (`www.jumbo.com/robots.txt`): only Disallows internal keyword
   search (`/producten/*?searchType=keyword…`) and login/personal pages
-  (`/mandje/`, `/mijn/`, `/bestellingen/`). **`/aanbiedingen/` is allowed.** One
-  polite request is well within the rules.
+  (`/mandje/`, `/mijn/`, `/bestellingen/`). **`/aanbiedingen/` is allowed**, its
+  promotion pages included, with no crawl delay (rechecked 2026-12-13). One
+  request at a time is well within the rules.
 - No CAPTCHA / bot-challenge encountered: a plain `fetch` with a desktop UA
   returns HTTP 200 and the full page (~800 KB).
 
@@ -82,7 +83,10 @@ Tag → mapping (see `parseJumboPrice`):
 | `25% korting`      | percentage           | `null`           | `25% korting`    |
 | `1,00 korting`     | euro-off (no price)  | `null`           | `1,00 korting`   |
 
-- `originalPrice` is **always null**: the overview never exposes a "was" price.
+The table is what the overview gives. Fixed-price, percentage and euro-off
+deals then get their prices from the promotion's own page (below).
+
+- The overview never exposes a "was" price.
 - `discountPercent` is the percentage a `N% korting` tag states (25 for
   `25% korting`), as AH stores its structured `DISCOUNT_PERCENTAGE` (since
   2026-12-13; before that it was always null). It stays null when the subtitle
@@ -91,16 +95,45 @@ Tag → mapping (see `parseJumboPrice`):
   `voor X` / `N voor P` price convention matches the existing AH scraper
   (`DISCOUNT_FIXED_PRICE` / `DISCOUNT_X_FOR_Y`).
 - Rechecked 2026-12-13 (347 promotions, 279 `Week`): no promotion field holds a
-  price (`volumeDiscounts` and `attachments` empty on all of them), so a
-  percentage deal still has no sale or regular price.
-- Not used (yet): a promotion's own page (`origin + url`, e.g.
-  `/aanbiedingen/jumbo-aardappelen/3023671`, 2026-12-13) lists its products, each
-  with `price: { price: 199, promoPrice: 149, pricePerUnit: { price: 149, unit:
-  "kg" } }` (cents) and a shop `category` ("Aardappelen, groente en fruit").
-  Reading it would cost one request per promotion (~230 instead of 1), and a
-  promotion often covers several products at different prices.
+  price (`volumeDiscounts` and `attachments` empty on all of them).
 - These tag strings are the same ones the F4 savings calculator prices
   (`1+1 gratis`, `2e halve prijs`, `N voor P`, `% korting`).
+
+### Promotion pages (prices, since 2026-12-13)
+
+A promotion's own page (`origin + url`, e.g.
+`/aanbiedingen/jumbo-aardappelen/3023671`) is the same kind of Nuxt page. Its
+payload has `promotion-products:<id>` with the products in the promotion, each
+with `price: { price: 199, promoPrice: 149, pricePerUnit: { price: 149, unit:
+"kg" } }` (cents), `availability.isAvailable` (the online shop) and a shop
+`category` ("Aardappelen, groente en fruit"). Seen on 2026-12-13:
+
+- `promoPrice` is filled for a fixed price (= the tag price), a percentage
+  (regular price minus the percentage, rounded down to the cent) and a euro-off
+  (regular price minus the amount), also for promotions that start next week.
+- Multi-buys (`1+1 gratis`, `2 voor 5,00`, `2e halve prijs`), `Vanaf`, `OP=OP`
+  and per-weight tiles: `promoPrice` is null, only the regular price is there.
+- `Alleen in de slijterij` promotions list no products.
+- Products not sold online (`isAvailable: false`: fresh bakery, some exotic
+  fruit) carry stale prices, such as a "promo price" equal to or above the
+  regular one. Placeholders (`__MISSING_PRODUCT__`, 2 cents) are never available.
+- A product can also be in another, running promotion (its `promotions` list).
+
+What we do (`addDetailPrices`): fetch the page only for a fixed-price,
+percentage or euro-off tile (not liquor store only, no minimum spend), one at a
+time with a 300 ms pause, a 15 s timeout, a 5-minute budget and a stop after
+five failures in a row; a failed page leaves the offer as the overview made it.
+Of the products in stock whose `promoPrice` matches the tag, the one with the
+lowest `promoPrice` gives `salePrice` and its own `price` gives
+`originalPrice` (a tie takes the lowest regular price). A fixed price or
+euro-off gets `discountPercent` from that pair (`normalizePrice`); a
+percentage tile keeps Jumbo's own. Not used: `pricePerUnit` (it follows
+whichever price applies today, so the regular one before a promotion starts)
+and the shop `category`.
+
+Dry run 2026-12-13: 123 of 233 weekly offers wanted a page and 113 got prices
+(the other 10 are not sold online), in 1 min 40 s; sale price on 158/233,
+regular price on 113/233, discount % on 119/233.
 
 ## Decisions
 
@@ -112,8 +145,8 @@ Tag → mapping (see `parseJumboPrice`):
   has no product-department label to fall back to, so tiles like "Alle \<brand\>"
   with no food keyword land in `HOUDBAAR` (best-effort, as elsewhere). The
   de-slugged deep-link (e.g. `…-wasmiddel`) recovers some (→ `HUISHOUDEN`).
-- **One request total** — the whole ad is in the single page payload; no
-  pagination, no per-offer fetches. Gentlest of the three existing scrapers.
+- **One request for the ad**, plus one per fixed-price, percentage or euro-off
+  promotion for its prices (about 125 on 2026-12-13, see above).
 
 ## Result
 

@@ -80,7 +80,8 @@ export interface OfferPlan {
    * Regular-price points (PriceHistory.isOffer = false), on the same rule: first
    * sighting or a changed price. Taken only from the "was" price the store itself
    * shows next to the deal (Offer.originalPrice, never computed), so stores that
-   * show none (AH, Jumbo) add nothing here.
+   * show none (AH, and Jumbo where its promotion page gives no price) add nothing
+   * here.
    */
   regular: { productId: string; price: number }[];
 }

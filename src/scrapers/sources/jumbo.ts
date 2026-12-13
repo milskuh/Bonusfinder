@@ -11,18 +11,26 @@
 // Jumbo is promotion-centric like Albert Heijn: each tile is a promotion whose
 // deal lives in a text `tag` ("1+1 gratis", "2 voor 6,00", "voor 1,99",
 // "25% korting", …). The overview holds no price at all (no regular price, no
-// structured per-unit price; checked again 2026-12-13), so salePrice is set only
-// when the tag is a plain/fixed price ("voor X", "N voor P") and stays null for
-// percentage / euro-off / multi-buy-mechanic deals. A "25% korting" tag is the
-// store's own percentage, so it becomes discountPercent, as AH's structured
-// percentage does (statedDiscountPercent in normalize.ts). We never synthesise a
-// price, and never a percentage from prices.
+// structured per-unit price; checked again 2026-12-13), so from the overview
+// salePrice is set only when the tag is a plain/fixed price ("voor X", "N voor
+// P"). A "25% korting" tag is the store's own percentage, so it becomes
+// discountPercent, as AH's structured percentage does (statedDiscountPercent in
+// normalize.ts).
 //
-// robots.txt (verified 2026-07-30): jumbo.com only Disallows internal keyword
-// search and login/personal pages — `/aanbiedingen/` is allowed. One request
-// with a realistic desktop UA is well within that.
+// Each promotion's detail page (its `url`) lists the products in it with their
+// regular price and promo price. For deals where that promo price is one item's
+// price ("voor X", "25% korting", "1,50 korting") we fetch the page, one at a
+// time, and take the prices from it (see addDetailPrices). Multi-buy deals show
+// no promo price there, so their pages are not fetched. We never synthesise a
+// price: every price is one Jumbo shows for a product.
+//
+// robots.txt (verified 2026-07-30, again 2026-12-13): jumbo.com only Disallows
+// internal keyword search and login/personal pages — `/aanbiedingen/` and its
+// detail pages are allowed, with no crawl delay. One request at a time with a
+// realistic desktop UA is well within that.
+import { parseDeal } from "../../lib/deal";
 import { categorize } from "../categorize";
-import { statedDiscountPercent } from "../normalize";
+import { normalizePrice, statedDiscountPercent } from "../normalize";
 import type { ScrapedOffer, Scraper } from "../types";
 
 const ORIGIN = "https://www.jumbo.com";
@@ -30,9 +38,18 @@ const OFFERS_URL = `${ORIGIN}/aanbiedingen/nu`;
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 
-async function httpText(url: string): Promise<string> {
+// Detail pages: about 125 a run, ~220 KB each over the wire.
+const DETAIL_DELAY_MS = 300; // pause between detail pages
+const DETAIL_TIMEOUT_MS = 15_000; // per detail page
+const DETAIL_BUDGET_MS = 5 * 60_000; // all detail pages together
+const DETAIL_MAX_FAILURES_IN_A_ROW = 5;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function httpText(url: string, timeoutMs?: number): Promise<string> {
   const res = await fetch(url, {
     headers: { "User-Agent": USER_AGENT, "Accept-Language": "nl-NL,nl;q=0.9" },
+    signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined,
   });
   if (!res.ok) throw new Error(`GET ${url} → ${res.status}`);
   return res.text();
@@ -91,8 +108,8 @@ export function unflattenNuxtData(flat: unknown[]): unknown {
   return hydrate(0);
 }
 
-/** Extract, parse, and unflatten the __NUXT_DATA__ payload; collect Promotions. */
-export function parsePromotions(html: string): JumboPromotion[] {
+/** Extract, parse, and unflatten a Jumbo page's __NUXT_DATA__ payload. */
+function readNuxtPayload(html: string): unknown {
   const m = html.match(/<script[^>]*id="__NUXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
   if (!m) throw new Error("Jumbo: __NUXT_DATA__ payload not found (page structure changed).");
 
@@ -102,8 +119,12 @@ export function parsePromotions(html: string): JumboPromotion[] {
   } catch {
     throw new Error("Jumbo: __NUXT_DATA__ payload was not valid JSON.");
   }
+  return unflattenNuxtData(flat);
+}
 
-  const root = unflattenNuxtData(flat);
+/** Collect the Promotions in the offers page's payload. */
+export function parsePromotions(html: string): JumboPromotion[] {
+  const root = readNuxtPayload(html);
   const promotions: JumboPromotion[] = [];
   const stack: unknown[] = [root];
   const seen = new Set<unknown>();
@@ -217,7 +238,7 @@ export function promotionToOffer(promo: JumboPromotion, today = new Date()): Scr
     imageUrl: promo.image ?? null,
     deepLink,
     salePrice,
-    originalPrice: null, // the overview never exposes a "was" price
+    originalPrice: null, // the overview has none; see withDetailPrices
     discountPercent: jumboDiscountPercent(promoTag, promo.subtitle),
     offerText: promoTag,
     contentAmount: null,
@@ -225,6 +246,196 @@ export function promotionToOffer(promo: JumboPromotion, today = new Date()): Scr
     validFrom,
     validUntil,
   };
+}
+
+// --- Promotion detail pages: prices (pure parts exported for testing) -------
+
+/** A product on a promotion's detail page, as far as we read it. Prices in cents. */
+export interface JumboDetailProduct {
+  sku?: string;
+  title?: string;
+  availability?: { isAvailable?: boolean } | null;
+  price?: { price?: number | null; promoPrice?: number | null } | null;
+}
+
+/**
+ * The products a promotion's detail page lists (`promotion-products:<id>` in its
+ * payload), or null when the page holds no such list.
+ */
+export function parsePromotionProducts(html: string, promotionId: string): JumboDetailProduct[] | null {
+  const key = `promotion-products:${promotionId}`;
+  const stack: unknown[] = [readNuxtPayload(html)];
+  const seen = new Set<unknown>();
+  while (stack.length) {
+    const node = stack.pop();
+    if (!node || typeof node !== "object" || seen.has(node)) continue;
+    seen.add(node);
+    const entry = (node as Record<string, unknown>)[key] as { products?: unknown } | undefined;
+    if (entry && typeof entry === "object") {
+      return Array.isArray(entry.products)
+        ? entry.products.filter((p): p is JumboDetailProduct => p != null && typeof p === "object")
+        : null;
+    }
+    for (const k of Object.keys(node as object)) stack.push((node as Record<string, unknown>)[k]);
+  }
+  return null;
+}
+
+type PromoPriceCheck = (regularCents: number, promoCents: number) => boolean;
+
+/**
+ * For a tag whose detail page shows one item's deal price, a check that a
+ * product's promo price is this deal's; null for every other deal:
+ * - "voor 1,99": the promo price is 1,99.
+ * - "25% korting": 25% off the regular price, to the cent (Jumbo rounds down).
+ * - "1,50 korting": 1,50 off the regular price.
+ * Multi-buy deals ("1+1 gratis", "2 voor 5,00", "2e halve prijs") show no promo
+ * price there; a "vanaf" or per-weight price is no one item's price.
+ * The check matters: a product can also be in another promotion, and its promo
+ * price can then be that one's.
+ */
+export function promoPriceCheck(tag: string | null): PromoPriceCheck | null {
+  const deal = parseDeal(tag, null);
+  if (deal.kind === "price" && deal.itemPrice != null) {
+    const cents = Math.round(deal.itemPrice * 100);
+    return (_regular, promo) => promo === cents;
+  }
+  if (deal.kind === "percent_off") {
+    const keep = (100 - deal.percent) / 100;
+    return (regular, promo) => Math.abs(promo - regular * keep) <= 1;
+  }
+  if (deal.kind === "amount_off") {
+    const off = Math.round(deal.amountOff * 100);
+    return (regular, promo) => promo === regular - off;
+  }
+  return null;
+}
+
+// "Alleen in de slijterij": the detail page lists no products (13 December 2026).
+const LIQUOR_STORE_TAG = /^alleen in de slijterij$/i;
+
+/**
+ * True when a promotion's detail page can give its prices: a deal with one
+ * item's promo price (promoPriceCheck), not sold only in the liquor store, and
+ * no minimum-spend deal (that promo price needs the spend; the tile keeps its
+ * text only, as in jumboDiscountPercent).
+ */
+export function wantsDetailPrices(promo: JumboPromotion): boolean {
+  if (!promo.id || !promo.url) return false;
+  if (promo.tags?.some((t) => LIQUOR_STORE_TAG.test(t?.text?.trim() ?? ""))) return false;
+  if (promo.subtitle && MINIMUM_SPEND.test(promo.subtitle)) return false;
+  return promoPriceCheck(pickPromoTag(promo.tags)) != null;
+}
+
+/** Sale and regular price of one product, in euros. */
+export interface DetailPrices {
+  salePrice: number;
+  originalPrice: number;
+}
+
+/**
+ * The prices to show for a promotion, from the products on its detail page: of
+ * the products in stock whose promo price is this deal's, the one with the
+ * lowest promo price ("salePrice: the lowest for a range") with its own regular
+ * price; on a tie the lowest regular price, so the discount is never
+ * overstated. Null when no product qualifies. Placeholders Jumbo lists for
+ * missing products ("__MISSING_PRODUCT__", 2 cents) are never in stock.
+ */
+export function pickDetailPrices(tag: string | null, products: JumboDetailProduct[]): DetailPrices | null {
+  const check = promoPriceCheck(tag);
+  if (!check) return null;
+  let best: { regular: number; promo: number } | null = null;
+  for (const product of products) {
+    if (product.availability?.isAvailable !== true) continue;
+    const regular = cents(product.price?.price);
+    const promo = cents(product.price?.promoPrice);
+    if (regular == null || promo == null || promo >= regular || !check(regular, promo)) continue;
+    if (!best || promo < best.promo || (promo === best.promo && regular < best.regular)) {
+      best = { regular, promo };
+    }
+  }
+  return best && { salePrice: best.promo / 100, originalPrice: best.regular / 100 };
+}
+
+/** A positive whole number of cents, or null. */
+const cents = (n: number | null | undefined): number | null =>
+  typeof n === "number" && Number.isInteger(n) && n > 0 ? n : null;
+
+/**
+ * The offer with a detail page's prices. A fixed price or euro-off gets its
+ * percentage from the two prices (normalizePrice); a "25% korting" tile keeps
+ * Jumbo's own percentage.
+ */
+export function withDetailPrices(offer: ScrapedOffer, prices: DetailPrices): ScrapedOffer {
+  const norm = normalizePrice({ ...prices, offerText: offer.offerText });
+  return {
+    ...offer,
+    salePrice: norm.salePrice,
+    originalPrice: norm.originalPrice,
+    discountPercent: offer.discountPercent ?? norm.discountPercent,
+  };
+}
+
+export interface DetailPriceRun {
+  offers: ScrapedOffer[];
+  /** Promotions whose detail page can give prices. */
+  wanted: number;
+  /** Detail pages that gave prices. */
+  priced: number;
+  /** Detail pages that failed to load or had no product list. */
+  failed: number;
+  /** Wanted pages not fetched: too many failures in a row, or out of time. */
+  skipped: number;
+}
+
+/**
+ * Fetch the detail page of each promotion that can give prices, one at a time,
+ * and fill in its offer's prices. A page that fails leaves its offer as the
+ * overview made it. After DETAIL_MAX_FAILURES_IN_A_ROW failures in a row, or
+ * past the time budget, the rest is left as well: detail pages never fail the
+ * Jumbo scrape.
+ */
+export async function addDetailPrices(
+  entries: { promo: JumboPromotion; offer: ScrapedOffer }[],
+  fetchPage: (url: string) => Promise<string> = (url) => httpText(url, DETAIL_TIMEOUT_MS),
+  { delayMs = DETAIL_DELAY_MS, budgetMs = DETAIL_BUDGET_MS } = {},
+): Promise<DetailPriceRun> {
+  const deadline = Date.now() + budgetMs;
+  const run: DetailPriceRun = { offers: [], wanted: 0, priced: 0, failed: 0, skipped: 0 };
+  let failuresInARow = 0;
+  let fetched = 0;
+
+  for (const { promo, offer } of entries) {
+    const { id, url } = promo;
+    if (!id || !url || !wantsDetailPrices(promo)) {
+      run.offers.push(offer);
+      continue;
+    }
+    run.wanted++;
+    if (failuresInARow >= DETAIL_MAX_FAILURES_IN_A_ROW || Date.now() > deadline) {
+      run.skipped++;
+      run.offers.push(offer);
+      continue;
+    }
+    if (fetched++ > 0) await sleep(delayMs);
+    let products: JumboDetailProduct[] | null = null;
+    try {
+      products = parsePromotionProducts(await fetchPage(new URL(url, ORIGIN).toString()), id);
+    } catch (err) {
+      if (process.env.SCRAPE_DEBUG) console.error(`  [jumbo] detail ${id}: ${(err as Error).message}`);
+    }
+    if (products == null) {
+      run.failed++;
+      failuresInARow++;
+      run.offers.push(offer);
+      continue;
+    }
+    failuresInARow = 0;
+    const prices = pickDetailPrices(offer.offerText, products);
+    if (prices) run.priced++;
+    run.offers.push(prices ? withDetailPrices(offer, prices) : offer);
+  }
+  return run;
 }
 
 // --- Orchestration ----------------------------------------------------------
@@ -235,20 +446,25 @@ async function scrape(): Promise<ScrapedOffer[]> {
   if (process.env.SCRAPE_DEBUG) console.error(`  [jumbo] ${promotions.length} promotions in payload`);
 
   const today = new Date();
-  const byKey = new Map<string, ScrapedOffer>();
+  const byKey = new Map<string, { promo: JumboPromotion; offer: ScrapedOffer }>();
   for (const promo of promotions) {
     const offer = promotionToOffer(promo, today);
     if (!offer) continue;
     const key = promo.id ?? promo.uuid ?? offer.name;
-    if (!byKey.has(key)) byKey.set(key, offer);
+    if (!byKey.has(key)) byKey.set(key, { promo, offer });
   }
 
-  const offers = [...byKey.values()];
-  if (process.env.SCRAPE_DEBUG) console.error(`  [jumbo] ${offers.length} weekly offers`);
-  if (offers.length === 0) {
+  if (process.env.SCRAPE_DEBUG) console.error(`  [jumbo] ${byKey.size} weekly offers`);
+  if (byKey.size === 0) {
     throw new Error("No Jumbo weekly offers found (page structure may have changed).");
   }
-  return offers;
+
+  const run = await addDetailPrices([...byKey.values()]);
+  console.error(
+    `  [jumbo] prices from ${run.priced} of ${run.wanted} detail pages` +
+      (run.failed || run.skipped ? ` (${run.failed} failed, ${run.skipped} not fetched)` : ""),
+  );
+  return run.offers;
 }
 
 export const jumbo: Scraper = {
