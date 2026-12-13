@@ -10,15 +10,19 @@
 //
 // Jumbo is promotion-centric like Albert Heijn: each tile is a promotion whose
 // deal lives in a text `tag` ("1+1 gratis", "2 voor 6,00", "voor 1,99",
-// "25% korting", …). There is no structured per-unit price, so salePrice is set
-// only when the tag is a plain/fixed price ("voor X", "N voor P") and stays null
-// for percentage / euro-off / multi-buy-mechanic deals — exactly as
-// normalize.ts prescribes; we never synthesise a price or percentage.
+// "25% korting", …). The overview holds no price at all (no regular price, no
+// structured per-unit price; checked again 2026-12-13), so salePrice is set only
+// when the tag is a plain/fixed price ("voor X", "N voor P") and stays null for
+// percentage / euro-off / multi-buy-mechanic deals. A "25% korting" tag is the
+// store's own percentage, so it becomes discountPercent, as AH's structured
+// percentage does (statedDiscountPercent in normalize.ts). We never synthesise a
+// price, and never a percentage from prices.
 //
 // robots.txt (verified 2026-07-30): jumbo.com only Disallows internal keyword
 // search and login/personal pages — `/aanbiedingen/` is allowed. One request
 // with a realistic desktop UA is well within that.
 import { categorize } from "../categorize";
+import { statedDiscountPercent } from "../normalize";
 import type { ScrapedOffer, Scraper } from "../types";
 
 const ORIGIN = "https://www.jumbo.com";
@@ -154,6 +158,22 @@ export function parseJumboPrice(tag: string | null): number | null {
   return null;
 }
 
+// A deal that needs a minimum spend: "Kies bij aankoop vanaf 50 euro bij je
+// online boodschappen één spel naar keuze met 50% korting" (13 December 2026).
+const MINIMUM_SPEND = /\b(?:aankoop|besteding|bestelling)\s+(?:vanaf|van\s+minimaal|boven)\s+€?\s*\d/i;
+
+/**
+ * The discount percentage a Jumbo tile states ("25% korting" → 25), or null.
+ * Null when the subtitle makes it depend on a minimum spend: the percentage is
+ * then not off this product's own price, and it would top the discount sort,
+ * "Beste deal" and the store page's "grootste korting".
+ */
+export function jumboDiscountPercent(tag: string | null, subtitle?: string | null): number | null {
+  const percent = statedDiscountPercent(tag);
+  if (percent == null) return null;
+  return subtitle && MINIMUM_SPEND.test(subtitle) ? null : percent;
+}
+
 /** ISO string → Date, or null if absent/invalid. */
 function isoToDate(iso: string | undefined): Date | null {
   if (!iso) return null;
@@ -198,7 +218,7 @@ export function promotionToOffer(promo: JumboPromotion, today = new Date()): Scr
     deepLink,
     salePrice,
     originalPrice: null, // the overview never exposes a "was" price
-    discountPercent: null, // never synthesised from a % tag (see normalize.ts)
+    discountPercent: jumboDiscountPercent(promoTag, promo.subtitle),
     offerText: promoTag,
     contentAmount: null,
     contentUnit: null,

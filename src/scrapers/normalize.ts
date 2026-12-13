@@ -38,6 +38,19 @@ export function isMultiBuyOffer(offerText: string | null): boolean {
 }
 
 /**
+ * The percentage a deal text states by itself ("25% korting" → 25, "halve
+ * prijs" → 50), or null. For stores that publish a percentage deal without any
+ * price (Jumbo): the store states the discount, so nothing is synthesised, the
+ * same as AH's structured percentage. Read by src/lib/deal.ts, so a multi-buy
+ * ("2e halve prijs") or a tiered text ("6 blik = 5% korting tot …") gives null.
+ */
+export function statedDiscountPercent(offerText: string | null): number | null {
+  const deal = parseDeal(offerText, null);
+  if (deal.kind !== "percent_off") return null;
+  return deal.percent > 0 && deal.percent < 100 ? deal.percent : null;
+}
+
+/**
  * discountPercent = round((originalPrice - salePrice) / originalPrice * 100)
  * when originalPrice > salePrice, otherwise null.
  *

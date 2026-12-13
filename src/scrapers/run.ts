@@ -23,7 +23,7 @@ import { db } from "../lib/db";
 import { persistOffers } from "./persist";
 import { BASELINE_RUNS, countRunning, dropVerdict } from "./ingestion-health";
 import { labelVerdict, MAPPED_STORES } from "./taxonomy";
-import type { Scraper } from "./types";
+import type { ScrapedOffer, Scraper } from "./types";
 
 const SCRAPERS: Scraper[] = [hoogvliet, albertHeijn, jumbo, aldi, lidl, dirk, dekamarkt, gall, plus, vomar];
 
@@ -161,6 +161,11 @@ async function main() {
         console.log(
           `  Evidence: store category on ${offers.filter((o) => o.storeCategory).length}/${offers.length} ` +
             `(${labels.size} distinct), description on ${offers.filter((o) => o.description).length}/${offers.length}.`,
+        );
+        const count = (has: (o: ScrapedOffer) => boolean) => `${offers.filter(has).length}/${offers.length}`;
+        console.log(
+          `  Prices: sale price on ${count((o) => o.salePrice != null)}, regular price on ` +
+            `${count((o) => o.originalPrice != null)}, discount % on ${count((o) => o.discountPercent != null)}.`,
         );
         const byCategory = offers.reduce<Record<string, number>>((acc, o) => {
           acc[o.category] = (acc[o.category] ?? 0) + 1;

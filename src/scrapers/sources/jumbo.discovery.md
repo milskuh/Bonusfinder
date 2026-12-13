@@ -82,10 +82,23 @@ Tag → mapping (see `parseJumboPrice`):
 | `25% korting`      | percentage           | `null`           | `25% korting`    |
 | `1,00 korting`     | euro-off (no price)  | `null`           | `1,00 korting`   |
 
-- `originalPrice` and `discountPercent` are **always null** — the overview never
-  exposes a "was" price, and we **never synthesise a percentage** from a `%`
-  tag (per `normalize.ts`). The `voor X` / `N voor P` price convention matches
-  the existing AH scraper (`DISCOUNT_FIXED_PRICE` / `DISCOUNT_X_FOR_Y`).
+- `originalPrice` is **always null**: the overview never exposes a "was" price.
+- `discountPercent` is the percentage a `N% korting` tag states (25 for
+  `25% korting`), as AH stores its structured `DISCOUNT_PERCENTAGE` (since
+  2026-12-13; before that it was always null). It stays null when the subtitle
+  makes the deal depend on a minimum spend ("Kies bij aankoop vanaf 50 euro …
+  één spel … met 50% korting"). It is never computed from prices. The
+  `voor X` / `N voor P` price convention matches the existing AH scraper
+  (`DISCOUNT_FIXED_PRICE` / `DISCOUNT_X_FOR_Y`).
+- Rechecked 2026-12-13 (347 promotions, 279 `Week`): no promotion field holds a
+  price (`volumeDiscounts` and `attachments` empty on all of them), so a
+  percentage deal still has no sale or regular price.
+- Not used (yet): a promotion's own page (`origin + url`, e.g.
+  `/aanbiedingen/jumbo-aardappelen/3023671`, 2026-12-13) lists its products, each
+  with `price: { price: 199, promoPrice: 149, pricePerUnit: { price: 149, unit:
+  "kg" } }` (cents) and a shop `category` ("Aardappelen, groente en fruit").
+  Reading it would cost one request per promotion (~230 instead of 1), and a
+  promotion often covers several products at different prices.
 - These tag strings are the same ones the F4 savings calculator prices
   (`1+1 gratis`, `2e halve prijs`, `N voor P`, `% korting`).
 
