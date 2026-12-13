@@ -62,8 +62,8 @@ export function ChipRow({
     const el = ref.current;
     if (!el) return;
     el.addEventListener("scroll", update, { passive: true });
-    // The row narrows once the store sidebar loads beside it (and on window
-    // resizes), which can push the active chip back out of sight.
+    // Window resizes (and a language switch) change the row's width, which can
+    // push the active chip back out of sight.
     const ro = new ResizeObserver(() => {
       update();
       reveal();

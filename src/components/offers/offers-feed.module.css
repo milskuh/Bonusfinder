@@ -1,13 +1,13 @@
-/* Presentation layer for <OffersFeed> (offers-feed.tsx): the four floating
-   "panel" cards, the redesigned Aanbiedingen header, a scroll-reveal for the
-   panels + offer cards, and the desktop sticky sidebar. Purely visual — the
+/* Presentation layer for <OffersFeed> (offers-feed.tsx): the floating "panel"
+   cards, the redesigned Aanbiedingen header, a scroll-reveal for the panels +
+   offer cards, and the filter bar's auto-hide on phones. Purely visual — the
    ambient logo marquee (logo-marquee-background) drifts through the gutters
    between these panels, so each region reads as a card floating over it. */
 
 /* ── Panel ───────────────────────────────────────────────────────────────────
    Shared surface for each region: a white (dark-aware) card with a 16px radius,
    a 0.5px hairline border and a soft two-layer shadow, plus consistent inner
-   padding. Applied to the header, store sidebar, filter bar and results grid. */
+   padding. Applied to the header, filter bar and results grid. */
 .panel {
   background: var(--surface-2);
   border: 0.5px solid var(--border);
@@ -134,18 +134,6 @@
   --header-pill-bg: rgba(47, 181, 116, 0.16);
   --header-pill-text: #6fe0a6;
   --header-dot: #2fb574;
-}
-
-/* ── Sticky sidebar (nice-to-have) ───────────────────────────────────────────
-   From lg up, pin the store-filter panel so it tracks the scroll while the grid
-   moves beneath it. Behind prefers-reduced-motion: anyone who prefers less
-   movement keeps it in normal flow (it still hugs its content via the inline
-   `self-start`, so it never stretches to the row's full height). */
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .sidebar {
-    position: sticky;
-    top: 1.5rem;
-  }
 }
 
 /* ── Filter bar auto-hide (below lg) ─────────────────────────────────────────
