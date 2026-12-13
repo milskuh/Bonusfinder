@@ -2,11 +2,19 @@
 
 // One row of filter chips that scrolls sideways instead of wrapping, so the
 // sticky filter bar stays one chip tall. A fade marks each side that has more
-// chips; from sm up (mouse users) an arrow on the fade pages the row. Keyboard
-// users reach every chip with Tab (the browser scrolls it into view), so the
-// arrows stay out of the tab order. The first active chip is brought into view
+// chips; from sm up (mouse users) an arrow on the fade pages the row, and the
+// row can also be dragged sideways with the mouse (fingers swipe it natively).
+// Keyboard users reach every chip with Tab (the browser scrolls it into view),
+// so the arrows stay out of the tab order. The first active chip is brought into view
 // when the selection changes, so /vis opens with "Vis" visible.
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export function ChipRow({
@@ -75,6 +83,40 @@ export function ChipRow({
     };
   }, [update, reveal]);
 
+  // Drag to scroll with the mouse (touch already scrolls natively). A press
+  // only becomes a drag after it moves a few pixels, so a plain click still
+  // toggles its chip; the click that ends a real drag is swallowed instead.
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const swallowClick = useRef(false);
+  const [dragging, setDragging] = useState(false);
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    swallowClick.current = false;
+    if (e.pointerType !== "mouse" || e.button !== 0 || !ref.current) return;
+    drag.current = { x: e.clientX, left: ref.current.scrollLeft, moved: false };
+  };
+
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    const el = ref.current;
+    if (!d || !el) return;
+    const dx = e.clientX - d.x;
+    if (!d.moved) {
+      if (Math.abs(dx) < 5) return;
+      d.moved = true;
+      // Keep receiving moves when the pointer leaves the row mid-drag.
+      el.setPointerCapture(e.pointerId);
+      setDragging(true);
+    }
+    el.scrollLeft = d.left - dx;
+  };
+
+  const endDrag = () => {
+    if (drag.current?.moved) swallowClick.current = true;
+    drag.current = null;
+    setDragging(false);
+  };
+
   const page = (dir: 1 | -1) => {
     ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: "smooth" });
   };
@@ -110,7 +152,21 @@ export function ChipRow({
         id={id}
         role="group"
         aria-label={label}
-        className="-my-1 flex gap-2 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onClickCapture={(e) => {
+          if (!swallowClick.current) return;
+          swallowClick.current = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+        // Store logos are images; don't let the browser start an image drag.
+        onDragStart={(e) => e.preventDefault()}
+        className={`-my-1 flex gap-2 overflow-x-auto py-1 select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          dragging ? "cursor-grabbing [&_*]:cursor-grabbing" : "cursor-grab"
+        }`}
       >
         {children}
       </div>
