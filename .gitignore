@@ -53,3 +53,6 @@ STRESS_FINDINGS.md
 
 # output of npm run seo:check (large, changes every run; see docs/seo/gsc/README.md)
 docs/seo/gsc/indexability-*.csv
+
+# Search-terms batch files for the Max-plan route (SEARCH_REDESIGN.md §4.1)
+/.search-terms/

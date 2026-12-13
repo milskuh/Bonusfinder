@@ -1,7 +1,7 @@
-// Unit tests for the free-text search query builders. Run with `npm test`.
+// Unit tests for the pre-redesign search helpers (today.ts). Run with `npm test`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { toPrefixTsQuery, likeEscape } from "./search";
+import { toPrefixTsQuery, likeEscape } from "./today";
 
 test("a single word becomes a prefix term", () => {
   assert.equal(toPrefixTsQuery("chocola"), "chocola:*");

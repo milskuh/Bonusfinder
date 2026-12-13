@@ -112,14 +112,24 @@ model Product {
   // added out-of-band via prisma/fts_setup.sql (run after migrate).
   searchVector Unsupported("tsvector")?
 
+  // The search (SEARCH_REDESIGN.md §4.2). searchTerms is the copy of this
+  // product's ProductSearchTerms with any SearchTermOverride applied, written by
+  // `db:search-terms:backfill -- apply`. searchWords is the whole-word index the
+  // site searches: built by a trigger from the terms (weight A), name and nameEn
+  // (B) and brand (C). Its trigger and GIN index are added out-of-band via
+  // prisma/search_setup.sql (npm run db:search-setup), like searchVector's.
+  searchTerms String[]                 @default([])
+  searchWords Unsupported("tsvector")?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  offers         Offer[]
-  priceHistory   PriceHistory[]
-  favorites      Favorite[]
-  basketItems    BasketItem[]
-  classification ProductClassification?
+  offers           Offer[]
+  priceHistory     PriceHistory[]
+  favorites        Favorite[]
+  basketItems      BasketItem[]
+  classification   ProductClassification?
+  searchTermsCache ProductSearchTerms?
 
   @@index([category])
   @@index([subcategory])
@@ -153,6 +163,35 @@ model ProductClassification {
   promptVersion  String
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+}
+
+/// The words a shopper types to find a product (SEARCH_REDESIGN.md §4.1): the cache
+/// the search index is built from. A product is redone only when inputHash (its
+/// evidence plus the prompt version) changes, as with ProductClassification.
+model ProductSearchTerms {
+  id        String  @id @default(cuid())
+  productId String  @unique
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  inputHash     String
+  terms         String[]
+  /// e.g. "claude-haiku-5-5", or "claude-code/claude-haiku-5-5" for the Max-plan backfill.
+  model         String
+  promptVersion String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+/// A one-off fix to a product's search terms (SEARCH_REDESIGN.md §4.6, D4): the
+/// search version of CategoryOverride, keyed the same way so it survives a
+/// product being merged or created again.
+model SearchTermOverride {
+  productMatchKey String   @id // the key from productMatchKey(); the join to a Product
+  add             String[]
+  remove          String[]
+  note            String? // why this fix exists, for the next reader
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 model Offer {

@@ -5,7 +5,8 @@ import { cached } from "@/lib/cache";
 import type { OfferFilters, OfferSort } from "@/lib/validation/filters";
 import { FOOD_CATEGORIES, NONFOOD_CATEGORIES } from "@/lib/categories";
 import { timeframeWhere } from "./timeframe";
-import { toPrefixTsQuery, likeEscape } from "./search";
+import { findProducts, onOfferScope } from "./search";
+import { groupByScore, sliceRegions } from "@/lib/search/query";
 import { cheaperLater, type LaterOffer } from "@/lib/cheaper-later";
 
 // How long a computed feed page stays served from the in-process cache. Offers
@@ -129,42 +130,18 @@ async function getOffersFromDb(filters: OfferFilters) {
     },
   };
 
-  // Vrije-tekst zoekopdracht: match via de trigger-onderhouden tsvector
-  // (Product.searchVector, Dutch config — dezelfde als prisma/fts_setup.sql, dus
-  // query-tijd en index-tijd komen overeen). Prisma's ingebouwde `search` mikt
-  // niet op deze custom kolom, dus we halen de matchende product-IDs op met een
-  // geparametriseerde raw query en voegen ze toe als extra filter. Zo COMBINEERT
-  // `q` met de bestaande categorie-/prijs-/kortingfilters, sortering en paginatie
-  // (geen vervanging). Geen match => lege set => lege feed.
-  //
-  // We gebruiken een prefix-tsquery (to_tsquery('dutch', 'chocola:*')) i.p.v.
-  // websearch_/plainto_ zodat deelwoorden ("chocola" → "Chocolade") matchen. Als
-  // extra vangnet OR-en we een ILIKE substring-match op name/nameEn/brand: dat
-  // dekt EN-modus (searchVector bevat alleen de NL naam/brand) en mid-woord hits.
+  // Free-text search (SEARCH_REDESIGN.md §4.3, src/lib/queries/search.ts): whole
+  // words of the product's search terms, name, English name and brand, among the
+  // products with an offer that hasn't ended. The matching product ids join the
+  // other filters, so `q` COMBINES with the category, price and discount filters,
+  // the sort and the paging. No match → empty set → empty feed.
+  let scoreGroups: string[][] | null = null;
   if (filters.q) {
-    const tsq = toPrefixTsQuery(filters.q);
-    const like = `%${likeEscape(filters.q)}%`;
-    const predicate = tsq
-      ? Prisma.sql`(
-          "searchVector" @@ to_tsquery('dutch', ${tsq})
-          OR "name" ILIKE ${like}
-          OR "nameEn" ILIKE ${like}
-          OR "brand" ILIKE ${like}
-        )`
-      : // Input viel volledig weg tot niets (alleen leestekens): alleen ILIKE.
-        Prisma.sql`(
-          "name" ILIKE ${like}
-          OR "nameEn" ILIKE ${like}
-          OR "brand" ILIKE ${like}
-        )`;
-    // Bound the id set: a very broad term (e.g. a single common letter) could
-    // otherwise match the whole catalogue and build a huge IN list. The cap is
-    // far above any real filtered result (offers are then paginated anyway), so
-    // it only clips pathological/abusive queries, not genuine searches.
-    const matches = await db.$queryRaw<Array<{ id: string }>>(
-      Prisma.sql`SELECT id FROM "Product" WHERE ${predicate} LIMIT 5000`,
-    );
-    where.productId = { in: matches.map((m) => m.id) };
+    const search = await findProducts(filters.q, { scope: onOfferScope(now) });
+    where.productId = { in: search.hits.map((h) => h.id) };
+    // D2: on the default sort a search is ordered by relevance (score), and
+    // within a score by the feed's own order. An explicit sort keeps its order.
+    if (filters.sort === "newest") scoreGroups = groupByScore(search.hits);
   }
 
   const skip = (filters.page - 1) * filters.pageSize;
@@ -176,10 +153,13 @@ async function getOffersFromDb(filters: OfferFilters) {
   if (filters.sort === "newest") {
     // Food-first "newest": conceptually one list of all matching offers with the
     // food/drink ones (newest-first) ahead of the non-food ones (newest-first).
-    // We serve that by treating the feed as two consecutive regions and slicing
-    // the requested page across the boundary. Region membership just narrows the
-    // existing `where` by category, so every other filter (store, price, search,
-    // timeframe…) still applies unchanged and there's one source of truth for it.
+    // We serve that by treating the feed as consecutive regions and slicing the
+    // requested page across the boundaries. Region membership just narrows the
+    // existing `where`, so every other filter (store, price, search, timeframe…)
+    // still applies unchanged and there's one source of truth for it.
+    //
+    // A search adds one level above that: one pair of regions (food, non-food)
+    // per score, highest score first.
     //
     // If the user has picked categories, intersect each region with that
     // selection — a food-only selection then degrades to a single region, and a
@@ -193,51 +173,38 @@ async function getOffersFromDb(filters: OfferFilters) {
 
     // Restrict `where` to one region. `where.product` is a plain object literal we
     // built above, so spreading it and overriding `category` is safe; the region
-    // list is already a subset of any user-selected categories.
-    const regionWhere = (cats: Category[]): Prisma.OfferWhereInput => ({
+    // list is already a subset of any user-selected categories. A score group's
+    // ids are a subset of the search's.
+    const regionWhere = (cats: Category[], ids?: string[]): Prisma.OfferWhereInput => ({
       ...where,
+      ...(ids && { productId: { in: ids } }),
       product: { ...(where.product as Prisma.ProductWhereInput), category: { in: cats } },
     });
-    const foodWhere = regionWhere(foodCats);
-    const nonFoodWhere = regionWhere(nonFoodCats);
+    const regions = (scoreGroups ?? [undefined]).flatMap((ids) => [regionWhere(foodCats, ids), regionWhere(nonFoodCats, ids)]);
 
     // Count the whole result (unchanged total → pageCount/infinite-scroll behave
-    // as before) and the food region, which fixes where the boundary falls.
-    // Kept in one transaction so the two counts see a consistent snapshot.
-    const [fullTotal, foodTotal] = await db.$transaction([
+    // as before) and every region but the last, which fixes where the boundaries
+    // fall; the last region is the rest. Kept in one transaction so the counts
+    // see a consistent snapshot.
+    const [fullTotal, ...counts] = await db.$transaction([
       db.offer.count({ where }),
-      db.offer.count({ where: foodWhere }),
+      ...regions.slice(0, -1).map((r) => db.offer.count({ where: r })),
     ]);
     total = fullTotal;
+    const sizes = [...counts, Math.max(0, fullTotal - counts.reduce((a, b) => a + b, 0))];
 
-    // Split this page's [skip, skip+take) window across the food region
-    // [0, foodTotal) and the non-food region that follows it.
-    const foodSkip = Math.min(skip, foodTotal);
-    const foodTake = Math.max(0, Math.min(take, foodTotal - skip));
-    const nonFoodSkip = Math.max(0, skip - foodTotal);
-    const nonFoodTake = take - foodTake;
-
-    const [foodPage, nonFoodPage] = await Promise.all([
-      foodTake > 0
-        ? db.offer.findMany({
-            where: foodWhere,
-            orderBy: orderByMap.newest,
-            skip: foodSkip,
-            take: foodTake,
-            include: offerInclude,
-          })
-        : Promise.resolve<OfferRow[]>([]),
-      nonFoodTake > 0
-        ? db.offer.findMany({
-            where: nonFoodWhere,
-            orderBy: orderByMap.newest,
-            skip: nonFoodSkip,
-            take: nonFoodTake,
-            include: offerInclude,
-          })
-        : Promise.resolve<OfferRow[]>([]),
-    ]);
-    offers = [...foodPage, ...nonFoodPage];
+    const parts = await Promise.all(
+      sliceRegions(sizes, skip, take).map((s) =>
+        db.offer.findMany({
+          where: regions[s.region],
+          orderBy: orderByMap.newest,
+          skip: s.skip,
+          take: s.take,
+          include: offerInclude,
+        }),
+      ),
+    );
+    offers = parts.flat();
   } else {
     const [fullTotal, rows] = await db.$transaction([
       db.offer.count({ where }),

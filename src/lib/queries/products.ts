@@ -1,8 +1,7 @@
 // src/lib/queries/products.ts
-import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import type { SearchParams } from "@/lib/validation/filters";
-import { toPrefixTsQuery, likeEscape } from "./search";
+import { allProductsScope, findProducts } from "./search";
 
 const activeOfferInclude = {
   where: { validUntil: { gte: new Date() } },
@@ -10,48 +9,27 @@ const activeOfferInclude = {
   include: { supermarket: { select: { slug: true, name: true, logoUrl: true } } },
 } as const;
 
+// The search index's copy of the terms is internal: the public product API keeps
+// its shape.
+const internalSearchFields = { searchTerms: true } as const;
+
 export async function searchProducts({ q, page, pageSize }: SearchParams) {
   const offset = (page - 1) * pageSize;
 
-  // Prefix-tsquery (to_tsquery('dutch', 'chocola:*')) zodat deelwoorden matchen,
-  // met dezelfde ILIKE-vangnet als de offer-feed voor EN-namen/mid-woord hits.
-  // toPrefixTsQuery stript alle tsquery-operators, dus geen injectie/syntax-error.
-  // $queryRaw parameteriseert ${...}, dus geen SQL-injectie. FTS-treffers ranken
-  // via ts_rank bovenaan; pure ILIKE-treffers hebben rank 0 en volgen daarna.
-  const tsq = toPrefixTsQuery(q);
-  const like = `%${likeEscape(q)}%`;
-  const rank = tsq
-    ? Prisma.sql`ts_rank(p."searchVector", to_tsquery('dutch', ${tsq}))`
-    : Prisma.sql`0`;
-  const predicate = tsq
-    ? Prisma.sql`(
-        p."searchVector" @@ to_tsquery('dutch', ${tsq})
-        OR p."name" ILIKE ${like}
-        OR p."nameEn" ILIKE ${like}
-        OR p."brand" ILIKE ${like}
-      )`
-    : Prisma.sql`(
-        p."name" ILIKE ${like}
-        OR p."nameEn" ILIKE ${like}
-        OR p."brand" ILIKE ${like}
-      )`;
-  const rows = await db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
-    SELECT p.id
-    FROM "Product" p
-    WHERE ${predicate}
-    ORDER BY ${rank} DESC
-    LIMIT ${pageSize} OFFSET ${offset}
-  `);
-
-  const ids = rows.map((r) => r.id);
+  // The site's search (src/lib/queries/search.ts) over every product, on offer or
+  // not: whole words of the search terms, name, English name and brand, highest
+  // score first (search terms, then name, then brand only), then by id.
+  const search = await findProducts(q, { scope: allProductsScope, limit: offset + pageSize });
+  const ids = search.hits.slice(offset).map((h) => h.id);
   if (ids.length === 0) return { items: [], page, pageSize };
 
   const products = await db.product.findMany({
     where: { id: { in: ids } },
+    omit: internalSearchFields,
     include: { offers: { ...activeOfferInclude, take: 1 } }, // goedkoopste actieve offer
   });
 
-  // Herstel de relevantie-volgorde uit de FTS-query.
+  // Herstel de relevantie-volgorde van de zoekopdracht.
   const order = new Map(ids.map((id, i) => [id, i]));
   products.sort((a, b) => order.get(a.id)! - order.get(b.id)!);
 
@@ -61,6 +39,7 @@ export async function searchProducts({ q, page, pageSize }: SearchParams) {
 export async function getProductById(id: string) {
   const product = await db.product.findUnique({
     where: { id },
+    omit: internalSearchFields,
     include: {
       offers: activeOfferInclude, // alle actieve offers, goedkoopste eerst
       priceHistory: {

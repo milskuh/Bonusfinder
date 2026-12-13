@@ -714,7 +714,9 @@ export function OffersFeed({
                   >
                     {SORTS.map((s) => (
                       <option key={s.value} value={s.value}>
-                        {t(s.labelKey)}
+                        {/* A search on the default sort is ordered by relevance
+                            (src/lib/queries/offers.ts), so it says so. */}
+                        {s.value === "newest" && query ? t("sort.relevance") : t(s.labelKey)}
                       </option>
                     ))}
                   </select>
