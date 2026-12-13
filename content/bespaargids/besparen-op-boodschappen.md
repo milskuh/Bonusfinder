@@ -95,7 +95,7 @@ Een A-merk in de aanbieding is niet vanzelf goedkoper dan het huismerk: vergelij
 
 A-merken werden het afgelopen jaar gemiddeld 2% duurder en budgetmerken 6% goedkoper, meldde de [Consumentenbond](https://www.consumentenbond.nl/nieuws/2026/a-merken-weer-duurder-budgetmerken-dalen-in-prijs) op 26 oktober 2026. Sinds 2023 stegen A-merken 16% en budgetmerken 2%. De bond vergeleek daarvoor bij 10 supermarktketens ruim 900 A-merkartikelen en ruim 400 budgetmerkartikelen.
 
-Een huismerk staat zelden in de folder, dus die vergelijking maak je in de winkel of in de webshop.
+De gewone prijs van het huismerk staat niet in de folder, dus die vergelijking maak je in de winkel of in de webshop. Hoe je dat per product aanpakt, lees je in [A-merk of huismerk](/bespaargids/a-merk-of-huismerk).
 
 ## Hoe bespaar je op boodschappen met een weekmenu rond de aanbiedingen?
 

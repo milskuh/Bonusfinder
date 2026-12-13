@@ -132,7 +132,7 @@ Het schapkaartje is het snelste hulpmiddel om de prijs per kilo te vergelijken, 
 - **Prijspeilingen van de Consumentenbond.** Die vergelijken gewone prijzen tussen ketens, bijvoorbeeld voor groente, fruit en eieren.
 - **Bonusfinder.** Handig voor de aanbiedingen van acht supermarkten tegelijk, maar niet voor gewone prijzen buiten de actie.
 
-Vergelijk met de kiloprijs ook merken met elkaar, bijvoorbeeld een A-merk in de aanbieding met het huismerk.
+Vergelijk met de kiloprijs ook merken met elkaar. Of een A-merk in de aanbieding per kilo goedkoper is dan het huismerk, lees je in [A-merk of huismerk](/bespaargids/a-merk-of-huismerk).
 
 ## Prijs per kilo vergelijken met Bonusfinder
 
