@@ -9,6 +9,7 @@ import { findProducts, onOfferScope } from "./search";
 import { groupByScore, sliceRegions } from "@/lib/search/query";
 import { cheaperLater, type LaterOffer } from "@/lib/cheaper-later";
 import { historyNote, LOOKBACK_DAYS, type HistoryPoint } from "@/lib/history-note";
+import { packSizes, unitPriceRange } from "@/lib/pack-sizes";
 import { isoWeekKey } from "@/scrapers/offer-plan";
 
 // How long a computed feed page stays served from the in-process cache. Offers
@@ -95,6 +96,9 @@ const offerInclude = {
       subcategory: true,
       contentAmount: true,
       contentUnit: true,
+      // The store's size text, for the unit-price range (src/lib/pack-sizes.ts);
+      // read here, left out of the response.
+      description: true,
     },
   },
 } satisfies Prisma.OfferInclude;
@@ -265,19 +269,33 @@ async function getOffersFromDb(filters: OfferFilters) {
   const bestDealIds = new Set(topRows.map((r) => r.id));
   const noWeeks = new Set<string>();
 
-  const items = offers.map((o) => {
+  const items = offers.map(({ product: { description, ...product }, ...o }) => {
+    const itemPrice = o.itemPrice == null ? null : Number(o.itemPrice);
     const deal = {
       dealKind: o.dealKind,
       dealMinQuantity: o.dealMinQuantity,
-      itemPrice: o.itemPrice == null ? null : Number(o.itemPrice),
+      itemPrice,
       supermarketSlug: o.supermarket.slug,
       product: {
-        ...o.product,
-        contentAmount: o.product.contentAmount == null ? null : String(o.product.contentAmount),
+        ...product,
+        contentAmount: product.contentAmount == null ? null : String(product.contentAmount),
       },
     };
+    // Several pack sizes at one price ("Pak 16 of 36 stuks"): a range instead of
+    // one guessed per-unit price. Read from the size text, so offers stored
+    // before the scraper stopped writing that guess show it right away too.
+    const sizes = packSizes(
+      description,
+      product.contentAmount == null ? null : Number(product.contentAmount),
+      product.contentUnit,
+    );
+    const range = unitPriceRange(itemPrice, sizes);
     return {
       ...o,
+      product,
+      pricePerUnit: sizes.kind === "one" ? o.pricePerUnit : null,
+      // The scraper leaves pricePerUnitOf empty for these, so the unit comes from the product.
+      unitPriceRange: range && product.contentUnit ? { ...range, of: product.contentUnit } : null,
       isBestDeal: bestDealIds.has(o.id),
       cheaperLater: cheaperLater(deal, later.get(o.productId) ?? []),
       historyNote: thisWeek

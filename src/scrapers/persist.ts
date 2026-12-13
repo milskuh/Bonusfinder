@@ -26,6 +26,7 @@
 import { CategorySource } from "@prisma/client";
 import { db } from "../lib/db";
 import { parseDeal, salePriceMeans } from "../lib/deal";
+import { packSizes } from "../lib/pack-sizes";
 import { buildOfferPlan, type HistoryPoint, type OfferWrite } from "./offer-plan";
 import { productMatchKey } from "./product-match";
 import { matchSizeChanges } from "./size-change";
@@ -269,8 +270,12 @@ export async function persistOffers(
     const deal = parseDeal(offer.offerText, salePrice, salePriceMeans(scraper.slug));
     // Per item when buying the deal's quantity, so "2 voor 5,00" compares at
     // 2,50 an item (it was 5,00 an item: the bundle price over one item's size).
+    // None when the price covers several pack sizes ("Pak 16 of 36 stuks"): the
+    // card shows a range for those (src/lib/pack-sizes.ts), and one guessed
+    // figure must not win the unit-price sort or "Beste deal".
+    const onePackSize = packSizes(offer.description, offer.contentAmount, offer.contentUnit).kind === "one";
     const pricePerUnit =
-      deal.itemPrice != null && offer.contentAmount && offer.contentAmount > 0
+      onePackSize && deal.itemPrice != null && offer.contentAmount && offer.contentAmount > 0
         ? round4(deal.itemPrice / offer.contentAmount)
         : null;
     return {

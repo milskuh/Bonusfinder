@@ -7,6 +7,7 @@ import { useLang } from "@/components/language-provider";
 import { SupermarketLogo } from "./supermarket-logo";
 import { FavoriteButton } from "./favorite-button";
 import { BasketButton } from "./basket-button";
+import { PhotoZoom } from "./photo-zoom";
 import type { OfferListItem } from "@/hooks/use-offers";
 import { ProductName } from "@/components/product-name";
 import { displayName } from "@/lib/product-name";
@@ -15,6 +16,22 @@ import { offerHref } from "@/lib/offer-link";
 import { formatMonth } from "@/lib/i18n";
 
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
+const twoDecimals = new Intl.NumberFormat("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/**
+ * "€ 0,15–0,34 / stuk"; one figure when both ends round to the same cents. On a
+ * narrow phone card it breaks before "/ stuk", never inside the range.
+ */
+function UnitRange({ range }: { range: { low: number; high: number; of: string } }) {
+  const low = euro.format(range.low);
+  const price = euro.format(range.high) === low ? low : `${low}–${twoDecimals.format(range.high)}`;
+  return (
+    <>
+      <span className="whitespace-nowrap">{price}</span>{" "}
+      <span className="whitespace-nowrap">/ {range.of}</span>
+    </>
+  );
+}
 
 /** Split a price into whole + ",cc" cents for the raised-cents shelf label. */
 function splitEuro(value: number): { whole: string; cents: string } {
@@ -53,12 +70,16 @@ function ProductImage({
   src,
   alt,
   emptyLabel,
+  zoomLabel,
+  closeLabel,
   compact = false,
   priority = "lazy",
 }: {
   src: string | null;
   alt: string;
   emptyLabel: string;
+  zoomLabel: string;
+  closeLabel: string;
   compact?: boolean;
   priority?: ImagePriority;
 }) {
@@ -97,6 +118,10 @@ function ProductImage({
             compact ? "p-2" : "p-3 sm:p-6"
           } ${status === "loaded" ? "opacity-100" : "opacity-0"}`}
         />
+      )}
+      {/* Only once the photo is there: a dead URL has nothing to enlarge. */}
+      {src && status === "loaded" && (
+        <PhotoZoom src={src} alt={alt} label={zoomLabel} closeLabel={closeLabel} />
       )}
       {status === "loading" && <Skeleton className="absolute inset-0 h-full w-full" />}
       {status === "error" && (
@@ -188,8 +213,11 @@ export function OfferCard({
   const productLabel = <ProductName product={offer.product} locale={locale} />;
   // This store's own page for the deal (never another store's; see offer-link.ts).
   const href = offerHref(offer);
-  const unit =
-    offer.pricePerUnit && offer.pricePerUnitOf
+  // One price over several pack sizes ("Pak 16 of 36 stuks") shows a range.
+  const range = offer.unitPriceRange ?? null;
+  const unit = range
+    ? <UnitRange range={range} />
+    : offer.pricePerUnit && offer.pricePerUnitOf
       ? `${euro.format(Number(offer.pricePerUnit))} / ${offer.pricePerUnitOf}`
       : null;
   // A deal you only get by buying more than one: what one item then costs
@@ -225,6 +253,8 @@ export function OfferCard({
           src={offer.product.imageUrl}
           alt={productName}
           emptyLabel={t("card.noImage")}
+          zoomLabel={t("card.enlargePhoto", { name: productName })}
+          closeLabel={t("card.closePhoto")}
           compact={compact}
           priority={imagePriority}
         />
@@ -336,7 +366,7 @@ export function OfferCard({
         )}
 
         <div className="mt-1 flex items-center justify-between border-t border-border pt-1.5 text-[11px] text-muted-foreground sm:mt-2 sm:pt-2.5 sm:text-xs">
-          <span className="tabular-nums">{unit ?? " "}</span>
+          <span className="tabular-nums" title={range ? t("card.unitRange", { unit: range.of }) : undefined}>{unit ?? " "}</span>
           <span className="inline-flex items-center gap-1 whitespace-nowrap">
             <Calendar className="size-3 shrink-0" aria-hidden />
             {isUpcoming
