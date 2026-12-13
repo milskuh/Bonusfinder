@@ -3,6 +3,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { toSearchParams, type OffersQuery } from "@/lib/offers-query";
 import type { CheaperLater } from "@/lib/cheaper-later";
+import type { HistoryNote } from "@/lib/history-note";
 
 export type { OffersQuery };
 
@@ -24,6 +25,8 @@ export type OfferListItem = {
   isBestDeal: boolean;
   /** A cheaper offer of the same product that starts later; see src/lib/cheaper-later.ts. */
   cheaperLater?: CheaperLater | null;
+  /** What this store's price history says about the deal; see src/lib/history-note.ts. */
+  historyNote?: HistoryNote | null;
   /** This store's own page for the offer; see src/lib/offer-link.ts. */
   url?: string | null;
   /** The deal behind offerText (src/lib/deal.ts); null until the offer is scraped again. */

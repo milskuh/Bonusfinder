@@ -219,3 +219,22 @@ export function costForQuantity(deal: Deal, quantity: number): { totalCents: num
       return deal.itemPrice == null ? null : { totalCents: q * cents(deal.itemPrice), received: q };
   }
 }
+
+/** The deal fields persist.ts stores on an Offer (and on a PriceHistory point); null until filled. */
+export interface StoredDeal {
+  dealKind: DealKind | null;
+  dealMinQuantity: number | null;
+  /** What one item costs when buying dealMinQuantity, in euros. */
+  itemPrice: number | null;
+}
+
+/**
+ * The price of one item bought alone, or null when the deal has none to compare:
+ * a multi-buy ("1+1 gratis", "2 voor 4,99"), a "vanaf" price, a price per weight
+ * (no itemPrice) or deal fields that are still empty. Used by cheaper-later.ts
+ * and history-note.ts.
+ */
+export function singleItemPrice(o: StoredDeal): number | null {
+  if (o.dealMinQuantity !== 1 || o.dealKind === "from_price") return null;
+  return o.itemPrice != null && o.itemPrice > 0 ? o.itemPrice : null;
+}

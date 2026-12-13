@@ -48,6 +48,24 @@ function writeWas(productId: string, salePrice: number | null, was: number, win 
   return { ...w, data: { ...w.data, originalPrice: was } };
 }
 
+/** A sale-price history point; write() leaves the deal fields empty. */
+function pt(productId: string, price: number) {
+  return { productId, price, dealKind: null, dealMinQuantity: null, itemPrice: null };
+}
+
+test("a history point carries the deal it was the price of", () => {
+  const w = write("p1", 5);
+  const plan = buildOfferPlan(
+    [],
+    [{ ...w, data: { ...w.data, offerText: "2 voor 5,00", dealKind: "multi_buy", dealMinQuantity: 2, itemPrice: 2.5 } }],
+    NOW,
+  );
+
+  assert.deepEqual(plan.history, [
+    { productId: "p1", price: 5, dealKind: "multi_buy", dealMinQuantity: 2, itemPrice: 2.5 },
+  ]);
+});
+
 test("first ever scrape: everything is a create, with a history point per priced offer", () => {
   const plan = buildOfferPlan([], [write("p1", 1.99), write("p2", null)], NOW);
 
@@ -57,7 +75,7 @@ test("first ever scrape: everything is a create, with a history point per priced
     ["p1", "p2"],
   );
   // p2 has no price, so no history point for it.
-  assert.deepEqual(plan.history, [{ productId: "p1", price: 1.99 }]);
+  assert.deepEqual(plan.history, [pt("p1", 1.99)]);
 });
 
 test("re-scraping the same offer updates the existing row in place — no duplicate insert", () => {
@@ -74,7 +92,7 @@ test("a price change on an existing offer updates in place and records the new p
   const plan = buildOfferPlan([existing("o1", "p1", 1.99)], [write("p1", 1.49)], NOW);
 
   assert.equal(plan.updates[0].id, "o1");
-  assert.deepEqual(plan.history, [{ productId: "p1", price: 1.49 }]);
+  assert.deepEqual(plan.history, [pt("p1", 1.49)]);
 });
 
 test("a sub-cent price difference is treated as unchanged", () => {
@@ -87,7 +105,7 @@ test("a sub-cent price difference is treated as unchanged", () => {
 test("gaining a price where there was none is recorded", () => {
   const plan = buildOfferPlan([existing("o1", "p1", null)], [write("p1", 2.5)], NOW);
 
-  assert.deepEqual(plan.history, [{ productId: "p1", price: 2.5 }]);
+  assert.deepEqual(plan.history, [pt("p1", 2.5)]);
 });
 
 test("an active offer that dropped out of the ad is left untouched (no update, no delete)", () => {
@@ -231,7 +249,7 @@ test("re-scraping only the current week leaves an already-stored next-week row u
     ["o1"],
   );
   assert.deepEqual(plan.creates, []);
-  assert.deepEqual(plan.history, [{ productId: "p1", price: 1.79 }]);
+  assert.deepEqual(plan.history, [pt("p1", 1.79)]);
 });
 
 test("scraping both weeks at once: current updates in place, next week inserts, history only for the started week", () => {
@@ -250,7 +268,7 @@ test("scraping both weeks at once: current updates in place, next week inserts, 
     [WK32.validFrom],
   );
   // Current-week price changed (1.99 → 1.49) → one point; next week is future → none.
-  assert.deepEqual(plan.history, [{ productId: "p1", price: 1.49 }]);
+  assert.deepEqual(plan.history, [pt("p1", 1.49)]);
 });
 
 test("a brand-new future-dated offer records no price history", () => {
@@ -267,8 +285,8 @@ test("a new offer with a 'was' price records a regular-price point next to the s
   const plan = buildOfferPlan([], [writeWas("p1", 1.49, 1.99), write("p2", 2.5)], NOW);
 
   assert.deepEqual(plan.history, [
-    { productId: "p1", price: 1.49 },
-    { productId: "p2", price: 2.5 },
+    pt("p1", 1.49),
+    pt("p2", 2.5),
   ]);
   // p2 showed no "was" price, so it adds no regular point.
   assert.deepEqual(plan.regular, [{ productId: "p1", price: 1.99 }]);

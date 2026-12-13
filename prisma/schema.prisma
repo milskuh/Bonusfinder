@@ -258,6 +258,14 @@ model PriceHistory {
   isOffer    Boolean  @default(false)
   recordedAt DateTime @default(now())
 
+  // The deal behind a sale-price point, copied from the Offer (src/lib/deal.ts),
+  // so a "2 voor 5,00" set price is never read as the price of one item. Null on
+  // regular-price points and on sale points written before December 2026; see
+  // src/lib/history-note.ts for how those older points are read.
+  dealKind        DealKind?
+  dealMinQuantity Int?
+  itemPrice       Decimal?  @db.Decimal(10, 2)
+
   @@index([productId, recordedAt])
 }
 

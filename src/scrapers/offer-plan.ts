@@ -51,6 +51,18 @@ export interface OfferData {
   validUntil: Date;
 }
 
+/**
+ * A sale-price point for PriceHistory, with the deal it was the price of: the
+ * stored sale price of "2 voor 5,00" is the set's 5,00, not one item's.
+ */
+export interface HistoryPoint {
+  productId: string;
+  price: number;
+  dealKind: DealKind | null;
+  dealMinQuantity: number | null;
+  itemPrice: number | null;
+}
+
 /** One freshly scraped offer, resolved to its product, ready to write. */
 export interface OfferWrite {
   productId: string;
@@ -63,7 +75,7 @@ export interface OfferPlan {
   /** Brand-new offers to insert. */
   creates: OfferWrite[];
   /** Price points to append to PriceHistory: first sighting or a changed price. */
-  history: { productId: string; price: number }[];
+  history: HistoryPoint[];
   /**
    * Regular-price points (PriceHistory.isOffer = false), on the same rule: first
    * sighting or a changed price. Taken only from the "was" price the store itself
@@ -159,7 +171,8 @@ export function buildOfferPlan(
     if (!observed) continue;
     // A new row has nothing stored to compare with, so any known price counts.
     if (price != null && (!match || differs(match.salePrice, price))) {
-      history.push({ productId: write.productId, price });
+      const { dealKind, dealMinQuantity, itemPrice } = write.data;
+      history.push({ productId: write.productId, price, dealKind, dealMinQuantity, itemPrice });
     }
     if (was != null && (!match || differs(match.originalPrice, was))) {
       regular.push({ productId: write.productId, price: was });

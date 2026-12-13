@@ -12,6 +12,7 @@ import { ProductName } from "@/components/product-name";
 import { displayName } from "@/lib/product-name";
 import { lastValidMoment } from "@/lib/seo";
 import { offerHref } from "@/lib/offer-link";
+import { formatMonth } from "@/lib/i18n";
 
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
 
@@ -205,6 +206,9 @@ export function OfferCard({
   // compact top-deals cards: at 128 px it takes three lines there, and the
   // same offers are in the grid below.
   const later = !isUpcoming && !compact ? offer.cheaperLater : null;
+  // What this store's own price history says about the deal (this week's feed
+  // only; see src/lib/history-note.ts). Off the compact cards, like `later`.
+  const note = !isUpcoming && !compact ? offer.historyNote : null;
 
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl">
@@ -301,6 +305,24 @@ export function OfferCard({
                 {t("card.cheaperAt", {
                   price: euro.format(Number(later.price)),
                   store: later.supermarket.name,
+                })}
+              </span>
+            </p>
+          )}
+          {note?.kind === "lowest" && (
+            <p className="mt-1 text-[11px] leading-snug font-semibold text-brand sm:text-xs dark:text-brand-light">
+              {t("card.lowestSince", { month: formatMonth(locale, new Date(note.since)) })}
+            </p>
+          )}
+          {note?.kind === "cheaperBefore" && (
+            // Neutral, not brand green: it says the deal is not the best one.
+            // Two parts like `later`, the second never broken.
+            <p className="mt-1 text-[11px] leading-snug text-muted-foreground sm:text-xs">
+              <span className="font-semibold">{t("card.cheaperBefore")}</span>{" "}
+              <span className="whitespace-nowrap">
+                {t("card.cheaperBeforeAt", {
+                  price: euro.format(Number(note.price)),
+                  month: formatMonth(locale, new Date(note.at)),
                 })}
               </span>
             </p>
