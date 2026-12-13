@@ -19,6 +19,12 @@ export type OfferListItem = {
   offerText: string | null;
   pricePerUnit: string | null;
   pricePerUnitOf: string | null;
+  /**
+   * Cheapest and dearest price per `of` (kg, l, stuk) when one price covers
+   * several pack sizes ("Pak 16 of 36 stuks"); pricePerUnit is null then. See
+   * src/lib/pack-sizes.ts.
+   */
+  unitPriceRange?: { low: number; high: number; of: string } | null;
   validFrom: string;
   validUntil: string;
   createdAt: string;
