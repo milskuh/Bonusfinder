@@ -72,6 +72,9 @@ const DICT = {
     "card.validRange": "{from} t/m {until}",
     "card.cheaperFrom": "Goedkoper vanaf {date}:",
     "card.cheaperAt": "{price} bij {store}",
+    "card.lowestSince": "Laagste actieprijs sinds {month}",
+    "card.cheaperBefore": "Eerder goedkoper:",
+    "card.cheaperBeforeAt": "{price} in {month}",
     "pager.prev": "Vorige",
     "pager.next": "Volgende",
     "pager.page": "Pagina {page} van {count}",
@@ -180,6 +183,9 @@ const DICT = {
     "card.validRange": "{from} – {until}",
     "card.cheaperFrom": "Cheaper from {date}:",
     "card.cheaperAt": "{price} at {store}",
+    "card.lowestSince": "Lowest deal price since {month}",
+    "card.cheaperBefore": "Cheaper before:",
+    "card.cheaperBeforeAt": "{price} in {month}",
     "pager.prev": "Previous",
     "pager.next": "Next",
     "pager.page": "Page {page} of {count}",
@@ -251,6 +257,22 @@ export function formatShortDate(locale: Locale, date: Date): string {
   return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "nl-NL", {
     day: "numeric",
     month: "short",
+    timeZone: "Europe/Amsterdam",
+  }).format(date);
+}
+
+/**
+ * A month in the viewer's locale, e.g. "september" (nl) / "September" (en), with
+ * the year when it isn't this year's ("december 2026"). Dutch time, like
+ * formatShortDate.
+ */
+export function formatMonth(locale: Locale, date: Date, now: Date = new Date()): string {
+  const tag = locale === "en" ? "en-GB" : "nl-NL";
+  const year = (d: Date) =>
+    new Intl.DateTimeFormat("en-GB", { year: "numeric", timeZone: "Europe/Amsterdam" }).format(d);
+  return new Intl.DateTimeFormat(tag, {
+    month: "long",
+    ...(year(date) !== year(now) && { year: "numeric" }),
     timeZone: "Europe/Amsterdam",
   }).format(date);
 }

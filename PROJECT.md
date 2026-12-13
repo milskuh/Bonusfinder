@@ -170,8 +170,12 @@ Prisma models (`prisma/schema.prisma`):
   `validUntil`. Belongs to a Product + Supermarket.
   - `salePrice`/`discountPercent` are **nullable** because some promotions
     ("25% korting", "1+1 gratis") have no single euro price.
-- **PriceHistory** — a price point per (product, supermarket, day); powers a
-  price chart and lets you see whether a "deal" is actually cheap.
+- **PriceHistory** — a price point per (product, supermarket) on the first
+  sighting of an offer and on each price change: sale prices (`isOffer`) and,
+  since December 2026, the store's own "was" price. Sale points written since
+  December 2026 also keep the deal (`dealKind`, `dealMinQuantity`,
+  `itemPrice`). Read by `src/lib/history-note.ts` for the card line
+  "Laagste actieprijs sinds …" / "Eerder goedkoper: …".
 - **User** / **Favorite** — Clerk user id ↔ saved products (compound-unique).
 - **BasketItem** — Clerk user id ↔ product + `quantity`, the persisted basket the
   optimiser splits across stores.

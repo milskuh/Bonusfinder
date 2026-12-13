@@ -20,11 +20,13 @@
 //                    offer-plan.ts.)
 //   * PriceHistory — a row is appended on first sighting or a price change, so the
 //                    price chart keeps a trail without piling up identical points
-//                    on every (e.g. daily) run.
+//                    on every (e.g. daily) run. A sale point keeps the offer's
+//                    deal (kind, minimum quantity, item price), so a set price
+//                    is never read as one item's (history-note.ts).
 import { CategorySource } from "@prisma/client";
 import { db } from "../lib/db";
 import { parseDeal, salePriceMeans } from "../lib/deal";
-import { buildOfferPlan, type OfferWrite } from "./offer-plan";
+import { buildOfferPlan, type HistoryPoint, type OfferWrite } from "./offer-plan";
 import { productMatchKey } from "./product-match";
 import { matchSizeChanges } from "./size-change";
 import { redecide, writeDecisions } from "./redecide";
@@ -307,11 +309,15 @@ export async function persistOffers(
   //    ad: prune past-date offers, refresh the ones still running, insert the new
   //    ones, and append any price-history points (sale and regular prices, in
   //    one insert).
-  const point = (isOffer: boolean) => (h: { productId: string; price: number }) => ({
+  // Sale points carry their deal (history-note.ts reads it); regular points don't.
+  const point = (isOffer: boolean) => (h: { productId: string; price: number } & Partial<HistoryPoint>) => ({
     productId: h.productId,
     supermarketId: market.id,
     price: h.price,
     isOffer,
+    dealKind: h.dealKind ?? null,
+    dealMinQuantity: h.dealMinQuantity ?? null,
+    itemPrice: h.itemPrice ?? null,
     recordedAt: now,
   });
   const [expired] = await db.$transaction([

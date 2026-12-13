@@ -24,7 +24,7 @@
 //   * The saving is at least MIN_SAVING.
 // The card names the start date, not "next week": Lidl's Thursday deals start
 // later this same week.
-import type { DealKind } from "@/lib/deal";
+import { singleItemPrice, type StoredDeal } from "@/lib/deal";
 import { isLabelName } from "@/lib/offer-text";
 import { storeByDbSlug } from "@/lib/seo";
 
@@ -34,12 +34,7 @@ const isDrinksShop = (slug: string) => storeByDbSlug(slug)?.drinksShop === true;
 export const MIN_SAVING = 0.1;
 
 /** The deal fields persist.ts stores on an offer; null until they are filled. */
-export interface PricedOffer {
-  dealKind: DealKind | null;
-  dealMinQuantity: number | null;
-  /** What one item costs when buying dealMinQuantity, in euros. */
-  itemPrice: number | null;
-}
+export type PricedOffer = StoredDeal;
 
 /** An offer of the same product that has not started yet. */
 export interface LaterOffer extends PricedOffer {
@@ -53,12 +48,6 @@ export interface CheaperLater {
   /** ISO start of the cheaper offer. */
   validFrom: string;
   supermarket: { slug: string; name: string };
-}
-
-/** The offer's price for one item bought alone, or null when it has none to compare. */
-function singleItemPrice(o: PricedOffer): number | null {
-  if (o.dealMinQuantity !== 1 || o.dealKind === "from_price") return null;
-  return o.itemPrice != null && o.itemPrice > 0 ? o.itemPrice : null;
 }
 
 /**

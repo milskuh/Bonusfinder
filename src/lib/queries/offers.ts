@@ -8,6 +8,8 @@ import { timeframeWhere } from "./timeframe";
 import { findProducts, onOfferScope } from "./search";
 import { groupByScore, sliceRegions } from "@/lib/search/query";
 import { cheaperLater, type LaterOffer } from "@/lib/cheaper-later";
+import { historyNote, LOOKBACK_DAYS, type HistoryPoint } from "@/lib/history-note";
+import { isoWeekKey } from "@/scrapers/offer-plan";
 
 // How long a computed feed page stays served from the in-process cache. Offers
 // only change on an ingest run, so this is comfortably within the CDN's
@@ -238,8 +240,10 @@ async function getOffersFromDb(filters: OfferFilters) {
       ? Prisma.sql`o."validFrom" > ${now}`
       : Prisma.sql`o."validFrom" <= ${now} AND o."validUntil" >= ${now}`;
   // "Cheaper soon" (src/lib/cheaper-later.ts) is for this week's feed only: a
-  // next-week card is already the later offer.
-  const [topRows, later] = await Promise.all([
+  // next-week card is already the later offer. The price-history line
+  // (src/lib/history-note.ts) too: it speaks about a deal running now.
+  const thisWeek = filters.timeframe !== "upcoming";
+  const [topRows, later, history, observed] = await Promise.all([
     db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT id FROM (
       SELECT o."id" AS id,
@@ -252,29 +256,40 @@ async function getOffersFromDb(filters: OfferFilters) {
     ) ranked
     WHERE ranked.rn <= ${BEST_DEALS_PER_CATEGORY}
   `),
-    filters.timeframe === "upcoming"
-      ? Promise.resolve(new Map<string, LaterOffer[]>())
-      : laterOffersByProduct(offers.map((o) => o.productId), now),
+    thisWeek
+      ? laterOffersByProduct(offers.map((o) => o.productId), now)
+      : Promise.resolve(new Map<string, LaterOffer[]>()),
+    thisWeek ? historyByProductStore(offers, now) : Promise.resolve(new Map<string, HistoryPoint[]>()),
+    thisWeek ? observedWeeksByStore(now) : Promise.resolve(new Map<string, Set<string>>()),
   ]);
   const bestDealIds = new Set(topRows.map((r) => r.id));
+  const noWeeks = new Set<string>();
 
-  const items = offers.map((o) => ({
-    ...o,
-    isBestDeal: bestDealIds.has(o.id),
-    cheaperLater: cheaperLater(
-      {
-        dealKind: o.dealKind,
-        dealMinQuantity: o.dealMinQuantity,
-        itemPrice: o.itemPrice == null ? null : Number(o.itemPrice),
-        supermarketSlug: o.supermarket.slug,
-        product: {
-          ...o.product,
-          contentAmount: o.product.contentAmount == null ? null : String(o.product.contentAmount),
-        },
+  const items = offers.map((o) => {
+    const deal = {
+      dealKind: o.dealKind,
+      dealMinQuantity: o.dealMinQuantity,
+      itemPrice: o.itemPrice == null ? null : Number(o.itemPrice),
+      supermarketSlug: o.supermarket.slug,
+      product: {
+        ...o.product,
+        contentAmount: o.product.contentAmount == null ? null : String(o.product.contentAmount),
       },
-      later.get(o.productId) ?? [],
-    ),
-  }));
+    };
+    return {
+      ...o,
+      isBestDeal: bestDealIds.has(o.id),
+      cheaperLater: cheaperLater(deal, later.get(o.productId) ?? []),
+      historyNote: thisWeek
+        ? historyNote(
+            { ...deal, validFrom: o.validFrom },
+            history.get(pairKey(o.productId, o.supermarketId)) ?? [],
+            observed.get(o.supermarketId) ?? noWeeks,
+            now,
+          )
+        : null,
+    };
+  });
 
   return {
     items,
@@ -286,6 +301,80 @@ async function getOffersFromDb(filters: OfferFilters) {
 }
 
 export type OffersResult = Awaited<ReturnType<typeof getOffers>>;
+
+const pairKey = (productId: string, supermarketId: string) => `${productId}::${supermarketId}`;
+
+/**
+ * The sale-price points (PriceHistory, isOffer) of the offers that could get a
+ * history line (one item, a pack size; history-note.ts checks the rest), by
+ * product and store, from LOOKBACK_DAYS back. Uses the (productId, recordedAt) index.
+ */
+async function historyByProductStore(
+  offers: Pick<OfferRow, "productId" | "dealMinQuantity" | "product">[],
+  now: Date,
+): Promise<Map<string, HistoryPoint[]>> {
+  const byPair = new Map<string, HistoryPoint[]>();
+  const ids = [
+    ...new Set(
+      offers.filter((o) => o.dealMinQuantity === 1 && o.product.contentAmount != null).map((o) => o.productId),
+    ),
+  ];
+  if (ids.length === 0) return byPair;
+  const rows = await db.priceHistory.findMany({
+    where: {
+      productId: { in: ids },
+      isOffer: true,
+      recordedAt: { gte: new Date(now.getTime() - LOOKBACK_DAYS * 864e5) },
+    },
+    select: {
+      productId: true,
+      supermarketId: true,
+      price: true,
+      dealKind: true,
+      dealMinQuantity: true,
+      itemPrice: true,
+      recordedAt: true,
+    },
+  });
+  for (const r of rows) {
+    const key = pairKey(r.productId, r.supermarketId);
+    const list = byPair.get(key) ?? [];
+    list.push({
+      price: Number(r.price),
+      dealKind: r.dealKind,
+      dealMinQuantity: r.dealMinQuantity,
+      itemPrice: r.itemPrice == null ? null : Number(r.itemPrice),
+      recordedAt: r.recordedAt,
+    });
+    byPair.set(key, list);
+  }
+  return byPair;
+}
+
+/**
+ * The ISO weeks (isoWeekKey, Dutch time) in which each store has any sale-price
+ * point, by supermarket id: a week without one was not scraped (history-note.ts).
+ * The same for every feed page and only changed by a scrape, so cached for ten
+ * minutes on its own key.
+ */
+function observedWeeksByStore(now: Date): Promise<Map<string, Set<string>>> {
+  return cached("history-observed-weeks", 600_000, async () => {
+    const since = new Date(now.getTime() - LOOKBACK_DAYS * 864e5);
+    const rows = await db.$queryRaw<Array<{ supermarketId: string; at: Date }>>(Prisma.sql`
+      SELECT "supermarketId", min("recordedAt") AS at
+      FROM "PriceHistory"
+      WHERE "isOffer" AND "recordedAt" >= ${since}
+      GROUP BY "supermarketId", date_trunc('week', "recordedAt" AT TIME ZONE 'Europe/Amsterdam')
+    `);
+    const byStore = new Map<string, Set<string>>();
+    for (const r of rows) {
+      const weeks = byStore.get(r.supermarketId) ?? new Set<string>();
+      weeks.add(isoWeekKey(r.at));
+      byStore.set(r.supermarketId, weeks);
+    }
+    return byStore;
+  });
+}
 
 /** The offers of these products that have not started yet, by product id. */
 async function laterOffersByProduct(productIds: string[], now: Date): Promise<Map<string, LaterOffer[]>> {
