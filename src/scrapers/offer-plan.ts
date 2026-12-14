@@ -16,6 +16,9 @@
 //     yet past its validUntil              -> left untouched (kept until it expires).
 // Removing past-date offers is a separate step in persist.ts; this planner never
 // deletes anything. That is what "only remove discounts when past the date" means.
+//
+// One exception to "matched by product": a deal that moved to another product
+// (see `deal` below) keeps its row, which moves with it.
 import type { DealKind } from "../lib/deal";
 
 /** An offer already in the DB that is still within its validity window. */
@@ -28,6 +31,12 @@ export interface ExistingOffer {
   originalPrice: number | null;
   /** Start of the validity window — offers are matched within the same ISO week. */
   validFrom: Date;
+  /**
+   * The deal's identity within this store, from size-change.ts `dealKey` (weekly
+   * ad, name, brand, sale price). Optional: without it the row is matched by
+   * product only.
+   */
+  deal?: string;
 }
 
 /** The stored fields of one offer, already normalised (rounded) by persist.ts. */
@@ -67,11 +76,16 @@ export interface HistoryPoint {
 export interface OfferWrite {
   productId: string;
   data: OfferData;
+  /** Same as ExistingOffer.deal, from the scraped offer. */
+  deal?: string;
 }
 
 export interface OfferPlan {
-  /** Existing rows to update in place (product still on offer). */
-  updates: { id: string; data: OfferData }[];
+  /**
+   * Existing rows to update in place (product still on offer). `productId` is set
+   * when the deal moved to another product: the row moves with it.
+   */
+  updates: { id: string; data: OfferData; productId?: string }[];
   /** Brand-new offers to insert. */
   creates: OfferWrite[];
   /** Price points to append to PriceHistory: first sighting or a changed price. */
@@ -156,20 +170,58 @@ export function buildOfferPlan(
     else pool.set(k, [e]);
   }
 
+  // 1. By product. When a product has several rows in the week, the one with the
+  //    same deal goes first: two Hoogvliet deals named "Coca-Cola" (a bottle at
+  //    0,99, a pack of four at 3,96) were stored on one product, and the bottle
+  //    must not take the pack's row.
+  const matches: (ExistingOffer | undefined)[] = writes.map((write) => {
+    const queue = pool.get(key(write.productId, write.data.validFrom));
+    if (!queue?.length) return undefined;
+    const same = write.deal ? queue.findIndex((e) => e.deal === write.deal) : -1;
+    return queue.splice(same >= 0 ? same : 0, 1)[0];
+  });
+
+  // 2. A deal that moved to another product. Its new product had no row this
+  //    week, while its old row is left over on the old product: the same deal
+  //    (week, name, brand, price) on both sides, once each. Without this the old
+  //    row stayed on the site until it expired, next to the new one and with the
+  //    old pack size's price per unit: after the crate and multipack fix of
+  //    12 December 2026, a DekaMarkt 12-pack of cola showed 25,73 per litre next
+  //    to the correct 2,14.
+  const leftover = [...pool.values()].flat();
+  const count = (deals: (string | undefined)[]) => {
+    const n = new Map<string, number>();
+    for (const d of deals) if (d) n.set(d, (n.get(d) ?? 0) + 1);
+    return n;
+  };
+  const leftoverDeals = count(leftover.map((e) => e.deal));
+  const unmatchedDeals = count(writes.map((w, i) => (matches[i] ? undefined : w.deal)));
+  const moved = new Set<number>();
+  writes.forEach((write, i) => {
+    const deal = write.deal;
+    if (matches[i] || !deal || unmatchedDeals.get(deal) !== 1 || leftoverDeals.get(deal) !== 1) return;
+    const old = leftover.find((e) => e.deal === deal)!;
+    if (isoWeekKey(old.validFrom) !== isoWeekKey(write.data.validFrom)) return;
+    matches[i] = old;
+    moved.add(i);
+  });
+
   const updates: OfferPlan["updates"] = [];
   const creates: OfferWrite[] = [];
   const history: OfferPlan["history"] = [];
   const regular: OfferPlan["regular"] = [];
 
-  for (const write of writes) {
-    const match = pool.get(key(write.productId, write.data.validFrom))?.shift();
+  writes.forEach((write, i) => {
+    // A moved row was another product's: compare prices as for a new row.
+    const match = moved.has(i) ? undefined : matches[i];
     const price = write.data.salePrice;
     const was = write.data.originalPrice;
     // Only record history for offers whose window has actually started.
     const observed = write.data.validFrom.getTime() <= now.getTime();
-    if (match) updates.push({ id: match.id, data: write.data });
+    if (moved.has(i)) updates.push({ id: matches[i]!.id, data: write.data, productId: write.productId });
+    else if (match) updates.push({ id: match.id, data: write.data });
     else creates.push(write);
-    if (!observed) continue;
+    if (!observed) return;
     // A new row has nothing stored to compare with, so any known price counts.
     if (price != null && (!match || differs(match.salePrice, price))) {
       const { dealKind, dealMinQuantity, itemPrice } = write.data;
@@ -178,7 +230,7 @@ export function buildOfferPlan(
     if (was != null && (!match || differs(match.originalPrice, was))) {
       regular.push({ productId: write.productId, price: was });
     }
-  }
+  });
 
   return { updates, creates, history, regular };
 }

@@ -209,7 +209,7 @@ async function main() {
       run.created = result.created;
       run.updated = result.updated;
       console.log(
-        `  Saved: ${result.created} new, ${result.updated} updated, ${result.unchanged} unchanged, ${result.expired} past-date removed (${result.products} new products, ${result.resized} kept their product after a pack-size change).`,
+        `  Saved: ${result.created} new, ${result.updated} updated, ${result.unchanged} unchanged, ${result.expired} past-date removed (${result.products} new products, ${result.resized} kept their product after a pack-size change, ${result.moved} offers moved to another product).`,
       );
       console.log(
         `  Categories: ${result.byClassifier} from the cached classifier, ${result.conflicts} conflicts for review, ` +

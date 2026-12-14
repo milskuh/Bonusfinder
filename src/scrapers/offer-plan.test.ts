@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildOfferPlan, isoWeekKey, type ExistingOffer, type OfferWrite } from "./offer-plan";
+import { dealKey } from "./size-change";
 
 // Two adjacent weekly ads. WK31 is the current week; WK32 is next week's ad, which
 // a source may publish (with a future validFrom) before the current one ends.
@@ -323,4 +324,110 @@ test("a next-week offer's 'was' price is not recorded until its week starts", ()
 
   assert.deepEqual(plan.history, []);
   assert.deepEqual(plan.regular, []);
+});
+
+// --- A deal that moved to another product -----------------------------------
+
+/** An offer with its deal key (size-change.ts dealKey in persist.ts). */
+const withDeal = <T extends OfferWrite | ExistingOffer>(o: T, deal: string): T => ({ ...o, deal });
+
+test("two deals stored on one product: each write takes its own row, not the first one", () => {
+  // Hoogvliet, week 50 of 2026: "Coca-Cola" bottle 0,99 and "Coca-Cola" pack of
+  // four 3,96 were both stored on product p (the pack's size was one bottle's).
+  // Now the pack is 2 l and lands on its own product q.
+  const plan = buildOfferPlan(
+    [withDeal(existing("pack", "p", 3.96), "cola::3.96"), withDeal(existing("bottle", "p", 0.99), "cola::0.99")],
+    [withDeal(write("p", 0.99), "cola::0.99"), withDeal(write("q", 3.96), "cola::3.96")],
+    NOW,
+  );
+
+  assert.deepEqual(
+    plan.updates.map((u) => [u.id, u.productId, u.data.salePrice]),
+    [
+      ["bottle", undefined, 0.99],
+      ["pack", "q", 3.96],
+    ],
+  );
+  assert.deepEqual(plan.creates, []);
+});
+
+test("a deal that moved to a product with no row this week takes its old row along", () => {
+  // DekaMarkt, 12 December 2026: "Coca-cola of Fanta 12-pack 8,49" went from the
+  // one-can product (0,33 l) to the 12-can one (3,96 l); the old row stayed live
+  // at 25,73 per litre next to the new one at 2,14.
+  const w = withDeal(write("twelve-cans", 8.49), "cola fanta::8.49");
+  const plan = buildOfferPlan(
+    [withDeal(existing("old", "one-can", 8.49), "cola fanta::8.49")],
+    [{ ...w, data: { ...w.data, pricePerUnit: 2.1439, pricePerUnitOf: "l" } }],
+    NOW,
+  );
+
+  assert.equal(plan.creates.length, 0);
+  assert.equal(plan.updates.length, 1);
+  assert.equal(plan.updates[0].id, "old");
+  assert.equal(plan.updates[0].productId, "twelve-cans");
+  assert.equal(plan.updates[0].data.pricePerUnit, 2.1439);
+  // The row is new to its product: the price is a first sighting there.
+  assert.deepEqual(plan.history, [pt("twelve-cans", 8.49)]);
+});
+
+test("a moved deal is only matched one to one", () => {
+  // Two left-over rows with the same deal: no telling which one moved.
+  const twoOld = buildOfferPlan(
+    [withDeal(existing("o1", "p1", 2), "d"), withDeal(existing("o2", "p2", 2), "d")],
+    [withDeal(write("q", 2), "d")],
+    NOW,
+  );
+  assert.deepEqual(twoOld.updates, []);
+  assert.equal(twoOld.creates.length, 1);
+
+  // Two new offers with the same deal: the same.
+  const twoNew = buildOfferPlan(
+    [withDeal(existing("o1", "p1", 2), "d")],
+    [withDeal(write("q1", 2), "d"), withDeal(write("q2", 2), "d")],
+    NOW,
+  );
+  assert.deepEqual(twoNew.updates, []);
+  assert.equal(twoNew.creates.length, 2);
+});
+
+test("a row still matched by its product never moves", () => {
+  const plan = buildOfferPlan(
+    [withDeal(existing("o1", "p1", 2), "d")],
+    [withDeal(write("p1", 2), "d"), withDeal(write("q", 2), "d")],
+    NOW,
+  );
+
+  assert.deepEqual(plan.updates.map((u) => [u.id, u.productId]), [["o1", undefined]]);
+  assert.deepEqual(plan.creates.map((c) => c.productId), ["q"]);
+});
+
+test("a moved deal stays within its weekly ad", () => {
+  const plan = buildOfferPlan(
+    [withDeal(existing("o1", "p1", 2, WK31.validFrom), "d")],
+    [withDeal(write("q", 2, WK32), "d")],
+    NOW,
+  );
+
+  assert.deepEqual(plan.updates, []);
+  assert.equal(plan.creates.length, 1);
+});
+
+test("offers without a deal key are matched by product only, as before", () => {
+  const plan = buildOfferPlan([existing("o1", "p1", 2)], [write("q", 2)], NOW);
+
+  assert.deepEqual(plan.updates, []);
+  assert.deepEqual(plan.creates.map((c) => c.productId), ["q"]);
+});
+
+test("dealKey: one deal across a product's name casing, not across sale prices", () => {
+  const at = { brand: null, validFrom: WK31.validFrom };
+  assert.equal(
+    dealKey({ ...at, name: "COCA-COLA of FANTA", salePrice: 8.49 }),
+    dealKey({ ...at, name: "Coca-cola of Fanta", salePrice: 8.49 }),
+  );
+  assert.notEqual(
+    dealKey({ ...at, name: "Coca-Cola", salePrice: 0.99 }),
+    dealKey({ ...at, name: "Coca-Cola", salePrice: 3.96 }),
+  );
 });
