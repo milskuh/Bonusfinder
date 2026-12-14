@@ -35,6 +35,12 @@ export interface ScrapedOffer {
    */
   description: string | null;
   imageUrl: string | null;
+  /**
+   * Other photos of the same deal, best first, for when `imageUrl` turns out to
+   * be dead (persist.ts checks every link, image-check.ts). Hoogvliet sends the
+   * regular photos of the products a promotion covers.
+   */
+  imageFallbacks?: string[];
 
   /**
    * Current (discounted) price in euros; the lowest for a range. Null for

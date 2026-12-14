@@ -5,6 +5,7 @@
 import { APP_NAME, APP_DESCRIPTION, SITE_URL } from "@/lib/config";
 import { authorPath, type Author } from "@/lib/guides/authors";
 import { endDayNL } from "@/lib/seo";
+import { offerImages } from "@/lib/offer-image";
 import type { OfferListItem } from "@/hooks/use-offers";
 
 type Json = Record<string, unknown>;
@@ -79,7 +80,7 @@ export function offerListLd(opts: {
                 "@type": "Product",
                 name: o.product.name,
                 ...(o.product.brand && { brand: { "@type": "Brand", name: o.product.brand } }),
-                ...(o.product.imageUrl?.startsWith("https://") && { image: o.product.imageUrl }),
+                ...(offerImages(o)[0]?.startsWith("https://") && { image: offerImages(o)[0] }),
                 offers: {
                   "@type": "Offer",
                   price: Number(o.salePrice).toFixed(2),

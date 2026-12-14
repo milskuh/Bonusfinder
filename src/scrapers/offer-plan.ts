@@ -51,6 +51,8 @@ export interface OfferData {
   storeCategory: string | null;
   /** This store's own page for the offer, or null when the store sends none. */
   url: string | null;
+  /** This deal's own photo after the link check (image-check.ts); null when all were dead. */
+  imageUrl?: string | null;
   /** The deal behind offerText, read by src/lib/deal.ts. */
   dealKind: DealKind | null;
   dealMinQuantity: number | null;

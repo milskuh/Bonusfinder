@@ -44,6 +44,9 @@ type HvItem = {
   display_name?: string;
   brand?: { value?: string } | null;
   thumbnail?: { url?: string } | null;
+  /** The shelf products a promotion covers ("Coca-Cola": the 0,5 l and the 4-pack). */
+  child_skus?: string[] | null;
+  enabled_child_skus?: string[] | null;
   discount_label?: string | null;
   discount_label_bottom?: number | string | null;
   meta_original_price?: { value?: string } | null;
@@ -71,6 +74,26 @@ export type HvPeriod = {
 };
 
 // --- Pure parsing helpers (exported for testing) ---------------------------
+
+const STATIC = "https://static.hoogvliet.nl/ecom";
+
+/**
+ * The promotion's own photo, then the regular photos of the products it covers
+ * (static.hoogvliet.nl/ecom/product/<sku>.jpg). Hoogvliet sometimes lists a
+ * promotion photo it never uploaded (week 50 of 2026: Coca-Cola 202650216 and
+ * Kerstster 202650185 answered 404); persist.ts checks the links and takes the
+ * first that works (image-check.ts).
+ */
+export function hoogvlietImages(item: Pick<HvItem, "thumbnail" | "child_skus" | "enabled_child_skus">): {
+  imageUrl: string | null;
+  imageFallbacks: string[];
+} {
+  const skus = [...(item.enabled_child_skus ?? []), ...(item.child_skus ?? [])].filter((s) => /^\d+$/.test(s));
+  return {
+    imageUrl: item.thumbnail?.url ?? null,
+    imageFallbacks: [...new Set(skus)].map((sku) => `${STATIC}/product/${sku}.jpg`),
+  };
+}
 
 /** Extract euro amounts from a price blob, e.g. "4.50 - 5.69" → [4.5, 5.69]. */
 export function priceNumbers(text: string | number | null | undefined): number[] {
@@ -190,7 +213,7 @@ export function parseItem(item: HvItem, period: HvPeriod, section: string | null
     subcategory: label ?? null,
     storeCategory: label ?? null,
     description,
-    imageUrl: item.thumbnail?.url ?? null,
+    ...hoogvlietImages(item),
     deepLink: `${ORIGIN}/aanbiedingen/${item.sku}`,
     salePrice: price.salePrice,
     originalPrice: price.originalPrice,

@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { Category } from "@prisma/client";
 import {
   extractPeriods,
+  hoogvlietImages,
   parseContent,
   parseHvDate,
   parsePeriods,
@@ -148,4 +149,23 @@ test("extractPeriods names the bot-protection page instead of blaming the layout
     <link href="/_fs-ch-1T1wmsGaOgGaSxcX/assets/styles.css" rel="stylesheet" />
     <title>Client Challenge</title></head><body><noscript>JavaScript is disabled</noscript></body></html>`;
   assert.throws(() => extractPeriods(challenge), /Client Challenge/);
+});
+
+test("hoogvlietImages: the promotion photo, then the covered products' own photos", () => {
+  // Week 50 of 2026: the promotion photo of this Coca-Cola deal answered 404.
+  const images = hoogvlietImages({
+    thumbnail: { url: "https://static.hoogvliet.nl/ecom/promoties/2026-50/202650216.jpg" },
+    child_skus: ["057418000", "724324000"],
+    enabled_child_skus: ["724324000"],
+  });
+  assert.equal(images.imageUrl, "https://static.hoogvliet.nl/ecom/promoties/2026-50/202650216.jpg");
+  assert.deepEqual(images.imageFallbacks, [
+    "https://static.hoogvliet.nl/ecom/product/724324000.jpg", // enabled first
+    "https://static.hoogvliet.nl/ecom/product/057418000.jpg",
+  ]);
+});
+
+test("hoogvlietImages: no thumbnail or SKUs, and odd SKUs never become a path", () => {
+  assert.deepEqual(hoogvlietImages({}), { imageUrl: null, imageFallbacks: [] });
+  assert.deepEqual(hoogvlietImages({ child_skus: ["../x", ""] }).imageFallbacks, []);
 });

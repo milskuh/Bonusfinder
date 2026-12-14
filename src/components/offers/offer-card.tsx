@@ -1,19 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Calendar, ImageOff, Star, Tag, TrendingDown } from "lucide-react";
+import { Calendar, Star, Tag, TrendingDown } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLang } from "@/components/language-provider";
 import { SupermarketLogo } from "./supermarket-logo";
 import { FavoriteButton } from "./favorite-button";
 import { BasketButton } from "./basket-button";
 import { PhotoZoom } from "./photo-zoom";
+import { CategoryIcon } from "./category-icon";
 import type { OfferListItem } from "@/hooks/use-offers";
 import { ProductName } from "@/components/product-name";
 import { displayName } from "@/lib/product-name";
 import { lastValidMoment } from "@/lib/seo";
 import { offerHref } from "@/lib/offer-link";
 import { formatMonth } from "@/lib/i18n";
+import { offerImages } from "@/lib/offer-image";
 
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
 const twoDecimals = new Intl.NumberFormat("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -55,19 +57,21 @@ function discountBadgeBg(pct: number): string {
 }
 
 /**
- * Product photo filling the square image panel (absolute inset), alongside the
- * card's overlays. object-contain so nothing crops; a skeleton while it loads
- * and a neutral icon when the image is missing or the URL is dead — so a null or
- * broken imageUrl never breaks the layout.
- */
-/**
  * How urgently a card's photo loads: "high" for the first card on the page
  * (the likely LCP image), "eager" for the rest of the first row, lazy otherwise.
  */
 export type ImagePriority = "high" | "eager" | "lazy";
 
+/**
+ * Product photo filling the square image panel (absolute inset), alongside the
+ * card's overlays. object-contain so nothing crops; a skeleton while it loads.
+ * `srcs` is best first (src/lib/offer-image.ts): a link that fails to load hands
+ * over to the next, and when none is left the category's icon stands in, so a
+ * missing or dead photo never breaks the layout or looks like an error.
+ */
 function ProductImage({
-  src,
+  srcs,
+  category,
   alt,
   emptyLabel,
   zoomLabel,
@@ -75,7 +79,8 @@ function ProductImage({
   compact = false,
   priority = "lazy",
 }: {
-  src: string | null;
+  srcs: string[];
+  category: string;
   alt: string;
   emptyLabel: string;
   zoomLabel: string;
@@ -83,15 +88,30 @@ function ProductImage({
   compact?: boolean;
   priority?: ImagePriority;
 }) {
+  const [at, setAt] = useState(0);
+  const src = srcs[at] ?? null;
   const [status, setStatus] = useState<"loading" | "loaded" | "error">(
     src ? "loading" : "error",
   );
-  // A server-rendered photo can finish loading before React hydrates and
-  // attaches onLoad/onError; read its state once on mount instead.
+  const fail = () => {
+    if (at + 1 < srcs.length) {
+      setAt(at + 1);
+      setStatus("loading");
+    } else {
+      setStatus("error");
+    }
+  };
+  // A server-rendered photo can finish loading (or failing) before React
+  // hydrates and attaches onLoad/onError; read its state once on mount instead.
   const imgRef = useRef<HTMLImageElement | null>(null);
   useEffect(() => {
     const img = imgRef.current;
-    if (img?.complete) setStatus(img.naturalWidth > 0 ? "loaded" : "error");
+    if (img?.complete) {
+      if (img.naturalWidth > 0) setStatus("loaded");
+      else fail();
+    }
+    // Only on mount: later links get their onLoad/onError attached in time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -104,6 +124,7 @@ function ProductImage({
         // width/height give the browser the (square) box before the photo
         // arrives; CSS sizes it to the plate.
         <img
+          key={src}
           ref={imgRef}
           src={src}
           alt={alt}
@@ -113,7 +134,7 @@ function ProductImage({
           fetchPriority={priority === "high" ? "high" : undefined}
           decoding="async"
           onLoad={() => setStatus("loaded")}
-          onError={() => setStatus("error")}
+          onError={fail}
           className={`absolute inset-0 h-full w-full object-contain transition-[transform,opacity] duration-500 ease-out group-hover:scale-105 ${
             compact ? "p-2" : "p-3 sm:p-6"
           } ${status === "loaded" ? "opacity-100" : "opacity-0"}`}
@@ -128,9 +149,15 @@ function ProductImage({
         <div
           role="img"
           aria-label={emptyLabel}
-          className="absolute inset-0 grid place-items-center text-neutral-400"
+          className="absolute inset-0 grid place-items-center"
         >
-          <ImageOff className="h-10 w-10" aria-hidden />
+          <span
+            className={`grid place-items-center rounded-full bg-white/80 text-neutral-400 shadow-sm ring-1 ring-neutral-200 ${
+              compact ? "size-14" : "size-16 sm:size-24"
+            }`}
+          >
+            <CategoryIcon category={category} className={compact ? "size-7" : "size-8 sm:size-11"} />
+          </span>
         </div>
       )}
     </>
@@ -250,7 +277,8 @@ export function OfferCard({
         }`}
       >
         <ProductImage
-          src={offer.product.imageUrl}
+          srcs={offerImages(offer)}
+          category={offer.product.category}
           alt={productName}
           emptyLabel={t("card.noImage")}
           zoomLabel={t("card.enlargePhoto", { name: productName })}

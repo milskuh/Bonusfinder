@@ -36,6 +36,7 @@ import { productMatchKey } from "./product-match";
 import { dealKey, matchSizeChanges } from "./size-change";
 import { redecide, writeDecisions } from "./redecide";
 import { changedFields } from "./write-diff";
+import { resolveImages } from "./image-check";
 import type { ScrapedOffer, Scraper } from "./types";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -74,6 +75,10 @@ export interface PersistResult {
   unchanged: number;
   /** Of the updated offers, those whose deal moved to another product (offer-plan.ts). */
   moved: number;
+  /** Offers whose own photo link was dead (404), so a fallback or nothing was stored. */
+  deadImages: number;
+  /** Offers that got a fallback photo instead of their own (image-check.ts). */
+  imageFallbacks: number;
   /** Past-date offers removed. */
   expired: number;
   /** Products whose category came from a cached classifier result (`llm`). */
@@ -159,6 +164,7 @@ export async function persistOffers(
       pricePerUnit: true,
       pricePerUnitOf: true,
       storeCategory: true,
+      imageUrl: true,
       url: true,
       dealKind: true,
       dealMinQuantity: true,
@@ -209,10 +215,32 @@ export async function persistOffers(
     ]),
   );
 
+  // Photo links (image-check.ts): each offer takes the first of its links that
+  // isn't dead (the store's photo, then any fallbacks the scraper sent). The
+  // stored photos of the products these offers land on are checked too, so one
+  // that died is cleared when the scrape has nothing better.
+  const storedImageOf = (id: string | undefined) => {
+    const url = id ? storedProduct.get(id)?.imageUrl : null;
+    return typeof url === "string" ? url : null;
+  };
+  const ownImage = offers.map((o) => safeHttpUrl(o.imageUrl));
+  const images = await resolveImages(
+    offers.map((o, i) =>
+      [ownImage[i], ...(o.imageFallbacks ?? []).map(safeHttpUrl)].filter((u): u is string => !!u),
+    ),
+    keys.map((k) => storedImageOf(idByKey.get(k))).filter((u): u is string => !!u),
+  );
+  if (!images.trusted) {
+    console.warn(`persist: most ${scraper.slug} photo links looked dead; kept them all unchecked`);
+  }
+  const deadImages = ownImage.filter((u) => u && images.states.get(u) === "dead").length;
+  const imageFallbacks = images.picked.filter((u, i) => u && u !== ownImage[i]).length;
+
   let created = 0;
   let resized = 0;
-  const resolved: { offer: ScrapedOffer; productId: string }[] = [];
+  const resolved: { offer: ScrapedOffer; productId: string; imageUrl: string | null }[] = [];
   for (const [i, offer] of offers.entries()) {
+    const imageUrl = images.picked[i];
     const key = keys[i];
     const resizedId = idByKey.get(key) ? undefined : resize.get(i);
     // A pin made under the product's old key moves to its new key.
@@ -248,7 +276,7 @@ export async function persistOffers(
           categorySource,
           subcategory: offer.subcategory,
           description: offer.description,
-          imageUrl: safeHttpUrl(offer.imageUrl),
+          imageUrl,
           url: safeHttpUrl(offer.deepLink),
           contentAmount: offer.contentAmount ?? null,
           contentUnit: offer.contentUnit ?? null,
@@ -271,7 +299,9 @@ export async function persistOffers(
         // description works the same way: a product sold at several stores keeps
         // the last description any of them sent.
         description: offer.description ?? undefined,
-        imageUrl: offer.imageUrl ? safeHttpUrl(offer.imageUrl) : undefined,
+        // A working photo replaces the stored one; with none, a stored photo the
+        // check found dead is cleared, and any other is kept.
+        imageUrl: imageUrl ?? (images.states.get(storedImageOf(productId) ?? "") === "dead" ? null : undefined),
         url: offer.deepLink ? safeHttpUrl(offer.deepLink) : undefined,
         // A taken-over product gets the size exactly as now sent, none
         // included: it is on offer at this store only, and its key must match
@@ -288,7 +318,7 @@ export async function persistOffers(
         if (stored) Object.assign(stored, changes);
       }
     }
-    resolved.push({ offer, productId });
+    resolved.push({ offer, productId, imageUrl });
   }
 
   // 3. Work out which scraped offers update this supermarket's still-running
@@ -296,7 +326,7 @@ export async function persistOffers(
   //    active offer — that only happens in the delete below, and only once an
   //    offer is past its validUntil.
 
-  const writes: OfferWrite[] = resolved.map(({ offer, productId }) => {
+  const writes: OfferWrite[] = resolved.map(({ offer, productId, imageUrl }) => {
     const salePrice = offer.salePrice != null ? round2(offer.salePrice) : null;
     const deal = parseDeal(offer.offerText, salePrice, salePriceMeans(scraper.slug));
     // Per item when buying the deal's quantity, so "2 voor 5,00" compares at
@@ -323,6 +353,7 @@ export async function persistOffers(
         pricePerUnitOf: pricePerUnit != null ? offer.contentUnit : null,
         storeCategory: offer.storeCategory,
         url: safeHttpUrl(offer.deepLink),
+        imageUrl,
         dealKind: deal.kind,
         dealMinQuantity: deal.minQuantity,
         itemPrice: deal.itemPrice != null ? roundCents(deal.itemPrice) : null,
@@ -401,6 +432,8 @@ export async function persistOffers(
     unchanged: plan.updates.length - updates.length,
     moved: plan.updates.filter((u) => u.productId).length,
     expired: expired.count,
+    deadImages,
+    imageFallbacks,
     ...decided,
   };
 }
