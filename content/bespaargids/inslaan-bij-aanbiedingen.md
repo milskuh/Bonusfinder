@@ -98,7 +98,7 @@ Vers inslaan zonder te verspillen lukt als je het op de dag van aankoop invriest
 - **Vries in porties in.** Verdeel vlees of brood in porties die je in één keer gebruikt, zodat je niet steeds alles hoeft te ontdooien.
 - **Schrijf de datum erop.** Zo weet je wat het eerst op moet.
 - **Kook vooruit.** Maak van vers vlees uit de aanbieding een stoof- of ovenschotel en vries porties in.
-- **Plan je week rond de actie.** Een weekmenu rond de aanbiedingen zorgt dat de extra stuks een bestemming hebben.
+- **Plan je week rond de actie.** Een [weekmenu rond de aanbiedingen](/bespaargids/weekmenu-aanbiedingen) zorgt dat de extra stuks een bestemming hebben.
 
 Vries niet meer in dan er in je vriezer past. Een vriezer vol vergeten pakjes is ook verspilling, alleen later.
 

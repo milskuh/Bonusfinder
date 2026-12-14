@@ -113,6 +113,8 @@ Een weekmenu rond de aanbiedingen maak je in drie stappen:
 2. Vul de andere dagen aan met wat je nog in huis hebt.
 3. Zet de rest op je lijstje en vergelijk alleen de duurste producten tussen winkels.
 
+Een voorbeeldweek met gerechten staat in [een weekmenu rond de aanbiedingen](/bespaargids/weekmenu-aanbiedingen).
+
 ## Bij welke supermarkt bespaar je het meest op boodschappen?
 
 Welke supermarkt voor jou het voordeligst is, hangt af van je boodschappenlijst, want de prijsverschillen tussen winkels verschillen sterk per product. Voor verse melk, rijst en pasta maakt de winkel vaak weinig uit, maar bij koffie, thee, frisdrank en huishoudelijke artikelen zijn de verschillen groot, zag de [Consumentenbond](https://www.consumentenbond.nl/nieuws/2025/supermarktprijzen-budgetboodschappen-goedkoper-a-merken-duurder) in december 2025. De bond vergeleek daarvoor 118 budgetproducten en 91 A-merkproducten bij 13 grote ketens.
