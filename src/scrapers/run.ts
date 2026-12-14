@@ -215,6 +215,9 @@ async function main() {
         `  Categories: ${result.byClassifier} from the cached classifier, ${result.conflicts} conflicts for review, ` +
           `${result.stale} cached results to classify again.`,
       );
+      console.log(
+        `  Photos: ${result.deadImages} dead links from the store, ${result.imageFallbacks} offers on a fallback photo.`,
+      );
     } catch (err) {
       console.error(`  ✖ ${scraper.name} failed:`, err);
       run.error = (err instanceof Error ? err.message : String(err)).slice(0, 500);

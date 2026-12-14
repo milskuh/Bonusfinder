@@ -5,6 +5,7 @@
 // same query here and parses it like the API does, so its result can seed the
 // browser's cache for exactly that query. Pure; no React.
 import { HERO_DRINKS, HERO_FRESH } from "@/lib/categories";
+import { hasImage } from "@/lib/offer-image";
 import type { OfferSort, Timeframe } from "@/lib/validation/filters";
 import type { OfferListItem, OffersResponse } from "@/hooks/use-offers";
 
@@ -98,7 +99,8 @@ export function heroItems(
   pages: { fresh?: OfferListItem[]; drinks?: OfferListItem[]; filtered?: OfferListItem[] },
   byCategory: boolean,
 ): OfferListItem[] {
-  const withDiscount = (o: OfferListItem) => (o.discountPercent ?? 0) > 0;
+  // The strip is the first impression: a deal without any photo waits in the grid.
+  const withDiscount = (o: OfferListItem) => (o.discountPercent ?? 0) > 0 && hasImage(o);
   return byCategory
     ? (pages.filtered ?? []).filter(withDiscount).slice(0, HERO_MAX)
     : interleave((pages.fresh ?? []).filter(withDiscount), (pages.drinks ?? []).filter(withDiscount), HERO_MAX);

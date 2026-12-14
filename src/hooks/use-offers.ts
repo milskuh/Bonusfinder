@@ -35,6 +35,8 @@ export type OfferListItem = {
   historyNote?: HistoryNote | null;
   /** This store's own page for the offer; see src/lib/offer-link.ts. */
   url?: string | null;
+  /** This deal's own photo; null when none of the store's links worked (src/lib/offer-image.ts). */
+  imageUrl?: string | null;
   /** The deal behind offerText (src/lib/deal.ts); null until the offer is scraped again. */
   dealKind?: string | null;
   /** Items to buy to get the deal: 2 for "2 voor 5,00" and "1+1 gratis". */
