@@ -33,7 +33,7 @@ import { parseDeal, salePriceMeans } from "../lib/deal";
 import { packSizes } from "../lib/pack-sizes";
 import { buildOfferPlan, type HistoryPoint, type OfferWrite } from "./offer-plan";
 import { productMatchKey } from "./product-match";
-import { matchSizeChanges } from "./size-change";
+import { dealKey, matchSizeChanges } from "./size-change";
 import { redecide, writeDecisions } from "./redecide";
 import { changedFields } from "./write-diff";
 import type { ScrapedOffer, Scraper } from "./types";
@@ -72,6 +72,8 @@ export interface PersistResult {
   updated: number;
   /** Existing active offers the scrape sent with the values they already had. */
   unchanged: number;
+  /** Of the updated offers, those whose deal moved to another product (offer-plan.ts). */
+  moved: number;
   /** Past-date offers removed. */
   expired: number;
   /** Products whose category came from a cached classifier result (`llm`). */
@@ -309,6 +311,9 @@ export async function persistOffers(
         : null;
     return {
       productId,
+      // The deal's identity within this store, so a deal that moved to another
+      // product keeps its row (offer-plan.ts) instead of leaving it behind.
+      deal: dealKey({ name: offer.name, brand: offer.brand, salePrice, validFrom: offer.validFrom }),
       data: {
         salePrice,
         originalPrice: offer.originalPrice != null ? round2(offer.originalPrice) : null,
@@ -334,6 +339,12 @@ export async function persistOffers(
       salePrice: o.salePrice == null ? null : Number(o.salePrice),
       originalPrice: o.originalPrice == null ? null : Number(o.originalPrice),
       validFrom: o.validFrom,
+      deal: dealKey({
+        name: o.product.name,
+        brand: o.product.brand,
+        salePrice: o.salePrice == null ? null : Number(o.salePrice),
+        validFrom: o.validFrom,
+      }),
     })),
     writes,
     now,
@@ -359,13 +370,16 @@ export async function persistOffers(
   const storedOffer = new Map<string, Record<string, unknown>>(activeExisting.map((o) => [o.id, o]));
   const updates = plan.updates.filter((u) => {
     const stored = storedOffer.get(u.id);
-    return !stored || changedFields(stored, { ...u.data }) !== null;
+    return !stored || changedFields(stored, { ...u.data, productId: u.productId }) !== null;
   });
   const [expired] = await db.$transaction([
     db.offer.deleteMany({
       where: { supermarketId: market.id, validUntil: { lt: now } },
     }),
-    ...updates.map((u) => db.offer.update({ where: { id: u.id }, data: u.data })),
+    // A row whose deal moved to another product moves with it (offer-plan.ts).
+    ...updates.map((u) =>
+      db.offer.update({ where: { id: u.id }, data: u.productId ? { ...u.data, productId: u.productId } : u.data }),
+    ),
     ...plan.creates.map((c) =>
       db.offer.create({ data: { productId: c.productId, supermarketId: market.id, ...c.data } }),
     ),
@@ -385,6 +399,7 @@ export async function persistOffers(
     created: plan.creates.length,
     updated: updates.length,
     unchanged: plan.updates.length - updates.length,
+    moved: plan.updates.filter((u) => u.productId).length,
     expired: expired.count,
     ...decided,
   };
