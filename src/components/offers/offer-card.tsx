@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Calendar, Star, Tag, TrendingDown } from "lucide-react";
+import { Check } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLang } from "@/components/language-provider";
 import { SupermarketLogo } from "./supermarket-logo";
@@ -16,6 +16,8 @@ import { lastValidMoment } from "@/lib/seo";
 import { offerHref } from "@/lib/offer-link";
 import { formatMonth } from "@/lib/i18n";
 import { offerImages } from "@/lib/offer-image";
+import { supermarketBrand } from "@/lib/supermarkets";
+import { parseDeal, type DealKind } from "@/lib/deal";
 
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
 const twoDecimals = new Intl.NumberFormat("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -39,21 +41,6 @@ function UnitRange({ range }: { range: { low: number; high: number; of: string }
 function splitEuro(value: number): { whole: string; cents: string } {
   const [whole, cents] = value.toFixed(2).split(".");
   return { whole, cents: "," + cents };
-}
-
-/**
- * Discount badges are colour-tiered by magnitude so a big markdown pops harder
- * than a small one. Higher discount = brighter, more saturated red; small ones
- * recede in deep red. The top tier adds a light-red halo for extra punch. White
- * badge text stays ≥4.5:1 on every tier (red-600 through red-900 all clear it).
- * Breakpoints: <10 / 10–25 / 25–50 / 50–60 / ≥60 %.
- */
-function discountBadgeBg(pct: number): string {
-  if (pct >= 60) return "bg-red-600 ring-2 ring-red-400";
-  if (pct >= 50) return "bg-red-600";
-  if (pct >= 25) return "bg-red-700";
-  if (pct >= 10) return "bg-red-800";
-  return "bg-red-900";
 }
 
 /**
@@ -135,8 +122,10 @@ function ProductImage({
           decoding="async"
           onLoad={() => setStatus("loaded")}
           onError={fail}
-          className={`absolute inset-0 h-full w-full object-contain transition-[transform,opacity] duration-500 ease-out group-hover:scale-105 ${
-            compact ? "p-2" : "p-3 sm:p-6"
+          // multiply: a photo's own white background takes on the store's
+          // tinted plate instead of showing as a white box on it.
+          className={`absolute inset-0 h-full w-full object-contain mix-blend-multiply transition-[transform,opacity] duration-500 ease-out group-hover:scale-105 ${
+            compact ? "px-2.5 pt-6 pb-1.5 sm:px-3 sm:pt-7" : "px-4 pt-9 pb-3 sm:px-7 sm:pt-11 sm:pb-5"
           } ${status === "loaded" ? "opacity-100" : "opacity-0"}`}
         />
       )}
@@ -144,7 +133,7 @@ function ProductImage({
       {src && status === "loaded" && (
         <PhotoZoom src={src} alt={alt} label={zoomLabel} closeLabel={closeLabel} />
       )}
-      {status === "loading" && <Skeleton className="absolute inset-0 h-full w-full" />}
+      {status === "loading" && <Skeleton className="absolute inset-0 h-full w-full rounded-none bg-black/5" />}
       {status === "error" && (
         <div
           role="img"
@@ -165,39 +154,39 @@ function ProductImage({
 }
 
 /**
- * Price as a shelf label: small €, large whole number, small raised cents. With
- * no sale price (e.g. "1+1 gratis", "25% korting") the deal text leads instead.
- * A struck-through original sits beside the sale price when one is present.
+ * The price, big and on one run ("€0,99"), with the struck-through original
+ * under it when there is one. With no sale price (e.g. "1+1 gratis", "25%
+ * korting") the deal text leads instead.
  */
-function PriceTag({
-  sale,
-  original,
-  lead,
-}: {
-  sale: number | null;
-  original: number | null;
-  lead: string;
-}) {
-  if (sale == null) {
-    return (
-      <div className="text-base font-bold tracking-tight text-card-foreground sm:text-xl">
-        {lead}
-      </div>
-    );
-  }
-  const { whole, cents } = splitEuro(sale);
-  return (
-    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-      <div className="flex items-start tracking-tight tabular-nums text-card-foreground">
-        <span className="mt-0.5 text-sm font-semibold sm:text-base">€</span>
-        <span className="text-2xl leading-none font-extrabold sm:text-3xl">{whole}</span>
-        <span className="mt-0.5 text-base font-bold sm:text-lg">{cents}</span>
-      </div>
-      {original != null && (
-        <span className="text-xs text-muted-foreground line-through tabular-nums sm:text-sm">
-          {euro.format(original)}
-        </span>
-      )}
+/** Deal kinds (lib/deal.ts) whose text is itself a saving, shown in red. */
+const SAVING_KINDS: ReadonlySet<DealKind> = new Set<DealKind>([
+  "multi_buy",
+  "free_items",
+  "half_price",
+  "percent_off",
+  "amount_off",
+  "tiered",
+  "weight_price",
+  "unknown",
+]);
+
+/** A deal text that limits who gets the price (a membership, a card, an app). */
+const CONDITION = /premium|lidmaatschap|\blid\b|bonuskaart|klantenkaart|\bapp\b|alleen online|online only/i;
+
+/** The main price (or, without one, the deal text) on the card's price line. */
+function PriceTag({ sale, lead, compact }: { sale: number | null; lead: string; compact: boolean }) {
+  return sale == null ? (
+    <div className={`min-w-0 leading-tight font-bold tracking-[-0.025em] ${compact ? "text-sm sm:text-base" : "text-base sm:text-[22px]"}`}>
+      {lead}
+    </div>
+  ) : (
+    <div
+      className={`min-w-0 leading-none font-bold tracking-[-0.035em] whitespace-nowrap tabular-nums ${
+        compact ? "text-[17px] sm:text-xl" : "text-[23px] sm:text-[30px]"
+      }`}
+    >
+      €{splitEuro(sale).whole}
+      {splitEuro(sale).cents}
     </div>
   );
 }
@@ -265,16 +254,51 @@ export function OfferCard({
   // only; see src/lib/history-note.ts). Off the compact cards, like `later`.
   const note = !isUpcoming && !compact ? offer.historyNote : null;
 
+  // The block beside the price. Red is for a saving only: the discount, or a
+  // deal text that is one ("1+1 gratis", "2 voor 3,99", "2e halve prijs", "1 euro
+  // korting"). A label that is no saving ("Op=Op", "Nieuw") gets a grey tag; a
+  // text that only restates the price or its unit ("per stuk", "per pak",
+  // "6-pack 6,99", "vanaf 9,99") gets nothing, since a red "per stuk" reads as a
+  // deal that isn't there. Left out when the price area already leads with the
+  // same words.
+  const kind = (offer.dealKind ?? parseDeal(offer.offerText, null).kind) as DealKind;
+  const textTone = dealText == null ? null : SAVING_KINDS.has(kind) ? "deal" : kind === "label" ? "label" : null;
+  // A deal the store publishes without its regular price (Lidl, Aldi's
+  // specials, much of Dirk) and without a deal text: a grey "Actieprijs", so it
+  // reads as the store's deal price rather than as a card with nothing on it.
+  const badge = discount > 0 ? `-${discount}%` : textTone ? dealText : sale != null ? t("card.dealPrice") : null;
+  const badgeTone = discount > 0 ? "deal" : (textTone ?? "label");
+  // Who gets the price, when not everyone does ("Met Premium-lidmaatschap" at
+  // Gall & Gall): beside a discount the deal text isn't in the block, so it gets
+  // its own line under the price, or a -25% reads as a price for everyone.
+  const condition = discount > 0 && dealText && CONDITION.test(dealText) ? dealText : null;
+  const showBadge = badge != null && !(sale == null && priceLead === badge);
+  const dateLabel = isUpcoming
+    ? t("card.validRange", { from: formatDate(validFrom), until: formatDate(lastDay) })
+    : t("card.validUntilShort", { date: formatDate(lastDay) });
+  const bestDeal = offer.isBestDeal && !hideBestBadge;
+  const bestDealLabel = (
+    <>
+      <Check className="size-3 shrink-0 sm:size-3.5" strokeWidth={3} aria-hidden />
+      {t("card.bestDeal")}
+    </>
+  );
+
   return (
-    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl">
-      {/* Product photos always sit on a light "lightbox" plate so cut-out and
-          white-background images read consistently. In dark mode the plate is
-          dimmed to a mid neutral (not near-white) so it's a deliberate photo
-          surface rather than a glowing rectangle inside the dark card. */}
+    <div
+      className={`group relative flex h-full flex-col rounded-[18px] bg-card p-1.5 text-card-foreground transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_10px_30px_rgba(20,32,26,0.08)] sm:rounded-[22px] sm:p-2 ${
+        // Top deals sit on a white card of their own: a hairline keeps them apart.
+        compact ? "ring-1 ring-black/[0.07] ring-inset dark:ring-white/10" : ""
+      }`}
+    >
+      {/* The photo sits on a plate in a light tint of the store's own colour
+          (supermarkets.ts), so the store reads at a glance. In dark mode the
+          plate is dimmed a little so it doesn't glow inside the dark card. */}
       <div
-        className={`relative overflow-hidden bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-200 dark:to-neutral-300 ${
+        className={`relative overflow-hidden rounded-[13px] sm:rounded-2xl dark:brightness-90 ${
           compact ? "aspect-[3/2]" : "aspect-[4/3] sm:aspect-square"
         }`}
+        style={{ backgroundColor: supermarketBrand(offer.supermarket.slug).tint }}
       >
         <ProductImage
           srcs={offerImages(offer)}
@@ -287,53 +311,52 @@ export function OfferCard({
           priority={imagePriority}
         />
 
-        <div className="absolute top-2 left-2 sm:top-3 sm:left-3">
-          <SupermarketLogo supermarket={offer.supermarket} />
+        <div className="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5">
+          <SupermarketLogo
+            supermarket={offer.supermarket}
+            className={`ring-2 ring-white ${compact ? "size-[22px] sm:size-6" : "size-6 sm:size-7"}`}
+          />
         </div>
-        <div className="absolute top-2 right-2 flex flex-col gap-1.5 sm:top-3 sm:right-3 sm:gap-2">
-          <FavoriteButton productId={offer.product.id} className="size-8 sm:size-10" />
-          <BasketButton productId={offer.product.id} className="size-8 sm:size-10" />
-        </div>
-
-        <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3">
-          {discount > 0 ? (
-            <span
-              className={`inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-[10px] font-bold tabular-nums text-white shadow-md sm:px-2.5 sm:py-1.5 sm:text-sm ${discountBadgeBg(
-                discount,
-              )}`}
-            >
-              <TrendingDown className="size-3 sm:size-3.5" strokeWidth={2.5} aria-hidden />
-              {`-${discount}%`}
-            </span>
-          ) : (
-            dealText && (
-              <span className="inline-flex items-center gap-1 rounded-lg bg-neutral-900 px-1.5 py-1 text-[10px] font-semibold text-white shadow-md sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-sm">
-                <Tag className="size-3 sm:size-3.5" strokeWidth={2.5} aria-hidden />
-                {dealText}
-              </span>
-            )
-          )}
+        <div
+          className={`absolute flex flex-col ${
+            compact ? "top-1 right-1 gap-1" : "top-1 right-1 gap-1 sm:top-2 sm:right-2 sm:gap-1.5"
+          }`}
+        >
+          <FavoriteButton
+            productId={offer.product.id}
+            className={`border-0 shadow-none ${compact ? "size-7" : "size-8 sm:size-9"}`}
+          />
+          <BasketButton
+            productId={offer.product.id}
+            className={`border-0 shadow-none ${compact ? "size-7" : "size-8 sm:size-9"}`}
+          />
         </div>
       </div>
 
       <div
-        className={`flex flex-1 flex-col gap-1 ${
-          compact ? "p-2" : "p-2 sm:gap-2 sm:p-3"
+        className={`flex flex-1 flex-col ${
+          compact ? "gap-1.5 px-1 pt-2 pb-0.5 sm:px-1.5 sm:pt-2.5" : "gap-1 px-1 pt-2.5 pb-0.5 sm:gap-1.5 sm:px-2 sm:pt-3.5 sm:pb-1"
         }`}
       >
-        {offer.isBestDeal && !hideBestBadge && (
-          <span className="inline-flex w-fit items-center gap-1 rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 sm:px-2 sm:text-xs">
-            <Star className="size-3 fill-amber-500 text-amber-500" aria-hidden />
-            {t("card.bestDeal")}
-          </span>
+        {!compact && (
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground sm:text-[12.5px]">
+            <span className="truncate">
+              {offer.supermarket.name} · {dateLabel}
+            </span>
+            {bestDeal && (
+              <span className="ml-auto hidden shrink-0 items-center gap-1 font-semibold text-brand sm:inline-flex dark:text-brand-light">
+                {bestDealLabel}
+              </span>
+            )}
+          </div>
         )}
 
         {/* Always a heading, so every product name is a landmark for AT (some
             cards have a deep-link, some don't); the link, when present, wraps
             inside the heading rather than replacing it. */}
         <h3
-          className={`line-clamp-2 min-h-8 text-xs leading-snug font-medium text-card-foreground ${
-            compact ? "" : "sm:min-h-10 sm:text-sm"
+          className={`line-clamp-2 leading-snug font-medium ${
+            compact ? "min-h-[2.75em] text-xs sm:text-[13px]" : "min-h-[2.75em] text-[13px] sm:text-[15.5px]"
           }`}
         >
           {href ? (
@@ -350,61 +373,98 @@ export function OfferCard({
           )}
         </h3>
 
-        <div className="mt-auto pt-1">
-          <PriceTag sale={sale} original={original} lead={priceLead} />
-          {later && (
-            // Two parts, the second never broken: on a 143 px phone card that
-            // is two tidy lines, on a wider card one.
-            <p className="mt-1 text-[11px] leading-snug text-brand sm:text-xs dark:text-brand-light">
-              <span className="font-semibold">
-                {t("card.cheaperFrom", { date: formatDate(new Date(later.validFrom)) })}
-              </span>{" "}
-              <span className="whitespace-nowrap">
-                {t("card.cheaperAt", {
-                  price: euro.format(Number(later.price)),
-                  store: later.supermarket.name,
-                })}
-              </span>
-            </p>
-          )}
-          {note?.kind === "lowest" && (
-            <p className="mt-1 text-[11px] leading-snug font-semibold text-brand sm:text-xs dark:text-brand-light">
-              {t("card.lowestSince", { month: formatMonth(locale, new Date(note.since)) })}
-            </p>
-          )}
-          {note?.kind === "cheaperBefore" && (
-            // Neutral, not brand green: it says the deal is not the best one.
-            // Two parts like `later`, the second never broken.
-            <p className="mt-1 text-[11px] leading-snug text-muted-foreground sm:text-xs">
-              <span className="font-semibold">{t("card.cheaperBefore")}</span>{" "}
-              <span className="whitespace-nowrap">
-                {t("card.cheaperBeforeAt", {
-                  price: euro.format(Number(note.price)),
-                  month: formatMonth(locale, new Date(note.at)),
-                })}
-              </span>
-            </p>
+        {/* The price line: the price and its badge, both centred on one line of
+            fixed height (the height of a % badge), straight under the two-line
+            title. So in every card the price and the badge sit at the same
+            height, whatever comes below them (struck price, per-item price,
+            notes); spare room collects above the unit line at the bottom. */}
+        <div
+          className={`flex items-center justify-between gap-2 ${
+            compact ? "min-h-[22px] sm:min-h-[27px]" : "mt-1 min-h-[29px] sm:mt-1.5 sm:min-h-10"
+          }`}
+        >
+          <PriceTag sale={sale} lead={priceLead} compact={compact} />
+          {showBadge && (
+            // Every badge is the same block: the height of the price line, the
+            // text centred in it. "-42%" on one line; deal words ("2e halve
+            // prijs", "1+1 gratis") smaller, on at most two lines.
+            <span
+              className={`flex shrink-0 items-center justify-center text-center font-bold tabular-nums ${
+                badgeTone === "deal" ? "bg-deal text-white" : "bg-muted text-foreground/70"
+              } ${
+                discount > 0
+                  ? compact
+                    ? "h-[22px] rounded-lg px-1.5 text-sm leading-none tracking-[-0.02em] sm:h-[27px] sm:rounded-[9px] sm:px-2 sm:text-[17px]"
+                    : "h-[29px] rounded-[9px] px-2 text-[17px] leading-none tracking-[-0.02em] sm:h-10 sm:rounded-xl sm:px-[11px] sm:text-2xl"
+                  : compact
+                    ? "min-h-[22px] max-w-[64px] rounded-lg px-1.5 py-0.5 text-[10px] leading-[1.1] sm:min-h-[27px] sm:max-w-[76px] sm:text-[11px]"
+                    : "min-h-[29px] max-w-[70px] rounded-[9px] px-[7px] py-0.5 text-[11px] leading-[1.1] sm:min-h-10 sm:max-w-[92px] sm:rounded-xl sm:px-2.5 sm:text-sm"
+              }`}
+            >
+              <span className={discount > 0 ? undefined : "line-clamp-2"}>{badge}</span>
+            </span>
           )}
         </div>
+        {original != null && (
+          <p className="-mt-0.5 text-[11px] leading-none text-muted-foreground line-through tabular-nums sm:text-[13px]">
+            {euro.format(original)}
+          </p>
+        )}
+        {condition && (
+          <p className="text-[11px] leading-snug font-medium text-foreground/80 sm:text-xs">{condition}</p>
+        )}
         {perItem && (
-          // Pulled up against the price (the column gap is 4 px, 8 px from sm).
-          <p className="-mt-0.5 truncate text-[11px] font-medium tabular-nums text-muted-foreground sm:-mt-1.5 sm:text-xs">
+          <p className="truncate text-[11px] font-medium tabular-nums text-muted-foreground sm:text-xs">
             {perItem}
           </p>
         )}
+        {later && (
+          // Two parts, the second never broken: on a phone card that is two
+          // tidy lines, on a wider card one.
+          <p className="text-[11px] leading-snug text-brand sm:text-xs dark:text-brand-light">
+            <span className="font-semibold">
+              {t("card.cheaperFrom", { date: formatDate(new Date(later.validFrom)) })}
+            </span>{" "}
+            <span className="whitespace-nowrap">
+              {t("card.cheaperAt", {
+                price: euro.format(Number(later.price)),
+                store: later.supermarket.name,
+              })}
+            </span>
+          </p>
+        )}
+        {note?.kind === "lowest" && (
+          <p className="text-[11px] leading-snug font-semibold text-brand sm:text-xs dark:text-brand-light">
+            {t("card.lowestSince", { month: formatMonth(locale, new Date(note.since)) })}
+          </p>
+        )}
+        {note?.kind === "cheaperBefore" && (
+          // Neutral, not brand green: it says the deal is not the best one.
+          <p className="text-[11px] leading-snug text-muted-foreground sm:text-xs">
+            <span className="font-semibold">{t("card.cheaperBefore")}</span>{" "}
+            <span className="whitespace-nowrap">
+              {t("card.cheaperBeforeAt", {
+                price: euro.format(Number(note.price)),
+                month: formatMonth(locale, new Date(note.at)),
+              })}
+            </span>
+          </p>
+        )}
 
-        <div className="mt-1 flex items-center justify-between border-t border-border pt-1.5 text-[11px] text-muted-foreground sm:mt-2 sm:pt-2.5 sm:text-xs">
-          <span className="tabular-nums" title={range ? t("card.unitRange", { unit: range.of }) : undefined}>{unit ?? " "}</span>
-          <span className="inline-flex items-center gap-1 whitespace-nowrap">
-            <Calendar className="size-3 shrink-0" aria-hidden />
-            {isUpcoming
-              ? t("card.validRange", {
-                  from: formatDate(validFrom),
-                  until: formatDate(lastDay),
-                })
-              : t("card.validUntilShort", { date: formatDate(lastDay) })}
-          </span>
-        </div>
+        {compact ? (
+          <p className="mt-auto text-[11px] text-muted-foreground sm:text-xs">{dateLabel}</p>
+        ) : (
+          <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-2 text-[11px] text-muted-foreground sm:pt-2.5 sm:text-[12.5px]">
+            <span className="tabular-nums" title={range ? t("card.unitRange", { unit: range.of }) : undefined}>
+              {unit ?? " "}
+            </span>
+            {bestDeal && (
+              <span className="inline-flex items-center gap-1 font-semibold text-brand sm:hidden dark:text-brand-light">
+                {bestDealLabel}
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

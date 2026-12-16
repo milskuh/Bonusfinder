@@ -29,6 +29,8 @@ export function metaTitle(...candidates: string[]): string {
  * layout's Open Graph would otherwise lose (a page's openGraph replaces the
  * layout's whole). og:image: `imagePath`, the page's own opengraph-image route
  * (store and category pages), else the site's (src/app/opengraph-image.tsx).
+ * The site's image carries ?v=2 since its redesign, so apps that cache share
+ * images by URL (Discord, WhatsApp, LinkedIn) fetch the new one.
  */
 export function openGraphFor(o: {
   title: string;
@@ -43,7 +45,7 @@ export function openGraphFor(o: {
     siteName: APP_NAME,
     type: "website",
     locale: "nl_NL",
-    images: [{ url: o.imagePath ?? "/opengraph-image", width: 1200, height: 630, alt: o.title }],
+    images: [{ url: o.imagePath ?? "/opengraph-image?v=2", width: 1200, height: 630, alt: o.title }],
   };
 }
 

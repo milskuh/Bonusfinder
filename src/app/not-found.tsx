@@ -6,7 +6,7 @@ import { APP_NAME } from "@/lib/config";
 // rather than Next's default English "This page could not be found."
 export default function NotFound() {
   return (
-    <main className="mx-auto flex max-w-6xl flex-col items-center px-4 py-20 text-center sm:py-28">
+    <main className="mx-auto flex max-w-7xl flex-col items-center px-4 py-20 text-center sm:py-28">
       <p className="text-6xl font-extrabold tracking-tight text-brand sm:text-7xl">404</p>
       <h1 className="mt-4 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
         Pagina niet gevonden

@@ -2,19 +2,16 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-
-// Stores whose wordmark is unreadable on a white chip get a dark chip instead.
-// Currently none: each store's logo reads fine on the white chip (Jumbo's logo
-// carries its own yellow background).
-const NEEDS_DARK_CHIP = new Set<string>();
+import { supermarketBrand, supermarketTile } from "@/lib/supermarkets";
 
 type Supermarket = { slug: string; name: string; logoUrl: string | null };
 
 /**
- * A store's identity as a floating pill: its logo on a white (or, for
- * light-on-light wordmarks, near-black) rounded chip. Falls back to the store
- * name as text when there's no logo URL or the image fails to load, so the chip
- * is never empty or broken.
+ * A store's identity as a small square tile: every store's logo at the same
+ * size and shape (/public/logos/tiles, see supermarketTile), so a row of cards
+ * or filter chips reads evenly. A store without a tile shows its regular logo
+ * on a white square; with no logo at all (or a dead file) its short badge, so
+ * the tile is never empty or broken. Size it with a `size-*` class (default 28px).
  */
 export function SupermarketLogo({
   supermarket,
@@ -24,40 +21,39 @@ export function SupermarketLogo({
   className?: string;
 }) {
   const [broken, setBroken] = useState(false);
-  const dark = NEEDS_DARK_CHIP.has(supermarket.slug);
-  const chip = cn(
-    "inline-flex items-center rounded-full shadow-sm ring-1",
-    dark ? "bg-neutral-900 ring-neutral-800" : "bg-white ring-neutral-200",
-    className,
-  );
+  const tile = supermarketTile(supermarket.slug);
+  const src = tile ?? supermarket.logoUrl;
 
-  if (!supermarket.logoUrl || broken) {
+  if (!src || broken) {
     return (
-      <span className={cn(chip, "px-2.5 py-1")}>
-        <span
-          className={cn(
-            "text-xs font-semibold",
-            dark ? "text-white" : "text-neutral-700",
-          )}
-        >
-          {supermarket.name}
-        </span>
+      <span
+        role="img"
+        aria-label={supermarket.name}
+        className={cn(
+          "inline-grid size-7 shrink-0 place-items-center rounded-[7px] bg-white text-[9px] font-bold text-neutral-700 ring-1 ring-black/5",
+          className,
+        )}
+      >
+        {supermarketBrand(supermarket.slug).badge || supermarket.name.slice(0, 2)}
       </span>
     );
   }
 
   return (
-    <span className={cn(chip, "px-2 py-1")}>
-      {/* Plain <img>: logos are static local assets, so next/image's remote
-          allowlist and optimisation buy nothing here; onError covers a missing
-          file cleanly. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={supermarket.logoUrl}
-        alt={supermarket.name}
-        onError={() => setBroken(true)}
-        className="h-4 w-auto object-contain"
-      />
-    </span>
+    // Plain <img>: logos are static local assets, so next/image's optimisation
+    // buys nothing here; onError covers a missing file cleanly.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={supermarket.name}
+      width={28}
+      height={28}
+      onError={() => setBroken(true)}
+      className={cn(
+        "block size-7 shrink-0 rounded-[7px] object-contain ring-1 ring-black/5",
+        !tile && "bg-white p-0.5",
+        className,
+      )}
+    />
   );
 }

@@ -56,11 +56,11 @@ const DRINKS = HERO_DRINKS as unknown as string[];
  * category filter it interleaves fresh (Vers) and drinks (Dranken) by
  * discount; with one it shows the biggest discounts within those categories.
  */
-export function heroQueries(supermarkets: string[], categories: string[]) {
+export function heroQueries(supermarkets: string[], categories: string[], timeframe: Timeframe = "current") {
   return {
-    fresh: { sort: "discount", timeframe: "current", categories: FRESH, supermarkets, discountMin: 10, pageSize: 10 },
-    drinks: { sort: "discount", timeframe: "current", categories: DRINKS, supermarkets, discountMin: 10, pageSize: 10 },
-    filtered: { sort: "discount", timeframe: "current", categories, supermarkets, discountMin: 5, pageSize: HERO_MAX },
+    fresh: { sort: "discount", timeframe, categories: FRESH, supermarkets, discountMin: 10, pageSize: 10 },
+    drinks: { sort: "discount", timeframe, categories: DRINKS, supermarkets, discountMin: 10, pageSize: 10 },
+    filtered: { sort: "discount", timeframe, categories, supermarkets, discountMin: 5, pageSize: HERO_MAX },
   } satisfies Record<string, OffersQuery>;
 }
 

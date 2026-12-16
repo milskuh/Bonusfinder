@@ -8,53 +8,62 @@
    `npx shadcn@latest add <name>` — they consume these variables. */
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  /* Bumped from 0.556 (~4.5:1, right at the AA floor) to 0.5 so the 11px micro-
-     labels — price-per-unit and validity date on each offer card — clear AA with
-     margin. Dark-mode muted (below) already has ample contrast, so it's unchanged. */
-  --muted-foreground: oklch(0.5 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  /* Redesign (december 2026, "G"): a calm warm-grey ground with white cards on
+     it, ink text, brand green for actions and selections, one red for
+     discounts. The mint band behind the page title and the top deals has its
+     own tokens (--band…) so dark mode can re-point it in one place. */
+  --background: #f4f4f0;
+  --foreground: #14201a;
+  --card: #ffffff;
+  --card-foreground: #14201a;
+  --popover: #ffffff;
+  --popover-foreground: #14201a;
+  --primary: #14201a;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f0;
+  --secondary-foreground: #14201a;
+  --muted: #f4f4f0;
+  /* #62686a clears AA (~5:1) on both white and the grey ground, also for the
+     11-12px labels on the offer cards. */
+  --muted-foreground: #62686a;
+  --accent: #efefea;
+  --accent-foreground: #14201a;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  /* Elevated panel surface — the white cards that float over the ambient logo
-     backdrop (see offers-feed.module.css .panel). A dedicated token so the two
-     surface levels (page vs. panel) can diverge later without touching --card. */
-  --surface-2: oklch(1 0 0);
+  --border: #e8e7e1;
+  --input: #e4e1d9;
+  --ring: #147a50;
+  /* Elevated panel surface (the filter bar). */
+  --surface-2: #ffffff;
+  --band: #e3f1e8;
+  --band-foreground: #14201a;
+  --band-muted: #4a5650;
+  --band-line: rgba(20, 32, 26, 0.09);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #0e1311;
+  --foreground: #f2f4f2;
+  --card: #171e1a;
+  --card-foreground: #f2f4f2;
+  --popover: #171e1a;
+  --popover-foreground: #f2f4f2;
+  --primary: #f2f4f2;
+  --primary-foreground: #14201a;
+  --secondary: #222b26;
+  --secondary-foreground: #f2f4f2;
+  --muted: #222b26;
+  --muted-foreground: #a9b4ae;
+  --accent: #222b26;
+  --accent-foreground: #f2f4f2;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --surface-2: oklch(0.205 0 0);
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.15);
+  --ring: #2fb574;
+  --surface-2: #171e1a;
+  --band: #11241a;
+  --band-foreground: #ffffff;
+  --band-muted: #a9c4b5;
+  --band-line: rgba(255, 255, 255, 0.1);
 }
 
 @theme inline {
@@ -80,6 +89,10 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --color-band: var(--band);
+  --color-band-foreground: var(--band-foreground);
+  --color-band-muted: var(--band-muted);
+  --color-band-line: var(--band-line);
 }
 
 /* CheckDeBonus brand palette — constant across light/dark. Exposes CSS vars
@@ -87,15 +100,25 @@
 @theme {
   --color-brand: #147a50;
   --color-brand-light: #2fb574;
+  /* The top bar behind the logo. */
+  --color-brand-dark: #0e5236;
   --color-ink: #14201a;
   --color-surface: #f9f9f7;
+  /* Discounts: the one red on the page (white text on it clears AA). */
+  --color-deal: #d62b25;
 
-  /* Type (Inter, loaded self-hosted in layout.tsx via next/font). One family
-     carries everything — utility font-sans, and the body default — with the
-     system stack as fallback so text never goes invisible if the face fails.
-     Heading hierarchy is weight/size/tracking, not a second decorative face. */
+  /* Page width (max-w-page): the header, title band, filters, grid and footer
+     use nearly the whole browser width; only very wide screens get margins. */
+  --container-page: 1840px;
+
+  /* Type, self-hosted by next/font (layout.tsx): Google Sans Flex carries the
+     UI, body and prices; Bricolage Grotesque only the big page title and the
+     live count beside it. System stack as fallback so text never goes
+     invisible if a face fails. */
   --font-sans: var(--font-sans-src), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-display-src), var(--font-sans-src), ui-sans-serif,
+    system-ui, sans-serif;
 }
 
 @layer base {

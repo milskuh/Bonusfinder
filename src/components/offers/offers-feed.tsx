@@ -43,8 +43,8 @@ function OfferSkeleton() {
   // Mirrors the compact <OfferCard> geometry (padding + type scale) so the grid
   // doesn't jump when real cards replace the skeletons on first paint.
   return (
-    <div className="overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border">
-      <Skeleton className="aspect-[4/3] w-full rounded-none sm:aspect-square" />
+    <div className="overflow-hidden rounded-[22px] bg-card p-1.5 sm:p-2">
+      <Skeleton className="aspect-[4/3] w-full rounded-2xl sm:aspect-square" />
       <div className="flex flex-col gap-2 p-2 sm:p-3">
         <Skeleton className="h-3 w-full" />
         <Skeleton className="h-3 w-2/3" />
@@ -322,12 +322,14 @@ export function OffersFeed({
   // "no results for this search" wording (not "category"); a plain category/store
   // filter miss keeps the generic message.
   const noNarrowing = !query && categories.length === 0 && supermarkets.length === 0;
-  // The Top-deals hero rides along while browsing: shown for this week whenever the
-  // user isn't running a text search (where a curated strip is noise). It reflects
-  // the active store/category filters (see TopDealsHero) and is independent of the
-  // grid's sort, so it stays put as filters and sort change rather than vanishing.
+  // The Top-deals hero rides along while browsing: shown for this week and for
+  // next week whenever the user isn't running a text search (where a curated
+  // strip is noise). It reflects the active week and store/category filters (see
+  // TopDealsHero) and is independent of the grid's sort, so it stays put as
+  // filters and sort change rather than vanishing. It hides itself while a week
+  // has too few discounted deals (next week before the folders are out).
   // Not on ?pagina=2 and further: the strip belongs to the first page.
-  const showHero = timeframe === "current" && !query && startPage === 1;
+  const showHero = !query && startPage === 1;
   const emptyMessage =
     timeframe === "upcoming" && noNarrowing
       ? t("offers.emptyUpcoming")
@@ -446,10 +448,10 @@ export function OffersFeed({
       <button
         onClick={() => setSupermarkets([])}
         aria-pressed={supermarkets.length === 0}
-        className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border px-3.5 py-2 text-sm font-medium whitespace-nowrap transition lg:min-h-9 lg:py-1.5 ${
+        className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border px-4 py-2 text-sm font-medium whitespace-nowrap transition lg:min-h-10 lg:py-1.5 ${
           supermarkets.length === 0
-            ? "border-foreground bg-foreground text-background"
-            : "border-border bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+            ? "border-brand bg-brand text-white"
+            : "border-transparent bg-muted text-foreground hover:bg-accent"
         }`}
       >
         {t("filter.all")}
@@ -472,16 +474,16 @@ export function OffersFeed({
                   }
                 : undefined
             }
-            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border py-1.5 pr-3.5 pl-1 text-sm font-medium whitespace-nowrap transition lg:min-h-9 lg:py-1 ${
+            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border py-1.5 pr-3.5 pl-1.5 text-sm font-medium whitespace-nowrap transition lg:min-h-10 lg:py-1 ${
               active
                 ? "shadow-sm"
-                : "border-border bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+                : "border-transparent bg-muted text-foreground hover:bg-accent"
             }`}
           >
             {/* Logo is decorative here — the visible name is the chip's
                 accessible label, so hide it from AT to avoid double-speak. */}
             <span aria-hidden="true" className="inline-flex">
-              <SupermarketLogo supermarket={store} />
+              <SupermarketLogo supermarket={store} className="size-7" />
             </span>
             <span>{store.name}</span>
           </button>
@@ -490,61 +492,100 @@ export function OffersFeed({
     </>
   );
 
+  // The live count beside the title: how many deals the current view holds,
+  // and, for the plain this-week view only, across how many stores (the stores
+  // list is this week's stores with at least one deal). With a filter or a
+  // search the store count would no longer match the number, so it says
+  // "deze week" / "volgende week" instead.
+  const countDetail =
+    timeframe === "upcoming"
+      ? t("offers.countNextWeek")
+      : supermarkets.length === 0 && categories.length === 0 && !query && stores.length > 0
+        ? t("offers.countStores", { s: stores.length })
+        : t("offers.countThisWeek");
+
   return (
-    <section ref={sectionRef} className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-8">
-      <header className={`${styles.panel} ${styles.header} ${styles.reveal} mb-4 sm:mb-6`}>
-        <div className={styles.headerText}>
-          <h1 className={styles.headerTitle}>{heading?.title ?? t("offers.title")}</h1>
-          <p className={styles.headerSubtitle}>{heading?.subtitle ?? t("offers.subtitle")}</p>
-          {/* When and where from: "Laatst bijgewerkt: <time>. Bron: ah.nl/bonus." */}
-          {pageView && (updatedAt || intro) && (
-            <p className={styles.headerSubtitle}>
-              {updatedAt && (
-                <>
-                  {t("offers.updated")} <time dateTime={updatedAt}>{dateTimeLabel(updatedAt, locale)}</time>.{" "}
-                </>
+    <section ref={sectionRef}>
+      {/* The mint band right under the top bar: the page title with the live
+          count beside it, and the top deals. Full width; the content inside
+          keeps the page's max width. */}
+      <div className="border-b border-band-line bg-band text-band-foreground">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6">
+          <header className="flex flex-col gap-3 pt-4 pb-4 sm:pt-5 sm:pb-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+            <div className="min-w-0">
+              <h1 className="font-display text-[clamp(1.75rem,6.6vw,2.75rem)] leading-[1.05] font-[750] tracking-[-0.04em] text-balance [font-variation-settings:'opsz'_48]">
+                {heading?.title ?? t("offers.title")}
+              </h1>
+              <p className="mt-1 text-[15px] text-band-muted sm:mt-1.5 sm:text-base">
+                {heading?.subtitle ?? t("offers.subtitle")}
+              </p>
+              {/* When and where from: "Laatst bijgewerkt: <time>. Bron: ah.nl/bonus." */}
+              {pageView && (updatedAt || intro) && (
+                <p className="mt-1 text-sm text-band-muted">
+                  {updatedAt && (
+                    <>
+                      {t("offers.updated")} <time dateTime={updatedAt}>{dateTimeLabel(updatedAt, locale)}</time>.{" "}
+                    </>
+                  )}
+                  {intro &&
+                    (source ? (
+                      <>
+                        {t("offers.source")}{" "}
+                        <a href={source.href} rel="noopener" className="underline underline-offset-2">
+                          {source.label}
+                        </a>
+                        .
+                      </>
+                    ) : (
+                      t("offers.sourceStores")
+                    ))}
+                </p>
               )}
-              {intro &&
-                (source ? (
-                  <>
-                    {t("offers.source")}{" "}
-                    <a href={source.href} rel="noopener" className="underline underline-offset-2">
-                      {source.label}
-                    </a>
-                    .
-                  </>
-                ) : (
-                  t("offers.sourceStores")
-                ))}
-            </p>
+            </div>
+            {/* Live count: the real total for this view (hidden until the first
+                page resolves), on a small white card like the offer cards below:
+                the number, with "Nu actief" and what it counts beside it. */}
+            {total !== null && (
+              <div className="flex shrink-0 items-center gap-3.5 self-start rounded-2xl bg-card px-4 py-3.5 text-card-foreground sm:gap-4 sm:px-5 sm:py-4 lg:self-auto">
+                <p className="font-sans text-[28px] leading-none font-semibold tracking-[-0.01em] text-brand [font-variant-numeric:proportional-nums] sm:text-[32px] dark:text-brand-light">
+                  {total.toLocaleString(locale === "en" ? "en-GB" : "nl-NL")}
+                </p>
+                <span aria-hidden className="h-9 w-px bg-border" />
+                <p className="flex flex-col gap-1 text-[13px] leading-4 text-muted-foreground">
+                  <span className="inline-flex items-center gap-2 font-semibold text-card-foreground">
+                    <span aria-hidden className="size-2 rounded-full bg-[#1fa463] shadow-[0_0_0_3px_rgba(31,164,99,0.16)]" />
+                    {t(timeframe === "upcoming" ? "offers.upcomingLabel" : "offers.liveLabel")}
+                  </span>
+                  <span>{countDetail}</span>
+                </p>
+              </div>
+            )}
+          </header>
+
+          {/* Curated first impression: the biggest discounts for the current view.
+              Reflects the active store/category filters (so it doesn't vanish while
+              browsing) and collapses itself when there aren't enough real deals. */}
+          {showHero && (
+            <TopDealsHero
+              // A fresh strip (scrolled to the start) when the week changes.
+              key={timeframe}
+              supermarkets={supermarkets}
+              categories={categories}
+              timeframe={timeframe}
+              title={sectionTitles.hero}
+              initial={
+                timeframe === initialTimeframe &&
+                sameList(categories, initialCategories) &&
+                sameList(supermarkets, initialSupermarkets)
+                  ? heroInitial
+                  : undefined
+              }
+            />
           )}
         </div>
-        {/* Live count — quiet muted text (green dot + tabular label), reuses the
-            real active-offer total; hidden until the first page resolves. */}
-        {total !== null && (
-          <span className={styles.countPill}>
-            <span className={styles.countDot} aria-hidden />
-            {t(timeframe === "upcoming" ? "offers.upcomingPill" : "offers.activePill", { n: total })}
-          </span>
-        )}
-      </header>
+      </div>
 
-      {/* Curated first impression: the biggest discounts for the current view.
-          Reflects the active store/category filters (so it doesn't vanish while
-          browsing) and collapses itself when there aren't enough real deals. */}
-      {showHero && (
-        <TopDealsHero
-          supermarkets={supermarkets}
-          categories={categories}
-          title={sectionTitles.hero}
-          initial={
-            sameList(categories, initialCategories) && sameList(supermarkets, initialSupermarkets)
-              ? heroInitial
-              : undefined
-          }
-        />
-      )}
-
+      <div className="mx-auto max-w-7xl px-3 pt-4 pb-8 sm:px-6 sm:pt-6 sm:pb-12">
       {/* Search + sort, category and store filters, and the results grid, at
           the full width of the page. */}
       <div ref={mainRef}>
@@ -572,17 +613,17 @@ export function OffersFeed({
               <div
                 role="group"
                 aria-label={t("timeframe.label")}
-                className="flex shrink-0 self-start rounded-full bg-muted p-1 text-sm lg:self-auto"
+                className="flex shrink-0 self-start rounded-[14px] bg-muted p-1 text-sm lg:self-auto"
               >
                 {TIMEFRAMES.map((tf) => (
                   <button
                     key={tf.value}
                     onClick={() => setTimeframe(tf.value)}
                     aria-pressed={timeframe === tf.value}
-                    className={`inline-flex min-h-10 items-center rounded-full px-3 py-1.5 font-medium whitespace-nowrap transition sm:px-4 lg:min-h-8 ${
+                    className={`inline-flex min-h-10 items-center rounded-[10px] px-3.5 py-1.5 font-medium whitespace-nowrap transition sm:px-[18px] lg:min-h-10 ${
                       timeframe === tf.value
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
+                        ? "bg-brand font-semibold text-white"
+                        : "text-foreground hover:bg-accent"
                     }`}
                   >
                     {t(tf.labelKey)}
@@ -603,12 +644,12 @@ export function OffersFeed({
                   aria-expanded={storesOpen}
                   aria-controls="store-filter-mobile"
                   title={t("filter.stores")}
-                  className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium text-muted-foreground transition hover:border-foreground/40 hover:text-foreground lg:hidden"
+                  className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-muted px-3 py-1.5 text-sm font-medium text-foreground transition hover:bg-accent lg:hidden"
                 >
                   <Store className="size-4 sm:hidden" aria-hidden />
                   <span className="sr-only sm:not-sr-only">{t("filter.stores")}</span>
                   {supermarkets.length > 0 && (
-                    <span className="grid min-w-5 place-items-center rounded-full bg-foreground px-1 text-xs font-semibold text-background tabular-nums">
+                    <span className="grid min-w-5 place-items-center rounded-full bg-brand px-1 text-xs font-semibold text-white tabular-nums">
                       {supermarkets.length}
                     </span>
                   )}
@@ -656,7 +697,7 @@ export function OffersFeed({
                   aria-label={t("search.placeholder")}
                   // text-base (16px) on mobile stops iOS Safari auto-zooming on
                   // focus; shrink to text-sm from lg up where the field is compact.
-                  className="w-full rounded-xl border border-border bg-card py-2.5 pr-10 pl-11 text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:border-foreground focus:ring-2 focus:ring-foreground lg:py-[9px] lg:text-sm"
+                  className="w-full rounded-[14px] border border-transparent bg-muted py-3 pr-10 pl-11 text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:border-brand focus:ring-2 focus:ring-brand/25 lg:py-[11px] lg:text-[15px]"
                 />
                 {rawQuery && (
                   <button
@@ -683,7 +724,7 @@ export function OffersFeed({
                   value={sort}
                   onChange={(e) => setSort(e.target.value as OfferSort)}
                   aria-label={t("sort.label")}
-                  className="w-full appearance-none rounded-xl border border-border bg-card py-2.5 pr-9 pl-3.5 text-base font-medium text-foreground outline-none focus:border-foreground focus:ring-2 focus:ring-foreground lg:py-[9px] lg:pl-10 lg:text-sm"
+                  className="w-full appearance-none rounded-[14px] border border-transparent bg-muted py-3 pr-9 pl-3.5 text-base font-medium text-foreground outline-none focus:border-brand focus:ring-2 focus:ring-brand/25 lg:py-[11px] lg:pl-10 lg:text-[15px]"
                 >
                   {SORTS.map((s) => (
                     <option key={s.value} value={s.value}>
@@ -713,10 +754,10 @@ export function OffersFeed({
             <button
               onClick={() => setCategories([])}
               aria-pressed={categories.length === 0}
-              className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border px-3.5 py-2 text-sm font-medium whitespace-nowrap transition lg:min-h-9 lg:py-1.5 ${
+              className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border px-4 py-2 text-sm font-medium whitespace-nowrap transition lg:min-h-10 lg:py-1.5 ${
                 categories.length === 0
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+                  ? "border-brand bg-brand text-white"
+                  : "border-transparent bg-muted text-foreground hover:bg-accent"
               }`}
             >
               {t("filter.all")}
@@ -728,10 +769,10 @@ export function OffersFeed({
                   key={cat}
                   onClick={() => toggleCategory(cat)}
                   aria-pressed={active}
-                  className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border px-3.5 py-2 text-sm font-medium whitespace-nowrap transition lg:min-h-9 lg:py-1.5 ${
+                  className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border px-4 py-2 text-sm font-medium whitespace-nowrap transition lg:min-h-10 lg:py-1.5 ${
                     active
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-border bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+                      ? "border-brand bg-brand text-white"
+                      : "border-transparent bg-muted text-foreground hover:bg-accent"
                   }`}
                 >
                   {categoryLabel(cat, locale)}
@@ -758,10 +799,10 @@ export function OffersFeed({
 
         {/* Results panel — holds the loading skeletons, error/empty states, the
             offer grid, and the infinite-scroll footer. */}
-        <div className={`${styles.panel} ${styles.reveal}`}>
+        <div className={styles.reveal}>
           {/* Section heading, so the outline goes h1 → h2 → (card) h3: what
               the grid holds ("Alle 292 Albert Heijn aanbiedingen"). */}
-          <h2 className="mb-3 text-base font-bold tracking-tight sm:mb-4 sm:text-lg">
+          <h2 className="mb-3 text-[22px] leading-tight font-bold tracking-[-0.03em] sm:mb-4 sm:text-[27px]">
             {sectionTitles.results(total)}
           </h2>
           {isError ? (
@@ -782,7 +823,7 @@ export function OffersFeed({
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4 xl:grid-cols-5">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4 xl:grid-cols-5">
               {isPending
                 ? Array.from({ length: 8 }).map((_, i) => <OfferSkeleton key={i} />)
                 : // Each card sits in a reveal wrapper (not the card itself) so
@@ -827,6 +868,7 @@ export function OffersFeed({
             </div>
           )}
         </div>
+      </div>
       </div>
     </section>
   );
