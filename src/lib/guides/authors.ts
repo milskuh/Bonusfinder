@@ -47,12 +47,12 @@ export const AUTHORS: readonly Author[] = [
       "Hieronder vind je de artikelen die ik schrijf.",
     ],
     photo: {
-      src: "/bespaargids/auteurs/milan-sluijter.jpg",
+      src: "/bespaargids/auteurs/milan-sluijter-checkdebonus.jpg",
       width: 538,
       height: 610,
-      alt: "Milan Sluijter, maker van CheckDeBonus, voor een banner over supermarktaanbiedingen",
+      alt: "Milan Sluijter voor een banner van checkdebonus.nl over supermarktaanbiedingen",
     },
-    avatar: "/bespaargids/auteurs/milan-sluijter-avatar.jpg",
+    avatar: "/bespaargids/auteurs/milan-sluijter-checkdebonus-avatar.jpg",
     profiles: [{ label: "LinkedIn", url: "https://www.linkedin.com/in/milan-sluyter-6235ab261/" }],
   },
 ];
