@@ -422,6 +422,14 @@ export function OffersFeed({
   });
   const total = data?.pages[0]?.total ?? null;
   const setId = resultSetId(data?.pages[0]);
+  // The results heading ("Alle 292 Albert Heijn aanbiedingen"). While the
+  // previous filter's offers stand in, it keeps the previous heading: the new
+  // filter's name with the old count would be wrong, and without a count it
+  // reads oddly ("resultaten voor …").
+  const liveResultsHeading = sectionTitles.results(total);
+  const [shownResultsHeading, setShownResultsHeading] = useState(liveResultsHeading);
+  if (!stale && liveResultsHeading !== shownResultsHeading) setShownResultsHeading(liveResultsHeading);
+  const resultsHeading = stale ? shownResultsHeading : liveResultsHeading;
 
   // Empty-state copy. For an unfiltered 'next week' view, the deals simply aren't
   // published yet (see Phase 0: e.g. AH reveals them only from Friday), so
@@ -912,9 +920,7 @@ export function OffersFeed({
           {/* Section heading, so the outline goes h1 → h2 → (card) h3: what
               the grid holds ("Alle 292 Albert Heijn aanbiedingen"). */}
           <h2 ref={resultsHeadingRef} className="mb-3 text-[22px] max-sm:min-h-[2lh] leading-tight font-bold tracking-[-0.03em] sm:mb-4 sm:text-[27px]">
-            {/* No number while the previous filter's offers stand in: it
-                would be the old filter's count under the new filter's name. */}
-            {sectionTitles.results(stale ? null : total)}
+            {resultsHeading}
           </h2>
           {isError ? (
             <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-8 text-center text-sm text-destructive">
