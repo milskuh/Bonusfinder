@@ -263,8 +263,11 @@ export function OfferCard({
   // same words.
   const kind = (offer.dealKind ?? parseDeal(offer.offerText, null).kind) as DealKind;
   const textTone = dealText == null ? null : SAVING_KINDS.has(kind) ? "deal" : kind === "label" ? "label" : null;
-  const badge = discount > 0 ? `-${discount}%` : textTone ? dealText : null;
-  const badgeTone = discount > 0 ? "deal" : textTone;
+  // A deal the store publishes without its regular price (Lidl, Aldi's
+  // specials, much of Dirk) and without a deal text: a grey "Actieprijs", so it
+  // reads as the store's deal price rather than as a card with nothing on it.
+  const badge = discount > 0 ? `-${discount}%` : textTone ? dealText : sale != null ? t("card.dealPrice") : null;
+  const badgeTone = discount > 0 ? "deal" : (textTone ?? "label");
   // Who gets the price, when not everyone does ("Met Premium-lidmaatschap" at
   // Gall & Gall): beside a discount the deal text isn't in the block, so it gets
   // its own line under the price, or a -25% reads as a price for everyone.
