@@ -16,11 +16,11 @@ faq:
     a: "Bij Albert Heijn moet je bij acties als 1+1 gratis en 2e halve prijs soms zelf twee producten aan je bestelling toevoegen, want dat gebeurt niet automatisch. Dat staat op de klantenservicepagina van Albert Heijn."
   - q: "Mag een supermarkt 1+1 gratis geven op bier?"
     a: "Een supermarkt mag geen 1+1 gratis geven op drank met meer dan 0,5% alcohol, want de korting op zulke drank mag niet boven 25% komen. 2e halve prijs komt precies op 25% uit en mag wel."
-  - q: "Waarom toont Bonusfinder geen kortingspercentage bij 1+1 gratis?"
-    a: "Bonusfinder toont een kortingspercentage alleen als de winkel een van- en voorprijs of zelf een percentage geeft, en verzint geen korting bij acties als 1+1 gratis. Hoeveel zo'n actie oplevert, hangt af van hoeveel stuks je koopt en gebruikt; bij de meeste meerstuksacties toont de site wel de prijs per stuk als je het hele aantal koopt."
+  - q: "Waarom toont Checkdebonus geen kortingspercentage bij 1+1 gratis?"
+    a: "Checkdebonus toont een kortingspercentage alleen als de winkel een van- en voorprijs of zelf een percentage geeft, en verzint geen korting bij acties als 1+1 gratis. Hoeveel zo'n actie oplevert, hangt af van hoeveel stuks je koopt en gebruikt; bij de meeste meerstuksacties toont de site wel de prijs per stuk als je het hele aantal koopt."
 ---
 
-1+1 gratis geeft de meeste korting: 50% per stuk, tegen 33% bij 2+1 gratis en 25% bij 2e halve prijs, als je alle producten ook gebruikt. In week 50 (7 t/m 13 december 2026) stonden op [Bonusfinder](/) 106 acties met 1+1 gratis, 14 met 2+1 gratis en 13 met 2e halve prijs bij acht supermarkten.
+1+1 gratis geeft de meeste korting: 50% per stuk, tegen 33% bij 2+1 gratis en 25% bij 2e halve prijs, als je alle producten ook gebruikt. In week 50 (7 t/m 13 december 2026) stonden op [Checkdebonus](/) 106 acties met 1+1 gratis, 14 met 2+1 gratis en 13 met 2e halve prijs bij acht supermarkten.
 
 *Dit artikel is geen juridisch advies.*
 
@@ -61,7 +61,7 @@ Elke gratis-actie reken je om met één deling: het aantal gratis producten gede
 | 2+3 gratis | 2 | 5 | 60% | 3 |
 | 1+2 gratis | 1 | 3 | 66,7% | 3 |
 
-*Telling van Bonusfinder op 11 december 2026, acht supermarkten zonder Gall & Gall. Verder kwamen 3+1, 4+2 en 5+1 gratis elk één keer voor.*
+*Telling van Checkdebonus op 11 december 2026, acht supermarkten zonder Gall & Gall. Verder kwamen 3+1, 4+2 en 5+1 gratis elk één keer voor.*
 
 Een hoger percentage betekent ook dat je meer stuks in één keer koopt. Bij 2+3 gratis neem je vijf producten mee; dat loont alleen bij iets dat lang goed blijft.
 
@@ -75,11 +75,11 @@ Een hoger percentage betekent ook dat je meer stuks in één keer koopt. Bij 2+3
 | 2+1 gratis | 2 | 3 | 33% | € 2,00 | 14 |
 | 1+1 gratis | 1 | 2 | 50% | € 1,50 | 106 |
 
-*Telling van Bonusfinder op 11 december 2026, acht supermarkten zonder Gall & Gall.*
+*Telling van Checkdebonus op 11 december 2026, acht supermarkten zonder Gall & Gall.*
 
 [![Animatie: 1+1 gratis of 2e halve prijs op één schaal; per actie groeit de korting per stuk, met de 25%-grens voor alcohol.](/bespaargids/1-1-gratis-of-2e-halve-prijs/korting-per-actie.gif)](/bespaargids/1-1-gratis-of-2e-halve-prijs/korting-per-actie.gif)
 
-Meerstuksacties zaten in week 50 vooral bij snacks en snoep, huishouden en houdbare producten. De meeste acties met 1+1 gratis stonden op Bonusfinder bij [huishoudelijke aanbiedingen](/huishouden) (18) en [drogisterij aanbiedingen](/drogisterij) (17). Alle acties van deze week staan bij de [supermarktaanbiedingen per winkel en categorie](/aanbiedingen).
+Meerstuksacties zaten in week 50 vooral bij snacks en snoep, huishouden en houdbare producten. De meeste acties met 1+1 gratis stonden op Checkdebonus bij [huishoudelijke aanbiedingen](/huishouden) (18) en [drogisterij aanbiedingen](/drogisterij) (17). Alle acties van deze week staan bij de [supermarktaanbiedingen per winkel en categorie](/aanbiedingen).
 
 ## Wanneer is 2e halve prijs voordeliger dan 1+1 gratis?
 
@@ -102,7 +102,7 @@ Bij een vaste actieprijs zoals "2 voor € 5" verschilt de korting per combinati
 - € 2,59 plus € 2,69: normaal € 5,28, dus 5% korting.
 - Twee keer de soort van € 2,59: normaal € 5,18, dus 3% korting.
 
-De [Consumentenbond](https://www.consumentenbond.nl/acties-claims/nieuws/2025/flutaanbiedingen) vond in 2025 een actie die tot 52% korting beloofde, terwijl andere producten uit dezelfde actie 6% en 10% korting kregen. Op Bonusfinder stond in week 50 een actie "3 voor € 5,89" waarbij de winkel zelf een van-prijs van € 5,97 noemde: 1% korting. Hoe je acties herkent die minder opleveren dan ze lijken, staat in [nepkortingen in de supermarkt herkennen](/bespaargids/nepkortingen-supermarkt).
+De [Consumentenbond](https://www.consumentenbond.nl/acties-claims/nieuws/2025/flutaanbiedingen) vond in 2025 een actie die tot 52% korting beloofde, terwijl andere producten uit dezelfde actie 6% en 10% korting kregen. Op Checkdebonus stond in week 50 een actie "3 voor € 5,89" waarbij de winkel zelf een van-prijs van € 5,97 noemde: 1% korting. Hoe je acties herkent die minder opleveren dan ze lijken, staat in [nepkortingen in de supermarkt herkennen](/bespaargids/nepkortingen-supermarkt).
 
 ## Hoe vergelijk je "3 voor € 5" met 1+1 gratis of 2e halve prijs?
 
@@ -110,13 +110,13 @@ Een actie als "3 voor € 5" vergelijk je pas als je de gewone prijs kent: trek 
 
 Zo'n actie zit dus tussen 2e halve prijs (25%) en 2+1 gratis (33%) in, maar alleen bij deze gewone prijs. Is het product normaal € 1,79, dan betaal je zonder actie € 5,37 voor drie en is de korting 7%.
 
-Bij een deel van de "x voor y"-acties noemt de winkel zelf een van-prijs voor het hele aantal; dan toont Bonusfinder ook het kortingspercentage. In week 50 gold dat voor 8 van de 136 "x voor y"-acties bij de acht supermarkten.
+Bij een deel van de "x voor y"-acties noemt de winkel zelf een van-prijs voor het hele aantal; dan toont Checkdebonus ook het kortingspercentage. In week 50 gold dat voor 8 van de 136 "x voor y"-acties bij de acht supermarkten.
 
 ## Mag 1+1 gratis op bier en wijn?
 
 1+1 gratis mag niet op drank met meer dan 0,5% alcohol, want winkels, supermarkten, webshops en slijterijen mogen daarop niet meer dan 25% korting geven. Ook andere acties zijn verboden als de korting boven 25% uitkomt, schrijft [Ondernemersplein](https://ondernemersplein.overheid.nl/slijterijvergunning-aanvragen/) van de overheid. De regel staat in de Alcoholwet en geldt sinds 1 juli 2021, meldt de [Rijksoverheid](https://www.rijksoverheid.nl/onderwerpen/alcohol/alcohol-wetgeving).
 
-2e halve prijs komt precies op 25% uit en mag dus wel. 1+1 gratis (50%) en 2+1 gratis (33%) gaan erboven. Van de 394 aanbiedingen voor [bier, wijn en sterke drank](/alcohol) op Bonusfinder in week 50, inclusief Gall & Gall, had er geen enkele 1+1 gratis of 2+1 gratis; 2e halve prijs kwam drie keer voor.
+2e halve prijs komt precies op 25% uit en mag dus wel. 1+1 gratis (50%) en 2+1 gratis (33%) gaan erboven. Van de 394 aanbiedingen voor [bier, wijn en sterke drank](/alcohol) op Checkdebonus in week 50, inclusief Gall & Gall, had er geen enkele 1+1 gratis of 2+1 gratis; 2e halve prijs kwam drie keer voor.
 
 Drank met 0,5% alcohol of minder valt niet onder die grens. Bij [alcoholvrije aanbiedingen](/alcoholvrij) kan daarom wel 1+1 gratis staan; in week 50 was dat één keer zo.
 
@@ -128,9 +128,9 @@ Acties als 1+1 gratis laten mensen meer kopen: in een onderzoek voor het ministe
 
 Een actie levert dus alleen iets op als je de extra stuks toch had gekocht. Wanneer voorraad aanleggen loont, lees je in [inslaan bij aanbiedingen](/bespaargids/inslaan-bij-aanbiedingen).
 
-## 1+1 gratis en 2e halve prijs vinden met Bonusfinder
+## 1+1 gratis en 2e halve prijs vinden met Checkdebonus
 
-Bonusfinder toont bij een aanbieding de actietekst van de winkel, zoals "1+1 gratis" of "2e halve prijs", naast de prijs. Bij een actie voor meer stuks staat er ook de prijs per stuk als je het hele aantal koopt, zoals "€ 1,50 per stuk bij 2" voor 1+1 gratis op een product van € 3; in week 50 lukte dat bij 210 van de 280 meerstuksacties. Een kortingspercentage toont Bonusfinder alleen als de winkel een van- en voorprijs of zelf een percentage geeft, dus niet bij acties als 1+1 gratis. In AI-assistenten filtert de MCP-server van Bonusfinder de aanbiedingen op soort actie, gratis en zonder account.
+Checkdebonus toont bij een aanbieding de actietekst van de winkel, zoals "1+1 gratis" of "2e halve prijs", naast de prijs. Bij een actie voor meer stuks staat er ook de prijs per stuk als je het hele aantal koopt, zoals "€ 1,50 per stuk bij 2" voor 1+1 gratis op een product van € 3; in week 50 lukte dat bij 210 van de 280 meerstuksacties. Een kortingspercentage toont Checkdebonus alleen als de winkel een van- en voorprijs of zelf een percentage geeft, dus niet bij acties als 1+1 gratis. In AI-assistenten filtert de MCP-server van Checkdebonus de aanbiedingen op soort actie, gratis en zonder account.
 
 Zo kies je deze week de voordeligste actie:
 
@@ -138,6 +138,6 @@ Zo kies je deze week de voordeligste actie:
 2. Vergelijk de prijs per stuk of per kilo. Bij de meeste meerstuksacties staat de prijs per stuk al bij de aanbieding; anders reken je hem om met de tabel hierboven.
 3. Koop alleen het aantal dat je voor de datum opmaakt.
 
-### Wat Bonusfinder niet doet
+### Wat Checkdebonus niet doet
 
-Bonusfinder rekent bij 1+1 gratis geen percentage of besparing uit, omdat die afhangt van hoeveel je koopt en gebruikt. De site kent ook de gewone prijzen buiten de aanbiedingen niet, en weet niet welk product gratis is als je soorten combineert. Meer manieren om je boodschappen goedkoper te maken, staan in de gids over [besparen op boodschappen](/bespaargids/besparen-op-boodschappen).
+Checkdebonus rekent bij 1+1 gratis geen percentage of besparing uit, omdat die afhangt van hoeveel je koopt en gebruikt. De site kent ook de gewone prijzen buiten de aanbiedingen niet, en weet niet welk product gratis is als je soorten combineert. Meer manieren om je boodschappen goedkoper te maken, staan in de gids over [besparen op boodschappen](/bespaargids/besparen-op-boodschappen).

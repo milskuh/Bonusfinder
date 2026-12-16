@@ -1,9 +1,9 @@
-# Bonusfinder MCP-server
+# Checkdebonus MCP-server
 
 Remote MCP-server waarmee AI-assistenten (Claude, en elke andere MCP-client) de
-supermarktaanbiedingen van bonusfinder.nu kunnen doorzoeken en vergelijken.
+supermarktaanbiedingen van checkdebonus.nl kunnen doorzoeken en vergelijken.
 
-- **Endpoint:** `https://bonusfinder.nu/mcp`
+- **Endpoint:** `https://checkdebonus.nl/mcp`
 - **Transport:** Streamable HTTP, stateless, JSON-responses (geen SSE, geen sessies)
 - **Auth:** geen. Alle tools zijn read-only en tonen dezelfde publieke data als de site.
 - **Winkels:** Albert Heijn, Jumbo, Lidl, Aldi, Dirk, Hoogvliet, DekaMarkt, Gall & Gall, PLUS
@@ -18,7 +18,7 @@ supermarktaanbiedingen van bonusfinder.nu kunnen doorzoeken en vergelijken.
 
 Elke tool heeft een `title`, `readOnlyHint: true`, `destructiveHint: false`,
 `idempotentHint: true` en `openWorldHint: false`. Beschrijvingen staan in NL en EN.
-Elk resultaat heeft een `link` naar bonusfinder.nu. Een filter op één winkel of één
+Elk resultaat heeft een `link` naar checkdebonus.nl. Een filter op één winkel of één
 categorie linkt naar de landingspagina (`/aanbiedingen/albert-heijn`,
 `/aanbiedingen/categorie/frisdrank`), anders naar de gefilterde feed.
 
@@ -144,7 +144,7 @@ npx @modelcontextprotocol/inspector
 3. Klik **Connect**, ga naar **Tools** → **List Tools**, kies een tool, vul de velden in en klik **Run Tool**.
 
 Controleer in de Inspector dat elke tool een titel en `readOnlyHint: true` heeft, en
-dat elk resultaat links naar bonusfinder.nu bevat.
+dat elk resultaat links naar checkdebonus.nl bevat.
 
 ### MCP Inspector (CLI)
 
@@ -199,15 +199,15 @@ branch bevat bewust **niet** jouw lokale, niet-gecommitte wijzigingen aan
 4. Controleer productie:
 
    ```powershell
-   npx @modelcontextprotocol/inspector --cli https://bonusfinder.nu/mcp --transport http --method tools/list
+   npx @modelcontextprotocol/inspector --cli https://checkdebonus.nl/mcp --transport http --method tools/list
    ```
 
-   Een `GET https://bonusfinder.nu/mcp` geeft bewust **405** (stateless server zonder SSE-stream).
+   Een `GET https://checkdebonus.nl/mcp` geeft bewust **405** (stateless server zonder SSE-stream).
 
 5. **Merge `feat/mcp-seo` in `master`.** Een latere deploy vanaf `master` haalt de MCP
    en de SEO-pagina's anders weer weg.
 
-6. Test in Claude: **Settings → Connectors → Add custom connector**, URL `https://bonusfinder.nu/mcp`,
+6. Test in Claude: **Settings → Connectors → Add custom connector**, URL `https://checkdebonus.nl/mcp`,
    en stel een vraag als "Waar is pindakaas deze week het goedkoopst?".
 
 ## Connectors Directory: checklist
@@ -217,7 +217,7 @@ Klaar in de code:
 - [x] Streamable HTTP op een publieke HTTPS-URL
 - [x] Elke tool heeft `title` en `readOnlyHint: true` (plus `destructiveHint: false`)
 - [x] Tool- en parameterbeschrijvingen in NL en EN, met zoektermen als aanbieding, bonus, 1+1 gratis, folder en goedkoopste
-- [x] Elk resultaat linkt naar bonusfinder.nu
+- [x] Elk resultaat linkt naar checkdebonus.nl
 - [x] Servernaam, titel, `websiteUrl`, iconen en `instructions` in de initialize-response
 - [x] Duidelijke foutmeldingen (Zod-validatie noemt de geldige waarden; DB-fouten geven `isError` met NL/EN-tekst)
 - [x] Rate limiting en begrensde queries
@@ -234,7 +234,7 @@ Nog zelf te regelen voor het indienen:
 
 ## Bekende beperkingen
 
-- **Alleen actieprijzen.** Bonusfinder kent geen normale winkelprijzen. Het lijsttotaal telt dus alleen items die in de aanbieding zijn; `items_gevonden` laat per winkel zien hoeveel dat er zijn.
+- **Alleen actieprijzen.** Checkdebonus kent geen normale winkelprijzen. Het lijsttotaal telt dus alleen items die in de aanbieding zijn; `items_gevonden` laat per winkel zien hoeveel dat er zijn.
 - **Geen vaste prijs bij veel AH/Jumbo-acties.** Zie "Prijzen" hierboven.
 - **Categorisering.** Sommige chocoladeproducten met "melk" in de naam staan in de categorie zuivel. Dat is een fout in `categorize.ts`, niet in de MCP.
 - **Prijs per eenheid ontbreekt vaak.** Niet elke winkel publiceert een inhoud. Zulke aanbiedingen komen in `vergelijk_product` achteraan, gesorteerd op schapprijs.

@@ -93,10 +93,16 @@ test("headings get unique, accent-free ids and fill the table of contents", () =
   assert.equal(slugify("Wat is 1+1 gratis?"), "wat-is-1-1-gratis");
 });
 
-test("links to bonusfinder.nu become relative; external links get rel=noopener", () => {
-  const { html } = renderMarkdown("[AH](https://bonusfinder.nu/albert-heijn) en [CB](https://www.consumentenbond.nl/)");
+test("links to checkdebonus.nl become relative; external links get rel=noopener", () => {
+  const { html } = renderMarkdown("[AH](https://checkdebonus.nl/albert-heijn) en [CB](https://www.consumentenbond.nl/)");
   assert.match(html, /<a href="\/albert-heijn">AH<\/a>/);
   assert.match(html, /<a href="https:\/\/www\.consumentenbond\.nl\/" rel="noopener">CB<\/a>/);
+});
+
+test("links to the old domain bonusfinder.nu also become relative", () => {
+  const { html } = renderMarkdown("[AH](https://bonusfinder.nu/albert-heijn) en [J](https://www.bonusfinder.nu/jumbo)");
+  assert.match(html, /<a href="\/albert-heijn">AH<\/a>/);
+  assert.match(html, /<a href="\/jumbo">J<\/a>/);
 });
 
 test("tables are wrapped so they scroll instead of widening the page", () => {
@@ -120,11 +126,11 @@ test("every post in content/bespaargids parses", () => {
   assert.doesNotThrow(() => getGuides({ includeDrafts: true }));
 });
 
-test('every published post links "Bonusfinder" to the homepage and never says "Bonusfinder.nu"', () => {
+test('every published post links "Checkdebonus" to the homepage and never uses the old name', () => {
   for (const g of getGuides({ includeDrafts: false })) {
-    assert.match(g.html, /<a href="\/">Bonusfinder<\/a>/, `${g.slug}: link the first "Bonusfinder" to the homepage, [Bonusfinder](/)`);
+    assert.match(g.html, /<a href="\/">Checkdebonus<\/a>/, `${g.slug}: link the first "Checkdebonus" to the homepage, [Checkdebonus](/)`);
     const text = [g.title, g.description, g.html, JSON.stringify(g.faq)].join("\n");
-    assert.doesNotMatch(text, /Bonusfinder\.nu/, `${g.slug}: write "Bonusfinder", not "Bonusfinder.nu"`);
+    assert.doesNotMatch(text, /bonusfinder/i, `${g.slug}: write "Checkdebonus", not the old name Bonusfinder`);
   }
 });
 
@@ -160,7 +166,7 @@ test("the store count in the bio matches the site's store pages", () => {
 test("images under /public get their width and height, so they keep their room before loading", () => {
   assert.deepEqual(localImageSize("/bespaargids/besparen-op-boodschappen/aanbiedingsweken-per-supermarkt.gif"), { width: 1440, height: 810 });
   assert.deepEqual(localImageSize("/bespaargids/auteurs/milan-sluijter.jpg"), { width: 538, height: 610 });
-  assert.deepEqual(localImageSize("/brand/bonusfinder-icon-512.png"), { width: 512, height: 512 });
+  assert.deepEqual(localImageSize("/brand/checkdebonus-icon-512.png"), { width: 512, height: 512 });
   assert.equal(localImageSize("/bestaat/niet.gif"), null);
   assert.equal(localImageSize("https://example.com/x.gif"), null);
   const { html } = renderMarkdown("![Weken](/bespaargids/besparen-op-boodschappen/aanbiedingsweken-per-supermarkt.gif)");

@@ -16,11 +16,11 @@ faq:
     a: "Eieren vergelijk je per stuk, omdat je ze per stuk koopt en gebruikt. De Europese regels voor prijsaanduiding staan naast kilo en liter ook een andere eenheid toe die bij een product gewoon is, en de Consumentenbond vergelijkt eieren ook per ei."
   - q: "Wat is krimpflatie?"
     a: "Krimpflatie betekent dat er minder in de verpakking zit voor dezelfde of een hogere prijs. Op het kaartje zie je dat niet, aan de prijs per kilo wel: die stijgt als de inhoud krimpt."
-  - q: "Toont Bonusfinder bij elke aanbieding de prijs per kilo?"
-    a: "Bonusfinder toont de prijs per kilo, liter of stuk alleen als de supermarkt de inhoud van de verpakking noemt. In week 50 van 2026 was dat bij 461 van de 1.272 supermarktaanbiedingen."
+  - q: "Toont Checkdebonus bij elke aanbieding de prijs per kilo?"
+    a: "Checkdebonus toont de prijs per kilo, liter of stuk alleen als de supermarkt de inhoud van de verpakking noemt. In week 50 van 2026 was dat bij 461 van de 1.272 supermarktaanbiedingen."
 ---
 
-Prijs per kilo vergelijken laat zien of groot voordeliger is: een doosje van 6 eieren was begin 2026 vaak goedkoper per ei dan een grote doos. In week 50 (7 t/m 13 december 2026) stond bij 461 van de 1.272 supermarktaanbiedingen op [Bonusfinder](/) een prijs per kilo, liter of stuk.
+Prijs per kilo vergelijken laat zien of groot voordeliger is: een doosje van 6 eieren was begin 2026 vaak goedkoper per ei dan een grote doos. In week 50 (7 t/m 13 december 2026) stond bij 461 van de 1.272 supermarktaanbiedingen op [Checkdebonus](/) een prijs per kilo, liter of stuk.
 
 *Dit artikel is geen juridisch advies.*
 
@@ -103,7 +103,7 @@ De beste eenheid is de eenheid waarin je het product gebruikt: per kilo voor wat
 | Wasmiddel, vaatwastabletten | per wasbeurt | het aantal wasbeurten op de verpakking |
 | Groente of vis in blik of pot | per kilo uitlekgewicht | niet het totale gewicht met vocht |
 
-Een voorbeeld uit week 50: een zak Senseo-pads van 36 stuks kostte bij DekaMarkt € 5,49, dus € 0,15 per pad. Een zak van 48 stuks kostte bij Hoogvliet € 6,79, dus € 0,14 per pad. De grotere zak was hier per pad iets goedkoper; meer [koffie aanbiedingen](/koffie) zie je per week op Bonusfinder.
+Een voorbeeld uit week 50: een zak Senseo-pads van 36 stuks kostte bij DekaMarkt € 5,49, dus € 0,15 per pad. Een zak van 48 stuks kostte bij Hoogvliet € 6,79, dus € 0,14 per pad. De grotere zak was hier per pad iets goedkoper; meer [koffie aanbiedingen](/koffie) zie je per week op Checkdebonus.
 
 Bij wasmiddel en schoonmaakmiddel zeggen gram en liter weinig, omdat de dosering per merk verschilt. Reken daar per wasbeurt, zoals bij de [aanbiedingen voor het huishouden](/huishouden), waar in week 50 veel acties met meer stuks stonden.
 
@@ -130,13 +130,13 @@ Het schapkaartje is het snelste hulpmiddel om de prijs per kilo te vergelijken, 
 - **De app of webshop van je supermarkt.** Je ziet er de eenheidsprijs per product, en soms kun je erop sorteren. De Consumentenbond zag in 2021 wel dat zo'n sortering fouten gaf, zoals kaas voor € 0,01 per kilo.
 - **De rekenmachine op je telefoon.** Handig als de kiloprijs ontbreekt of als je een aanbieding met meer stuks wilt omrekenen.
 - **Prijspeilingen van de Consumentenbond.** Die vergelijken gewone prijzen tussen ketens, bijvoorbeeld voor groente, fruit en eieren.
-- **Bonusfinder.** Handig voor de aanbiedingen van acht supermarkten tegelijk, maar niet voor gewone prijzen buiten de actie.
+- **Checkdebonus.** Handig voor de aanbiedingen van acht supermarkten tegelijk, maar niet voor gewone prijzen buiten de actie.
 
 Vergelijk met de kiloprijs ook merken met elkaar. Of een A-merk in de aanbieding per kilo goedkoper is dan het huismerk, lees je in [A-merk of huismerk](/bespaargids/a-merk-of-huismerk).
 
-## Prijs per kilo vergelijken met Bonusfinder
+## Prijs per kilo vergelijken met Checkdebonus
 
-Bonusfinder rekent aanbiedingen om naar prijs per kilo, liter of stuk als de winkel de inhoud van de verpakking noemt, zodat je hetzelfde product bij verschillende supermarkten vergelijkt. In week 50 was dat bij 461 van de 1.272 supermarktaanbiedingen, vooral per kilo (277) en per liter (143).
+Checkdebonus rekent aanbiedingen om naar prijs per kilo, liter of stuk als de winkel de inhoud van de verpakking noemt, zodat je hetzelfde product bij verschillende supermarkten vergelijkt. In week 50 was dat bij 461 van de 1.272 supermarktaanbiedingen, vooral per kilo (277) en per liter (143).
 
 Zo vind je deze week de laagste prijs per kilo:
 
@@ -144,8 +144,8 @@ Zo vind je deze week de laagste prijs per kilo:
 2. Sorteer op prijs per eenheid. Filter eerst, want de sortering zet kilo-, liter- en stuksprijzen in één lijst.
 3. Bij 1+1 gratis of "2 voor € 5" geldt de prijs per eenheid als je het hele aantal koopt. Heb je minder nodig, reken dan zelf na.
 
-### Wat Bonusfinder niet doet
+### Wat Checkdebonus niet doet
 
-Bonusfinder kent alleen de aanbiedingen en geen gewone prijzen buiten de actie. Noemt een winkel de inhoud van de verpakking niet, dan staat er ook geen prijs per eenheid. Geldt een actie voor meerdere soorten of formaten, dan hoort de prijs per eenheid bij één ervan: reken hem voor jouw keuze zelf na. De categorieën komen uit de labels van de winkels en een automatische indeling, en zijn niet altijd foutloos.
+Checkdebonus kent alleen de aanbiedingen en geen gewone prijzen buiten de actie. Noemt een winkel de inhoud van de verpakking niet, dan staat er ook geen prijs per eenheid. Geldt een actie voor meerdere soorten of formaten, dan hoort de prijs per eenheid bij één ervan: reken hem voor jouw keuze zelf na. De categorieën komen uit de labels van de winkels en een automatische indeling, en zijn niet altijd foutloos.
 
 Wie vaker zo vergelijkt, haalt meer uit elke folder. De andere stappen staan in de gids over [besparen op boodschappen](/bespaargids/besparen-op-boodschappen), en alle acties staan klaar bij het [vergelijken van supermarktaanbiedingen](/).

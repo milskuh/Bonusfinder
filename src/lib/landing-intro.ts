@@ -111,8 +111,8 @@ export function landingIntro(
   const product = d ? productPhrase(d.name) : "";
   const discountNl = d && (store ? `De grootste korting is ${d.percent}% op ${product}.` : `De grootste korting is ${d.percent}% op ${product}, bij ${d.store}.`);
   const discountEn = d && (store ? `The biggest discount is ${d.percent}% off ${product}.` : `The biggest discount is ${d.percent}% off ${product}, at ${d.store}.`);
-  const sourceNl = `Bonusfinder haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op bij ${store ? store.name : "de supermarkten"}.`;
-  const sourceEn = `Bonusfinder collects the deals from ${store ? store.name : "the supermarkets"} ${SCRAPE_FREQUENCY.en}.`;
+  const sourceNl = `Checkdebonus haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op bij ${store ? store.name : "de supermarkten"}.`;
+  const sourceEn = `Checkdebonus collects the deals from ${store ? store.name : "the supermarkets"} ${SCRAPE_FREQUENCY.en}.`;
 
   return {
     week,
@@ -223,22 +223,22 @@ function emptyWeekIntro(scope: LandingScope, window: { from: string; until: stri
   if (store && category) {
     h1Nl = `${dealsPhrase(category)} bij ${store.name} in week ${week} (${rangeNl})`;
     h1En = `${capitalise(catEn)} deals at ${store.name} in week ${week} (${rangeEn})`;
-    firstNl = `${store.name} heeft in week ${week} (${rangeNl}) geen aanbiedingen voor ${noun} op Bonusfinder.`;
-    firstEn = `${store.name} has no ${catEn} deals on Bonusfinder in week ${week} (${rangeEn}).`;
+    firstNl = `${store.name} heeft in week ${week} (${rangeNl}) geen aanbiedingen voor ${noun} op Checkdebonus.`;
+    firstEn = `${store.name} has no ${catEn} deals on Checkdebonus in week ${week} (${rangeEn}).`;
   } else if (store) {
     h1Nl = `${store.name} ${store.dealWord} week ${week} (${rangeNl})`;
     h1En = `${store.name} deals week ${week} (${rangeEn})`;
     const what = store.dealWord === "bonus" ? "bonusaanbiedingen" : "aanbiedingen";
-    firstNl = `${store.name} heeft in week ${week} (${rangeNl}) geen ${what} op Bonusfinder.`;
-    firstEn = `${store.name} has no deals on Bonusfinder in week ${week} (${rangeEn}).`;
+    firstNl = `${store.name} heeft in week ${week} (${rangeNl}) geen ${what} op Checkdebonus.`;
+    firstEn = `${store.name} has no deals on Checkdebonus in week ${week} (${rangeEn}).`;
   } else {
     h1Nl = `${dealsPhrase(category!)} in week ${week} (${rangeNl})`;
     h1En = `${capitalise(catEn)} deals in week ${week} (${rangeEn})`;
-    firstNl = `In week ${week} (${rangeNl}) staan er bij geen enkele supermarkt aanbiedingen voor ${noun} op Bonusfinder.`;
-    firstEn = `In week ${week} (${rangeEn}) Bonusfinder has no ${catEn} deals at any supermarket.`;
+    firstNl = `In week ${week} (${rangeNl}) staan er bij geen enkele supermarkt aanbiedingen voor ${noun} op Checkdebonus.`;
+    firstEn = `In week ${week} (${rangeEn}) Checkdebonus has no ${catEn} deals at any supermarket.`;
   }
-  const sourceNl = `Bonusfinder haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op bij ${store ? store.name : "de supermarkten"}.`;
-  const sourceEn = `Bonusfinder collects the deals from ${store ? store.name : "the supermarkets"} ${SCRAPE_FREQUENCY.en}.`;
+  const sourceNl = `Checkdebonus haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op bij ${store ? store.name : "de supermarkten"}.`;
+  const sourceEn = `Checkdebonus collects the deals from ${store ? store.name : "the supermarkets"} ${SCRAPE_FREQUENCY.en}.`;
   return {
     week,
     nl: { h1: h1Nl, answer: keep(firstNl, sourceNl) },
@@ -318,8 +318,8 @@ export function landingFigures(
     }
     const share = siteTotal > 0 ? pct(data.total, siteTotal) : null;
     if (share) {
-      nl.push(`Met ${fmtNl(data.total)} aanbiedingen heeft ${store.name} ${share}% van alle ${fmtNl(siteTotal)} aanbiedingen die deze week op Bonusfinder staan.`);
-      en.push(`With ${fmtEn(data.total)} deals, ${store.name} has ${share}% of all ${fmtEn(siteTotal)} deals on Bonusfinder this week.`);
+      nl.push(`Met ${fmtNl(data.total)} aanbiedingen heeft ${store.name} ${share}% van alle ${fmtNl(siteTotal)} aanbiedingen die deze week op Checkdebonus staan.`);
+      en.push(`With ${fmtEn(data.total)} deals, ${store.name} has ${share}% of all ${fmtEn(siteTotal)} deals on Checkdebonus this week.`);
     }
   } else if (category) {
     // The supermarkets ranked; Gall & Gall, a drinks shop, apart (CLAUDE.md).

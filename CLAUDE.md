@@ -1,13 +1,13 @@
-# Bonusfinder.nu – werkafspraken voor Claude Code
+# Checkdebonus – werkafspraken voor Claude Code
 
 ## Wat dit project is
 
-Bonusfinder.nu vergelijkt de aanbiedingen van negen winkels: acht Nederlandse supermarkten (Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt) en Gall & Gall, een drankwinkel. Het is een hobbyproject van één maker (Milan). De site heeft ongeveer 145 landingspagina's (winkel, categorie, winkel plus categorie) en een gehoste MCP-server op `https://bonusfinder.nu/mcp`, zodat AI-assistenten (Claude, ChatGPT) de aanbiedingen kunnen opvragen.
+Checkdebonus vergelijkt de aanbiedingen van negen winkels: acht Nederlandse supermarkten (Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt) en Gall & Gall, een drankwinkel. Het is een hobbyproject van één maker (Milan). De site heeft ongeveer 145 landingspagina's (winkel, categorie, winkel plus categorie) en een gehoste MCP-server op `https://checkdebonus.nl/mcp`, zodat AI-assistenten (Claude, ChatGPT) de aanbiedingen kunnen opvragen.
 
 Gecontroleerd in de code op 9 december 2026:
 
 - Winkels: `STORE_PAGES` in `src/lib/seo.ts` en `SCRAPERS` in `src/scrapers/run.ts`. Vomar heeft een scraper maar staat uit (`DISABLED_BY_DEFAULT`) en heeft geen pagina; tel hem niet mee.
-- Hoogvliet en Gall & Gall zijn best-effort (`BEST_EFFORT` in `run.ts`): hun scrape mag mislukken zonder dat de nachtrun faalt. Op 9 december 2026 had Hoogvliet geen actieve aanbiedingen, dus de site toonde die dag acht winkels. Controleer vóór je een aantal publiceert welke winkels echt aanbiedingen hebben: `https://bonusfinder.nu/api/supermarkets` geeft de winkels met minstens één actieve aanbieding.
+- Hoogvliet en Gall & Gall zijn best-effort (`BEST_EFFORT` in `run.ts`): hun scrape mag mislukken zonder dat de nachtrun faalt. Op 9 december 2026 had Hoogvliet geen actieve aanbiedingen, dus de site toonde die dag acht winkels. Controleer vóór je een aantal publiceert welke winkels echt aanbiedingen hebben: `https://checkdebonus.nl/api/supermarkets` geeft de winkels met minstens één actieve aanbieding.
 - MCP-server: `src/app/mcp/route.ts` (endpoint), `src/lib/mcp/` (tools en queries), uitleg in `MCP.md`.
 
 ### Techniek in het kort
@@ -28,8 +28,8 @@ We werken een off-page linkbuildplan af. Lees deze bestanden voordat je aan een 
 
 ### Vaste regels
 
-1. **Naam:** schrijf altijd "Bonusfinder.nu" in teksten voor buiten (pitches, directories, schema). BonusFinder.com is een ander bedrijf (casinobonussen), dus "Bonusfinder" los is dubbelzinnig.
-2. **Linkdoel:** gebruik altijd `https://bonusfinder.nu/` (zonder www, met https, met slash). Alleen de connectorpagina en de cijferpagina mogen een tweede linkdoel zijn.
+1. **Naam:** schrijf "Checkdebonus" (één woord, hoofdletter C) in alle teksten, ook voor buiten (pitches, directories, schema). Het domein is checkdebonus.nl. De site heette tot december 2026 Bonusfinder (bonusfinder.nu); die oude naam en dat domein gebruik je nergens meer, behalve in redirects en oude bestanden die bewust blijven staan.
+2. **Linkdoel:** gebruik altijd `https://checkdebonus.nl/` (zonder www, met https, met slash). Alleen de connectorpagina en de cijferpagina mogen een tweede linkdoel zijn.
 3. **Geen claim "de enige".** PrijsProfeet en Schappy hebben ook een MCP-server met Nederlandse supermarktaanbiedingen. Schrijf "gratis, zonder account".
 4. **Cijfers:** elk gepubliceerd cijfer moet herleidbaar zijn tot een week en een telling in de data. Houd Gall & Gall apart wanneer je supermarkten vergelijkt. Verzin nooit cijfers, citaten of feiten over de werking van de site; lees ze uit de code of de data.
 5. **Persoonlijke gegevens:** naam, foto, juridische naam en e-mailadres van Milan staan als `TODO(Milan)` in de tekst tot hij ze aanlevert. Vul ze nooit zelf in.

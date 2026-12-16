@@ -20,7 +20,7 @@ faq:
     a: "Een weekmenu met aanbiedingen van meerdere supermarkten kan, maar een extra rit kost tijd en soms geld. Vergelijk daarom eerst of de tweede winkel genoeg voordeel geeft voor wat je nodig hebt."
 ---
 
-Een weekmenu rond de aanbiedingen begint bij de acties voor vlees, vis en groente: kies die eerst en plan je avondeten eromheen. In week 50 (7 t/m 13 december 2026) stonden op [Bonusfinder](/) 84 aanbiedingen voor vlees, 49 voor groente en 17 voor vis bij acht supermarkten.
+Een weekmenu rond de aanbiedingen begint bij de acties voor vlees, vis en groente: kies die eerst en plan je avondeten eromheen. In week 50 (7 t/m 13 december 2026) stonden op [Checkdebonus](/) 84 aanbiedingen voor vlees, 49 voor groente en 17 voor vis bij acht supermarkten.
 
 > **Kort gezegd**
 >
@@ -47,7 +47,7 @@ Het beste moment voor een weekmenu is vlak voor je boodschappendag, als de aanbi
 
 In week 50 begonnen de meeste acties van Albert Heijn, Lidl en Aldi op maandag. Bij DekaMarkt was dat dinsdag, bij Jumbo, PLUS, Hoogvliet en Dirk woensdag. Doe je op zaterdag boodschappen bij PLUS, Hoogvliet of Dirk, dan plan je met acties die nog tot dinsdag lopen.
 
-Albert Heijn zet de bonus van de week erna op vrijdag online; Bonusfinder toont hem bij de [AH bonus volgende week](/albert-heijn/volgende-week). Zo kun je in het weekend al plannen voor maandag. De acties van andere winkels zie je bij de [aanbiedingen van volgende week](/volgende-week), zodra de winkel ze publiceert.
+Albert Heijn zet de bonus van de week erna op vrijdag online; Checkdebonus toont hem bij de [AH bonus volgende week](/albert-heijn/volgende-week). Zo kun je in het weekend al plannen voor maandag. De acties van andere winkels zie je bij de [aanbiedingen van volgende week](/volgende-week), zodra de winkel ze publiceert.
 
 ## Wat zet je op een weekmenu volgens de Schijf van Vijf?
 
@@ -78,7 +78,7 @@ Voor een weekmenu tellen vooral de aanbiedingen voor vlees, vis, vegetarisch, gr
 | Vegetarisch | 7 | één avond, of peulvruchten uit blik |
 | Snacks en snoep | 115 | geen avondeten |
 
-*Telling van Bonusfinder op 11 december 2026, acht supermarkten zonder Gall & Gall. De indeling in categorieën is automatisch en niet foutloos.*
+*Telling van Checkdebonus op 11 december 2026, acht supermarkten zonder Gall & Gall. De indeling in categorieën is automatisch en niet foutloos.*
 
 In week 50 stonden er meer acties voor snacks en snoep (115) dan voor groente en fruit samen (94). Ook in een [onderzoek voor het ministerie van VWS](https://zoek.officielebekendmakingen.nl/blg-1223948.pdf) zaten meerstuksacties vaker op ongezonde producten. Begin daarom bij de [vlees aanbiedingen](/vlees) en de [groente aanbiedingen](/groente), en laat de snoepacties liggen als ze niet op je lijstje staan.
 
@@ -123,18 +123,18 @@ Pen en papier zijn genoeg voor een weekmenu, maar er zijn hulpmiddelen die het m
 - **De app of website van je supermarkt.** Albert Heijn publiceert in Allerhande weekmenu's met een boodschappenlijst; je ziet er alleen de acties van die ene winkel.
 - **De recepten van het Voedingscentrum.** Handig om gerechten te vinden die in de Schijf van Vijf passen.
 - **Een lijst op de koelkast.** Schrijf het menu op een vaste plek, zodat iedereen in huis weet wat er gegeten wordt.
-- **Bonusfinder.** Handig om de aanbiedingen van acht supermarkten in één keer te bekijken, zonder recepten.
+- **Checkdebonus.** Handig om de aanbiedingen van acht supermarkten in één keer te bekijken, zonder recepten.
 
-## Een weekmenu rond de aanbiedingen met Bonusfinder
+## Een weekmenu rond de aanbiedingen met Checkdebonus
 
-Bonusfinder zet de aanbiedingen van acht supermarkten en Gall & Gall op één rij, per categorie en per winkel. Zo zie je in één keer welke acties voor vlees, vis en groente er deze week zijn, en bij welke winkel.
+Checkdebonus zet de aanbiedingen van acht supermarkten en Gall & Gall op één rij, per categorie en per winkel. Zo zie je in één keer welke acties voor vlees, vis en groente er deze week zijn, en bij welke winkel.
 
 Zo gebruik je dat voor je weekmenu:
 
 1. Open de [supermarktaanbiedingen per winkel en categorie](/aanbiedingen) en kies vlees, vis, vegetarisch of groente.
 2. Kies vier of vijf gerechten rond de acties bij de winkel waar je boodschappen doet.
-3. Zet de producten op je favorieten of in je mandje. Met een account verdeelt Bonusfinder je mandje over de winkels met de laagste prijs van de huidige aanbiedingen.
+3. Zet de producten op je favorieten of in je mandje. Met een account verdeelt Checkdebonus je mandje over de winkels met de laagste prijs van de huidige aanbiedingen.
 
-### Wat Bonusfinder niet doet
+### Wat Checkdebonus niet doet
 
-Bonusfinder geeft geen recepten en maakt geen weekmenu voor je. De site kent alleen de aanbiedingen, niet de gewone prijzen buiten de actie, en weet niet wat een filiaal op voorraad heeft. Meer manieren om met aanbiedingen minder uit te geven, staan in de gids over [besparen op boodschappen](/bespaargids/besparen-op-boodschappen), en alle acties van deze week bij de [aanbiedingen van deze week](/aanbiedingen).
+Checkdebonus geeft geen recepten en maakt geen weekmenu voor je. De site kent alleen de aanbiedingen, niet de gewone prijzen buiten de actie, en weet niet wat een filiaal op voorraad heeft. Meer manieren om met aanbiedingen minder uit te geven, staan in de gids over [besparen op boodschappen](/bespaargids/besparen-op-boodschappen), en alle acties van deze week bij de [aanbiedingen van deze week](/aanbiedingen).

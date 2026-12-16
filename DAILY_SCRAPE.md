@@ -4,7 +4,7 @@
 freshness assertion is live in `run.ts`. A manual `workflow_dispatch` run to
 confirm green-in-prod is the only open item.
 **Owner:** Milan.
-**Goal:** Keep the deals on bonusfinder.nu fresh by re-scraping every store once a
+**Goal:** Keep the deals on checkdebonus.nl fresh by re-scraping every store once a
 day, unattended, at **02:00 Europe/Amsterdam**, without a human in the loop.
 
 This document is the source of truth for *what* the daily scrape does and the
@@ -256,7 +256,7 @@ again later that day.
 **Setting up another computer** (e.g. a laptop), once:
 
 1. Install [Node.js](https://nodejs.org) (24) and [Git](https://git-scm.com).
-2. `git clone https://github.com/milskuh/Bonusfinder.git`
+2. `git clone https://github.com/milskuh/Checkdebonus.git`
 3. Copy `.env` from the project folder on the main PC into the new folder. It
    holds the database passwords: move it with a USB stick or similar, never via
    GitHub, chat or email.

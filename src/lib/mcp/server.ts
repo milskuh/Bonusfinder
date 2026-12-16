@@ -1,5 +1,5 @@
 // src/lib/mcp/server.ts
-// The Bonusfinder MCP server: three read-only tools over the same offer data the
+// The Checkdebonus MCP server: three read-only tools over the same offer data the
 // site shows. Transport-agnostic — src/app/mcp/route.ts serves it over
 // Streamable HTTP. A fresh server is built per request (stateless), which is
 // cheap: it only registers three handlers.
@@ -21,16 +21,16 @@ export const MCP_SERVER_VERSION = "1.1.0";
 const STORES_TEXT =
   "Albert Heijn (AH), Jumbo, Lidl, Aldi, Dirk, Hoogvliet, DekaMarkt, Gall & Gall en/and PLUS";
 
-const INSTRUCTIONS = `Bonusfinder.nu vergelijkt de wekelijkse supermarktaanbiedingen (bonus, folder, acties, 1+1 gratis) van ${STORES_TEXT}. De data wordt ${SCRAPE_FREQUENCY.nl} ververst uit de folders en websites van de winkels.
+const INSTRUCTIONS = `Checkdebonus vergelijkt de wekelijkse supermarktaanbiedingen (bonus, folder, acties, 1+1 gratis) van ${STORES_TEXT}. De data wordt ${SCRAPE_FREQUENCY.nl} ververst uit de folders en websites van de winkels.
 
 - Gebruik zoek_aanbiedingen om aanbiedingen te vinden, vergelijk_product om één product tussen supermarkten te vergelijken en goedkoopste_winkel_voor_lijst om te bepalen waar een boodschappenlijst het goedkoopst is.
-- Geef bij elke aanbieding die je noemt de link naar bonusfinder.nu mee.
+- Geef bij elke aanbieding die je noemt de link naar checkdebonus.nl mee.
 - Prijzen zijn in euro. Noem bij elke aanbieding de prijs; heeft een aanbieding geen vaste prijs (sommige AH- en Jumbo-acties gelden voor een hele reeks), gebruik dan prijs_toelichting.
-- Bonusfinder kent alleen actieprijzen, geen normale winkelprijzen: zeg dat erbij als je totalen noemt.
+- Checkdebonus kent alleen actieprijzen, geen normale winkelprijzen: zeg dat erbij als je totalen noemt.
 - Geef bij vergelijk_product en per item op de boodschappenlijst een categorie mee (bijv. melk → zuivel), anders kan een zoekwoord een ander soort product vinden.
 - Antwoord in de taal van de gebruiker; productnamen zijn Nederlands.
 
-EN: Bonusfinder.nu compares weekly Dutch supermarket deals (bonus offers, weekly flyer, promotions, buy-one-get-one-free) across ${STORES_TEXT}, refreshed ${SCRAPE_FREQUENCY.en}. Use zoek_aanbiedingen to find deals, vergelijk_product to compare one product across stores and goedkoopste_winkel_voor_lijst to find the cheapest store for a shopping list. Always include the bonusfinder.nu link for each deal you mention. Prices are in euros; only promotional prices are known, not regular shelf prices. Answer in the user's language; product names are in Dutch.`;
+EN: Checkdebonus compares weekly Dutch supermarket deals (bonus offers, weekly flyer, promotions, buy-one-get-one-free) across ${STORES_TEXT}, refreshed ${SCRAPE_FREQUENCY.en}. Use zoek_aanbiedingen to find deals, vergelijk_product to compare one product across stores and goedkoopste_winkel_voor_lijst to find the cheapest store for a shopping list. Always include the checkdebonus.nl link for each deal you mention. Prices are in euros; only promotional prices are known, not regular shelf prices. Answer in the user's language; product names are in Dutch.`;
 
 // ---------------------------------------------------------------------------
 // Shared parameter schemas
@@ -79,7 +79,7 @@ const annotations = (title: string) => ({
   readOnlyHint: true,
   destructiveHint: false,
   idempotentHint: true,
-  // Answers come from Bonusfinder's own database, not the open web.
+  // Answers come from Checkdebonus's own database, not the open web.
   openWorldHint: false,
 });
 
@@ -100,7 +100,7 @@ async function run(tool: string, fn: () => Promise<unknown>): Promise<CallToolRe
       content: [
         {
           type: "text",
-          text: "Bonusfinder kon de aanbiedingen nu niet ophalen. Probeer het zo opnieuw. / Bonusfinder could not load the deals right now; please try again shortly.",
+          text: "Checkdebonus kon de aanbiedingen nu niet ophalen. Probeer het zo opnieuw. / Checkdebonus could not load the deals right now; please try again shortly.",
         },
       ],
     };
@@ -111,16 +111,16 @@ async function run(tool: string, fn: () => Promise<unknown>): Promise<CallToolRe
 // Server
 // ---------------------------------------------------------------------------
 
-export function createBonusfinderMcpServer(): McpServer {
+export function createCheckdebonusMcpServer(): McpServer {
   const server = new McpServer(
     {
-      name: "bonusfinder",
-      title: "Bonusfinder.nu",
+      name: "checkdebonus",
+      title: "Checkdebonus",
       version: MCP_SERVER_VERSION,
       websiteUrl: SITE_URL,
       icons: [
-        { src: `${SITE_URL}/brand/bonusfinder-icon-192.png`, mimeType: "image/png", sizes: ["192x192"] },
-        { src: `${SITE_URL}/brand/bonusfinder-icon.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
+        { src: `${SITE_URL}/brand/checkdebonus-icon-192.png`, mimeType: "image/png", sizes: ["192x192"] },
+        { src: `${SITE_URL}/brand/checkdebonus-icon.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
       ],
     },
     { instructions: INSTRUCTIONS },
@@ -134,10 +134,10 @@ export function createBonusfinderMcpServer(): McpServer {
         `Zoek de actuele supermarktaanbiedingen uit de folders van ${STORES_TEXT}: bonus, korting, acties, 1+1 gratis, 2+1 gratis, 2e halve prijs en 'x voor €y'. ` +
         "Filter op product of merk, supermarkt, categorie, soort actie en week (deze week of volgende week). Resultaten staan op grootste korting eerst. " +
         "Gebruik dit voor vragen als 'wat zit er deze week in de bonus bij AH?', 'welk bier is in de aanbieding?', 'waar is koffie 1+1 gratis?' of 'wat staat er in de folder van volgende week?'. " +
-        "Elk resultaat heeft een link naar de aanbieding op bonusfinder.nu.\n\n" +
+        "Elk resultaat heeft een link naar de aanbieding op checkdebonus.nl.\n\n" +
         "EN: Search current Dutch supermarket deals from the weekly flyers (folder) of the stores above: bonus offers, discounts, promotions, buy-one-get-one-free (1+1 gratis), second-item-half-price and multi-buy deals. " +
         "Filter by product or brand, store, category, promotion type and week (this week or next week). Sorted by biggest discount. " +
-        "Use for 'what's on sale at Jumbo this week?', 'any beer deals?', 'where is coffee buy one get one free?'. Every result links to the deal on bonusfinder.nu.",
+        "Use for 'what's on sale at Jumbo this week?', 'any beer deals?', 'where is coffee buy one get one free?'. Every result links to the deal on checkdebonus.nl.",
       inputSchema: {
         query: z
           .string()
@@ -205,10 +205,10 @@ export function createBonusfinderMcpServer(): McpServer {
         "Vergelijk één product tussen supermarkten: waar is het deze week in de aanbieding en waar is het het goedkoopst? " +
         "Geeft per supermarkt de beste aanbieding, gesorteerd op prijs per eenheid (per kg, liter of stuk) zodat verschillende verpakkingen eerlijk te vergelijken zijn, plus de winkels waar het niet in de aanbieding is. " +
         "Gebruik dit voor 'waar is pindakaas het goedkoopst?', 'bij welke supermarkt is Heineken in de bonus?' of 'goedkoopste luiers deze week'. " +
-        "Elk resultaat heeft een link naar de aanbieding op bonusfinder.nu.\n\n" +
+        "Elk resultaat heeft een link naar de aanbieding op checkdebonus.nl.\n\n" +
         "EN: Compare one product across Dutch supermarkets: which store has it on offer this week and where is it cheapest? " +
         "Returns the best deal per store sorted by unit price (per kg, litre or piece) so different pack sizes compare fairly, plus the stores where it is not on offer. " +
-        "Use for 'where is peanut butter cheapest?', 'which store has Heineken on sale?'. Every result links to the deal on bonusfinder.nu.",
+        "Use for 'where is peanut butter cheapest?', 'which store has Heineken on sale?'. Every result links to the deal on checkdebonus.nl.",
       inputSchema: {
         product: z
           .string()
@@ -243,10 +243,10 @@ export function createBonusfinderMcpServer(): McpServer {
         "Per winkel zie je het totaal, hoeveel items er in de aanbieding zijn, welk product en welke actie is gekozen en wat er ontbreekt. Ook de goedkoopste combinatie als je bij meerdere winkels haalt. " +
         "Per item kiest het de goedkoopste passende aanbieding in elke winkel; gebruik dus korte, specifieke productnamen en geef per item een categorie mee. Normale (niet-actie) prijzen zijn niet bekend. " +
         "Gebruik dit voor 'waar doe ik deze week het goedkoopst boodschappen?' of 'welke supermarkt is het voordeligst voor melk, eieren, kipfilet en koffie?'. " +
-        "Elke regel heeft een link naar de aanbieding op bonusfinder.nu.\n\n" +
+        "Elke regel heeft een link naar de aanbieding op checkdebonus.nl.\n\n" +
         "EN: For a shopping list, total up the price per supermarket using this (or next) week's deals and find the cheapest store. " +
         "Shows per store the total, how many items are on offer, which product and promotion was picked and what is missing, plus the cheapest split across several stores. " +
-        "Picks the cheapest matching deal per item per store, so use short, specific product names and give each item a category. Regular (non-promotional) prices are not known. Every line links to the deal on bonusfinder.nu.",
+        "Picks the cheapest matching deal per item per store, so use short, specific product names and give each item a category. Regular (non-promotional) prices are not known. Every line links to the deal on checkdebonus.nl.",
       inputSchema: {
         items: z
           .array(

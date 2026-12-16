@@ -1,5 +1,5 @@
 // /llms.txt — a plain-text map of the site for AI assistants and LLM crawlers
-// (llmstxt.org convention): what Bonusfinder is, its most useful pages, and the
+// (llmstxt.org convention): what Checkdebonus is, its most useful pages, and the
 // MCP endpoint for live data. Built from the same slug lists as the sitemap.
 import { APP_DESCRIPTION, SCRAPE_FREQUENCY, SITE_URL } from "@/lib/config";
 import { CATEGORY_PAGES, NEXT_WEEK_PATH, STORE_PAGES, categoryPath, dealsPhrase, storePath } from "@/lib/seo";
@@ -11,11 +11,11 @@ export const revalidate = 86400;
 export function GET(): Response {
   const guides = getGuides({ includeDrafts: false });
   const lines = [
-    "# Bonusfinder",
+    "# Checkdebonus",
     "",
     `> ${APP_DESCRIPTION}`,
     "",
-    `Bonusfinder.nu verzamelt ${SCRAPE_FREQUENCY.nl} de supermarktaanbiedingen (bonus, folderacties, 1+1 gratis, kortingen) van Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt en Gall & Gall, met prijs, korting en geldigheid.`,
+    `Checkdebonus verzamelt ${SCRAPE_FREQUENCY.nl} de supermarktaanbiedingen (bonus, folderacties, 1+1 gratis, kortingen) van Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt en Gall & Gall, met prijs, korting en geldigheid.`,
     "",
     "## Live data voor AI-assistenten",
     "",

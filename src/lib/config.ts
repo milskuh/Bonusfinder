@@ -1,16 +1,16 @@
 /**
  * App-wide branding constants — single source of truth for the visible
- * product name. "Bonusfinder" is a proper noun and stays identical in NL/EN.
+ * product name. "Checkdebonus" is a proper noun and stays identical in NL/EN.
  */
-export const APP_NAME = "Bonusfinder";
+export const APP_NAME = "Checkdebonus";
 
 /**
- * Who runs Bonusfinder: the data controller on /privacy and the contact address
+ * Who runs Checkdebonus: the data controller on /privacy and the contact address
  * in the footer. One place, so the pages can't disagree.
  *
  * TODO(eigenaar): vul de juridische naam, het contactadres en (indien van
  * toepassing) het KvK-nummer in. Zolang een waarde null is, toont de site geen
- * placeholder: de privacypagina noemt dan "Bonusfinder" als verantwoordelijke en
+ * placeholder: de privacypagina noemt dan "Checkdebonus" als verantwoordelijke en
  * laat de contactzinnen weg, en de footer toont geen e-mailadres.
  */
 /**
@@ -37,17 +37,23 @@ export const OWNER: {
 /** Separator between a page title and the brand: a plain pipe, no dashes. */
 export const TITLE_SEPARATOR = " | ";
 
-/** Google cuts titles off at roughly 60 characters on desktop. */
-export const TITLE_MAX = 60;
+/**
+ * Google cuts titles off at roughly 60 characters on desktop (it measures
+ * pixels, so this is approximate). 61 since the rebrand: "Checkdebonus" is one
+ * character longer than "Bonusfinder", and a limit of 60 made seven pages fall
+ * back to a shorter title without "deze week". At 61 every page keeps the title
+ * it had, with only the brand swapped (same 46-character cut-off before the brand).
+ */
+export const TITLE_MAX = 61;
 
 /** Google's snippet shows roughly 155 characters of a meta description. */
 export const DESCRIPTION_MAX = 155;
 
 /**
  * Homepage / default `<title>`. Leads with the target keyword ("supermarkt
- * aanbiedingen") and ends with the brand; 59 characters, under TITLE_MAX.
+ * aanbiedingen") and ends with the brand; 60 characters, under TITLE_MAX.
  */
-export const APP_TITLE_DEFAULT = "Supermarkt aanbiedingen deze week vergelijken | Bonusfinder";
+export const APP_TITLE_DEFAULT = "Supermarkt aanbiedingen deze week vergelijken | Checkdebonus";
 
 /**
  * Homepage meta description. The first sentence opens with the target keyword,
@@ -63,5 +69,5 @@ export const APP_DESCRIPTION =
  * the production domain.
  */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://bonusfinder.nu"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://checkdebonus.nl"
 ).replace(/\/$/, "");

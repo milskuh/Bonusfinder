@@ -16,7 +16,7 @@ to week and assembles the cheapest cross-store basket.
 
 ## Product Purpose
 
-Bonusfinder aggregates the weekly discount ("bonus"/"aanbieding") offers from many Dutch
+Checkdebonus aggregates the weekly discount ("bonus"/"aanbieding") offers from many Dutch
 supermarket chains into one searchable, filterable feed so a shopper can compare deals
 across stores in one place instead of opening ten separate folders/apps. Success = the
 shopper quickly finds the relevant deals and knows where to buy for the lowest spend.
@@ -53,11 +53,11 @@ optimization.
 - Accessibility & QA: prior QA/a11y and security passes done; keep FTS name+brand only.
 - Stack (existing): Next.js 15 (App Router), React 19, Tailwind v4, Clerk auth,
   Prisma + Supabase (Postgres), TanStack Query, lucide-react icons. Deployed on Vercel
-  at bonusfinder.nu.
+  at checkdebonus.nl.
 
 ## Brand Commitments
 
-- Visible brand name is **Bonusfinder** (via `src/lib/config.ts` APP_NAME). The repo folder
+- Visible brand name is **Checkdebonus** (via `src/lib/config.ts` APP_NAME). The repo folder
   / internal name "Aanbiedingscraper" is intentionally kept internal — not a user-facing name.
 - Brand color tokens exist (`--color-brand` in globals `@theme`); logo/favicons via App Router
   conventions. Supermarket brand hex colors (supermarkets.ts) are the real chains' colors and
@@ -66,7 +66,7 @@ optimization.
 
 ## Evidence on Hand
 
-- Live production site: bonusfinder.nu (real scraped offers from ~10 chains).
+- Live production site: checkdebonus.nl (real scraped offers from ~10 chains).
 - Real supermarket logos/brand colors in `src/lib/supermarkets.ts`.
 - No testimonials, customer counts, press, or pricing/subscription claims exist — future
   work must not fabricate any.
