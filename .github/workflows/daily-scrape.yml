@@ -86,7 +86,7 @@ jobs:
         if: ${{ !cancelled() && env.ANTHROPIC_API_KEY != '' }}
         continue-on-error: true
         run: npm run db:translate
-      # Haiku 5.5 writes search terms for products on offer that have none yet,
+      # Sonnet 5.5 writes search terms for products on offer that have none yet,
       # or whose name, brand, description or labels changed (SEARCH_DAILY_PLAN.md).
       - name: Search terms for new products
         if: ${{ !cancelled() && env.ANTHROPIC_API_KEY != '' }}

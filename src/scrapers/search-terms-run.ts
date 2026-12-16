@@ -2,13 +2,14 @@
 // `npm run db:search-terms`: the daily search-terms step (SEARCH_REDESIGN.md §6
 // step 5, SEARCH_DAILY_PLAN.md). Runs after the scrape. Sends every product with a
 // current or upcoming offer that has no search terms yet, or whose input changed
-// since its terms were written, to Haiku 5.5; stores the results
+// since its terms were written, to Sonnet 5.5; stores the results
 // (ProductSearchTerms) and copies them, with any one-off fix, to
 // Product.searchTerms, which the search index is built from.
 //
 //   npm run db:search-terms -- --dry             # READ-ONLY: what would be sent, and the rough cost
 //   npm run db:search-terms                      # needs ANTHROPIC_API_KEY
 //   npm run db:search-terms -- --limit 100
+//   npm run db:search-terms -- --model claude-haiku-5-5    # default claude-sonnet-5-5
 //   npm run db:search-terms -- --from <export dir> --out <dir> [--dry]
 //       No database: the inputs of an earlier export (the prompt pilot's) go
 //       through the API, and the results are written to <dir> in the backfill's
@@ -18,7 +19,7 @@
 //
 // Off without ANTHROPIC_API_KEY: it prints why and exits 0. --limit caps the
 // products sent per run (the rest go next run), so one run never costs more than
-// about $0.02. A product whose request or result fails keeps what it had and is
+// about $0.40 with Sonnet. A product whose request or result fails keeps what it had and is
 // tried again next run.
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -30,7 +31,8 @@ import {
   API_BATCH_SIZE,
   costOf,
   hasApiKey,
-  HAIKU_MODEL,
+  DEFAULT_MODEL,
+  SUPPORTED_MODELS,
   inputHash,
   promptVersion,
   roughCost,
@@ -47,9 +49,9 @@ function arg(name: string): string | undefined {
 }
 const flag = (name: string) => process.argv.includes(`--${name}`);
 
-const usageLine = (run: TermsRun) =>
+const usageLine = (run: TermsRun, model: string) =>
   `${run.requests} requests; tokens in ${run.usage.inputTokens} (cache reads ${run.usage.cacheReadTokens}, ` +
-  `writes ${run.usage.cacheWriteTokens}), out ${run.usage.outputTokens}, about $${costOf(run.usage).toFixed(4)}`;
+  `writes ${run.usage.cacheWriteTokens}), out ${run.usage.outputTokens}, about $${costOf(run.usage, model).toFixed(4)}`;
 
 /** Products with a current or upcoming offer that need terms, newest first. Read-only. */
 async function pending() {
@@ -67,7 +69,7 @@ function printInputs(inputs: readonly SearchTermsInput[]) {
 }
 
 /** The daily run: the products that need terms, through the API, into the database. */
-async function daily(dry: boolean, limit: number) {
+async function daily(dry: boolean, limit: number, model: string) {
   if (!dry && !hasApiKey()) {
     console.log("Search terms skipped: ANTHROPIC_API_KEY is not set.");
     return;
@@ -77,23 +79,23 @@ async function daily(dry: boolean, limit: number) {
   console.log(
     `${dry ? "[dry] " : ""}Products on offer without search terms: ${missing}; with terms made from different input: ${inputChanged}. ` +
       `${dry ? "Would send" : "Sending"} ${batch.length}${todo.length > limit ? ` (capped at --limit ${limit}; ${todo.length - limit} next run)` : ""}` +
-      ` to ${HAIKU_MODEL}.`,
+      ` to ${model}.`,
   );
   if (dry) {
     printInputs(batch);
-    if (batch.length) console.log(`  Rough cost: $${roughCost(batch.length).toFixed(4)} (${Math.ceil(batch.length / API_BATCH_SIZE)} requests).`);
+    if (batch.length) console.log(`  Rough cost: $${roughCost(batch.length, model).toFixed(4)} (${Math.ceil(batch.length / API_BATCH_SIZE)} requests).`);
     return;
   }
   if (batch.length === 0) return;
 
-  const run = await termsWithApi(batch, { onBatch: (d, t) => console.log(`  ${d}/${t}…`) });
+  const run = await termsWithApi(batch, { model, onBatch: (d, t) => console.log(`  ${d}/${t}…`) });
   const byId = new Map(batch.map((i) => [i.id, i]));
   const version = promptVersion();
   // Sequential, one row at a time: no parallel bursts at production.
   const stored: string[] = [];
   const notStored: { id: string; error: string }[] = [];
   for (const [id, r] of run.results) {
-    const data = { inputHash: inputHash(byId.get(id)!), terms: r.terms, model: HAIKU_MODEL, promptVersion: version };
+    const data = { inputHash: inputHash(byId.get(id)!), terms: r.terms, model, promptVersion: version };
     try {
       await db.productSearchTerms.upsert({ where: { productId: id }, create: { productId: id, ...data }, update: data });
       stored.push(id);
@@ -111,7 +113,7 @@ async function daily(dry: boolean, limit: number) {
   console.log(
     `Stored search terms for ${stored.length} of ${batch.length} products ` +
       `(${run.failed.length} failed and are tried again next run${notStored.length ? `; ${notStored.length} not stored` : ""}). ` +
-      `Product.searchTerms updated: ${copies.length}. ${usageLine(run)}.`,
+      `Product.searchTerms updated: ${copies.length}. ${usageLine(run, model)}.`,
   );
   for (const c of copies.slice(0, 10)) console.log(`  ${c.name}: [${c.want.join(", ")}]`);
   for (const f of [...run.failed, ...notStored].slice(0, 10)) console.log(`  failed ${f.id}: ${f.error}`);
@@ -119,18 +121,18 @@ async function daily(dry: boolean, limit: number) {
 }
 
 /** The API check: an earlier export's inputs through the API, results to files. No database. */
-async function toFiles(from: string, out: string, dry: boolean) {
+async function toFiles(from: string, out: string, dry: boolean, model: string) {
   const inputs = readInputs(from);
-  console.log(`${dry ? "[dry] " : ""}${inputs.length} products from ${from} → ${out} (prompt ${promptVersion()}, ${HAIKU_MODEL}).`);
+  console.log(`${dry ? "[dry] " : ""}${inputs.length} products from ${from} → ${out} (prompt ${promptVersion()}, ${model}).`);
   if (dry) {
-    console.log(`  Rough cost: $${roughCost(inputs.length).toFixed(4)} (${Math.ceil(inputs.length / API_BATCH_SIZE)} requests).`);
+    console.log(`  Rough cost: $${roughCost(inputs.length, model).toFixed(4)} (${Math.ceil(inputs.length / API_BATCH_SIZE)} requests).`);
     return;
   }
   if (!process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
     throw new Error("ANTHROPIC_API_KEY is not set (this SDK version doesn't read an `ant auth login` profile)");
   }
 
-  const run = await termsWithApi(inputs, { onBatch: (d, t) => console.log(`  ${d}/${t}…`) });
+  const run = await termsWithApi(inputs, { model, onBatch: (d, t) => console.log(`  ${d}/${t}…`) });
   // The backfill's layout: batches/ with the inputs, results/ with the valid
   // results (a failed product is simply absent), and the prompt version.
   writePromptVersion(out, promptVersion());
@@ -142,7 +144,7 @@ async function toFiles(from: string, out: string, dry: boolean) {
       .flatMap((i) => (run.results.has(i.id) ? [JSON.stringify(run.results.get(i.id))] : []));
     writeFileSync(path.join(out, "results", name), lines.join("\n") + (lines.length ? "\n" : ""));
   });
-  console.log(`Wrote ${run.results.size} of ${inputs.length} results (${run.failed.length} failed) to ${out}, ${batchName(1)} to ${names.at(-1)}. ${usageLine(run)}.`);
+  console.log(`Wrote ${run.results.size} of ${inputs.length} results (${run.failed.length} failed) to ${out}, ${batchName(1)} to ${names.at(-1)}. ${usageLine(run, model)}.`);
   for (const f of run.failed.slice(0, 10)) console.log(`  failed ${f.id}: ${f.error}`);
 }
 
@@ -150,11 +152,13 @@ async function main() {
   const dry = flag("dry");
   const from = arg("from");
   const out = arg("out");
+  const model = arg("model") ?? DEFAULT_MODEL;
+  if (!SUPPORTED_MODELS.includes(model)) throw new Error(`--model must be one of ${SUPPORTED_MODELS.join(", ")}`);
   if (from || out) {
     if (!from || !out) throw new Error("--from and --out go together");
-    return toFiles(path.resolve(from), path.resolve(out), dry);
+    return toFiles(path.resolve(from), path.resolve(out), dry, model);
   }
-  return daily(dry, Number(arg("limit") ?? DEFAULT_LIMIT));
+  return daily(dry, Number(arg("limit") ?? DEFAULT_LIMIT), model);
 }
 
 main()

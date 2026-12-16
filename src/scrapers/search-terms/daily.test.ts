@@ -7,10 +7,12 @@ import { pickPending } from "./input";
 import {
   API_BATCH_SIZE,
   costOf,
+  DEFAULT_MODEL,
   HAIKU_MODEL,
   inputHash,
   prompt,
   roughCost,
+  SONNET_MODEL,
   termsWithApi,
   type CreateMessage,
   type SearchTermsInput,
@@ -39,9 +41,16 @@ const echo: CreateMessage = async (params) => {
   return reply(ids.map((id) => ({ id, terms: ["Cola", "frisdrank"] })));
 };
 
-test("termsWithApi: Haiku 5.5, thinking off, a forced tool call and the prompt cached", async () => {
+test("termsWithApi uses Sonnet 5.5 unless told otherwise", async () => {
   const seen: Anthropic.MessageCreateParamsNonStreaming[] = [];
   await termsWithApi([input("a")], { create: async (p) => (seen.push(p), echo(p)) });
+  assert.equal(DEFAULT_MODEL, SONNET_MODEL);
+  assert.equal(seen[0].model, SONNET_MODEL);
+});
+
+test("termsWithApi: Haiku 5.5, thinking off, a forced tool call and the prompt cached", async () => {
+  const seen: Anthropic.MessageCreateParamsNonStreaming[] = [];
+  await termsWithApi([input("a")], { model: HAIKU_MODEL, create: async (p) => (seen.push(p), echo(p)) });
   const p = seen[0];
   assert.equal(p.model, HAIKU_MODEL);
   assert.deepEqual(p.thinking, { type: "disabled" });
@@ -51,6 +60,24 @@ test("termsWithApi: Haiku 5.5, thinking off, a forced tool call and the prompt c
   assert.equal(system[0].text, prompt());
   assert.deepEqual(system[0].cache_control, { type: "ephemeral" });
   assert.match(p.messages[0].content as string, /"id":"a"/);
+});
+
+test("termsWithApi: Sonnet 5.5 gets auto + between_tools, and is asked twice if it answers in text", async () => {
+  const seen: Anthropic.MessageCreateParamsNonStreaming[] = [];
+  const text = { content: [{ type: "text", text: "…" }], stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 } } as unknown as Anthropic.Message;
+  const run = await termsWithApi([input("a")], {
+    model: SONNET_MODEL,
+    create: async (p) => (seen.push(p), seen.length === 1 ? text : echo(p)),
+  });
+  assert.equal(run.results.size, 1);
+  assert.equal(run.requests, 2);
+  assert.equal(seen[0].model, SONNET_MODEL);
+  assert.deepEqual(seen[0].thinking, { type: "between_tools" });
+  assert.deepEqual(seen[0].tool_choice, { type: "auto" });
+  assert.match(seen[0].messages[0].content as string, /called once with all of them/);
+  await assert.rejects(termsWithApi([input("a")], { model: "claude-x", create: echo }), /Unsupported/);
+  // Sonnet's prices: $2 in, $10 out per million tokens.
+  assert.equal(costOf({ inputTokens: 1e6, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 1e6 }, SONNET_MODEL), 12);
 });
 
 test("termsWithApi sends API_BATCH_SIZE products per request and sums the usage", async () => {
@@ -125,12 +152,16 @@ test("pickPending: products without terms, and those whose input changed, in ord
   assert.equal(r.changed, 1);
 });
 
-test("costOf uses Haiku 5.5's prices, cache reads at 0.1× and writes at 1.25×", () => {
-  // 1M of each: $0.10 + $0.01 + $0.125 + $0.50
-  assert.equal(costOf({ inputTokens: 1e6, cacheReadTokens: 1e6, cacheWriteTokens: 1e6, outputTokens: 1e6 }).toFixed(3), "0.735");
+test("costOf uses each model's prices, cache reads at 0.1× and writes at 1.25×", () => {
+  const million = { inputTokens: 1e6, cacheReadTokens: 1e6, cacheWriteTokens: 1e6, outputTokens: 1e6 };
+  // Haiku, 1M of each: $0.10 + $0.01 + $0.125 + $0.50
+  assert.equal(costOf(million, HAIKU_MODEL).toFixed(3), "0.735");
+  // Sonnet (the default), 1M of each: $2 + $0.20 + $2.50 + $10
+  assert.equal(costOf(million).toFixed(2), "14.70");
+  assert.throws(() => costOf(million, "claude-x"), /No prices/);
   assert.equal(roughCost(0), 0);
-  // A normal day, about 100 new products: well under a cent.
-  assert.ok(roughCost(100) > 0 && roughCost(100) < 0.01);
-  // A full run of 400 stays around $0.015.
-  assert.ok(roughCost(400) < 0.02);
+  // A normal day, about 100 new products, with Sonnet: about a dime.
+  assert.ok(roughCost(100) > 0.03 && roughCost(100) < 0.15);
+  // A full run of 400 stays well under a dollar.
+  assert.ok(roughCost(400) < 0.5);
 });
