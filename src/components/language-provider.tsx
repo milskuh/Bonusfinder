@@ -65,7 +65,7 @@ export function LanguageToggle() {
     <button
       onClick={() => setLocale(next)}
       aria-label={`Switch to ${next === "en" ? "English" : "Nederlands"}`}
-      className="grid size-10 place-items-center rounded-xl sm:size-11 border border-white/25 text-[13px] font-semibold uppercase text-white transition-colors hover:bg-white/10"
+      className="grid size-9 place-items-center rounded-lg sm:size-10 border border-white/25 text-[13px] font-semibold uppercase text-white transition-colors hover:bg-white/10"
     >
       {locale === "nl" ? "EN" : "NL"}
     </button>

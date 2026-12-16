@@ -509,17 +509,17 @@ export function OffersFeed({
           keeps the page's max width. */}
       <div className="border-b border-band-line bg-band text-band-foreground">
         <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-10">
-          <header className="flex flex-col gap-4 pt-5 pb-5 sm:pt-6 sm:pb-8 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+          <header className="flex flex-col gap-3 pt-4 pb-4 sm:pt-5 sm:pb-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
             <div className="min-w-0">
-              <h1 className="font-display text-[clamp(2rem,8.4vw,5rem)] leading-[0.98] font-[750] tracking-[-0.045em] text-balance [font-variation-settings:'opsz'_48]">
+              <h1 className="font-display text-[clamp(1.75rem,6.6vw,2.75rem)] leading-[1.05] font-[750] tracking-[-0.04em] text-balance [font-variation-settings:'opsz'_48]">
                 {heading?.title ?? t("offers.title")}
               </h1>
-              <p className="mt-2.5 text-base text-band-muted sm:mt-3.5 sm:text-[21px]">
+              <p className="mt-1 text-[15px] text-band-muted sm:mt-1.5 sm:text-base">
                 {heading?.subtitle ?? t("offers.subtitle")}
               </p>
               {/* When and where from: "Laatst bijgewerkt: <time>. Bron: ah.nl/bonus." */}
               {pageView && (updatedAt || intro) && (
-                <p className="mt-1.5 text-sm text-band-muted">
+                <p className="mt-1 text-sm text-band-muted">
                   {updatedAt && (
                     <>
                       {t("offers.updated")} <time dateTime={updatedAt}>{dateTimeLabel(updatedAt, locale)}</time>.{" "}
@@ -541,22 +541,20 @@ export function OffersFeed({
               )}
             </div>
             {/* Live count: the real total for this view (hidden until the first
-                page resolves), on a white card like the offer cards below. On
-                phones a single row under the subtitle; from lg on the right,
-                level with the bottom of the title. */}
+                page resolves), on a small white card like the offer cards below:
+                the number, with "Nu actief" and what it counts beside it. */}
             {total !== null && (
-              <div className="flex shrink-0 items-center gap-3.5 rounded-2xl bg-card px-4 py-3 text-card-foreground lg:min-w-[250px] lg:flex-col lg:items-start lg:gap-0 lg:rounded-[22px] lg:px-[26px] lg:pt-[18px] lg:pb-5">
-                <p className="order-2 flex flex-col text-[13px] leading-snug text-muted-foreground lg:order-1 lg:text-[13.5px]">
-                  <span className="inline-flex items-center gap-2 font-medium">
-                    <span aria-hidden className="size-2 rounded-full bg-[#1fa463] shadow-[0_0_0_4px_rgba(31,164,99,0.16)]" />
-                    {t(timeframe === "upcoming" ? "offers.upcomingLabel" : "offers.liveLabel")}
-                  </span>
-                  <span className="lg:hidden">{countDetail}</span>
-                </p>
-                <p className="order-1 font-display text-[34px] leading-none font-[750] tracking-[-0.045em] text-brand tabular-nums [font-variation-settings:'opsz'_48] lg:order-2 lg:mt-2 lg:text-[50px] dark:text-brand-light">
+              <div className="flex shrink-0 items-center gap-3 self-start rounded-2xl bg-card py-2.5 pr-4 pl-4 text-card-foreground lg:self-auto lg:pr-5">
+                <p className="font-display text-[28px] leading-none font-[750] tracking-[-0.04em] text-brand tabular-nums [font-variation-settings:'opsz'_48] sm:text-[32px] dark:text-brand-light">
                   {total.toLocaleString(locale === "en" ? "en-GB" : "nl-NL")}
                 </p>
-                <p className="order-3 hidden text-[13.5px] text-muted-foreground lg:mt-1.5 lg:block">{countDetail}</p>
+                <p className="flex flex-col text-[13px] leading-snug text-muted-foreground">
+                  <span className="inline-flex items-center gap-2 font-medium text-card-foreground">
+                    <span aria-hidden className="size-2 rounded-full bg-[#1fa463] shadow-[0_0_0_3px_rgba(31,164,99,0.16)]" />
+                    {t(timeframe === "upcoming" ? "offers.upcomingLabel" : "offers.liveLabel")}
+                  </span>
+                  <span>{countDetail}</span>
+                </p>
               </div>
             )}
           </header>

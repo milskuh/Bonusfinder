@@ -164,7 +164,7 @@ export function SiteMenu() {
       aria-expanded={panel === p}
       aria-controls={`site-menu-${p}`}
       onClick={() => setPanel(panel === p ? null : p)}
-      className={`inline-flex min-h-11 items-center gap-1 rounded-xl px-3 text-[15px] font-medium transition-colors hover:bg-white/10 hover:text-white ${
+      className={`inline-flex min-h-10 items-center gap-1 rounded-lg px-2.5 text-sm font-medium transition-colors hover:bg-white/10 hover:text-white ${
         panel === p ? "bg-white/10 text-white" : "text-white/85"
       }`}
     >
@@ -187,14 +187,14 @@ export function SiteMenu() {
         <Link
           href="/aanbiedingen"
           prefetch={false}
-          className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-3 text-[15px] font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+          className="inline-flex min-h-10 items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
         >
           {text.all}
         </Link>
         <Link
           href={GUIDES.path}
           prefetch={false}
-          className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-3 text-[15px] font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+          className="inline-flex min-h-10 items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
         >
           {locale === "en" ? GUIDES.nameEn : GUIDES.name}
         </Link>
@@ -225,7 +225,7 @@ export function SiteMenu() {
         aria-controls="site-menu-mobile"
         aria-label={mobileOpen ? text.close : text.menu}
         onClick={() => setMobileOpen(!mobileOpen)}
-        className="inline-flex size-10 items-center justify-center rounded-xl border border-white/25 sm:size-11 text-white transition-colors hover:bg-white/10 lg:hidden"
+        className="inline-flex size-9 items-center justify-center rounded-lg border border-white/25 sm:size-10 text-white transition-colors hover:bg-white/10 lg:hidden"
       >
         <svg
           aria-hidden

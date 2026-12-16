@@ -171,13 +171,13 @@ function PriceTag({
   return (
     <div className="min-w-0">
       {sale == null ? (
-        <div className={`leading-tight font-bold tracking-[-0.025em] ${compact ? "text-[15px] sm:text-lg" : "text-base sm:text-[22px]"}`}>
+        <div className={`leading-tight font-bold tracking-[-0.025em] ${compact ? "text-sm sm:text-base" : "text-base sm:text-[22px]"}`}>
           {lead}
         </div>
       ) : (
         <div
           className={`leading-none font-bold tracking-[-0.035em] whitespace-nowrap tabular-nums ${
-            compact ? "text-[19px] sm:text-[23px]" : "text-[23px] sm:text-[30px]"
+            compact ? "text-[17px] sm:text-xl" : "text-[23px] sm:text-[30px]"
           }`}
         >
           €{splitEuro(sale).whole}
@@ -306,11 +306,11 @@ export function OfferCard({
         >
           <FavoriteButton
             productId={offer.product.id}
-            className={`border-0 shadow-none ${compact ? "size-7 sm:size-8" : "size-8 sm:size-9"}`}
+            className={`border-0 shadow-none ${compact ? "size-7" : "size-8 sm:size-9"}`}
           />
           <BasketButton
             productId={offer.product.id}
-            className={`border-0 shadow-none ${compact ? "size-7 sm:size-8" : "size-8 sm:size-9"}`}
+            className={`border-0 shadow-none ${compact ? "size-7" : "size-8 sm:size-9"}`}
           />
         </div>
       </div>
@@ -338,7 +338,7 @@ export function OfferCard({
             inside the heading rather than replacing it. */}
         <h3
           className={`line-clamp-2 leading-snug font-medium ${
-            compact ? "min-h-8 text-[12.5px] sm:min-h-9 sm:text-sm" : "min-h-[2.1rem] text-[13px] sm:min-h-10 sm:text-[15.5px]"
+            compact ? "min-h-8 text-xs sm:min-h-[2.15rem] sm:text-[13px]" : "min-h-[2.1rem] text-[13px] sm:min-h-10 sm:text-[15.5px]"
           }`}
         >
           {href ? (
@@ -362,10 +362,10 @@ export function OfferCard({
               className={`shrink-0 bg-deal text-center leading-none font-bold tracking-[-0.02em] text-white tabular-nums ${
                 discount > 0
                   ? compact
-                    ? "rounded-lg px-[7px] py-[5px] text-[15px] sm:rounded-[10px] sm:px-[9px] sm:py-1.5 sm:text-[19px]"
+                    ? "rounded-lg px-1.5 py-1 text-sm sm:rounded-[9px] sm:px-2 sm:py-[5px] sm:text-[17px]"
                     : "rounded-[9px] px-2 py-1.5 text-[17px] sm:rounded-xl sm:px-[11px] sm:py-2 sm:text-2xl"
                   : compact
-                    ? "max-w-[64px] rounded-lg px-1.5 py-1 text-[11px] leading-tight sm:max-w-[84px] sm:text-[13px]"
+                    ? "max-w-[64px] rounded-lg px-1.5 py-1 text-[11px] leading-tight sm:max-w-[76px] sm:text-xs"
                     : "max-w-[70px] rounded-[9px] px-[7px] py-[5px] text-xs leading-tight sm:max-w-[92px] sm:rounded-xl sm:px-2.5 sm:py-[7px] sm:text-[15px]"
               }`}
             >

@@ -18,11 +18,11 @@ import { ThemeToggle } from "@/components/theme-provider";
 // them a proper padded tap target (and a brand CTA for sign-up).
 // White on the dark-green top bar; sign-up is the one filled (white) button.
 const loginClass =
-  "inline-flex min-h-10 items-center rounded-xl px-2 text-[13px] font-medium text-white transition-colors hover:bg-white/10 sm:min-h-11 sm:px-3.5 sm:text-[15px]";
+  "inline-flex min-h-9 items-center rounded-lg px-2 text-[13px] font-medium text-white transition-colors hover:bg-white/10 sm:min-h-10 sm:px-3 sm:text-sm";
 const signupClass =
-  "inline-flex min-h-10 items-center rounded-xl bg-white px-2.5 text-[13px] font-semibold text-brand-dark transition-colors hover:bg-white/90 sm:min-h-11 sm:px-5 sm:text-[15px]";
+  "inline-flex min-h-9 items-center rounded-lg bg-white px-2.5 text-[13px] font-semibold text-brand-dark transition-colors hover:bg-white/90 sm:min-h-10 sm:px-4 sm:text-sm";
 const linkClass =
-  "inline-flex min-h-11 items-center rounded-xl px-2.5 text-sm text-white/85 transition-colors hover:bg-white/10 hover:text-white";
+  "inline-flex min-h-10 items-center rounded-lg px-2.5 text-sm text-white/85 transition-colors hover:bg-white/10 hover:text-white";
 
 export function HeaderNav() {
   const { t } = useLang();
