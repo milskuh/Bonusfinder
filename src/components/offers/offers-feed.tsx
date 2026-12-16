@@ -332,9 +332,20 @@ export function OffersFeed({
   // switching filters deep in the infinite list strands you at the bottom of
   // the new (often shorter) result set, and the scroll check below would load
   // page after page to reach that stale depth. Above that point (title, top
-  // deals) the page doesn't move at all. An instant jump in a layout effect,
-  // so the stale position is never painted. Skips the first mount to keep
-  // back-navigation scroll.
+  // deals) the bar stays where it was on screen too: the page title above it
+  // is filter-specific and can gain a line ("Supermarktaanbiedingen" ->
+  // a longer category title), which would push the bar down, so the page
+  // scrolls by however much the content above the bar grew. That growth is
+  // measured from where the results block (which never sticks) sat in the
+  // document when you pressed something in the bar, so a stale reading (older
+  // than a few seconds, e.g. a swipe through the chips) is ignored. An
+  // instant jump in a layout effect, so the stale position is never painted.
+  // Skips the first mount to keep back-navigation scroll.
+  const barPressRef = useRef<{ offset: number; at: number } | null>(null);
+  const noteBarPress = useCallback(() => {
+    const main = mainRef.current;
+    if (main) barPressRef.current = { offset: main.getBoundingClientRect().top + window.scrollY, at: Date.now() };
+  }, []);
   const firstScrollRef = useRef(true);
   useLayoutEffect(() => {
     if (firstScrollRef.current) {
@@ -346,9 +357,17 @@ export function OffersFeed({
     if (!main || !bar) return;
     const stickyTop = parseFloat(getComputedStyle(bar).top) || 0;
     const top = main.getBoundingClientRect().top;
+    const press = barPressRef.current;
+    barPressRef.current = null;
     if (top < stickyTop) {
       window.scrollTo({ top: window.scrollY + top - stickyTop, behavior: "instant" });
       lastScrollYRef.current = window.scrollY;
+    } else if (press && Date.now() - press.at < 5000) {
+      const grew = top + window.scrollY - press.offset;
+      if (Math.abs(grew) >= 1) {
+        window.scrollTo({ top: window.scrollY + grew, behavior: "instant" });
+        lastScrollYRef.current = window.scrollY;
+      }
     }
   }, [query, sort, timeframe, categories, supermarkets]);
 
@@ -756,6 +775,8 @@ export function OffersFeed({
             search + sort, stores, categories. */}
         <div
           ref={barRef}
+          onPointerDownCapture={noteBarPress}
+          onKeyDownCapture={noteBarPress}
           className={`${styles.panel} ${styles.filterBar} sticky z-30 mb-4 flex flex-col gap-2 sm:mb-6 sm:gap-2.5`}
         >
           <div ref={headRef} className="flex flex-col gap-2 sm:gap-2.5 lg:flex-row lg:items-center lg:gap-3">
