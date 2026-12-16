@@ -17,6 +17,7 @@ import { offerHref } from "@/lib/offer-link";
 import { formatMonth } from "@/lib/i18n";
 import { offerImages } from "@/lib/offer-image";
 import { supermarketBrand } from "@/lib/supermarkets";
+import { parseDeal, type DealKind } from "@/lib/deal";
 
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
 const twoDecimals = new Intl.NumberFormat("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -157,6 +158,18 @@ function ProductImage({
  * under it when there is one. With no sale price (e.g. "1+1 gratis", "25%
  * korting") the deal text leads instead.
  */
+/** Deal kinds (lib/deal.ts) whose text is itself a saving, shown in red. */
+const SAVING_KINDS: ReadonlySet<DealKind> = new Set<DealKind>([
+  "multi_buy",
+  "free_items",
+  "half_price",
+  "percent_off",
+  "amount_off",
+  "tiered",
+  "weight_price",
+  "unknown",
+]);
+
 /** The main price (or, without one, the deal text) on the card's price line. */
 function PriceTag({ sale, lead, compact }: { sale: number | null; lead: string; compact: boolean }) {
   return sale == null ? (
@@ -238,9 +251,17 @@ export function OfferCard({
   // only; see src/lib/history-note.ts). Off the compact cards, like `later`.
   const note = !isUpcoming && !compact ? offer.historyNote : null;
 
-  // The red block beside the price: the discount, else the deal text ("1+1
-  // gratis"). Left out when the price area already leads with the same words.
-  const badge = discount > 0 ? `-${discount}%` : dealText;
+  // The block beside the price. Red is for a saving only: the discount, or a
+  // deal text that is one ("1+1 gratis", "2 voor 3,99", "2e halve prijs", "1 euro
+  // korting"). A label that is no saving ("Op=Op", "Nieuw") gets a grey tag; a
+  // text that only restates the price or its unit ("per stuk", "per pak",
+  // "6-pack 6,99", "vanaf 9,99") gets nothing, since a red "per stuk" reads as a
+  // deal that isn't there. Left out when the price area already leads with the
+  // same words.
+  const kind = (offer.dealKind ?? parseDeal(offer.offerText, null).kind) as DealKind;
+  const textTone = dealText == null ? null : SAVING_KINDS.has(kind) ? "deal" : kind === "label" ? "label" : null;
+  const badge = discount > 0 ? `-${discount}%` : textTone ? dealText : null;
+  const badgeTone = discount > 0 ? "deal" : textTone;
   const showBadge = badge != null && !(sale == null && priceLead === badge);
   const dateLabel = isUpcoming
     ? t("card.validRange", { from: formatDate(validFrom), until: formatDate(lastDay) })
@@ -358,7 +379,9 @@ export function OfferCard({
             // text centred in it. "-42%" on one line; deal words ("2e halve
             // prijs", "1+1 gratis") smaller, on at most two lines.
             <span
-              className={`flex shrink-0 items-center justify-center bg-deal text-center font-bold text-white tabular-nums ${
+              className={`flex shrink-0 items-center justify-center text-center font-bold tabular-nums ${
+                badgeTone === "deal" ? "bg-deal text-white" : "bg-muted text-foreground/70"
+              } ${
                 discount > 0
                   ? compact
                     ? "h-[22px] rounded-lg px-1.5 text-sm leading-none tracking-[-0.02em] sm:h-[27px] sm:rounded-[9px] sm:px-2 sm:text-[17px]"
