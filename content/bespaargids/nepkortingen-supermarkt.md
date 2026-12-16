@@ -58,7 +58,7 @@ De regel tegen nepkortingen kent drie uitzonderingen, en de eerste raakt veel su
 - verse zuivel en eieren, vers vlees en vleeswaren, verse vis en verse vervangers daarvan;
 - verse bloemen.
 
-Producten met een "ten minste houdbaar tot"-datum, zoals rijst en droge pasta, vallen niet onder die uitzondering. Van de 370 supermarktaanbiedingen met een van- en voorprijs op [Checkdebonus](/) in week 50 (7 t/m 13 december 2026) vielen er 138 in categorieën als groente, fruit, vlees, vis, zuivel en brood. De indeling van Checkdebonus valt niet precies samen met de wettelijke lijst, maar het geeft een beeld: bij ruim een derde van die acties gaat het vaak om vers.
+Producten met een "ten minste houdbaar tot"-datum, zoals rijst en droge pasta, vallen niet onder die uitzondering. Van de 370 supermarktaanbiedingen met een van- en voorprijs op [checkdebonus](/) in week 50 (7 t/m 13 december 2026) vielen er 138 in categorieën als groente, fruit, vlees, vis, zuivel en brood. De indeling van Checkdebonus valt niet precies samen met de wettelijke lijst, maar het geeft een beeld: bij ruim een derde van die acties gaat het vaak om vers.
 
 De twee andere uitzonderingen zijn kortingen die in stappen oplopen, tot drie maanden lang, en producten die korter dan 30 dagen te koop zijn. Bij [groente aanbiedingen](/groente) en [vlees aanbiedingen](/vlees) zegt een doorgestreepte prijs dus minder dan bij koffie of wasmiddel.
 

@@ -126,9 +126,40 @@ test("every post in content/bespaargids parses", () => {
   assert.doesNotThrow(() => getGuides({ includeDrafts: true }));
 });
 
-test('every published post links "Checkdebonus" to the homepage and never uses the old name', () => {
+// Milan's rule (16 December 2026) for an internal link with the brand as its
+// anchor: "CheckDeBonus" when the link starts a sentence, "checkdebonus" anywhere
+// else. Unlinked mentions stay "Checkdebonus". Returns one message per link that
+// breaks the rule.
+function brandLinkProblems(html: string): string[] {
+  const problems: string[] = [];
+  for (const m of html.matchAll(/<a href="(\/[^"]*)">([^<]*)<\/a>/g)) {
+    const anchor = m[2];
+    if (!/^check\s*de\s*bonus$/i.test(anchor)) continue;
+    const before = html.slice(0, m.index);
+    const blockStart = Math.max(0, ...["<p>", "<li>", "<td>", "<th>", "<h2", "<h3", "<blockquote>"].map((t) => before.lastIndexOf(t)));
+    const lead = before.slice(blockStart).replace(/<[^>]*>/g, "").trim();
+    const want = lead === "" || /[.!?]["”')]*$/.test(lead) ? "CheckDeBonus" : "checkdebonus";
+    if (anchor !== want) problems.push(`"${anchor}" after "${lead.slice(-30)}" should be "${want}"`);
+  }
+  return problems;
+}
+
+test("a brand link is CheckDeBonus at the start of a sentence and checkdebonus elsewhere", () => {
+  assert.deepEqual(brandLinkProblems('<p><a href="/">CheckDeBonus</a> zette de cijfers op een rij.</p>'), []);
+  assert.deepEqual(brandLinkProblems('<p>Kort. <a href="/">CheckDeBonus</a> telde ze.</p>'), []);
+  assert.deepEqual(brandLinkProblems('<li><strong>Tip.</strong> <a href="/">CheckDeBonus</a> helpt.</li>'), []);
+  assert.deepEqual(brandLinkProblems('<p>Er stonden op <a href="/">checkdebonus</a> 84 acties.</p>'), []);
+  assert.equal(brandLinkProblems('<p>Er stonden op <a href="/">Checkdebonus</a> 84 acties.</p>').length, 1);
+  assert.equal(brandLinkProblems('<p><a href="/">checkdebonus</a> telde ze.</p>').length, 1);
+  assert.equal(brandLinkProblems('<p>Wel. <a href="/aanbiedingen">Checkdebonus</a> telde ze.</p>').length, 1);
+  // Other anchors, unlinked mentions and external links are not brand links.
+  assert.deepEqual(brandLinkProblems('<p>Checkdebonus telt. Zie <a href="/">de aanbiedingen</a>.</p>'), []);
+});
+
+test('every published post links the brand to the homepage, capitalised by position, and never uses the old name', () => {
   for (const g of getGuides({ includeDrafts: false })) {
-    assert.match(g.html, /<a href="\/">Checkdebonus<\/a>/, `${g.slug}: link the first "Checkdebonus" to the homepage, [Checkdebonus](/)`);
+    assert.match(g.html, /<a href="\/">(CheckDeBonus|checkdebonus)<\/a>/, `${g.slug}: link the first brand mention to the homepage, [checkdebonus](/) or at the start of a sentence [CheckDeBonus](/)`);
+    assert.deepEqual(brandLinkProblems(g.html), [], `${g.slug}: brand links must follow the CheckDeBonus/checkdebonus rule`);
     const text = [g.title, g.description, g.html, JSON.stringify(g.faq)].join("\n");
     assert.doesNotMatch(text, /bonusfinder/i, `${g.slug}: write "Checkdebonus", not the old name Bonusfinder`);
   }

@@ -20,7 +20,7 @@ faq:
     a: "Een weekmenu met aanbiedingen van meerdere supermarkten kan, maar een extra rit kost tijd en soms geld. Vergelijk daarom eerst of de tweede winkel genoeg voordeel geeft voor wat je nodig hebt."
 ---
 
-Een weekmenu rond de aanbiedingen begint bij de acties voor vlees, vis en groente: kies die eerst en plan je avondeten eromheen. In week 50 (7 t/m 13 december 2026) stonden op [Checkdebonus](/) 84 aanbiedingen voor vlees, 49 voor groente en 17 voor vis bij acht supermarkten.
+Een weekmenu rond de aanbiedingen begint bij de acties voor vlees, vis en groente: kies die eerst en plan je avondeten eromheen. In week 50 (7 t/m 13 december 2026) stonden op [checkdebonus](/) 84 aanbiedingen voor vlees, 49 voor groente en 17 voor vis bij acht supermarkten.
 
 > **Kort gezegd**
 >

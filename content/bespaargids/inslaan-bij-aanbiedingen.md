@@ -20,7 +20,7 @@ faq:
     a: "Checkdebonus zet de aanbiedingen van volgende week online zodra een supermarkt ze zelf publiceert. Bij Albert Heijn is dat meestal vanaf vrijdag."
 ---
 
-Inslaan bij aanbiedingen loont als je de extra stuks toch had gekocht en ze opmaakt voor de datum; anders betaal je voor wat je weggooit. In week 50 (7 t/m 13 december 2026) moest je bij 280 van de 1.272 supermarktaanbiedingen op [Checkdebonus](/) meer dan één stuk kopen voor de korting.
+Inslaan bij aanbiedingen loont als je de extra stuks toch had gekocht en ze opmaakt voor de datum; anders betaal je voor wat je weggooit. In week 50 (7 t/m 13 december 2026) moest je bij 280 van de 1.272 supermarktaanbiedingen op [checkdebonus](/) meer dan één stuk kopen voor de korting.
 
 > **Kort gezegd**
 >

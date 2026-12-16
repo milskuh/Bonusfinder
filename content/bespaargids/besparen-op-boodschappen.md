@@ -21,7 +21,7 @@ faq:
 
 Besparen op boodschappen met aanbiedingen lukt als je alleen koopt wat je nodig hebt: acties gaven gemiddeld ongeveer 35% korting, volgens de Consumentenbond. Die korting haal je pas als je een actie omrekent naar de prijs per stuk of per kilo, en als je het product voor de datum opmaakt.
 
-[Checkdebonus](/) zette voor deze gids de cijfers van week 50 (7 t/m 13 december 2026) op een rij: 1.272 aanbiedingen bij acht supermarkten. Daarnaast staan hier de onderzoeken van de Consumentenbond, het CBS en de ACM over prijzen, acties en kortingen.
+[CheckDeBonus](/) zette voor deze gids de cijfers van week 50 (7 t/m 13 december 2026) op een rij: 1.272 aanbiedingen bij acht supermarkten. Daarnaast staan hier de onderzoeken van de Consumentenbond, het CBS en de ACM over prijzen, acties en kortingen.
 
 > **Kort gezegd**
 >

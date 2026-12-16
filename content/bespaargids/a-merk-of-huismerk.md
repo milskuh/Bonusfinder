@@ -20,7 +20,7 @@ faq:
     a: "Op Checkdebonus zoek je een A-merk op naam en zie je bij welke van de acht supermarkten het deze week in de aanbieding is. Gewone prijzen buiten de aanbiedingen toont de site niet."
 ---
 
-Een A-merk in de aanbieding is meestal nog duurder dan het huismerk: van 18 bekende A-merken was er in 2025 geen enkele goedkoper, ook niet met korting. In week 50 (7 t/m 13 december 2026) ging bij Albert Heijn 63 van de 153 aanbiedingen op [Checkdebonus](/) over een eigen merk van de winkel.
+Een A-merk in de aanbieding is meestal nog duurder dan het huismerk: van 18 bekende A-merken was er in 2025 geen enkele goedkoper, ook niet met korting. In week 50 (7 t/m 13 december 2026) ging bij Albert Heijn 63 van de 153 aanbiedingen op [checkdebonus](/) over een eigen merk van de winkel.
 
 > **Kort gezegd**
 >
