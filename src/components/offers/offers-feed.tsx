@@ -322,12 +322,14 @@ export function OffersFeed({
   // "no results for this search" wording (not "category"); a plain category/store
   // filter miss keeps the generic message.
   const noNarrowing = !query && categories.length === 0 && supermarkets.length === 0;
-  // The Top-deals hero rides along while browsing: shown for this week whenever the
-  // user isn't running a text search (where a curated strip is noise). It reflects
-  // the active store/category filters (see TopDealsHero) and is independent of the
-  // grid's sort, so it stays put as filters and sort change rather than vanishing.
+  // The Top-deals hero rides along while browsing: shown for this week and for
+  // next week whenever the user isn't running a text search (where a curated
+  // strip is noise). It reflects the active week and store/category filters (see
+  // TopDealsHero) and is independent of the grid's sort, so it stays put as
+  // filters and sort change rather than vanishing. It hides itself while a week
+  // has too few discounted deals (next week before the folders are out).
   // Not on ?pagina=2 and further: the strip belongs to the first page.
-  const showHero = timeframe === "current" && !query && startPage === 1;
+  const showHero = !query && startPage === 1;
   const emptyMessage =
     timeframe === "upcoming" && noNarrowing
       ? t("offers.emptyUpcoming")
@@ -544,8 +546,8 @@ export function OffersFeed({
                 page resolves), on a small white card like the offer cards below:
                 the number, with "Nu actief" and what it counts beside it. */}
             {total !== null && (
-              <div className="flex shrink-0 items-center gap-4 self-start rounded-2xl bg-card px-5 py-3.5 text-card-foreground sm:gap-5 sm:px-6 sm:py-4 lg:self-auto">
-                <p className="font-sans text-[28px] leading-none font-bold tracking-[-0.02em] text-brand tabular-nums sm:text-[32px] dark:text-brand-light">
+              <div className="flex shrink-0 items-center gap-3.5 self-start rounded-2xl bg-card px-4 py-3.5 text-card-foreground sm:gap-4 sm:px-5 sm:py-4 lg:self-auto">
+                <p className="font-sans text-[28px] leading-none font-semibold tracking-[-0.01em] text-brand [font-variant-numeric:proportional-nums] sm:text-[32px] dark:text-brand-light">
                   {total.toLocaleString(locale === "en" ? "en-GB" : "nl-NL")}
                 </p>
                 <span aria-hidden className="h-9 w-px bg-border" />
@@ -565,11 +567,16 @@ export function OffersFeed({
               browsing) and collapses itself when there aren't enough real deals. */}
           {showHero && (
             <TopDealsHero
+              // A fresh strip (scrolled to the start) when the week changes.
+              key={timeframe}
               supermarkets={supermarkets}
               categories={categories}
+              timeframe={timeframe}
               title={sectionTitles.hero}
               initial={
-                sameList(categories, initialCategories) && sameList(supermarkets, initialSupermarkets)
+                timeframe === initialTimeframe &&
+                sameList(categories, initialCategories) &&
+                sameList(supermarkets, initialSupermarkets)
                   ? heroInitial
                   : undefined
               }

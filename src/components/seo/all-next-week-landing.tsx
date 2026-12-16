@@ -12,13 +12,13 @@ import { OffersFeed } from "@/components/offers/offers-feed";
 import { JsonLd } from "./json-ld";
 import { NextWeekStores } from "./next-week-stores";
 import { ThisWeekPreview } from "./this-week-preview";
-import { getNextWeekOverview, getTopThisWeek } from "@/lib/queries/landing";
+import { getHeroInitial, getNextWeekOverview, getTopThisWeek } from "@/lib/queries/landing";
 import { breadcrumbLd, faqLd, offerListLd } from "@/lib/structured-data";
 import { allStoresNextWeekCopy } from "@/lib/next-week";
 import { NEXT_WEEK_PATH, storeNextWeekPath } from "@/lib/seo";
 
 export async function AllNextWeekLanding() {
-  const [data, top] = await Promise.all([getNextWeekOverview(), getTopThisWeek()]);
+  const [data, top, hero] = await Promise.all([getNextWeekOverview(), getTopThisWeek(), getHeroInitial({}, "upcoming")]);
   const copy = allStoresNextWeekCopy(data.stores);
   const crumbs = [
     { name: "CheckDeBonus", path: "/" },
@@ -43,7 +43,7 @@ export async function AllNextWeekLanding() {
       <div className="bg-band text-band-muted">
       <nav
         aria-label="Kruimelpad"
-        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 pt-4 text-sm sm:px-6"
+        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 pt-4 text-sm sm:px-6"
       >
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
@@ -67,6 +67,7 @@ export async function AllNextWeekLanding() {
       <OffersFeed
         initialTimeframe="upcoming"
         initialPage={data.firstPage}
+        heroInitial={hero}
         updatedAt={data.updatedAt}
         intro={copy.intro}
         source={null}

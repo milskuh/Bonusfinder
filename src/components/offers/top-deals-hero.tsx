@@ -12,6 +12,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useOffers } from "@/hooks/use-offers";
 import { HERO_MAX, HERO_MIN, heroItems, heroQueries, type HeroInitial } from "@/lib/offers-query";
 import { useLang } from "@/components/language-provider";
+import type { Timeframe } from "@/lib/validation/filters";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OfferCard } from "./offer-card";
 
@@ -34,11 +35,14 @@ function HeroSkeleton() {
 export function TopDealsHero({
   supermarkets = [],
   categories = [],
+  timeframe = "current",
   title,
   initial,
 }: {
   supermarkets?: string[];
   categories?: string[];
+  /** This week's deals or next week's ("De 12 scherpste aanbiedingen van volgende week"). */
+  timeframe?: Timeframe;
   /** First pages rendered on the server, for exactly this filter (so the strip is in the HTML). */
   initial?: HeroInitial;
   /** The heading for the number of deals shown ("De 12 scherpste ... van week 50"). */
@@ -53,7 +57,7 @@ export function TopDealsHero({
   // queries fetch (the other is disabled), so this stays cheap.
   const usingCategoryFilter = categories.length > 0;
 
-  const q = heroQueries(supermarkets, categories);
+  const q = heroQueries(supermarkets, categories, timeframe);
   const fresh = useOffers(q.fresh, { enabled: !usingCategoryFilter, initialPage: initial?.fresh });
   const drinks = useOffers(q.drinks, { enabled: !usingCategoryFilter, initialPage: initial?.drinks });
   const filtered = useOffers(q.filtered, { enabled: usingCategoryFilter, initialPage: initial?.filtered });

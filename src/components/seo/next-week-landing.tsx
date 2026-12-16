@@ -12,7 +12,7 @@ import { OffersFeed } from "@/components/offers/offers-feed";
 import { JsonLd } from "./json-ld";
 import { LandingExtras } from "./landing-extras";
 import { ThisWeekPreview } from "./this-week-preview";
-import { getLandingData, getNextWeekData, getTopThisWeek } from "@/lib/queries/landing";
+import { getHeroInitial, getLandingData, getNextWeekData, getTopThisWeek } from "@/lib/queries/landing";
 import { breadcrumbLd, faqLd, offerListLd } from "@/lib/structured-data";
 import { nextWeekCopy } from "@/lib/next-week";
 import { nextWeekFaq } from "@/lib/landing-copy";
@@ -20,10 +20,11 @@ import { storeNextWeekPath, storePath, type StorePage } from "@/lib/seo";
 import { landingSource } from "@/lib/landing-intro";
 
 export async function NextWeekLanding({ store }: { store: StorePage }) {
-  const [data, thisWeek, top] = await Promise.all([
+  const [data, thisWeek, top, hero] = await Promise.all([
     getNextWeekData(store.dbSlug),
     getLandingData({ supermarket: store.dbSlug }),
     getTopThisWeek(store.dbSlug),
+    getHeroInitial({ supermarket: store.dbSlug }, "upcoming"),
   ]);
   const current = thisWeek.usualFrom && thisWeek.usualUntil ? { from: thisWeek.usualFrom, until: thisWeek.usualUntil } : null;
   const copy = nextWeekCopy(store, data, new Date(), current);
@@ -53,7 +54,7 @@ export async function NextWeekLanding({ store }: { store: StorePage }) {
       <div className="bg-band text-band-muted">
       <nav
         aria-label="Kruimelpad"
-        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 pt-4 text-sm sm:px-6"
+        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 pt-4 text-sm sm:px-6"
       >
         <ol className="flex flex-wrap items-center gap-1.5">
           {crumbs.map((c, i) => (
@@ -81,6 +82,7 @@ export async function NextWeekLanding({ store }: { store: StorePage }) {
         initialSupermarkets={[store.dbSlug]}
         initialTimeframe="upcoming"
         initialPage={data.firstPage}
+        heroInitial={hero}
         updatedAt={data.updatedAt}
         intro={copy.intro}
         source={landingSource({ store })}

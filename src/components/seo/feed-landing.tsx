@@ -100,7 +100,7 @@ export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; pa
       <div className="bg-band text-band-muted">
       <nav
         aria-label="Kruimelpad"
-        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 pt-4 text-sm sm:px-6"
+        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 pt-4 text-sm sm:px-6"
       >
         <ol className="flex flex-wrap items-center gap-1.5">
           {crumbs.map((c, i) => (

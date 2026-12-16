@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import localFont from "next/font/local";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,8 +8,8 @@ import Link from "next/link";
 // nothing for the CSP to block). Google Sans Flex carries the UI, body and
 // prices; it isn't in next/font/google yet, so its Latin variable file (OFL,
 // via @fontsource-variable/google-sans-flex) lives in src/fonts. Bricolage
-// Grotesque is only for the big page title and the live count beside it. Both
-// are wired into the Tailwind theme (globals.css @theme: font-sans, font-display).
+// Grotesque is only for the big page title. Both are wired into the Tailwind
+// theme (globals.css @theme: font-sans, font-display).
 const fontSans = localFont({
   src: "../fonts/google-sans-flex-latin-wght.woff2",
   weight: "100 1000",
@@ -22,6 +22,11 @@ const fontDisplay = Bricolage_Grotesque({
   variable: "--font-display-src",
   display: "swap",
 });
+// The logo's wordmark is set in Inter Medium (the face the logo was drawn in).
+// As live text the browser renders it with the system's text smoothing, so it
+// stays sharp on 100% screens where the same shapes as an SVG look soft. Only
+// weight 500; "block" so the header never flashes a fallback wordmark.
+const fontLogo = Inter({ subsets: ["latin"], weight: "500", display: "block" });
 import { ClerkProvider } from "@clerk/nextjs";
 import { nlNL } from "@clerk/localizations";
 import { shadcn } from "@clerk/ui/themes";
@@ -103,26 +108,26 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     aria-label={`${APP_NAME} home`}
                     className="inline-flex shrink-0 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark"
                   >
-                    {/* Icon only below sm, and between lg and xl, where the four
-                        menu items need the room. */}
+                    {/* The icon tile, plus the wordmark as text (Inter Medium, the
+                        logo's own face) in the proportions of the logo file:
+                        letters 0.85x the tile, a third of a tile apart. Icon only
+                        below sm, and between lg and xl, where the four menu items
+                        need the room. */}
                     <Image
                       src="/brand/checkdebonus-icon-on-green.svg"
                       alt=""
-                      width={32}
-                      height={32}
+                      width={28}
+                      height={28}
                       priority
                       unoptimized
-                      className="block size-8 sm:hidden lg:block xl:hidden"
+                      className="size-7 shrink-0"
                     />
-                    <Image
-                      src="/brand/checkdebonus-logo-on-green.svg"
-                      alt=""
-                      width={193}
-                      height={26}
-                      priority
-                      unoptimized
-                      className="hidden h-[26px] w-auto sm:block lg:hidden xl:block"
-                    />
+                    <span
+                      aria-hidden="true"
+                      className={`${fontLogo.className} ml-2 hidden translate-y-px text-[24px] leading-none font-medium tracking-[0.012em] whitespace-nowrap text-white sm:inline lg:hidden xl:inline`}
+                    >
+                      check<span className="text-[#c4f0d8]">debonus</span>
+                    </span>
                   </Link>
                   <SiteMenu />
                 </div>

@@ -13,7 +13,7 @@ import { timeframeWhere } from "./timeframe";
 import { STORE_PAGES, dayNL, endDayNL, isSupermarket } from "@/lib/seo";
 import { isLabelName } from "@/lib/offer-text";
 import type { OfferListItem, OffersResponse } from "@/hooks/use-offers";
-import { parseOfferFilters } from "@/lib/validation/filters";
+import { parseOfferFilters, type Timeframe } from "@/lib/validation/filters";
 import { FEED_PAGE_SIZE, heroQueries, toSearchParams, type HeroInitial, type OffersQuery } from "@/lib/offers-query";
 
 const TTL_MS = 120_000;
@@ -59,9 +59,9 @@ export function getLandingFeedPage(scope: Scope, n: number): Promise<OffersRespo
   );
 }
 
-/** The top-deals strip for a page's own filter (see heroQueries), rendered on the server. */
-export async function getHeroInitial(scope: Scope): Promise<HeroInitial> {
-  const q = heroQueries(scope.supermarket ? [scope.supermarket] : [], scope.category ? [scope.category] : []);
+/** The top-deals strip for a page's own filter and week (see heroQueries), rendered on the server. */
+export async function getHeroInitial(scope: Scope, timeframe: Timeframe = "current"): Promise<HeroInitial> {
+  const q = heroQueries(scope.supermarket ? [scope.supermarket] : [], scope.category ? [scope.category] : [], timeframe);
   if (scope.category) return { filtered: await firstPageOf(q.filtered) };
   const [fresh, drinks] = await Promise.all([firstPageOf(q.fresh), firstPageOf(q.drinks)]);
   return { fresh, drinks };
