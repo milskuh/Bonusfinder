@@ -12,7 +12,7 @@ import { APP_NAME, DESCRIPTION_MAX, SITE_URL, TITLE_MAX, TITLE_SEPARATOR } from 
 // ---------------------------------------------------------------------------
 
 /**
- * Every title ends in " | Checkdebonus" (one pattern for all pages): the first
+ * Every title ends in " | CheckDeBonus" (one pattern for all pages): the first
  * candidate that fits in TITLE_MAX characters with the brand, else the last
  * (shortest) one. Candidates go from most to least keyword-rich. Use the
  * result as `title: { absolute }` so the layout template doesn't add the brand

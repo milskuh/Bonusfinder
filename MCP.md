@@ -1,4 +1,4 @@
-# Checkdebonus MCP-server
+# CheckDeBonus MCP-server
 
 Remote MCP-server waarmee AI-assistenten (Claude, en elke andere MCP-client) de
 supermarktaanbiedingen van checkdebonus.nl kunnen doorzoeken en vergelijken.
@@ -234,7 +234,7 @@ Nog zelf te regelen voor het indienen:
 
 ## Bekende beperkingen
 
-- **Alleen actieprijzen.** Checkdebonus kent geen normale winkelprijzen. Het lijsttotaal telt dus alleen items die in de aanbieding zijn; `items_gevonden` laat per winkel zien hoeveel dat er zijn.
+- **Alleen actieprijzen.** CheckDeBonus kent geen normale winkelprijzen. Het lijsttotaal telt dus alleen items die in de aanbieding zijn; `items_gevonden` laat per winkel zien hoeveel dat er zijn.
 - **Geen vaste prijs bij veel AH/Jumbo-acties.** Zie "Prijzen" hierboven.
 - **Categorisering.** Sommige chocoladeproducten met "melk" in de naam staan in de categorie zuivel. Dat is een fout in `categorize.ts`, niet in de MCP.
 - **Prijs per eenheid ontbreekt vaak.** Niet elke winkel publiceert een inhoud. Zulke aanbiedingen komen in `vergelijk_product` achteraan, gesorteerd op schapprijs.

@@ -3,7 +3,7 @@ import { GUIDES, topicLabel } from "@/lib/guides/config";
 import { getGuide, getGuides } from "@/lib/guides/content";
 import { OG_CONTENT_TYPE, OG_SIZE, ogImage } from "@/lib/og-image";
 
-export const alt = "Artikel uit de Bespaargids van Checkdebonus";
+export const alt = "Artikel uit de Bespaargids van CheckDeBonus";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

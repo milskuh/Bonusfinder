@@ -125,7 +125,7 @@ export function siteLd(): Json[] {
 // Publisher of the posts. Their author is a person (src/lib/guides/authors.ts).
 const GUIDES_PUBLISHER: Json = {
   "@type": "Organization",
-  name: "Checkdebonus",
+  name: "CheckDeBonus",
   url: `${SITE_URL}/`,
   logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/checkdebonus-icon-512.png`, width: 512, height: 512 },
 };

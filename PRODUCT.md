@@ -16,7 +16,7 @@ to week and assembles the cheapest cross-store basket.
 
 ## Product Purpose
 
-Checkdebonus aggregates the weekly discount ("bonus"/"aanbieding") offers from many Dutch
+CheckDeBonus aggregates the weekly discount ("bonus"/"aanbieding") offers from many Dutch
 supermarket chains into one searchable, filterable feed so a shopper can compare deals
 across stores in one place instead of opening ten separate folders/apps. Success = the
 shopper quickly finds the relevant deals and knows where to buy for the lowest spend.
@@ -57,7 +57,7 @@ optimization.
 
 ## Brand Commitments
 
-- Visible brand name is **Checkdebonus** (via `src/lib/config.ts` APP_NAME). The repo folder
+- Visible brand name is **CheckDeBonus** (via `src/lib/config.ts` APP_NAME). The repo folder
   / internal name "Aanbiedingscraper" is intentionally kept internal — not a user-facing name.
 - Brand color tokens exist (`--color-brand` in globals `@theme`); logo/favicons via App Router
   conventions. Supermarket brand hex colors (supermarkets.ts) are the real chains' colors and

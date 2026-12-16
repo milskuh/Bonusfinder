@@ -20,7 +20,7 @@ const data = (over: Partial<NextWeekData> = {}): NextWeekData => ({
 test("next week online: week, dates and count in title, H1 and answer", () => {
   const c = nextWeekCopy(ah, data({ total: 120, usualFrom: "2026-12-14", usualUntil: "2026-12-20" }), wednesday);
   assert.equal(c.online, true);
-  assert.equal(c.title, "AH bonus volgende week (14 t/m 20 december) | Checkdebonus");
+  assert.equal(c.title, "AH bonus volgende week (14 t/m 20 december) | CheckDeBonus");
   assert.equal(c.intro.nl.h1, "Albert Heijn bonus volgende week: 14 t/m 20 december 2026");
   assert.match(c.intro.nl.answer, /^Albert Heijn heeft voor volgende week \(week 51, 14 t\/m 20 december 2026\) al 120 bonusaanbiedingen online\./);
   assert.ok(c.description.length <= 160);
@@ -29,7 +29,7 @@ test("next week online: week, dates and count in title, H1 and answer", () => {
 test("not online yet: says when the folder is expected, no dates", () => {
   const c = nextWeekCopy(ah, data(), wednesday);
   assert.equal(c.online, false);
-  assert.equal(c.title, "AH bonus volgende week | Checkdebonus");
+  assert.equal(c.title, "AH bonus volgende week | CheckDeBonus");
   assert.equal(c.intro.nl.h1, "Albert Heijn bonus volgende week");
   assert.match(c.intro.nl.answer, /vrijdagmiddag rond 13\.00 uur\.$/);
   assert.ok(c.intro.nl.answer.split(". ")[0].length <= 160);
@@ -94,7 +94,7 @@ const up = (slug: string, total: number, usualFrom: string, usualUntil: string):
 test("/volgende-week before any folder is out: every supermarket waiting, known moments named", () => {
   const c = allStoresNextWeekCopy([], wednesday);
   assert.equal(c.online, false);
-  assert.equal(c.title, "Supermarkt aanbiedingen volgende week | Checkdebonus");
+  assert.equal(c.title, "Supermarkt aanbiedingen volgende week | CheckDeBonus");
   assert.equal(c.intro.nl.h1, "Supermarkt aanbiedingen volgende week (week 51)");
   assert.equal(
     c.intro.nl.answer,

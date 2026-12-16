@@ -1,15 +1,15 @@
-# Off-page linkbuildplan Checkdebonus
+# Off-page linkbuildplan CheckDeBonus
 
 Stand: 8 december 2026. Volledige versie met alle bronnen: het Claude-doc "Bonus Finder: off-page linkbuildplan".
 
 ## Kern
 
-Checkdebonus heeft sterke data (circa 1.727 aanbiedingen bij 9 winkels op 145 landingspagina's) maar niets waar een journalist, directory of blogger naar kan linken: geen over-ons, geen methodepagina, geen eigen pagina voor de MCP-server en geen vermelding in het officiële MCP Registry. Het plan lost dat eerst op en bouwt daarna autoriteit in vier sporen.
+CheckDeBonus heeft sterke data (circa 1.727 aanbiedingen bij 9 winkels op 145 landingspagina's) maar niets waar een journalist, directory of blogger naar kan linken: geen over-ons, geen methodepagina, geen eigen pagina voor de MCP-server en geen vermelding in het officiële MCP Registry. Het plan lost dat eerst op en bouwt daarna autoriteit in vier sporen.
 
 - Concurrenten verdienen links met **data** (Supermarktscanner levert prijsdata aan AD, Telegraaf, NU.nl, BNR, Volkskrant; Folderz biedt journalisten gratis data aan) en met het **verhaal van de maker** (Boodschappenvergelijk bij Hart van Nederland, Checkjebon bij RTL Nieuws en ID.nl).
 - De MCP-server is **niet uniek** (PrijsProfeet, Schappy). Wat wel onderscheidt: gratis, zonder account, en een boodschappenlijst doorrekenen per winkel. Die laatste claim is nog niet getoetst tegen PrijsProfeet.
 - De MCP-server verhoogt Google-rankings **niet rechtstreeks**. Hij levert vermeldingen in directories, een nieuwshaak en gebruik binnen Claude en ChatGPT op.
-- Alle linkverzoeken gaan naar de **homepage** met het anker **"Checkdebonus"**.
+- Alle linkverzoeken gaan naar de **homepage** met het anker **"CheckDeBonus"**.
 
 ## Wat nu ontbreekt
 
@@ -34,9 +34,9 @@ Twee punten uit de on-page audit zijn een voorwaarde: server-side rendering van 
 
 ### Haken voor data-PR
 
-- De Consumentenbond meldde in 2026 dat meer dan de helft van de supermarktaanbiedingen een bulkaanbieding is. Checkdebonus kan dat aandeel elke week per keten laten zien.
+- De Consumentenbond meldde in 2026 dat meer dan de helft van de supermarktaanbiedingen een bulkaanbieding is. CheckDeBonus kan dat aandeel elke week per keten laten zien.
 - De ACM verwacht eind 2026 een onderzoek naar boodschappenprijzen te publiceren.
-- Questionmark en de NOS: het grootste deel van de aanbiedingen is ongezond. Op Checkdebonus is alcohol de grootste categorie; reken Gall & Gall apart.
+- Questionmark en de NOS: het grootste deel van de aanbiedingen is ongezond. Op CheckDeBonus is alcohol de grootste categorie; reken Gall & Gall apart.
 - Seizoensmomenten: kerstdiner, prijs van één product (koffie, margarine).
 
 ## Doellijst

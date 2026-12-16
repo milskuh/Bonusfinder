@@ -1,8 +1,8 @@
-# Checkdebonus – werkafspraken voor Claude Code
+# CheckDeBonus – werkafspraken voor Claude Code
 
 ## Wat dit project is
 
-Checkdebonus vergelijkt de aanbiedingen van negen winkels: acht Nederlandse supermarkten (Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt) en Gall & Gall, een drankwinkel. Het is een hobbyproject van één maker (Milan). De site heeft ongeveer 145 landingspagina's (winkel, categorie, winkel plus categorie) en een gehoste MCP-server op `https://checkdebonus.nl/mcp`, zodat AI-assistenten (Claude, ChatGPT) de aanbiedingen kunnen opvragen.
+CheckDeBonus vergelijkt de aanbiedingen van negen winkels: acht Nederlandse supermarkten (Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt) en Gall & Gall, een drankwinkel. Het is een hobbyproject van één maker (Milan). De site heeft ongeveer 145 landingspagina's (winkel, categorie, winkel plus categorie) en een gehoste MCP-server op `https://checkdebonus.nl/mcp`, zodat AI-assistenten (Claude, ChatGPT) de aanbiedingen kunnen opvragen.
 
 Gecontroleerd in de code op 9 december 2026:
 
@@ -28,7 +28,7 @@ We werken een off-page linkbuildplan af. Lees deze bestanden voordat je aan een 
 
 ### Vaste regels
 
-1. **Naam:** schrijf "Checkdebonus" (één woord, hoofdletter C) in alle teksten, ook voor buiten (pitches, directories, schema). Het domein is checkdebonus.nl. De site heette tot december 2026 Bonusfinder (bonusfinder.nu); die oude naam en dat domein gebruik je nergens meer, behalve in redirects en oude bestanden die bewust blijven staan. Uitzondering in de Bespaargids: een interne link met de naam als ankertekst schrijf je "CheckDeBonus" aan het begin van een zin en "checkdebonus" overal anders (zie `content/bespaargids/README.md`).
+1. **Naam:** schrijf "CheckDeBonus" (één woord, hoofdletters C, D en B) in alle teksten, ook voor buiten (pitches, directories, schema). Het domein is checkdebonus.nl. De site heette tot december 2026 Bonusfinder (bonusfinder.nu); die oude naam en dat domein gebruik je nergens meer, behalve in redirects en oude bestanden die bewust blijven staan. Uitzondering in de Bespaargids: een interne link met de naam als ankertekst schrijf je "CheckDeBonus" aan het begin van een zin en "checkdebonus" overal anders (zie `content/bespaargids/README.md`).
 2. **Linkdoel:** gebruik altijd `https://checkdebonus.nl/` (zonder www, met https, met slash). Alleen de connectorpagina en de cijferpagina mogen een tweede linkdoel zijn.
 3. **Geen claim "de enige".** PrijsProfeet en Schappy hebben ook een MCP-server met Nederlandse supermarktaanbiedingen. Schrijf "gratis, zonder account".
 4. **Cijfers:** elk gepubliceerd cijfer moet herleidbaar zijn tot een week en een telling in de data. Houd Gall & Gall apart wanneer je supermarkten vergelijkt. Verzin nooit cijfers, citaten of feiten over de werking van de site; lees ze uit de code of de data.

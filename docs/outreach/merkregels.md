@@ -1,4 +1,4 @@
-# Merkregels Checkdebonus
+# Merkregels CheckDeBonus
 
 Gebruik deze teksten in pitches, directoryprofielen, schema en README's. Zo leest elke vermelding hetzelfde. De site heette tot december 2026 Bonusfinder (bonusfinder.nu); gebruik die naam niet meer.
 
@@ -6,22 +6,22 @@ Gebruik deze teksten in pitches, directoryprofielen, schema en README's. Zo lees
 
 ## Naam en link
 
-- Naam: **Checkdebonus**
+- Naam: **CheckDeBonus**
 - Linkdoel: **https://checkdebonus.nl/**
-- Anker bij linkverzoeken: "Checkdebonus". Nooit "supermarkt aanbiedingen" of andere zoekwoorden.
+- Anker bij linkverzoeken: "CheckDeBonus". Nooit "supermarkt aanbiedingen" of andere zoekwoorden.
 - Tweede linkdoel alleen voor techmedia en directories: `https://checkdebonus.nl/ai-assistent` (bestaat nog niet; komt met F1-05)
 - Connector-URL van de MCP-server: `https://checkdebonus.nl/mcp`
 
 ## Vaste omschrijvingen
 
 **Eén zin (max. 160 tekens)**
-Checkdebonus zet elke week de aanbiedingen van Nederlandse supermarkten naast elkaar, gratis en zonder account.
+CheckDeBonus zet elke week de aanbiedingen van Nederlandse supermarkten naast elkaar, gratis en zonder account.
 
 **Kort (2 zinnen)**
-Checkdebonus zet elke week de aanbiedingen van acht Nederlandse supermarkten en Gall & Gall naast elkaar, waaronder Albert Heijn, Jumbo en Lidl. Je kunt de aanbiedingen ook opvragen in Claude of ChatGPT, gratis en zonder account.
+CheckDeBonus zet elke week de aanbiedingen van acht Nederlandse supermarkten en Gall & Gall naast elkaar, waaronder Albert Heijn, Jumbo en Lidl. Je kunt de aanbiedingen ook opvragen in Claude of ChatGPT, gratis en zonder account.
 
 **Engels (directories)**
-Checkdebonus compares this week's promotions at eight Dutch supermarkets and the liquor store Gall & Gall. Free, no account needed, and available in Claude and ChatGPT through an MCP server.
+CheckDeBonus compares this week's promotions at eight Dutch supermarkets and the liquor store Gall & Gall. Free, no account needed, and available in Claude and ChatGPT through an MCP server.
 
 ## Wat we wel en niet zeggen
 

@@ -4,7 +4,7 @@ import { OG_CONTENT_TYPE, OG_SIZE, ogImage } from "@/lib/og-image";
 import { categoryByUrlSlug, nounTitle, storeByUrlSlug } from "@/lib/seo";
 import { getIndexability } from "@/lib/indexability";
 
-export const alt = "Aanbiedingen deze week op Checkdebonus";
+export const alt = "Aanbiedingen deze week op CheckDeBonus";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
@@ -12,7 +12,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const { slug, categorie } = await params;
   const store = storeByUrlSlug(slug);
   const category = categoryByUrlSlug(categorie);
-  if (!store || !category || getIndexability({ kind: "landing", store, category }) === "notFound") return ogImage({ title: "Checkdebonus", subtitle: "Supermarktaanbiedingen op één plek" });
+  if (!store || !category || getIndexability({ kind: "landing", store, category }) === "notFound") return ogImage({ title: "CheckDeBonus", subtitle: "Supermarktaanbiedingen op één plek" });
   return ogImage({
     title: landingTitle({ store, category }),
     subtitle: `${nounTitle(category)} in de aanbieding bij ${store.name}`,

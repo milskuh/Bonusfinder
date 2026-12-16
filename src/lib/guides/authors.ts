@@ -37,20 +37,20 @@ export const AUTHORS: readonly Author[] = [
   {
     slug: "milan-sluijter",
     name: "Milan Sluijter",
-    role: "Oprichter en maker van Checkdebonus",
+    role: "Oprichter en maker van CheckDeBonus",
     summary:
-      "Milan Sluijter is de oprichter en maker van Checkdebonus, de site die de aanbiedingen van Nederlandse supermarkten op één plek vergelijkt.",
+      "Milan Sluijter is de oprichter en maker van CheckDeBonus, de site die de aanbiedingen van Nederlandse supermarkten op één plek vergelijkt.",
     bio: [
-      "Ik begon Checkdebonus toen ik beter op mijn boodschappenuitgaven ging letten. Folder na folder doorbladeren kostte veel tijd, en de meeste websites gaven me niet in één keer de aanbiedingen van de supermarkten waar ik zelf kom.",
+      "Ik begon check de bonus toen ik beter op mijn boodschappenuitgaven ging letten. Folder na folder doorbladeren kostte veel tijd, en de meeste websites gaven me niet in één keer de aanbiedingen van de supermarkten waar ik zelf kom.",
       "Mijn moeder is gek op koopjes en pluisde altijd de foldertjes door. Voor haar bouwde ik de eerste versie: één overzicht, zodat ze niet meer hoefde te zoeken.",
-      "Daarna ben ik blijven bouwen. Checkdebonus haalt nu meerdere keren per dag de aanbiedingen op van acht supermarkten en Gall & Gall, en houdt de prijsgeschiedenis bij.",
+      "Daarna ben ik blijven bouwen. Check de bonus haalt nu meerdere keren per dag de aanbiedingen op van acht supermarkten en Gall & Gall, en houdt de prijsgeschiedenis bij.",
       "Hieronder vind je de artikelen die ik schrijf.",
     ],
     photo: {
       src: "/bespaargids/auteurs/milan-sluijter.jpg",
       width: 538,
       height: 610,
-      alt: "Milan Sluijter, maker van Checkdebonus, voor een banner over supermarktaanbiedingen",
+      alt: "Milan Sluijter, maker van CheckDeBonus, voor een banner over supermarktaanbiedingen",
     },
     avatar: "/bespaargids/auteurs/milan-sluijter-avatar.jpg",
     profiles: [{ label: "LinkedIn", url: "https://www.linkedin.com/in/milan-sluyter-6235ab261/" }],

@@ -2,7 +2,7 @@
 import { GUIDES } from "@/lib/guides/config";
 import { OG_CONTENT_TYPE, OG_SIZE, ogImage } from "@/lib/og-image";
 
-export const alt = "Bespaargids van Checkdebonus: tips om te besparen op boodschappen";
+export const alt = "Bespaargids van CheckDeBonus: tips om te besparen op boodschappen";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

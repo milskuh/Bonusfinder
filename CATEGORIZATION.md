@@ -1,6 +1,6 @@
 # Categorisation
 
-How Checkdebonus decides a product's category, what runs when, and how to fix a
+How CheckDeBonus decides a product's category, what runs when, and how to fix a
 wrong category. The design and its reasoning are in `CATEGORIZATION_REDESIGN.md`
 (outside the repo); this file is the day-to-day reference.
 

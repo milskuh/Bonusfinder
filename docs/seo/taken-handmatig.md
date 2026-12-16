@@ -4,12 +4,12 @@ Dit kan Claude Code niet voor je doen: het vraagt een account, DNS, je eigen naa
 
 ## Fase 1: Fundament (8 t/m 21 december 2026)
 
-- [ ] **M1-01 Gegevens aanleveren** voor F1-01 t/m F1-04: naam, foto, drie zinnen over waarom je Checkdebonus bouwde, juridische naam (of je eigen naam als je geen bedrijf hebt), en een pers-e-mailadres dat je echt leest.
+- [ ] **M1-01 Gegevens aanleveren** voor F1-01 t/m F1-04: naam, foto, drie zinnen over waarom je CheckDeBonus bouwde, juridische naam (of je eigen naam als je geen bedrijf hebt), en een pers-e-mailadres dat je echt leest.
 - [ ] **M1-02 Search Console**: domein-property voor `checkdebonus.nl` aanmaken en verifiëren met een DNS-TXT-record.
 - [ ] **M1-03 www-redirect**: alleen als F1-06 niet in de code kan. Stel de 301 in bij je DNS- of hostingprovider volgens de PR van F1-06.
 - [ ] **M1-04 Openbare GitHub-repo** aanmaken voor de MCP-server (of `gh auth login` doen zodat Claude Code het kan).
 - [ ] **M1-05 Pull requests nalopen en mergen.** Test het schema van F1-07 in de [Rich Results Test](https://search.google.com/test/rich-results).
-- [ ] **M1-06 Schermafbeelding** van een antwoord in Claude met de Checkdebonus-connector, voor `/ai-assistent`.
+- [ ] **M1-06 Schermafbeelding** van een antwoord in Claude met de CheckDeBonus-connector, voor `/ai-assistent`.
 - [ ] **M1-07 Nulmeting**: stel vijf vaste vragen in ChatGPT, Claude en Perplexity en noteer welke sites als bron verschijnen. Bijvoorbeeld: "waar is koffie deze week in de aanbieding", "beste site om supermarktaanbiedingen te vergelijken", "welke supermarkt heeft deze week de meeste 1+1 gratis". Zet een Google Alert op "checkdebonus.nl".
 
 **Poort 1:** over-ons en methodepagina staan live.

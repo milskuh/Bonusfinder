@@ -567,7 +567,7 @@ async function priceList(input: ShoppingListInput, now: Date) {
     ),
     let_op:
       "Totalen tellen alleen items die die week in de aanbieding zijn met een vaste actieprijs; " +
-      "normale winkelprijzen staan niet in Checkdebonus. Kijk daarom ook naar items_gevonden per winkel. " +
+      "normale winkelprijzen staan niet in CheckDeBonus. Kijk daarom ook naar items_gevonden per winkel. " +
       "Items met match 'breed' zijn op een deel van het woord gevonden; controleer of het juiste product gekozen is.",
     link: feedLink({ timeframe }),
   };

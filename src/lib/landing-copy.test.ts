@@ -158,8 +158,8 @@ test("every page: answers name their subject, have no stars, first sentence with
 test("later pages (?pagina=N) have their own path, title and description", () => {
   assert.equal(scopePagePath({ store: ah }, 1), "/albert-heijn");
   assert.equal(scopePagePath({ store: ah, category: groente }, 3), "/albert-heijn/groente?pagina=3");
-  assert.equal(landingMetaTitle({ store: ah }, 2), "AH bonus deze week, pagina 2 | Checkdebonus");
-  assert.ok(landingMetaTitle({ category: groente }, 12).endsWith(", pagina 12 | Checkdebonus"));
+  assert.equal(landingMetaTitle({ store: ah }, 2), "AH bonus deze week, pagina 2 | CheckDeBonus");
+  assert.ok(landingMetaTitle({ category: groente }, 12).endsWith(", pagina 12 | CheckDeBonus"));
   assert.notEqual(landingMetaTitle({ store: ah }, 2), landingMetaTitle({ store: ah }));
   const d = landingDescription({ store: ah }, data({ total: 292 }), 13);
   assert.match(d, /^AH bonus deze week, pagina 13 van 13: aanbiedingen 289 t\/m 292 van de 292\./);
