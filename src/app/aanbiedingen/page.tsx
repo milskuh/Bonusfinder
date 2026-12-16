@@ -27,7 +27,7 @@ export default function AanbiedingenHub() {
     <main className="pb-4 sm:pb-8">
       <JsonLd
         data={breadcrumbLd([
-          { name: "CheckDeBonus", path: "/" },
+          { name: "Check de bonus", path: "/" },
           { name: "Aanbiedingen", path: "/aanbiedingen" },
         ])}
       />

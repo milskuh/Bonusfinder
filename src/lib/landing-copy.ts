@@ -104,13 +104,13 @@ export function landingDescription(scope: LandingScope, data: LandingData, page 
     const keyword = `${dealsPhrase(category)} bij ${store.name} deze week`;
     return data.total > 0
       ? metaDescription(`${keyword}: ${data.total} acties met prijzen en kortingen op een rij.`, until, fresh)
-      : metaDescription(`${keyword} op CheckDeBonus: prijzen, kortingen en acties.`, fresh);
+      : metaDescription(`${keyword} op check de bonus: prijzen, kortingen en acties.`, fresh);
   }
   if (store) {
     const keyword = `${store.searchPhrase ?? `${store.name} aanbiedingen`} deze week`;
     return data.total > 0
       ? metaDescription(`${keyword}: alle ${data.total} acties met prijzen, kortingen en 1+1 gratis op een rij.`, until, fresh)
-      : metaDescription(`${keyword} op CheckDeBonus: prijzen, kortingen en acties uit de folder.`, fresh[0]);
+      : metaDescription(`${keyword} op check de bonus: prijzen, kortingen en acties uit de folder.`, fresh[0]);
   }
   const keyword = `${dealsPhrase(category!)} deze week`;
   const names = data.byStore.map((s) => s.name);
@@ -120,11 +120,11 @@ export function landingDescription(scope: LandingScope, data: LandingData, page 
         "Vergelijk prijzen en kortingen van alle supermarkten op één plek.",
         "Vergelijk alle supermarkten op één plek.",
       ])
-    : metaDescription(`${keyword} bij alle supermarkten op één plek.`, `${capitalise(SCRAPE_FREQUENCY.nl)} bijgewerkt op CheckDeBonus.`);
+    : metaDescription(`${keyword} bij alle supermarkten op één plek.`, `${capitalise(SCRAPE_FREQUENCY.nl)} bijgewerkt op check de bonus.`);
 }
 
 export function landingCrumbs({ store, category }: LandingScope) {
-  const crumbs = [{ name: "CheckDeBonus", path: "/" }];
+  const crumbs = [{ name: "Check de bonus", path: "/" }];
   if (store) crumbs.push({ name: store.name, path: storePath(store) });
   if (category) {
     crumbs.push({
@@ -191,13 +191,13 @@ export function landingFaq(scope: LandingScope, data: LandingData): { nl: Faq; e
       q: category
         ? `Hoeveel aanbiedingen voor ${catNl} heeft ${store.name} deze week?`
         : `Hoeveel aanbiedingen heeft ${store.name} deze week?`,
-      a: `${store.name} heeft deze week ${data.total} aanbiedingen${category ? ` voor ${catNl}` : ""}.${periodNl} CheckDeBonus haalt ze ${SCRAPE_FREQUENCY.nl} op bij ${store.name}.`,
+      a: `${store.name} heeft deze week ${data.total} aanbiedingen${category ? ` voor ${catNl}` : ""}.${periodNl} Check de bonus haalt ze ${SCRAPE_FREQUENCY.nl} op bij ${store.name}.`,
     });
     en.push({
       q: category
         ? `How many ${catEn} deals does ${store.name} have this week?`
         : `How many deals does ${store.name} have this week?`,
-      a: `${store.name} has ${data.total} deals${category ? ` on ${catEn}` : ""} this week.${periodEn} CheckDeBonus collects them from ${store.name} ${SCRAPE_FREQUENCY.en}.`,
+      a: `${store.name} has ${data.total} deals${category ? ` on ${catEn}` : ""} this week.${periodEn} Check de bonus collects them from ${store.name} ${SCRAPE_FREQUENCY.en}.`,
     });
   }
 

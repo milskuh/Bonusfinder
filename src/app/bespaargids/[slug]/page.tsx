@@ -30,7 +30,7 @@ export function generateStaticParams() {
   return getGuides().map((g) => ({ slug: g.slug }));
 }
 
-/** "<title> | CheckDeBonus" when that fits in TITLE_MAX, else the title alone. */
+/** "<title> | Check de bonus" when that fits in TITLE_MAX, else the title alone. */
 function metaTitleFor(g: Guide): string {
   const base = g.seoTitle ?? g.title;
   const branded = `${base}${TITLE_SEPARATOR}${APP_NAME}`;

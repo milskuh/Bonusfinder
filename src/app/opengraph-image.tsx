@@ -16,7 +16,7 @@ import { OG_CONTENT_TYPE, OG_SIZE } from "@/lib/og-image";
 import { STORE_PAGES } from "@/lib/seo";
 import { supermarketTile } from "@/lib/supermarkets";
 
-export const alt = "CheckDeBonus: alle supermarktaanbiedingen van deze week op één plek";
+export const alt = "Check de bonus: alle supermarktaanbiedingen van deze week op één plek";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

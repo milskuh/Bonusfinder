@@ -60,7 +60,7 @@ test("store page: H1 with week and dates, answer as in the brief", () => {
     intro.nl.answer,
     "Albert Heijn heeft in week 50 (7 t/m 13 december 2026) 292 bonusaanbiedingen. " +
       "De grootste korting is 50% op alle producten van De Vegetarische Slager. " +
-      "CheckDeBonus haalt de aanbiedingen drie keer per dag op bij Albert Heijn.",
+      "Check de bonus haalt de aanbiedingen drie keer per dag op bij Albert Heijn.",
   );
   assert.equal(landingIntro({ store: jumbo }, data())!.nl.h1, "Jumbo aanbiedingen week 50 (7 t/m 13 december 2026)");
 });
@@ -110,7 +110,7 @@ test("figures: numbers per page, the subject named, no vague openers", () => {
   } as Parameters<typeof landingFigures>[2];
   const store = landingFigures({ store: ah }, data({ byCategory: [{ category: groente.category, count: 14 }] }), counts, 50);
   assert.equal(store.nl[0], "De meeste Albert Heijn aanbiedingen in week 50 zijn in de categorieën groente (14).");
-  assert.equal(store.nl[1], "Met 292 aanbiedingen heeft Albert Heijn 39% van alle 752 aanbiedingen die deze week op CheckDeBonus staan.");
+  assert.equal(store.nl[1], "Met 292 aanbiedingen heeft Albert Heijn 39% van alle 752 aanbiedingen die deze week op check de bonus staan.");
   const cat = landingFigures({ category: groente }, data({ total: 70 }), counts, 50);
   assert.equal(cat.nl[0], "In week 50 zijn 70 aanbiedingen voor groente actief bij 2 supermarkten; Dirk heeft er 17.");
   const combo = landingFigures({ store: ah, category: groente }, data({ total: 14 }), counts, 50);
