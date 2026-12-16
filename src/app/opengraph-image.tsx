@@ -88,9 +88,9 @@ export default async function Image() {
               style={{
                 fontFamily: "Bricolage Grotesque",
                 fontWeight: 700,
-                fontSize: 84,
+                fontSize: 76,
                 lineHeight: 1.02,
-                letterSpacing: "-3.78px", // -0.045em, as the page title
+                letterSpacing: "-3.42px", // -0.045em, as the page title
               }}
             >
               Alle supermarktaanbiedingen van deze week
