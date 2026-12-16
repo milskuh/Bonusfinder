@@ -360,7 +360,7 @@ function BasketView() {
 export default function BasketPage() {
   const { t } = useLang();
   return (
-    <main className="mx-auto max-w-7xl px-6 py-8">
+    <main className="mx-auto max-w-page px-6 py-8 lg:px-10">
       <h1 className="mb-6 flex items-center gap-2 text-2xl font-bold tracking-tight">
         <ShoppingCart className="size-6" aria-hidden />
         {t("basket.title")}

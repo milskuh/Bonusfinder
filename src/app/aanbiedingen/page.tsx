@@ -33,7 +33,7 @@ export default function AanbiedingenHub() {
       />
       {/* The mint title band, as on the feed pages (offers-feed.tsx). */}
       <div className="mb-4 border-b border-band-line bg-band text-band-foreground sm:mb-6">
-        <header className="mx-auto max-w-7xl px-4 pt-5 pb-6 sm:px-6 sm:pt-6 sm:pb-8">
+        <header className="mx-auto max-w-page px-4 pt-5 pb-6 sm:px-6 lg:px-10 sm:pt-6 sm:pb-8">
           <h1 className="font-display text-[clamp(1.9rem,6vw,3.75rem)] leading-[1.02] font-[750] tracking-[-0.04em] text-balance [font-variation-settings:'opsz'_48]">
             Supermarktaanbiedingen per winkel en categorie
           </h1>

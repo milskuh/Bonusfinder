@@ -31,7 +31,7 @@ export function PaginationNav({
   if (count < 2) return null;
   const link = "inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-3 text-sm font-medium";
   return (
-    <nav aria-label={t("pagination.label")} className="mx-auto max-w-7xl px-3 pb-6 sm:px-6">
+    <nav aria-label={t("pagination.label")} className="mx-auto max-w-page px-3 pb-6 sm:px-6 lg:px-10">
       <div className={`${styles.panel} flex flex-wrap items-center justify-center gap-1`}>
         {current > 1 && (
           <a href={hrefs[current - 2]} rel="prev" className={`${link} hover:bg-muted`}>

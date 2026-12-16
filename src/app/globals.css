@@ -107,6 +107,10 @@
   /* Discounts: the one red on the page (white text on it clears AA). */
   --color-deal: #d62b25;
 
+  /* Page width (max-w-page): the header, title band, filters, grid and footer
+     use nearly the whole browser width; only very wide screens get margins. */
+  --container-page: 1840px;
+
   /* Type, self-hosted by next/font (layout.tsx): Google Sans Flex carries the
      UI, body and prices; Bricolage Grotesque only the big page title and the
      live count beside it. System stack as fallback so text never goes

@@ -50,7 +50,7 @@ export function ThisWeekPreview({
       };
 
   return (
-    <section aria-labelledby="this-week-preview" className="mx-auto max-w-7xl px-3 pb-4 sm:px-6">
+    <section aria-labelledby="this-week-preview" className="mx-auto max-w-page px-3 pb-4 sm:px-6 lg:px-10">
       <div className={styles.panel}>
         <h2 id="this-week-preview" className="mb-1 text-base font-bold tracking-tight sm:text-lg">
           {text.h2}

@@ -49,7 +49,7 @@ export function CategoryComparison({ category, week, rows }: { category: Categor
   );
 
   return (
-    <section aria-labelledby="category-comparison" className="mx-auto max-w-7xl px-3 pb-4 sm:px-6">
+    <section aria-labelledby="category-comparison" className="mx-auto max-w-page px-3 pb-4 sm:px-6 lg:px-10">
       <div className={styles.panel}>
         <h2 id="category-comparison" className="mb-1 text-base font-bold tracking-tight sm:text-lg">
           {en ? `${categoryLabel(category, "en")} deals by supermarket in week ${week}` : `Aanbiedingen voor ${subject} per supermarkt in week ${week}`}

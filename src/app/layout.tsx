@@ -94,7 +94,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 version, the menu and the account controls. The page's own title
                 band (offers-feed.tsx) sits right under it. */}
             <header className="relative z-40 bg-brand-dark text-white">
-              <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:h-[4.75rem] sm:px-6">
+              <div className="mx-auto flex h-16 max-w-page items-center justify-between gap-2 px-3 sm:h-[4.75rem] sm:px-6 lg:px-10">
                 <div className="flex min-w-0 items-center gap-2 lg:gap-5">
                   <Link
                     href="/"
