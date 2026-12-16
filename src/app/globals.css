@@ -38,6 +38,12 @@
   --band-foreground: #14201a;
   --band-muted: #4a5650;
   --band-line: rgba(20, 32, 26, 0.09);
+  /* The clear-search button (offers-feed.module.css .clearButton): mint with
+     the top bar's dark green; the ring (#147a50) is 4.9:1 on the grey field. */
+  --clear-bg: #e3f1e8;
+  --clear-bg-hover: #cde6d6;
+  --clear-fg: #0e5236;
+  --clear-ring: #147a50;
 }
 
 .dark {
@@ -64,6 +70,11 @@
   --band-foreground: #ffffff;
   --band-muted: #a9c4b5;
   --band-line: rgba(255, 255, 255, 0.1);
+  /* Ring #2fb574 is 5.5:1 on the dark field (#222b26). */
+  --clear-bg: #1c3a2a;
+  --clear-bg-hover: #25503a;
+  --clear-fg: #c4f0d8;
+  --clear-ring: #2fb574;
 }
 
 @theme inline {
@@ -126,9 +137,40 @@
     border-color: var(--border);
     outline-color: color-mix(in oklch, var(--ring) 50%, transparent);
   }
+  /* Always keep room for the scrollbar, so a page that gets shorter than the
+     window (a filter with few offers) doesn't lose it and shift sideways. */
+  html {
+    scrollbar-gutter: stable;
+  }
   body {
     background-color: var(--background);
     color: var(--foreground);
+  }
+
+  /* A hand on everything you can click. Tailwind 4's preflight leaves
+     <button> on the browser's arrow, so without this no button showed it.
+     Here in the base layer, so it covers future components too and any
+     utility (cursor-grab while dragging a chip row, cursor-zoom-in on a
+     photo) still wins. Text fields keep their text cursor. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="option"],
+  [role="menuitem"],
+  [role="switch"],
+  [role="checkbox"],
+  summary,
+  label[for],
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="submit"],
+  input[type="button"] {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
   }
 }
 

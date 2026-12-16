@@ -11,7 +11,7 @@
   background: var(--surface-2);
   border-radius: 20px;
   box-shadow: 0 1px 0 rgba(20, 32, 26, 0.05), 0 8px 24px rgba(20, 32, 26, 0.04);
-  padding: 0.625rem;
+  padding: 0.5rem;
 }
 
 @media (min-width: 640px) {
@@ -21,21 +21,73 @@
   }
 }
 
-/* ── Filter bar auto-hide (below lg) ─────────────────────────────────────────
-   offers-feed.tsx sets data-hidden on the docked filter bar while you scroll
-   down through the offers, and removes it on any scroll up. Only below lg,
-   where the bar is three rows on a short screen. `translate` rather than
-   `transform`, so it composes with the .reveal animation instead of being
-   overridden by it; the extra 2rem takes the shadow along. */
+/* ── Docked filter bar ───────────────────────────────────────────────────────
+   Sticky at the top edge from lg. Below lg, where the bar is four rows on a
+   short screen, it docks with a negative top so its first row (the week
+   toggle) stays just above the edge, and while you scroll down through the
+   offers (data-hidden, set by offers-feed.tsx) the search + sort row slides up
+   after it, leaving the store and category rows. Any scroll up brings the
+   search row back. offers-feed.tsx measures both offsets from the rows
+   (--bar-week, --bar-search); the fallbacks are the rows' usual heights plus
+   the gap. `translate` moves the bar without changing the layout, so the
+   grid under it never shifts. */
+.filterBar {
+  top: 0;
+}
+
 @media (max-width: 1023px) {
+  .filterBar {
+    top: calc(-1 * var(--bar-week, 56px));
+  }
   .filterBar[data-hidden] {
-    translate: 0 calc(-100% - 2rem);
+    translate: 0 calc(-1 * var(--bar-search, 58px));
   }
 }
 
 @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
   .filterBar {
     transition: translate 0.2s ease;
+  }
+}
+
+/* ── Clear search ────────────────────────────────────────────────────────────
+   The round mint button in the search field, and the same look for the
+   "Wis zoekopdracht" button under an empty search. Mint fill, dark-green
+   cross, and a green outline that clears 3:1 against the grey field and the
+   white panel (WCAG 1.4.11) in both themes. Colours in globals.css. */
+.clearButton {
+  background: var(--clear-bg);
+  color: var(--clear-fg);
+  box-shadow: inset 0 0 0 1.5px var(--clear-ring);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clearButton {
+    transition: background-color 0.15s ease;
+  }
+}
+
+.clearButton:hover,
+:global(.group):hover > .clearButton {
+  background: var(--clear-bg-hover);
+}
+
+:global(.group):focus-visible > .clearButton,
+button.clearButton:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ── Results while a new filter loads ────────────────────────────────────────
+   The previous offers stay in place, a little faded, until the new ones
+   arrive (see keepPrevious in offers-feed.tsx). */
+.resultsStale {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .results {
+    transition: opacity 0.15s ease;
   }
 }
 
