@@ -346,16 +346,33 @@ export function OffersFeed({
   // viewport (up to two screens), without loading every page for a reader who
   // is far down in the footer. The effect re-runs when hasNextPage /
   // isFetchingNextPage change (also when the sentinel (un)mounts).
+  //
+  // One request per page: isFetchingNextPage only turns true after React
+  // re-renders, a few frames after the call, and until then every scroll frame
+  // still runs check(). By default fetchNextPage cancels a running fetch and
+  // starts a new one, and since fetch() here ignores the abort signal, each of
+  // those calls reached the server: page 5 was requested four times. So call it
+  // once per effect run (`requested`), and with cancelRefetch: false so a call
+  // during a fetch joins it instead of starting another.
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = sentinelRef.current;
     if (!el || !hasNextPage || isFetchingNextPage) return;
     let raf = 0;
+    let requested = false;
     const check = () => {
       raf = 0;
+      if (requested) return;
       const top = el.getBoundingClientRect().top;
       const vh = window.innerHeight;
-      if (top < vh + 600 && top > -2 * vh) fetchNextPage();
+      if (top < vh + 600 && top > -2 * vh) {
+        requested = true;
+        // If the call only joined another fetch (a background refetch), this
+        // effect won't re-run for it, so allow a new check once it settles.
+        fetchNextPage({ cancelRefetch: false }).finally(() => {
+          requested = false;
+        });
+      }
     };
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(check);
