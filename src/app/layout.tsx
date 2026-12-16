@@ -94,8 +94,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 version, the menu and the account controls. The page's own title
                 band (offers-feed.tsx) sits right under it. */}
             <header className="relative z-40 bg-brand-dark text-white">
-              <div className="mx-auto flex h-14 max-w-page items-center justify-between gap-2 px-3 sm:h-16 sm:px-6 lg:px-10">
-                <div className="flex min-w-0 items-center gap-2 lg:gap-5">
+              {/* Full width with the old site's side padding: the logo sits at the
+                left edge, the account controls at the right edge. */}
+              <div className="flex h-14 items-center justify-between gap-2 px-3 sm:h-[3.75rem] sm:px-6">
+                <div className="flex min-w-0 items-center gap-2 lg:gap-6">
                   <Link
                     href="/"
                     aria-label={`${APP_NAME} home`}
@@ -106,23 +108,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <Image
                       src="/brand/checkdebonus-icon-on-green.svg"
                       alt=""
-                      width={30}
-                      height={30}
+                      width={32}
+                      height={32}
                       priority
                       unoptimized
-                      className="block h-[30px] w-[30px] sm:hidden lg:block xl:hidden"
+                      className="block size-8 sm:hidden lg:block xl:hidden"
                     />
                     <Image
                       src="/brand/checkdebonus-logo-on-green.svg"
                       alt=""
-                      width={162}
-                      height={30}
+                      width={193}
+                      height={26}
                       priority
                       unoptimized
-                      className="hidden h-[30px] w-auto sm:block lg:hidden xl:block"
+                      className="hidden h-[26px] w-auto sm:block lg:hidden xl:block"
                     />
                   </Link>
-                  <span aria-hidden="true" className="hidden h-5 w-px bg-white/20 lg:block" />
                   <SiteMenu />
                 </div>
                 <HeaderNav />

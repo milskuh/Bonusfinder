@@ -544,12 +544,13 @@ export function OffersFeed({
                 page resolves), on a small white card like the offer cards below:
                 the number, with "Nu actief" and what it counts beside it. */}
             {total !== null && (
-              <div className="flex shrink-0 items-center gap-3 self-start rounded-2xl bg-card py-2.5 pr-4 pl-4 text-card-foreground lg:self-auto lg:pr-5">
-                <p className="font-display text-[28px] leading-none font-[750] tracking-[-0.04em] text-brand tabular-nums [font-variation-settings:'opsz'_48] sm:text-[32px] dark:text-brand-light">
+              <div className="flex shrink-0 items-center gap-4 self-start rounded-2xl bg-card px-5 py-3.5 text-card-foreground sm:gap-5 sm:px-6 sm:py-4 lg:self-auto">
+                <p className="font-sans text-[28px] leading-none font-bold tracking-[-0.02em] text-brand tabular-nums sm:text-[32px] dark:text-brand-light">
                   {total.toLocaleString(locale === "en" ? "en-GB" : "nl-NL")}
                 </p>
-                <p className="flex flex-col text-[13px] leading-snug text-muted-foreground">
-                  <span className="inline-flex items-center gap-2 font-medium text-card-foreground">
+                <span aria-hidden className="h-9 w-px bg-border" />
+                <p className="flex flex-col gap-1 text-[13px] leading-4 text-muted-foreground">
+                  <span className="inline-flex items-center gap-2 font-semibold text-card-foreground">
                     <span aria-hidden className="size-2 rounded-full bg-[#1fa463] shadow-[0_0_0_3px_rgba(31,164,99,0.16)]" />
                     {t(timeframe === "upcoming" ? "offers.upcomingLabel" : "offers.liveLabel")}
                   </span>
