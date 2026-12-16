@@ -170,6 +170,9 @@ const SAVING_KINDS: ReadonlySet<DealKind> = new Set<DealKind>([
   "unknown",
 ]);
 
+/** A deal text that limits who gets the price (a membership, a card, an app). */
+const CONDITION = /premium|lidmaatschap|\blid\b|bonuskaart|klantenkaart|\bapp\b|alleen online|online only/i;
+
 /** The main price (or, without one, the deal text) on the card's price line. */
 function PriceTag({ sale, lead, compact }: { sale: number | null; lead: string; compact: boolean }) {
   return sale == null ? (
@@ -262,6 +265,10 @@ export function OfferCard({
   const textTone = dealText == null ? null : SAVING_KINDS.has(kind) ? "deal" : kind === "label" ? "label" : null;
   const badge = discount > 0 ? `-${discount}%` : textTone ? dealText : null;
   const badgeTone = discount > 0 ? "deal" : textTone;
+  // Who gets the price, when not everyone does ("Met Premium-lidmaatschap" at
+  // Gall & Gall): beside a discount the deal text isn't in the block, so it gets
+  // its own line under the price, or a -25% reads as a price for everyone.
+  const condition = discount > 0 && dealText && CONDITION.test(dealText) ? dealText : null;
   const showBadge = badge != null && !(sale == null && priceLead === badge);
   const dateLabel = isUpcoming
     ? t("card.validRange", { from: formatDate(validFrom), until: formatDate(lastDay) })
@@ -399,6 +406,9 @@ export function OfferCard({
           <p className="-mt-0.5 text-[11px] leading-none text-muted-foreground line-through tabular-nums sm:text-[13px]">
             {euro.format(original)}
           </p>
+        )}
+        {condition && (
+          <p className="text-[11px] leading-snug font-medium text-foreground/80 sm:text-xs">{condition}</p>
         )}
         {perItem && (
           <p className="truncate text-[11px] font-medium tabular-nums text-muted-foreground sm:text-xs">
