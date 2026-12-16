@@ -47,3 +47,14 @@ const FALLBACK: SupermarketBrand = {
 export function supermarketBrand(slug: string): SupermarketBrand {
   return BRANDS[slug] ?? { ...FALLBACK, badge: slug.slice(0, 2).toUpperCase() };
 }
+
+/**
+ * Square logo tiles in /public/logos/tiles (one per store, the logo on its own
+ * background colour), so every store reads at the same size and shape. Stores
+ * without a tile fall back to their regular logo.
+ */
+const TILES = new Set(["ah", "aldi", "dekamarkt", "dirk", "gall", "hoogvliet", "jumbo", "lidl", "plus"]);
+
+export function supermarketTile(slug: string): string | null {
+  return TILES.has(slug) ? `/logos/tiles/${slug}.png` : null;
+}
