@@ -11,7 +11,7 @@
 import Link from "next/link";
 import { useLang } from "@/components/language-provider";
 import { openCookieSettings } from "@/components/cookie-consent";
-import { APP_NAME, OWNER, PRIVACY_UPDATED } from "@/lib/config";
+import { APP_NAME, APP_NAME_IN_TEXT, OWNER, PRIVACY_UPDATED } from "@/lib/config";
 
 const CONTROLLER = {
   legalName: OWNER.legalName ?? APP_NAME,
@@ -224,7 +224,7 @@ export function PrivacyContent() {
         )}
 
         <p className="mt-10 text-sm">
-          <Link href="/" className="font-medium text-brand underline underline-offset-2">← Back to {APP_NAME}</Link>
+          <Link href="/" className="font-medium text-brand underline underline-offset-2">← Back to {APP_NAME_IN_TEXT}</Link>
         </p>
       </article>
     );
@@ -324,7 +324,7 @@ export function PrivacyContent() {
       )}
 
       <p className="mt-10 text-sm">
-        <Link href="/" className="font-medium text-brand underline underline-offset-2">← Terug naar {APP_NAME}</Link>
+        <Link href="/" className="font-medium text-brand underline underline-offset-2">← Terug naar {APP_NAME_IN_TEXT}</Link>
       </p>
     </article>
   );

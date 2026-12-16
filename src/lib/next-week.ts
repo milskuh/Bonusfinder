@@ -63,8 +63,8 @@ export function nextWeekCopy(
 ): NextWeekCopy {
   const phrase = store.searchPhrase ?? `${store.name} aanbiedingen`;
   const source = {
-    nl: `CheckDeBonus haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op bij ${store.name}.`,
-    en: `CheckDeBonus collects the deals from ${store.name} ${SCRAPE_FREQUENCY.en}.`,
+    nl: `Check de bonus haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op bij ${store.name}.`,
+    en: `Check de bonus collects the deals from ${store.name} ${SCRAPE_FREQUENCY.en}.`,
   };
 
   // Offers that have not started yet may still start this week (Lidl's
@@ -80,7 +80,7 @@ export function nextWeekCopy(
     const what = store.dealWord === "bonus" ? `bonus${offersNl}` : offersNl;
     return {
       online: true,
-      // "AH bonus volgende week (14 t/m 20 december) | CheckDeBonus"
+      // "AH bonus volgende week (14 t/m 20 december) | Check de bonus"
       title: metaTitle(`${phrase} volgende week (${rangeNl.replace(/ \d{4}$/, "")})`, `${phrase} volgende week`),
       description: metaDescription(
         `${phrase} volgende week: ${n} acties van ${rangeNl}, met prijzen en kortingen op een rij.`,
@@ -121,7 +121,7 @@ export function nextWeekCopy(
     description: when
       ? metaDescription(
           `${phrase} volgende week: ${store.name} publiceert de nieuwe folder meestal op ${when.nl}.`,
-          [`Bekijk tot die tijd de ${store.name} aanbiedingen van deze week op CheckDeBonus.`, "Bekijk tot die tijd de aanbiedingen van deze week."],
+          [`Bekijk tot die tijd de ${store.name} aanbiedingen van deze week op check de bonus.`, "Bekijk tot die tijd de aanbiedingen van deze week."],
         )
       : metaDescription(
           `${phrase} volgende week: zodra ${store.name} de nieuwe folder publiceert, staan de aanbiedingen op deze pagina.`,
@@ -240,8 +240,8 @@ export function allStoresNextWeekCopy(upcoming: StoreUpcoming[], now = new Date(
   const onlineNames = online.map((s) => s.store.name);
   const expected = whenSentence(waiting.map((s) => s.store));
   const source = {
-    nl: `CheckDeBonus haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op.`,
-    en: `CheckDeBonus collects the deals ${SCRAPE_FREQUENCY.en}.`,
+    nl: `Check de bonus haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op.`,
+    en: `Check de bonus collects the deals ${SCRAPE_FREQUENCY.en}.`,
   };
 
   const answer = online.length

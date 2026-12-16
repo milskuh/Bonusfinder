@@ -28,7 +28,7 @@ export default function AanbiedingenHub() {
     <main className="py-4 sm:py-8">
       <JsonLd
         data={breadcrumbLd([
-          { name: "CheckDeBonus", path: "/" },
+          { name: "Check de bonus", path: "/" },
           { name: "Aanbiedingen", path: "/aanbiedingen" },
         ])}
       />

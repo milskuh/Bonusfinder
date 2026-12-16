@@ -1,16 +1,22 @@
 /**
  * App-wide branding constants — single source of truth for the visible
- * product name. "CheckDeBonus" is a proper noun and stays identical in NL/EN.
+ * product name, identical in NL/EN. The owner's rule (16 December 2026): the
+ * brand is written as it is spoken, three words: "Check de bonus" when it stands
+ * alone, starts a sentence or follows the title separator ("… | Check de
+ * bonus"), "check de bonus" anywhere else. Only the domain is one word: checkdebonus.nl.
  */
-export const APP_NAME = "CheckDeBonus";
+export const APP_NAME = "Check de bonus";
+
+/** The brand inside a sentence. */
+export const APP_NAME_IN_TEXT = "check de bonus";
 
 /**
- * Who runs CheckDeBonus: the data controller on /privacy and the contact address
+ * Who runs Check de bonus: the data controller on /privacy and the contact address
  * in the footer. One place, so the pages can't disagree.
  *
  * TODO(eigenaar): vul de juridische naam, het contactadres en (indien van
  * toepassing) het KvK-nummer in. Zolang een waarde null is, toont de site geen
- * placeholder: de privacypagina noemt dan "CheckDeBonus" als verantwoordelijke en
+ * placeholder: de privacypagina noemt dan "Check de bonus" als verantwoordelijke en
  * laat de contactzinnen weg, en de footer toont geen e-mailadres.
  */
 /**
@@ -39,21 +45,21 @@ export const TITLE_SEPARATOR = " | ";
 
 /**
  * Google cuts titles off at roughly 60 characters on desktop (it measures
- * pixels, so this is approximate). 61 since the rebrand: "CheckDeBonus" is one
- * character longer than "Bonusfinder", and a limit of 60 made seven pages fall
- * back to a shorter title without "deze week". At 61 every page keeps the title
- * it had, with only the brand swapped (same 46-character cut-off before the brand).
+ * pixels, so this is approximate). 63 since the brand became "Check de bonus":
+ * two characters longer than "CheckDeBonus", but about as wide on screen (two
+ * narrow spaces, one capital instead of three). At 63 every page keeps the title it had, with only
+ * the brand swapped (the same 46-character cut-off before the brand).
  */
-export const TITLE_MAX = 61;
+export const TITLE_MAX = 63;
 
 /** Google's snippet shows roughly 155 characters of a meta description. */
 export const DESCRIPTION_MAX = 155;
 
 /**
  * Homepage / default `<title>`. Leads with the target keyword ("supermarkt
- * aanbiedingen") and ends with the brand; 60 characters, under TITLE_MAX.
+ * aanbiedingen") and ends with the brand; 62 characters, under TITLE_MAX.
  */
-export const APP_TITLE_DEFAULT = "Supermarkt aanbiedingen deze week vergelijken | CheckDeBonus";
+export const APP_TITLE_DEFAULT = "Supermarkt aanbiedingen deze week vergelijken | Check de bonus";
 
 /**
  * Homepage meta description. The first sentence opens with the target keyword,
