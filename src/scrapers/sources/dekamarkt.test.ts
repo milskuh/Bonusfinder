@@ -7,6 +7,8 @@ import {
   parseDekaContent,
   parseDutchDate,
   periodFromEndDate,
+  currentPeriod,
+  parseActiveEndDate,
   parseSingleDayValidity,
   parseOffersPage,
 } from "./dekamarkt";
@@ -72,6 +74,40 @@ test("periodFromEndDate: Tue→Mon window is [end-6 .. end]", () => {
   assert.equal(validFrom.getHours(), 0);
   assert.equal(ymd(validUntil), "2026-08-10");
   assert.equal(validUntil.getHours(), 23);
+});
+
+test("currentPeriod: an ordinary week stays [end-6 .. end]", () => {
+  const p = currentPeriod(new Date(2026, 7, 10), new Date(2026, 7, 6, 12)); // t/m ma 10 aug, on do 6 aug
+  assert.equal(ymd(p.validFrom), "2026-08-04");
+  assert.equal(ymd(p.validUntil), "2026-08-10");
+});
+
+// Christmas 2026: one period, di 15 dec t/m za 26 dec. end − 6 = zo 20 dec.
+const XMAS_END = new Date(2026, 11, 26);
+
+test("currentPeriod: a period longer than a week starts on the last Tuesday, not end-6", () => {
+  const p = currentPeriod(XMAS_END, new Date(2026, 11, 16, 2)); // wo 16 dec, nightly run
+  assert.equal(ymd(p.validFrom), "2026-12-15");
+  assert.equal(p.validFrom.getHours(), 0);
+  assert.equal(ymd(p.validUntil), "2026-12-26");
+  // The first night of the period itself.
+  assert.equal(ymd(currentPeriod(XMAS_END, new Date(2026, 11, 15, 2)).validFrom), "2026-12-15");
+});
+
+test("currentPeriod: the stored start holds for the rest of the period", () => {
+  const stored = new Date(2026, 11, 15);
+  for (const day of [16, 20, 22, 26]) {
+    const p = currentPeriod(XMAS_END, new Date(2026, 11, day, 2), stored);
+    assert.equal(ymd(p.validFrom), "2026-12-15", `on ${day} dec`);
+  }
+  // A wrong later start already stored (20 dec, from the old code) is corrected.
+  assert.equal(ymd(currentPeriod(XMAS_END, new Date(2026, 11, 16, 2), new Date(2026, 11, 20)).validFrom), "2026-12-15");
+});
+
+test("parseActiveEndDate reads the active 't/m' button", () => {
+  const html = `<div><button class="active">t/m&nbsp;za 26 dec</button><button>vanaf&nbsp;zo 27 dec</button></div>`;
+  assert.equal(ymd(parseActiveEndDate(html, new Date(2026, 11, 16))!), "2026-12-26");
+  assert.equal(parseActiveEndDate("<div></div>", new Date(2026, 11, 16)), null);
 });
 
 test("parseSingleDayValidity pins a card to its stated day, else null", () => {

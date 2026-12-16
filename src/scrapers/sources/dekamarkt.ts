@@ -25,6 +25,7 @@
 // discount, exactly as required. A real "25% KORTING" (1.12 vs 1.49) is a genuine
 // per-unit cut and keeps its computed %.
 import * as cheerio from "cheerio";
+import { db } from "../../lib/db";
 import { decideCategory } from "../decide";
 import { normalizePrice } from "../normalize";
 import type { ScrapedOffer, Scraper } from "../types";
@@ -180,6 +181,36 @@ export function periodFromEndDate(endDate: Date): { validFrom: Date; validUntil:
 }
 
 /**
+ * The current period's window, also for periods that are not the usual week.
+ *
+ * The page names only the end date. Around Christmas 2026 DekaMarkt ran one
+ * 12-day period, Tue 15 Dec to Sat 26 Dec ("t/m za 26 dec"); end − 6 put its
+ * start on 20 Dec, in the future, so no offer counted as running and the
+ * nightly run failed on DekaMarkt.
+ *
+ * - When end − 6 is after `today` the period is longer than a week. It started
+ *   on the last Tuesday on or before today: DekaMarkt periods begin on a Tuesday.
+ * - `knownStart` is the earliest start already stored for offers ending on the
+ *   same day. The earlier of it and the guess wins, so the start found on the
+ *   period's first night stays put. persist.ts keys offers on the ISO week of
+ *   validFrom, so a start that moved into a later week would duplicate offers.
+ */
+export function currentPeriod(
+  endDate: Date,
+  today: Date,
+  knownStart: Date | null = null,
+): { validFrom: Date; validUntil: Date } {
+  const week = periodFromEndDate(endDate);
+  let validFrom = week.validFrom;
+  if (validFrom.getTime() > today.getTime()) {
+    const sinceTuesday = (today.getDay() - 2 + 7) % 7;
+    validFrom = dayStart(addDays(today, -sinceTuesday));
+  }
+  if (knownStart && knownStart.getTime() < validFrom.getTime()) validFrom = dayStart(knownStart);
+  return { validFrom, validUntil: week.validUntil };
+}
+
+/**
  * A per-card single-day override from the `.packaging` note, e.g.
  * "…Deze aanbieding is alleen geldig op zaterdag 8 augustus" → that day only.
  * Returns null when the note carries no such date (a plain "max. 2 per klant" or
@@ -210,20 +241,25 @@ function cleanImage(src: string | undefined): string | null {
   }
 }
 
+/** The active week button's end date ("t/m ma 10 aug" → 10 Aug), or null. */
+export function parseActiveEndDate(html: string, today = new Date()): Date | null {
+  const $ = cheerio.load(html);
+  const headerEnd = $("button.active").filter((_, b) => /t\/m/i.test($(b).text())).first().text();
+  return parseDutchDate(headerEnd, today);
+}
+
 /**
  * Parse the DekaMarkt offers page (all department sections) into ScrapedOffers.
  * The weekly window comes from the header's active week button; a card whose
  * `.packaging` note pins it to a single day overrides that. Cards are deduped by
  * `data-product-id`.
  */
-export function parseOffersPage(html: string, today = new Date()): ScrapedOffer[] {
+export function parseOffersPage(html: string, today = new Date(), knownStart: Date | null = null): ScrapedOffer[] {
   const $ = cheerio.load(html);
 
-  // "t/m ma 10 aug" on the active week button → the current period's end date.
-  const headerEnd = $("button.active").filter((_, b) => /t\/m/i.test($(b).text())).first().text();
-  const endDate = parseDutchDate(headerEnd, today);
+  const endDate = parseActiveEndDate(html, today);
   const period = endDate
-    ? periodFromEndDate(endDate)
+    ? currentPeriod(endDate, today, knownStart)
     : { validFrom: dayStart(addDays(today, -6)), validUntil: dayEnd(addDays(today, 6)) };
 
   const byId = new Map<string, ScrapedOffer>();
@@ -288,10 +324,25 @@ export function parseOffersPage(html: string, today = new Date()): ScrapedOffer[
 
 // --- Orchestration ----------------------------------------------------------
 
+/** The earliest start stored for DekaMarkt offers that end on `endDate`. */
+async function storedPeriodStart(endDate: Date | null): Promise<Date | null> {
+  if (!endDate) return null;
+  const row = await db.offer.findFirst({
+    where: {
+      supermarket: { slug: "dekamarkt" },
+      validUntil: { gte: dayStart(endDate), lte: dayEnd(endDate) },
+    },
+    orderBy: { validFrom: "asc" },
+    select: { validFrom: true },
+  });
+  return row?.validFrom ?? null;
+}
+
 async function scrape(): Promise<ScrapedOffer[]> {
   const today = new Date();
   const html = await httpText(OFFERS_URL);
-  const offers = parseOffersPage(html, today);
+  const knownStart = await storedPeriodStart(parseActiveEndDate(html, today));
+  const offers = parseOffersPage(html, today, knownStart);
   if (process.env.SCRAPE_DEBUG) console.error(`  [dekamarkt] ${offers.length} offers`);
   if (offers.length === 0) {
     throw new Error("No DekaMarkt offers found (page structure may have changed).");
