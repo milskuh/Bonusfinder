@@ -16,15 +16,18 @@ import { ThemeToggle } from "@/components/theme-provider";
 
 // Clerk's default buttons render as bare ~24px text links; our own children give
 // them a proper padded tap target (and a brand CTA for sign-up).
+// White on the dark-green top bar; sign-up is the one filled (white) button.
 const loginClass =
-  "inline-flex items-center rounded-md px-2.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:px-3";
+  "inline-flex min-h-10 items-center rounded-xl px-2 text-[13px] font-medium text-white transition-colors hover:bg-white/10 sm:min-h-11 sm:px-3.5 sm:text-[15px]";
 const signupClass =
-  "inline-flex items-center rounded-md bg-brand px-2.5 py-2 text-sm font-medium text-white transition-colors hover:bg-brand/90 sm:px-3";
+  "inline-flex min-h-10 items-center rounded-xl bg-white px-2.5 text-[13px] font-semibold text-brand-dark transition-colors hover:bg-white/90 sm:min-h-11 sm:px-5 sm:text-[15px]";
+const linkClass =
+  "inline-flex min-h-11 items-center rounded-xl px-2.5 text-sm text-white/85 transition-colors hover:bg-white/10 hover:text-white";
 
 export function HeaderNav() {
   const { t } = useLang();
   return (
-    <nav className="flex items-center gap-1.5 sm:gap-3">
+    <nav className="flex items-center gap-1 sm:gap-2">
       <ThemeToggle />
       <LanguageToggle />
       {/* SignedIn/SignedOut render nothing until Clerk's script has loaded, which
@@ -44,13 +47,13 @@ export function HeaderNav() {
       <SignedIn>
         <a
           href="/favorites"
-          className="inline-flex items-center rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className={linkClass}
         >
           {t("nav.favorites")}
         </a>
         <a
           href="/basket"
-          className="inline-flex items-center rounded-md px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className={linkClass}
         >
           {t("nav.basket")}
         </a>

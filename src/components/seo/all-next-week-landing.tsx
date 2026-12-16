@@ -39,9 +39,11 @@ export async function AllNextWeekLanding() {
       />
       <JsonLd data={faqLd(copy.faq.nl)} />
 
+      {/* In the mint title band, right above the page title (offers-feed.tsx). */}
+      <div className="bg-band text-band-muted">
       <nav
         aria-label="Kruimelpad"
-        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 pt-4 text-sm text-muted-foreground sm:px-6"
+        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 pt-4 text-sm sm:px-6"
       >
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
@@ -60,6 +62,7 @@ export async function AllNextWeekLanding() {
           Aanbiedingen deze week
         </Link>
       </nav>
+      </div>
 
       <OffersFeed
         initialTimeframe="upcoming"

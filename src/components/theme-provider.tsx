@@ -88,7 +88,7 @@ export function ThemeToggle() {
       onClick={() => setTheme(CYCLE[(CYCLE.indexOf(theme) + 1) % CYCLE.length])}
       aria-label={label}
       title={label}
-      className="grid size-9 place-items-center rounded-md border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+      className="grid size-10 place-items-center rounded-xl sm:size-11 border border-white/25 text-white transition-colors hover:bg-white/10"
     >
       <Icon className="size-4" aria-hidden />
     </button>

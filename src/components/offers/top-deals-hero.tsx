@@ -8,21 +8,20 @@
 // A horizontal scroll row with real overflow + arrow controls (desktop) and
 // touch/scroll-snap (mobile) makes it a proper carousel, not more grid.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Flame } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useOffers } from "@/hooks/use-offers";
 import { HERO_MAX, HERO_MIN, heroItems, heroQueries, type HeroInitial } from "@/lib/offers-query";
 import { useLang } from "@/components/language-provider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OfferCard } from "./offer-card";
-import styles from "./offers-feed.module.css";
 
 const MAX = HERO_MAX;
 
 function HeroSkeleton() {
   return (
-    <div className="w-36 shrink-0 snap-start sm:w-44">
-      <div className="overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border">
-        <Skeleton className="aspect-[3/2] w-full rounded-none" />
+    <div className="w-[9.75rem] shrink-0 snap-start sm:w-[13.5rem]">
+      <div className="overflow-hidden rounded-[20px] bg-card p-1.5 sm:p-[7px]">
+        <Skeleton className="aspect-[3/2] w-full rounded-[14px]" />
         <div className="flex flex-col gap-2 p-2 sm:p-3">
           <Skeleton className="h-3 w-full" />
           <Skeleton className="h-6 w-20" />
@@ -110,15 +109,15 @@ export function TopDealsHero({
   const hasOverflow = !(edges.atStart && edges.atEnd);
 
   return (
+    // Lives in the mint title band (offers-feed.tsx), under a thin line.
     <section
       aria-labelledby="top-deals-heading"
-      className={`${styles.panel} ${styles.reveal} mb-3 sm:mb-5`}
+      className="border-t border-band-line pt-4 pb-5 sm:pt-6 sm:pb-9"
     >
-      <div className="mb-2 flex items-center gap-2 sm:mb-3">
-        <Flame className="size-4 shrink-0 text-brand" aria-hidden />
+      <div className="mb-3 flex items-center gap-2 sm:mb-4">
         <h2
           id="top-deals-heading"
-          className="text-base font-bold tracking-tight sm:text-lg"
+          className="text-lg leading-tight font-semibold tracking-[-0.02em] sm:text-[23px]"
         >
           {title(isPending ? MAX : items.length)}
         </h2>
@@ -132,7 +131,7 @@ export function TopDealsHero({
               onClick={() => page(-1)}
               disabled={edges.atStart}
               aria-label={t("hero.prev")}
-              className="grid size-9 place-items-center rounded-full border border-border bg-card text-foreground transition hover:border-foreground/40 disabled:cursor-default disabled:opacity-40"
+              className="grid size-11 place-items-center rounded-xl bg-card text-card-foreground transition hover:bg-card/80 disabled:cursor-default disabled:opacity-45"
             >
               <ChevronLeft className="size-4" aria-hidden />
             </button>
@@ -141,7 +140,7 @@ export function TopDealsHero({
               onClick={() => page(1)}
               disabled={edges.atEnd}
               aria-label={t("hero.next")}
-              className="grid size-9 place-items-center rounded-full border border-border bg-card text-foreground transition hover:border-foreground/40 disabled:cursor-default disabled:opacity-40"
+              className="grid size-11 place-items-center rounded-xl bg-card text-card-foreground transition hover:bg-card/80 disabled:cursor-default disabled:opacity-45"
             >
               <ChevronRight className="size-4" aria-hidden />
             </button>
@@ -154,14 +153,14 @@ export function TopDealsHero({
         // Proximity (not mandatory) snap: still snaps to a card at rest, but a
         // mandatory snap yanks the arrows' smooth programmatic scroll back to the
         // first snap point, so the carousel wouldn't page. See page().
-        className="flex snap-x snap-proximity gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 flex snap-x snap-proximity scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:scroll-px-0 sm:gap-3.5 sm:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {isPending
           ? Array.from({ length: 6 }).map((_, i) => <HeroSkeleton key={i} />)
           : // The strip sits right under the H1: its first photos are above
             // the fold, the very first the likely LCP image.
             items.map((offer, i) => (
-              <div key={offer.id} className="w-36 shrink-0 snap-start sm:w-44">
+              <div key={offer.id} className="w-[9.75rem] shrink-0 snap-start sm:w-[13.5rem]">
                 <OfferCard
                   offer={offer}
                   hideBestBadge

@@ -77,7 +77,7 @@ function StoreLinks({ onPick }: { onPick: () => void }) {
                 width={24}
                 height={24}
                 loading="lazy"
-                className="h-6 w-6 shrink-0 rounded bg-white object-contain p-0.5 ring-1 ring-border"
+                className="h-6 w-6 shrink-0 rounded-md bg-white object-contain p-0.5 ring-1 ring-border"
               />
             )}
             <span>
@@ -164,8 +164,8 @@ export function SiteMenu() {
       aria-expanded={panel === p}
       aria-controls={`site-menu-${p}`}
       onClick={() => setPanel(panel === p ? null : p)}
-      className={`inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-foreground ${
-        panel === p ? "bg-accent text-foreground" : "text-muted-foreground"
+      className={`inline-flex min-h-11 items-center gap-1 rounded-xl px-3 text-[15px] font-medium transition-colors hover:bg-white/10 hover:text-white ${
+        panel === p ? "bg-white/10 text-white" : "text-white/85"
       }`}
     >
       {label}
@@ -174,7 +174,7 @@ export function SiteMenu() {
   );
 
   const dropdown =
-    "absolute inset-x-0 top-full z-50 border-b bg-background shadow-lg";
+    "absolute inset-x-0 top-full z-50 border-b bg-card text-foreground shadow-lg";
 
   return (
     <div ref={rootRef} className="flex items-center">
@@ -187,14 +187,14 @@ export function SiteMenu() {
         <Link
           href="/aanbiedingen"
           prefetch={false}
-          className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-3 text-[15px] font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
         >
           {text.all}
         </Link>
         <Link
           href={GUIDES.path}
           prefetch={false}
-          className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-3 text-[15px] font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
         >
           {locale === "en" ? GUIDES.nameEn : GUIDES.name}
         </Link>
@@ -203,7 +203,7 @@ export function SiteMenu() {
           hidden={panel !== "stores"}
           className={dropdown}
         >
-          <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+          <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6">
             <StoreLinks onPick={close} />
           </div>
         </div>
@@ -212,7 +212,7 @@ export function SiteMenu() {
           hidden={panel !== "categories"}
           className={dropdown}
         >
-          <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+          <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6">
             <CategoryLinks onPick={close} />
           </div>
         </div>
@@ -225,7 +225,7 @@ export function SiteMenu() {
         aria-controls="site-menu-mobile"
         aria-label={mobileOpen ? text.close : text.menu}
         onClick={() => setMobileOpen(!mobileOpen)}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:hidden"
+        className="inline-flex size-10 items-center justify-center rounded-xl border border-white/25 sm:size-11 text-white transition-colors hover:bg-white/10 lg:hidden"
       >
         <svg
           aria-hidden
