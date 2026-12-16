@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowDownUp, ChevronDown, Loader2, Search, Store, X } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { ArrowDownUp, ChevronDown, Loader2, Search, X } from "lucide-react";
 import { useOffers, type OffersResponse } from "@/hooks/use-offers";
 import { dateTimeLabel, filterPath } from "@/lib/seo";
 import { feedHeading, feedSectionTitles } from "@/lib/feed-heading";
@@ -38,6 +38,53 @@ const FIRST_ROW = 5;
 /** Same items in the same order (filter lists are tiny). */
 const sameList = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((v, i) => v === b[i]);
+
+/**
+ * Gives an element a min-height that only ratchets up, so content that gets
+ * shorter (a title that now fits one line) doesn't pull the page up under the
+ * reader. Reset when the element's width changes (rotation, resize), since
+ * wrapping depends on it.
+ */
+function useNoShrink(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let width = 0;
+    let max = 0;
+    const ro = new ResizeObserver(() => {
+      if (el.offsetWidth !== width) {
+        width = el.offsetWidth;
+        max = 0;
+        el.style.minHeight = "";
+      }
+      if (el.offsetHeight > max) {
+        max = el.offsetHeight;
+        el.style.minHeight = `${max}px`;
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+}
+
+/**
+ * A number per result set (its first page object). Cards are keyed by it as
+ * well as by offer id, so a new filter's results replace the old cards rather
+ * than moving the ones that appear in both: moved cards count as layout
+ * shifts, newly inserted ones don't. Loading more pages keeps the same first
+ * page, so infinite scroll never remounts what's already there.
+ */
+const resultSetIds = new WeakMap<object, number>();
+let lastResultSetId = 0;
+function resultSetId(firstPage: object | undefined): number {
+  if (!firstPage) return 0;
+  let id = resultSetIds.get(firstPage);
+  if (id === undefined) {
+    id = ++lastResultSetId;
+    resultSetIds.set(firstPage, id);
+  }
+  return id;
+}
 
 function OfferSkeleton() {
   // Mirrors the compact <OfferCard> geometry (padding + type scale) so the grid
@@ -103,13 +150,17 @@ export function OffersFeed({
   // can't cause a hydration mismatch (unlike reading the URL during render).
   const [categories, setCategories] = useState<string[]>(initialCategories);
   const [supermarkets, setSupermarkets] = useState<string[]>(initialSupermarkets);
-  // Mobile-only: the store chips live behind a collapsible "Winkels" disclosure
-  // so they don't add a permanent panel above the fold. Always shown at lg (a
-  // chip row under the categories), where this flag is ignored.
-  const [storesOpen, setStoresOpen] = useState(false);
   // The stores to offer as chips: only those with active offers (empty until
-  // loaded). Failure/empty simply renders no store row — the feed still works.
-  const { data: stores = [] } = useSupermarkets();
+  // loaded). While they load the row already holds its place (just "Alle"), so
+  // the filter bar doesn't grow a row after first paint; a failed or empty
+  // answer drops the row and the feed still works.
+  const { data: stores = [], isPending: storesPending } = useSupermarkets();
+  const showStoreRow = storesPending || stores.length > 0;
+  // Set once the top-deals strip has been on screen. From then on the strip
+  // keeps its place when a filter has too few deals of its own (see
+  // TopDealsHero), so the filter bar under it doesn't jump up and down.
+  const [heroShown, setHeroShown] = useState(false);
+  const onHeroShown = useCallback(() => setHeroShown(true), []);
   // `rawQuery` mirrors the input on every keystroke; `query` is the debounced
   // term that actually drives the fetch + URL, so we don't fire a request per
   // keystroke.
@@ -200,60 +251,72 @@ export function OffersFeed({
     }
   }, [query, categories, supermarkets, timeframe, sort, startPage]);
 
-  // When the active filters change while you're down in the grid, go back to
-  // where the results start: the filter bar stays docked at the top and the new
-  // offers begin right under it. Without this, switching filters deep in the
-  // infinite list strands you at the bottom of the new (often shorter) result
-  // set, and the scroll check below would load page after page to reach that
-  // stale depth. Above that point (header, top deals) the page doesn't move:
-  // it used to jump all the way to the top, which felt rough. A layout effect,
-  // so the stale position is never painted. Skips the first mount to keep
-  // back-navigation scroll.
+  // The docked filter bar on phones and tablets (below lg). It is sticky like
+  // on desktop, but with a negative `top`: the week toggle (its first row)
+  // stays above the screen edge while it is docked, so the docked bar starts
+  // at the search row. While you scroll down through the offers the search +
+  // sort row slides up out of sight too (data-hidden), leaving only the store
+  // and category rows; any scroll up brings it back. That keeps the docked bar
+  // at about a sixth of a 375×667 screen while reading, a quarter at most.
+  // The two offsets are measured from the rows themselves (CSS variables, read
+  // by offers-feed.module.css), so they follow font size and wrapping. Set as
+  // attributes and variables rather than state, so scrolling never re-renders
+  // the feed.
   const mainRef = useRef<HTMLDivElement | null>(null);
-  const firstScrollRef = useRef(true);
-  useLayoutEffect(() => {
-    if (firstScrollRef.current) {
-      firstScrollRef.current = false;
-      return;
-    }
-    const top = mainRef.current?.getBoundingClientRect().top ?? 0;
-    if (top < 0) window.scrollTo({ top: window.scrollY + top, behavior: "instant" });
-  }, [query, sort, timeframe, categories, supermarkets]);
-
-  // Phones and tablets: the docked filter bar slides away while you scroll down
-  // through the offers and comes back on any scroll up, so it doesn't keep a
-  // fifth of the screen. It stays while you type a search or the store list is
-  // open. Set as a data attribute rather than state, so scrolling never
-  // re-renders the feed; the CSS acts on it only below lg, where the bar is
-  // tallest and the screen shortest.
   const barRef = useRef<HTMLDivElement | null>(null);
+  const weekRef = useRef<HTMLDivElement | null>(null);
+  const searchRowRef = useRef<HTMLDivElement | null>(null);
+  const headRef = useRef<HTMLDivElement | null>(null);
+  // Last scroll position the auto-hide saw; the filter-change scroll below
+  // updates it so its own jump doesn't count as the reader scrolling.
+  const lastScrollYRef = useRef(0);
+  useEffect(() => {
+    const bar = barRef.current;
+    const week = weekRef.current;
+    const search = searchRowRef.current;
+    const head = headRef.current;
+    if (!bar || !week || !search || !head) return;
+    const measure = () => {
+      // offsetTop is relative to the bar (sticky makes it the offset parent).
+      const next = head.nextElementSibling as HTMLElement | null;
+      bar.style.setProperty("--bar-week", `${search.offsetTop - week.offsetTop}px`);
+      if (next) bar.style.setProperty("--bar-search", `${next.offsetTop - search.offsetTop}px`);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(bar);
+    return () => ro.disconnect();
+  }, []);
+
   useEffect(() => {
     const bar = barRef.current;
     const main = mainRef.current;
     if (!bar || !main) return;
-    let lastY = window.scrollY;
+    lastScrollYRef.current = window.scrollY;
     let raf = 0;
     const update = () => {
       raf = 0;
       const y = window.scrollY;
       // Ignore jitter (and iOS bounce) below a few pixels.
-      if (Math.abs(y - lastY) < 8) return;
-      const down = y > lastY;
-      lastY = y;
+      if (Math.abs(y - lastScrollYRef.current) < 8) return;
+      const down = y > lastScrollYRef.current;
+      lastScrollYRef.current = y;
       const typing =
         document.activeElement instanceof HTMLInputElement && bar.contains(document.activeElement);
-      const hide =
-        down &&
-        main.getBoundingClientRect().top < 0 &&
-        !typing &&
-        !bar.querySelector('[aria-expanded="true"]');
-      bar.toggleAttribute("data-hidden", hide);
+      // Docked: the bar has reached its sticky `top` (negative below lg).
+      const docked = main.getBoundingClientRect().top <= parseFloat(getComputedStyle(bar).top) + 1;
+      bar.toggleAttribute("data-hidden", down && docked && !typing);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
-    // Tabbing into a hidden bar brings it back.
-    const show = () => bar.removeAttribute("data-hidden");
+    // Tabbing into the hidden search row brings it back; a tap on a chip
+    // (which focuses it in some browsers) doesn't.
+    const show = (e: FocusEvent) => {
+      if (e.target instanceof Element && e.target.matches(":focus-visible")) {
+        bar.removeAttribute("data-hidden");
+      }
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     bar.addEventListener("focusin", show);
     return () => {
@@ -263,10 +326,37 @@ export function OffersFeed({
     };
   }, []);
 
+  // When the active filters change while the bar is docked (you're down in
+  // the grid), go back to where the results start, with the bar exactly where
+  // it was on screen and the new offers right under it. Without this,
+  // switching filters deep in the infinite list strands you at the bottom of
+  // the new (often shorter) result set, and the scroll check below would load
+  // page after page to reach that stale depth. Above that point (title, top
+  // deals) the page doesn't move at all. An instant jump in a layout effect,
+  // so the stale position is never painted. Skips the first mount to keep
+  // back-navigation scroll.
+  const firstScrollRef = useRef(true);
+  useLayoutEffect(() => {
+    if (firstScrollRef.current) {
+      firstScrollRef.current = false;
+      return;
+    }
+    const main = mainRef.current;
+    const bar = barRef.current;
+    if (!main || !bar) return;
+    const stickyTop = parseFloat(getComputedStyle(bar).top) || 0;
+    const top = main.getBoundingClientRect().top;
+    if (top < stickyTop) {
+      window.scrollTo({ top: window.scrollY + top - stickyTop, behavior: "instant" });
+      lastScrollYRef.current = window.scrollY;
+    }
+  }, [query, sort, timeframe, categories, supermarkets]);
+
   const {
     data,
     isPending,
     isError,
+    isPlaceholderData,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -282,8 +372,14 @@ export function OffersFeed({
     {
       // The server-rendered first page belongs to the page's own filter only.
       initialPage: pageView ? initialPage : undefined,
+      // A filter change keeps the previous offers on screen (dimmed) until the
+      // new ones arrive, instead of dropping to skeletons: the page keeps its
+      // length, so nothing under or around the grid jumps.
+      keepPrevious: true,
     },
   );
+  // Showing the previous filter's offers while the new ones load.
+  const stale = isPlaceholderData;
 
   // H1 + subtitle follow the filter: "Albert Heijn bonus deze week" on
   // /albert-heijn, and the same text when you pick AH on the home page.
@@ -298,6 +394,16 @@ export function OffersFeed({
     week: pageView ? intro?.week : null,
     query,
   });
+  // The strip's heading when a category has too few deals of its own and the
+  // strip falls back to the store's top deals (see TopDealsHero).
+  const fallbackHeroTitle = feedSectionTitles({
+    supermarkets,
+    categories: [],
+    locale,
+    timeframe,
+    week: null,
+    query,
+  }).hero;
   const heading = pageIntro
     ? { title: pageIntro.h1, subtitle: pageIntro.answer }
     : feedHeading(supermarkets, categories, locale, timeframe);
@@ -315,6 +421,7 @@ export function OffersFeed({
     return true;
   });
   const total = data?.pages[0]?.total ?? null;
+  const setId = resultSetId(data?.pages[0]);
 
   // Empty-state copy. For an unfiltered 'next week' view, the deals simply aren't
   // published yet (see Phase 0: e.g. AH reveals them only from Friday), so
@@ -345,7 +452,9 @@ export function OffersFeed({
   // again. A scroll check also loads while the sentinel is just above the
   // viewport (up to two screens), without loading every page for a reader who
   // is far down in the footer. The effect re-runs when hasNextPage /
-  // isFetchingNextPage change (also when the sentinel (un)mounts).
+  // isFetchingNextPage change (also when the sentinel (un)mounts). Not while
+  // the previous filter's offers stand in for a new one: their "next page"
+  // belongs to the old filter.
   //
   // One request per page: isFetchingNextPage only turns true after React
   // re-renders, a few frames after the call, and until then every scroll frame
@@ -357,7 +466,7 @@ export function OffersFeed({
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = sentinelRef.current;
-    if (!el || !hasNextPage || isFetchingNextPage) return;
+    if (!el || !hasNextPage || isFetchingNextPage || stale) return;
     let raf = 0;
     let requested = false;
     const check = () => {
@@ -385,7 +494,7 @@ export function OffersFeed({
       window.removeEventListener("resize", schedule);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage, stale]);
 
   // Scroll-reveal fallback. Where CSS scroll-driven animations are supported
   // (animation-timeline: view()), the stylesheet reveals each panel/card on its
@@ -456,10 +565,11 @@ export function OffersFeed({
 
   const clearSearch = () => setRawQuery("");
 
-  // The store filter chips, rendered in two chip rows: the mobile disclosure
-  // (below lg) and the row under the categories (lg up). Duplicate keys across
-  // the two lists are fine: each set has its own parent and only one is visible
-  // per breakpoint. Slightly shorter from lg, like the category chips.
+  // The store filter chips, one row at every width. Below lg each store is just
+  // its square logo tile (the same tiles as on the offer cards), with a clear
+  // green frame when selected, so all nine fit a short swipe; from lg the chip
+  // also carries the store's name and takes the store's own colour when
+  // selected, as before.
   const storeChips = (
     <>
       <button
@@ -482,27 +592,23 @@ export function OffersFeed({
             onClick={() => toggleSupermarket(store.slug)}
             aria-pressed={active}
             aria-label={store.name}
-            style={
+            // The store's own colours for the selected chip from lg (custom
+            // properties, so the phone tile can stay brand green).
+            style={{ "--store-bg": brand.color, "--store-fg": brand.foreground } as CSSProperties}
+            className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xl border-2 text-sm font-medium whitespace-nowrap transition lg:size-auto lg:min-h-10 lg:justify-start lg:gap-2 lg:border lg:py-1 lg:pr-3.5 lg:pl-1.5 ${
               active
-                ? {
-                    backgroundColor: brand.color,
-                    borderColor: brand.color,
-                    color: brand.foreground,
-                  }
-                : undefined
-            }
-            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border py-1.5 pr-3.5 pl-1.5 text-sm font-medium whitespace-nowrap transition lg:min-h-10 lg:py-1 ${
-              active
-                ? "shadow-sm"
+                ? "border-brand bg-brand shadow-sm lg:border-[var(--store-bg)] lg:bg-[var(--store-bg)] lg:text-[var(--store-fg)]"
                 : "border-transparent bg-muted text-foreground hover:bg-accent"
             }`}
           >
-            {/* Logo is decorative here — the visible name is the chip's
-                accessible label, so hide it from AT to avoid double-speak. */}
+            {/* Logo is decorative here: the chip's accessible name is the
+                store's name (aria-label), so hide it from AT to avoid double-speak. */}
             <span aria-hidden="true" className="inline-flex">
-              <SupermarketLogo supermarket={store} className="size-7" />
+              <SupermarketLogo supermarket={store} className="size-9 lg:size-7" />
             </span>
-            <span>{store.name}</span>
+            <span aria-hidden="true" className="hidden lg:inline">
+              {store.name}
+            </span>
           </button>
         );
       })}
@@ -521,6 +627,15 @@ export function OffersFeed({
         ? t("offers.countStores", { s: stores.length })
         : t("offers.countThisWeek");
 
+  // The title block and the results heading never shrink while you filter: a
+  // shorter title, the "Laatst bijgewerkt" line dropping out after a filter
+  // change, or a results heading that fits on one line instead of two would
+  // otherwise pull everything below up by a line (and push it down again).
+  const titleRef = useRef<HTMLElement | null>(null);
+  const resultsHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  useNoShrink(titleRef);
+  useNoShrink(resultsHeadingRef);
+
   return (
     <section ref={sectionRef}>
       {/* The mint band right under the top bar: the page title with the live
@@ -528,7 +643,7 @@ export function OffersFeed({
           keeps the page's max width. */}
       <div className="border-b border-band-line bg-band text-band-foreground">
         <div className="mx-auto max-w-7xl px-3 sm:px-6">
-          <header className="flex flex-col gap-3 pt-4 pb-4 sm:pt-5 sm:pb-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+          <header ref={titleRef} className="flex flex-col gap-3 pt-4 pb-4 sm:pt-5 sm:pb-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
             <div className="min-w-0">
               <h1 className="font-display text-[clamp(1.75rem,6.6vw,2.75rem)] leading-[1.05] font-[750] tracking-[-0.04em] text-balance [font-variation-settings:'opsz'_48]">
                 {heading?.title ?? t("offers.title")}
@@ -563,8 +678,16 @@ export function OffersFeed({
                 page resolves), on a small white card like the offer cards below:
                 the number, with "Nu actief" and what it counts beside it. */}
             {total !== null && (
-              <div className="flex shrink-0 items-center gap-3.5 self-start rounded-2xl bg-card px-4 py-3.5 text-card-foreground sm:gap-4 sm:px-5 sm:py-4 lg:self-auto">
-                <p className="font-sans text-[28px] leading-none font-semibold tracking-[-0.01em] text-brand [font-variant-numeric:proportional-nums] sm:text-[32px] dark:text-brand-light">
+              // From lg the card sits at the right of the title; a fixed
+              // minimum width (the widest label, "aanbiedingen volgende week")
+              // stops it sliding sideways as the number changes, and the
+              // number's own minimum width keeps the text beside it in place. Faded while
+              // the number still belongs to the previous filter.
+              <div
+                aria-busy={stale || undefined}
+                className={`flex shrink-0 items-center gap-3.5 self-start rounded-2xl bg-card px-4 py-3.5 text-card-foreground sm:gap-4 sm:px-5 sm:py-4 lg:min-w-[22.5rem] lg:self-auto ${styles.results} ${stale ? styles.resultsStale : ""}`}
+              >
+                <p className="font-sans text-[28px] leading-none font-semibold tracking-[-0.01em] text-brand lg:min-w-[4.8ch] lg:text-right [font-variant-numeric:proportional-nums] sm:text-[32px] dark:text-brand-light">
                   {total.toLocaleString(locale === "en" ? "en-GB" : "nl-NL")}
                 </p>
                 <span aria-hidden className="h-9 w-px bg-border" />
@@ -581,15 +704,17 @@ export function OffersFeed({
 
           {/* Curated first impression: the biggest discounts for the current view.
               Reflects the active store/category filters (so it doesn't vanish while
-              browsing) and collapses itself when there aren't enough real deals. */}
+              browsing) and collapses itself when there aren't enough real deals,
+              unless it was already on screen (keepPlace). */}
           {showHero && (
             <TopDealsHero
-              // A fresh strip (scrolled to the start) when the week changes.
-              key={timeframe}
               supermarkets={supermarkets}
               categories={categories}
               timeframe={timeframe}
               title={sectionTitles.hero}
+              fallbackTitle={fallbackHeroTitle}
+              keepPlace={heroShown}
+              onShown={onHeroShown}
               initial={
                 timeframe === initialTimeframe &&
                 sameList(categories, initialCategories) &&
@@ -606,97 +731,53 @@ export function OffersFeed({
       {/* Search + sort, category and store filters, and the results grid, at
           the full width of the page. */}
       <div ref={mainRef}>
-        {/* Filter bar panel — sticky so the sort + category controls stay
-            reachable while the grid scrolls beneath it. `top-0` because the app
-            header (layout.tsx) is a normal-flow element that scrolls away with
-            the page; if it's ever made sticky, offset this by its height. The
+        {/* Filter bar panel — sticky so the filters stay reachable while the
+            grid scrolls beneath it. The app header (layout.tsx) is a
+            normal-flow element that scrolls away with the page, so the bar
+            docks at the top edge: `top: 0` from lg, and a negative top below
+            lg that keeps the week toggle just above the edge (see
+            offers-feed.module.css and the auto-hide effect above). The
             document itself is the scroll container (no overflow:auto/hidden on
             any ancestor), so position:sticky resolves against the viewport. The
             panel's own opaque surface covers grid cards scrolling underneath,
-            so no frosted backdrop is needed.
+            so no frosted backdrop is needed. No scroll-reveal on the bar
+            itself: a control you need shouldn't fade in.
 
-            From lg up: week + search + sort, then one scrolling row of
-            categories and one of stores, so the docked bar stays low. On
-            phones: week + stores toggle, search + sort, categories. */}
+            From lg up: week + search + sort in one row, then one scrolling row
+            of categories and one of stores (order-last). On phones: week,
+            search + sort, stores, categories. */}
         <div
           ref={barRef}
-          className={`${styles.panel} ${styles.reveal} ${styles.filterBar} sticky top-0 z-30 mb-4 flex flex-col gap-2.5 sm:mb-6`}
+          className={`${styles.panel} ${styles.filterBar} sticky z-30 mb-4 flex flex-col gap-2 sm:mb-6 sm:gap-2.5`}
         >
-          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-3">
-            {/* Timeframe: this week vs. next week's ad. On phones it shares its
-                row with the store-filter disclosure toggle (right); from lg the
-                row wrapper drops out (contents) and it leads the search row. */}
-            <div className="flex items-center justify-between gap-2 lg:contents">
-              <div
-                role="group"
-                aria-label={t("timeframe.label")}
-                className="flex shrink-0 self-start rounded-[14px] bg-muted p-1 text-sm lg:self-auto"
-              >
-                {TIMEFRAMES.map((tf) => (
-                  <button
-                    key={tf.value}
-                    onClick={() => setTimeframe(tf.value)}
-                    aria-pressed={timeframe === tf.value}
-                    className={`inline-flex min-h-10 items-center rounded-[10px] px-3.5 py-1.5 font-medium whitespace-nowrap transition sm:px-[18px] lg:min-h-10 ${
-                      timeframe === tf.value
-                        ? "bg-brand font-semibold text-white"
-                        : "text-foreground hover:bg-accent"
-                    }`}
-                  >
-                    {t(tf.labelKey)}
-                  </button>
-                ))}
-              </div>
-
-              {/* Mobile store-filter toggle — hidden at lg, where the store row
-                  under the categories shows the chips directly. Badge shows the
-                  active store count. On phones a store icon stands in for the word and the chevron:
-                  beside the week toggle "Winkels ▾" needs 357px, and a 390px
-                  iPhone has 342, so it ran off the panel. The word stays in
-                  the accessible name. */}
-              {stores.length > 0 && (
+          <div ref={headRef} className="flex flex-col gap-2 sm:gap-2.5 lg:flex-row lg:items-center lg:gap-3">
+            {/* Timeframe: this week vs. next week's ad. Its own row on phones;
+                from lg it leads the search row. */}
+            <div
+              ref={weekRef}
+              role="group"
+              aria-label={t("timeframe.label")}
+              className="flex shrink-0 self-start rounded-[14px] bg-muted p-1 text-sm lg:self-auto"
+            >
+              {TIMEFRAMES.map((tf) => (
                 <button
-                  type="button"
-                  onClick={() => setStoresOpen((o) => !o)}
-                  aria-expanded={storesOpen}
-                  aria-controls="store-filter-mobile"
-                  title={t("filter.stores")}
-                  className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-muted px-3 py-1.5 text-sm font-medium text-foreground transition hover:bg-accent lg:hidden"
+                  key={tf.value}
+                  onClick={() => setTimeframe(tf.value)}
+                  aria-pressed={timeframe === tf.value}
+                  className={`inline-flex min-h-10 items-center rounded-[10px] px-3.5 py-1.5 font-medium whitespace-nowrap transition sm:px-[18px] lg:min-h-10 ${
+                    timeframe === tf.value
+                      ? "bg-brand font-semibold text-white"
+                      : "text-foreground hover:bg-accent"
+                  }`}
                 >
-                  <Store className="size-4 sm:hidden" aria-hidden />
-                  <span className="sr-only sm:not-sr-only">{t("filter.stores")}</span>
-                  {supermarkets.length > 0 && (
-                    <span className="grid min-w-5 place-items-center rounded-full bg-brand px-1 text-xs font-semibold text-white tabular-nums">
-                      {supermarkets.length}
-                    </span>
-                  )}
-                  <ChevronDown
-                    className={`hidden size-4 transition-transform sm:block ${storesOpen ? "rotate-180" : ""}`}
-                    aria-hidden
-                  />
+                  {t(tf.labelKey)}
                 </button>
-              )}
+              ))}
             </div>
-
-            {/* Collapsible store chips (mobile only). Rendered when open as a
-                horizontal scroll row; at lg+ the row under the categories
-                carries them. */}
-            {stores.length > 0 && storesOpen && (
-              <ChipRow
-                id="store-filter-mobile"
-                label={t("filter.stores")}
-                activeKey={supermarkets.join(",")}
-                prevLabel={t("filter.prevStores")}
-                nextLabel={t("filter.nextStores")}
-                className="lg:hidden"
-              >
-                {storeChips}
-              </ChipRow>
-            )}
 
             {/* Search (debounced, Postgres FTS) + sort. Its own row on phones;
                 from lg it joins the week toggle's row (contents). */}
-            <div className="flex items-center gap-2 lg:contents">
+            <div ref={searchRowRef} className="flex items-center gap-2 lg:contents">
               <div className="relative min-w-0 flex-1">
                 <Search
                   className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -714,16 +795,21 @@ export function OffersFeed({
                   aria-label={t("search.placeholder")}
                   // text-base (16px) on mobile stops iOS Safari auto-zooming on
                   // focus; shrink to text-sm from lg up where the field is compact.
-                  className="w-full rounded-[14px] border border-transparent bg-muted py-3 pr-10 pl-11 text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:border-brand focus:ring-2 focus:ring-brand/25 lg:py-[11px] lg:text-[15px]"
+                  className="w-full rounded-[14px] border border-transparent bg-muted py-3 pr-12 pl-11 text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:border-brand focus:ring-2 focus:ring-brand/25 lg:py-[11px] lg:text-[15px]"
                 />
+                {/* Clear: a 40×40 hit area holding a round mint button with a
+                    green outline, so it stands out on the grey field (the
+                    outline clears 3:1 against it in both themes). */}
                 {rawQuery && (
                   <button
                     type="button"
                     onClick={clearSearch}
                     aria-label={t("search.clear")}
-                    className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    className="group absolute top-1/2 right-1 grid size-10 -translate-y-1/2 place-items-center rounded-full outline-none"
                   >
-                    <X className="size-4" />
+                    <span className={`${styles.clearButton} grid size-7 place-items-center rounded-full`}>
+                      <X className="size-4" strokeWidth={2.5} aria-hidden />
+                    </span>
                   </button>
                 )}
               </div>
@@ -758,6 +844,23 @@ export function OffersFeed({
               </div>
             </div>
           </div>
+
+          {/* Store filter chips (multi-select; none selected = all): one
+              scrolling row at every width, with a fade on the side that has
+              more. Above the categories on phones; under them from lg
+              (order-last), as before. */}
+          {showStoreRow && (
+            <ChipRow
+              id="store-filter"
+              label={t("filter.stores")}
+              activeKey={supermarkets.join(",")}
+              prevLabel={t("filter.prevStores")}
+              nextLabel={t("filter.nextStores")}
+              className="lg:order-last"
+            >
+              {storeChips}
+            </ChipRow>
+          )}
 
           {/* Category filter chips (multi-select; none selected = all), one
               row that scrolls sideways at every width so the docked bar stays
@@ -797,50 +900,50 @@ export function OffersFeed({
               );
             })}
           </ChipRow>
-
-          {/* Store filter chips (multi-select; none selected = all), from lg
-              up: one scrolling row under the categories. Below lg they sit
-              behind the stores toggle above. */}
-          {stores.length > 0 && (
-            <ChipRow
-              label={t("filter.stores")}
-              activeKey={supermarkets.join(",")}
-              prevLabel={t("filter.prevStores")}
-              nextLabel={t("filter.nextStores")}
-              className="hidden lg:block"
-            >
-              {storeChips}
-            </ChipRow>
-          )}
         </div>
 
         {/* Results panel — holds the loading skeletons, error/empty states, the
             offer grid, and the infinite-scroll footer. */}
         <div className={styles.reveal}>
+          {/* Heading + grid are at least a screen tall, so a filter with few
+              offers doesn't pull the end-of-list line and the page footer up
+              into view (and push them out again on the next filter). */}
+          <div className="min-h-svh">
           {/* Section heading, so the outline goes h1 → h2 → (card) h3: what
               the grid holds ("Alle 292 Albert Heijn aanbiedingen"). */}
-          <h2 className="mb-3 text-[22px] leading-tight font-bold tracking-[-0.03em] sm:mb-4 sm:text-[27px]">
-            {sectionTitles.results(total)}
+          <h2 ref={resultsHeadingRef} className="mb-3 text-[22px] max-sm:min-h-[2lh] leading-tight font-bold tracking-[-0.03em] sm:mb-4 sm:text-[27px]">
+            {/* No number while the previous filter's offers stand in: it
+                would be the old filter's count under the new filter's name. */}
+            {sectionTitles.results(stale ? null : total)}
           </h2>
           {isError ? (
             <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-8 text-center text-sm text-destructive">
               {t("offers.loadError")}
             </div>
           ) : !isPending && offers.length === 0 ? (
-            <div className="px-4 py-12 text-center text-sm text-muted-foreground">
+            // Own keys for the empty state and the grid: React then swaps the
+            // node instead of restyling one, which browsers count as a shift.
+            <div key="empty" className="px-4 py-12 text-center text-sm text-muted-foreground">
               <p>{emptyMessage}</p>
               {query && (
                 <button
                   type="button"
                   onClick={clearSearch}
-                  className="mt-3 rounded-md border px-3 py-1.5 text-sm text-foreground transition-colors hover:bg-accent"
+                  className={`${styles.clearButton} mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full py-2 pr-4 pl-3 text-sm font-semibold`}
                 >
+                  <X className="size-4" strokeWidth={2.5} aria-hidden />
                   {t("search.clear")}
                 </button>
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4 xl:grid-cols-5">
+            // Dimmed while the previous filter's offers stand in for the new
+            // ones (keepPrevious), so the page keeps its length meanwhile.
+            <div
+              key="grid"
+              aria-busy={stale || undefined}
+              className={`grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4 xl:grid-cols-5 ${styles.results} ${stale ? styles.resultsStale : ""}`}
+            >
               {isPending
                 ? Array.from({ length: 8 }).map((_, i) => <OfferSkeleton key={i} />)
                 : // Each card sits in a reveal wrapper (not the card itself) so
@@ -850,7 +953,7 @@ export function OffersFeed({
                   // away; the very first gets high priority when no top-deals
                   // strip sits above it. The rest stay lazy.
                   offers.map((offer, i) => (
-                    <div key={offer.id} className={styles.reveal}>
+                    <div key={`${setId}:${offer.id}`} className={styles.reveal}>
                       <OfferCard
                         offer={offer}
                         imagePriority={i === 0 && !showHero ? "high" : i < FIRST_ROW ? "eager" : "lazy"}
@@ -859,6 +962,7 @@ export function OffersFeed({
                   ))}
             </div>
           )}
+          </div>
 
           {/* Infinite scroll footer: an invisible sentinel drives fetchNextPage,
               a spinner shows while the next page loads, and once everything is
