@@ -157,38 +157,20 @@ function ProductImage({
  * under it when there is one. With no sale price (e.g. "1+1 gratis", "25%
  * korting") the deal text leads instead.
  */
-function PriceTag({
-  sale,
-  original,
-  lead,
-  compact,
-}: {
-  sale: number | null;
-  original: number | null;
-  lead: string;
-  compact: boolean;
-}) {
-  return (
-    <div className="min-w-0">
-      {sale == null ? (
-        <div className={`leading-tight font-bold tracking-[-0.025em] ${compact ? "text-sm sm:text-base" : "text-base sm:text-[22px]"}`}>
-          {lead}
-        </div>
-      ) : (
-        <div
-          className={`leading-none font-bold tracking-[-0.035em] whitespace-nowrap tabular-nums ${
-            compact ? "text-[17px] sm:text-xl" : "text-[23px] sm:text-[30px]"
-          }`}
-        >
-          €{splitEuro(sale).whole}
-          {splitEuro(sale).cents}
-        </div>
-      )}
-      {original != null && (
-        <div className="mt-1 text-[11px] text-muted-foreground line-through tabular-nums sm:text-[13px]">
-          {euro.format(original)}
-        </div>
-      )}
+/** The main price (or, without one, the deal text) on the card's price line. */
+function PriceTag({ sale, lead, compact }: { sale: number | null; lead: string; compact: boolean }) {
+  return sale == null ? (
+    <div className={`min-w-0 leading-tight font-bold tracking-[-0.025em] ${compact ? "text-sm sm:text-base" : "text-base sm:text-[22px]"}`}>
+      {lead}
+    </div>
+  ) : (
+    <div
+      className={`min-w-0 leading-none font-bold tracking-[-0.035em] whitespace-nowrap tabular-nums ${
+        compact ? "text-[17px] sm:text-xl" : "text-[23px] sm:text-[30px]"
+      }`}
+    >
+      €{splitEuro(sale).whole}
+      {splitEuro(sale).cents}
     </div>
   );
 }
@@ -343,7 +325,7 @@ export function OfferCard({
             inside the heading rather than replacing it. */}
         <h3
           className={`line-clamp-2 leading-snug font-medium ${
-            compact ? "min-h-8 text-xs sm:min-h-[2.15rem] sm:text-[13px]" : "min-h-[2.1rem] text-[13px] sm:min-h-10 sm:text-[15.5px]"
+            compact ? "min-h-[2.75em] text-xs sm:text-[13px]" : "min-h-[2.75em] text-[13px] sm:text-[15.5px]"
           }`}
         >
           {href ? (
@@ -360,24 +342,41 @@ export function OfferCard({
           )}
         </h3>
 
-        <div className={`mt-auto flex items-end justify-between gap-2 ${compact ? "" : "pt-1 sm:pt-1.5"}`}>
-          <PriceTag sale={sale} original={original} lead={priceLead} compact={compact} />
+        {/* The price line: the price and its badge, both centred on one line of
+            fixed height (the height of a % badge), straight under the two-line
+            title. So in every card the price and the badge sit at the same
+            height, whatever comes below them (struck price, per-item price,
+            notes); spare room collects above the unit line at the bottom. */}
+        <div
+          className={`flex items-center justify-between gap-2 ${
+            compact ? "min-h-[22px] sm:min-h-[27px]" : "mt-1 min-h-[29px] sm:mt-1.5 sm:min-h-10"
+          }`}
+        >
+          <PriceTag sale={sale} lead={priceLead} compact={compact} />
           {showBadge && (
+            // Every badge is the same block: the height of the price line, the
+            // text centred in it. "-42%" on one line; deal words ("2e halve
+            // prijs", "1+1 gratis") smaller, on at most two lines.
             <span
-              className={`shrink-0 bg-deal text-center leading-none font-bold tracking-[-0.02em] text-white tabular-nums ${
+              className={`flex shrink-0 items-center justify-center bg-deal text-center font-bold text-white tabular-nums ${
                 discount > 0
                   ? compact
-                    ? "rounded-lg px-1.5 py-1 text-sm sm:rounded-[9px] sm:px-2 sm:py-[5px] sm:text-[17px]"
-                    : "rounded-[9px] px-2 py-1.5 text-[17px] sm:rounded-xl sm:px-[11px] sm:py-2 sm:text-2xl"
+                    ? "h-[22px] rounded-lg px-1.5 text-sm leading-none tracking-[-0.02em] sm:h-[27px] sm:rounded-[9px] sm:px-2 sm:text-[17px]"
+                    : "h-[29px] rounded-[9px] px-2 text-[17px] leading-none tracking-[-0.02em] sm:h-10 sm:rounded-xl sm:px-[11px] sm:text-2xl"
                   : compact
-                    ? "max-w-[64px] rounded-lg px-1.5 py-1 text-[11px] leading-tight sm:max-w-[76px] sm:text-xs"
-                    : "max-w-[70px] rounded-[9px] px-[7px] py-[5px] text-xs leading-tight sm:max-w-[92px] sm:rounded-xl sm:px-2.5 sm:py-[7px] sm:text-[15px]"
+                    ? "min-h-[22px] max-w-[64px] rounded-lg px-1.5 py-0.5 text-[10px] leading-[1.1] sm:min-h-[27px] sm:max-w-[76px] sm:text-[11px]"
+                    : "min-h-[29px] max-w-[70px] rounded-[9px] px-[7px] py-0.5 text-[11px] leading-[1.1] sm:min-h-10 sm:max-w-[92px] sm:rounded-xl sm:px-2.5 sm:text-sm"
               }`}
             >
-              {badge}
+              <span className={discount > 0 ? undefined : "line-clamp-2"}>{badge}</span>
             </span>
           )}
         </div>
+        {original != null && (
+          <p className="-mt-0.5 text-[11px] leading-none text-muted-foreground line-through tabular-nums sm:text-[13px]">
+            {euro.format(original)}
+          </p>
+        )}
         {perItem && (
           <p className="truncate text-[11px] font-medium tabular-nums text-muted-foreground sm:text-xs">
             {perItem}
@@ -417,9 +416,9 @@ export function OfferCard({
         )}
 
         {compact ? (
-          <p className="text-[11px] text-muted-foreground sm:text-xs">{dateLabel}</p>
+          <p className="mt-auto text-[11px] text-muted-foreground sm:text-xs">{dateLabel}</p>
         ) : (
-          <div className="mt-1 flex items-center justify-between gap-2 border-t border-border pt-2 text-[11px] text-muted-foreground sm:pt-2.5 sm:text-[12.5px]">
+          <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-2 text-[11px] text-muted-foreground sm:pt-2.5 sm:text-[12.5px]">
             <span className="tabular-nums" title={range ? t("card.unitRange", { unit: range.of }) : undefined}>
               {unit ?? " "}
             </span>
