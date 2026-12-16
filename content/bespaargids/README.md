@@ -38,7 +38,7 @@ draft: true                                         # optional: only visible in 
 ---
 ```
 
-- **Meta title**: `<seoTitle or title> | Checkdebonus` when that fits in 60 characters, else
+- **Meta title**: `<seoTitle or title> | CheckDeBonus` when that fits in 60 characters, else
   the title alone.
 - **`stores`** and **`categories`** use the URL slugs of the site's pages
   (`albert-heijn`, `jumbo`, `lidl`, `aldi`, `dirk`, `plus`, `hoogvliet`, `dekamarkt`,
@@ -73,12 +73,12 @@ Plain Markdown (GitHub flavour: tables, lists, links, images).
 
 ## House rules (CLAUDE.md)
 
-- In a post, call the site "Checkdebonus", not "checkdebonus.nl" (Milan, 12 December 2026). The
-  first mention in the body links to the homepage, `[Checkdebonus](/)`, so every post links to
+- In a post, call the site "CheckDeBonus", not "checkdebonus.nl" (Milan, 12 December 2026). The
+  first mention in the body links to the homepage, `[CheckDeBonus](/)`, so every post links to
   `/` at least once with the brand as its anchor. The site was called Bonusfinder until
   December 2026; don't use that name.
 - Every number must be traceable to a week and a count in the data; never invent figures,
   quotes or facts about how the site works.
 - Keep Gall & Gall apart when comparing supermarkets: it is a drinks shop.
 - Personal details of an author (bio, photo, profiles) only as they supplied them; what is
-  missing stays `TODO(Milan)`. Posts are published by "Checkdebonus" as an organisation.
+  missing stays `TODO(Milan)`. Posts are published by "CheckDeBonus" as an organisation.

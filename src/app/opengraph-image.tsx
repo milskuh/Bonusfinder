@@ -2,7 +2,7 @@
 // /privacy). Store and category pages have theirs in [slug]/.
 import { OG_CONTENT_TYPE, OG_SIZE, ogImage } from "@/lib/og-image";
 
-export const alt = "Checkdebonus: alle supermarktaanbiedingen van deze week op één plek";
+export const alt = "CheckDeBonus: alle supermarktaanbiedingen van deze week op één plek";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

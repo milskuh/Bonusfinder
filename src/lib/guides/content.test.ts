@@ -126,11 +126,13 @@ test("every post in content/bespaargids parses", () => {
   assert.doesNotThrow(() => getGuides({ includeDrafts: true }));
 });
 
-test('every published post links "Checkdebonus" to the homepage and never uses the old name', () => {
+test('every published post links "CheckDeBonus" to the homepage and never uses the old name', () => {
   for (const g of getGuides({ includeDrafts: false })) {
-    assert.match(g.html, /<a href="\/">Checkdebonus<\/a>/, `${g.slug}: link the first "Checkdebonus" to the homepage, [Checkdebonus](/)`);
+    // Case-insensitive for now: the posts still say "Checkdebonus" until they are
+    // updated to "CheckDeBonus" (December 2026). Drop the i flag after that.
+    assert.match(g.html, /<a href="\/">CheckDeBonus<\/a>/i, `${g.slug}: link the first "CheckDeBonus" to the homepage, [CheckDeBonus](/)`);
     const text = [g.title, g.description, g.html, JSON.stringify(g.faq)].join("\n");
-    assert.doesNotMatch(text, /bonusfinder/i, `${g.slug}: write "Checkdebonus", not the old name Bonusfinder`);
+    assert.doesNotMatch(text, /bonusfinder/i, `${g.slug}: write "CheckDeBonus", not the old name Bonusfinder`);
   }
 });
 

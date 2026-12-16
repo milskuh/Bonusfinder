@@ -62,7 +62,7 @@ De aanbiedingen laden nu via JavaScript uit `/api/offers`, en `/api/` staat dich
 
 ### F1-07 Organization- en WebSite-schema
 
-- JSON-LD op de homepage: `Organization` (of `Person` als maker) met naam "Checkdebonus", url `https://checkdebonus.nl/`, logo, en een vaste `description` uit `docs/outreach/merkregels.md`.
+- JSON-LD op de homepage: `Organization` (of `Person` als maker) met naam "CheckDeBonus", url `https://checkdebonus.nl/`, logo, en een vaste `description` uit `docs/outreach/merkregels.md`.
 - `sameAs`: de openbare GitHub-repo (F1-10). Directoryprofielen voegen we later toe.
 
 **Klaar als:** het JSON-LD is geldig (controleer de syntax); Milan test het in de Rich Results Test.
@@ -132,7 +132,7 @@ Schrijf `docs/outreach/directories.md` met, in het Nederlands en het Engels:
 
 ### F2-05 Tweakers-forumtopic
 
-Schrijf `docs/outreach/tweakers-topic.md`: een concept voor een topic over de bouw van Checkdebonus en de MCP-server. Technisch, eerlijk over beperkingen, met de stack en hoe de data wordt verzameld (uit de methodepagina). Geen verkooppraat.
+Schrijf `docs/outreach/tweakers-topic.md`: een concept voor een topic over de bouw van CheckDeBonus en de MCP-server. Technisch, eerlijk over beperkingen, met de stack en hoe de data wordt verzameld (uit de methodepagina). Geen verkooppraat.
 
 ### F2-06 Mediapitches
 
@@ -186,6 +186,6 @@ Schrijf `docs/outreach/indiening-claude-chatgpt.md` met alle gegevens die de por
 
 - Schrijf per editie `docs/outreach/monitor-<maand>.md`: onderwerpregel, drie zinnen, het kopcijfer met bron, link naar de monitor. Voor de consumentenredacties van AD, NU.nl, De Telegraaf, de Volkskrant en de Consumentenbond.
 
-### F3-07 (later) "Gebouwd met Checkdebonus"
+### F3-07 (later) "Gebouwd met CheckDeBonus"
 
 - Pas als anderen de MCP-server of data gebruiken: een pagina met die projecten.

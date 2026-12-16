@@ -82,7 +82,7 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Checkdebonus brand palette — constant across light/dark. Exposes CSS vars
+/* CheckDeBonus brand palette — constant across light/dark. Exposes CSS vars
    (var(--color-brand) …) and utilities (bg-brand, text-brand, ring-brand …). */
 @theme {
   --color-brand: #147a50;

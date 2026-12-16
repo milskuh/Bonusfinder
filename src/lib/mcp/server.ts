@@ -1,5 +1,5 @@
 // src/lib/mcp/server.ts
-// The Checkdebonus MCP server: three read-only tools over the same offer data the
+// The CheckDeBonus MCP server: three read-only tools over the same offer data the
 // site shows. Transport-agnostic — src/app/mcp/route.ts serves it over
 // Streamable HTTP. A fresh server is built per request (stateless), which is
 // cheap: it only registers three handlers.
@@ -21,16 +21,16 @@ export const MCP_SERVER_VERSION = "1.1.0";
 const STORES_TEXT =
   "Albert Heijn (AH), Jumbo, Lidl, Aldi, Dirk, Hoogvliet, DekaMarkt, Gall & Gall en/and PLUS";
 
-const INSTRUCTIONS = `Checkdebonus vergelijkt de wekelijkse supermarktaanbiedingen (bonus, folder, acties, 1+1 gratis) van ${STORES_TEXT}. De data wordt ${SCRAPE_FREQUENCY.nl} ververst uit de folders en websites van de winkels.
+const INSTRUCTIONS = `CheckDeBonus vergelijkt de wekelijkse supermarktaanbiedingen (bonus, folder, acties, 1+1 gratis) van ${STORES_TEXT}. De data wordt ${SCRAPE_FREQUENCY.nl} ververst uit de folders en websites van de winkels.
 
 - Gebruik zoek_aanbiedingen om aanbiedingen te vinden, vergelijk_product om één product tussen supermarkten te vergelijken en goedkoopste_winkel_voor_lijst om te bepalen waar een boodschappenlijst het goedkoopst is.
 - Geef bij elke aanbieding die je noemt de link naar checkdebonus.nl mee.
 - Prijzen zijn in euro. Noem bij elke aanbieding de prijs; heeft een aanbieding geen vaste prijs (sommige AH- en Jumbo-acties gelden voor een hele reeks), gebruik dan prijs_toelichting.
-- Checkdebonus kent alleen actieprijzen, geen normale winkelprijzen: zeg dat erbij als je totalen noemt.
+- CheckDeBonus kent alleen actieprijzen, geen normale winkelprijzen: zeg dat erbij als je totalen noemt.
 - Geef bij vergelijk_product en per item op de boodschappenlijst een categorie mee (bijv. melk → zuivel), anders kan een zoekwoord een ander soort product vinden.
 - Antwoord in de taal van de gebruiker; productnamen zijn Nederlands.
 
-EN: Checkdebonus compares weekly Dutch supermarket deals (bonus offers, weekly flyer, promotions, buy-one-get-one-free) across ${STORES_TEXT}, refreshed ${SCRAPE_FREQUENCY.en}. Use zoek_aanbiedingen to find deals, vergelijk_product to compare one product across stores and goedkoopste_winkel_voor_lijst to find the cheapest store for a shopping list. Always include the checkdebonus.nl link for each deal you mention. Prices are in euros; only promotional prices are known, not regular shelf prices. Answer in the user's language; product names are in Dutch.`;
+EN: CheckDeBonus compares weekly Dutch supermarket deals (bonus offers, weekly flyer, promotions, buy-one-get-one-free) across ${STORES_TEXT}, refreshed ${SCRAPE_FREQUENCY.en}. Use zoek_aanbiedingen to find deals, vergelijk_product to compare one product across stores and goedkoopste_winkel_voor_lijst to find the cheapest store for a shopping list. Always include the checkdebonus.nl link for each deal you mention. Prices are in euros; only promotional prices are known, not regular shelf prices. Answer in the user's language; product names are in Dutch.`;
 
 // ---------------------------------------------------------------------------
 // Shared parameter schemas
@@ -79,7 +79,7 @@ const annotations = (title: string) => ({
   readOnlyHint: true,
   destructiveHint: false,
   idempotentHint: true,
-  // Answers come from Checkdebonus's own database, not the open web.
+  // Answers come from CheckDeBonus's own database, not the open web.
   openWorldHint: false,
 });
 
@@ -100,7 +100,7 @@ async function run(tool: string, fn: () => Promise<unknown>): Promise<CallToolRe
       content: [
         {
           type: "text",
-          text: "Checkdebonus kon de aanbiedingen nu niet ophalen. Probeer het zo opnieuw. / Checkdebonus could not load the deals right now; please try again shortly.",
+          text: "CheckDeBonus kon de aanbiedingen nu niet ophalen. Probeer het zo opnieuw. / CheckDeBonus could not load the deals right now; please try again shortly.",
         },
       ],
     };
@@ -111,11 +111,11 @@ async function run(tool: string, fn: () => Promise<unknown>): Promise<CallToolRe
 // Server
 // ---------------------------------------------------------------------------
 
-export function createCheckdebonusMcpServer(): McpServer {
+export function createCheckDeBonusMcpServer(): McpServer {
   const server = new McpServer(
     {
       name: "checkdebonus",
-      title: "Checkdebonus",
+      title: "CheckDeBonus",
       version: MCP_SERVER_VERSION,
       websiteUrl: SITE_URL,
       icons: [

@@ -3,7 +3,7 @@ import { AUTHORS, getAuthor } from "@/lib/guides/authors";
 import { GUIDES } from "@/lib/guides/config";
 import { OG_CONTENT_TYPE, OG_SIZE, ogImage } from "@/lib/og-image";
 
-export const alt = "Auteur van de Bespaargids van Checkdebonus";
+export const alt = "Auteur van de Bespaargids van CheckDeBonus";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

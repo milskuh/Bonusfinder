@@ -21,7 +21,7 @@ export async function AllNextWeekLanding() {
   const [data, top] = await Promise.all([getNextWeekOverview(), getTopThisWeek()]);
   const copy = allStoresNextWeekCopy(data.stores);
   const crumbs = [
-    { name: "Checkdebonus", path: "/" },
+    { name: "CheckDeBonus", path: "/" },
     { name: "Volgende week", path: NEXT_WEEK_PATH },
   ];
 
@@ -46,7 +46,7 @@ export async function AllNextWeekLanding() {
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
             <Link prefetch={false} href="/" className="hover:text-foreground hover:underline">
-              Checkdebonus
+              CheckDeBonus
             </Link>
           </li>
           <li className="flex items-center gap-1.5">

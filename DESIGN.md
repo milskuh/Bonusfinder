@@ -1,5 +1,5 @@
 ---
-name: Checkdebonus
+name: CheckDeBonus
 description: Cross-store Dutch supermarket deals, read like price cards on a clean weekly shelf.
 colors:
   brand-green: "#147a50"
@@ -109,13 +109,13 @@ components:
     padding: "20px"
 ---
 
-# Design System: Checkdebonus
+# Design System: CheckDeBonus
 
 ## Overview
 
 **Creative North Star: "The Weekly Shelf"**
 
-Checkdebonus makes ten supermarkets' weekly bonus deals feel like one calm, well-stocked shelf. The core metaphor is retail price signage rendered with software precision: every offer is a **price card** — a white tile floating over a faint, drifting backdrop of supermarket logos, marked with a shelf-label price (small €, oversized whole number, raised cents) exactly the way a physical shelf edge reads. The interface is an Operate surface: a Dutch household shopper, usually on a phone, is scanning to decide where and what to buy, so scanability, honesty about money, and speed outrank expression. Brand lives in precise details — the green accent bar, the live count pill, the shelf-label numerals — not in decoration.
+CheckDeBonus makes ten supermarkets' weekly bonus deals feel like one calm, well-stocked shelf. The core metaphor is retail price signage rendered with software precision: every offer is a **price card** — a white tile floating over a faint, drifting backdrop of supermarket logos, marked with a shelf-label price (small €, oversized whole number, raised cents) exactly the way a physical shelf edge reads. The interface is an Operate surface: a Dutch household shopper, usually on a phone, is scanning to decide where and what to buy, so scanability, honesty about money, and speed outrank expression. Brand lives in precise details — the green accent bar, the live count pill, the shelf-label numerals — not in decoration.
 
 The system is bright, neutral, and low-noise by default: near-white surfaces, a single restrained green, and one workhorse typeface (Inter) carrying everything through weight and size rather than a decorative display face. Color is reserved for meaning — a red discount flag, a store's own brand color on its filter chip, an amber "best deal" star — so the eye lands on the deal, never on the chrome. Confirmed anti-references: no decorative/quirky display font on operational headings, no gradient text, no glass-as-decoration, and never a fabricated saving.
 

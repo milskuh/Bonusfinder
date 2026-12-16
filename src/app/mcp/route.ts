@@ -16,7 +16,7 @@
 // request, at most 4 requests in flight per instance, a 3-second statement
 // timeout per query (queries.ts) and the MCP's own 2-minute in-process cache. It lives outside /api/ so middleware.ts's limiter doesn't double-count.
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { createCheckdebonusMcpServer } from "@/lib/mcp/server";
+import { createCheckDeBonusMcpServer } from "@/lib/mcp/server";
 import { rateLimitKey, rateLimitKindFor, readMcpBody, releaseSlot, tryAcquireSlot } from "@/lib/mcp/guard";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
@@ -75,7 +75,7 @@ export async function POST(req: Request): Promise<Response> {
     return jsonRpcError(503, -32000, "Server busy, retry shortly.", { "Retry-After": "2" });
   }
 
-  const server = createCheckdebonusMcpServer();
+  const server = createCheckDeBonusMcpServer();
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined, // stateless
     enableJsonResponse: true,

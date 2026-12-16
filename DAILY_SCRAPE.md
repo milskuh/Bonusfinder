@@ -256,7 +256,7 @@ again later that day.
 **Setting up another computer** (e.g. a laptop), once:
 
 1. Install [Node.js](https://nodejs.org) (24) and [Git](https://git-scm.com).
-2. `git clone https://github.com/milskuh/Checkdebonus.git`
+2. `git clone https://github.com/milskuh/CheckDeBonus.git`
 3. Copy `.env` from the project folder on the main PC into the new folder. It
    holds the database passwords: move it with a USB stick or similar, never via
    GitHub, chat or email.
