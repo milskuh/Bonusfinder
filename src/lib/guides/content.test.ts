@@ -214,7 +214,7 @@ test("the store count in the bio matches the site's store pages", () => {
 
 test("images under /public get their width and height, so they keep their room before loading", () => {
   assert.deepEqual(localImageSize("/bespaargids/besparen-op-boodschappen/aanbiedingsweken-per-supermarkt.gif"), { width: 1440, height: 810 });
-  assert.deepEqual(localImageSize("/bespaargids/auteurs/milan-sluijter.jpg"), { width: 538, height: 610 });
+  assert.deepEqual(localImageSize("/bespaargids/auteurs/milan-sluijter-checkdebonus.jpg"), { width: 538, height: 610 });
   assert.deepEqual(localImageSize("/brand/checkdebonus-icon-512.png"), { width: 512, height: 512 });
   assert.equal(localImageSize("/bestaat/niet.gif"), null);
   assert.equal(localImageSize("https://example.com/x.gif"), null);
