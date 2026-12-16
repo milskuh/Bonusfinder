@@ -20,7 +20,7 @@ faq:
     a: "Checkdebonus toont de prijs per kilo, liter of stuk alleen als de supermarkt de inhoud van de verpakking noemt. In week 50 van 2026 was dat bij 461 van de 1.272 supermarktaanbiedingen."
 ---
 
-Prijs per kilo vergelijken laat zien of groot voordeliger is: een doosje van 6 eieren was begin 2026 vaak goedkoper per ei dan een grote doos. In week 50 (7 t/m 13 december 2026) stond bij 461 van de 1.272 supermarktaanbiedingen op [Checkdebonus](/) een prijs per kilo, liter of stuk.
+Prijs per kilo vergelijken laat zien of groot voordeliger is: een doosje van 6 eieren was begin 2026 vaak goedkoper per ei dan een grote doos. In week 50 (7 t/m 13 december 2026) stond bij 461 van de 1.272 supermarktaanbiedingen op [checkdebonus](/) een prijs per kilo, liter of stuk.
 
 *Dit artikel is geen juridisch advies.*
 

@@ -20,7 +20,7 @@ faq:
     a: "Checkdebonus toont een kortingspercentage alleen als de winkel een van- en voorprijs of zelf een percentage geeft, en verzint geen korting bij acties als 1+1 gratis. Hoeveel zo'n actie oplevert, hangt af van hoeveel stuks je koopt en gebruikt; bij de meeste meerstuksacties toont de site wel de prijs per stuk als je het hele aantal koopt."
 ---
 
-1+1 gratis geeft de meeste korting: 50% per stuk, tegen 33% bij 2+1 gratis en 25% bij 2e halve prijs, als je alle producten ook gebruikt. In week 50 (7 t/m 13 december 2026) stonden op [Checkdebonus](/) 106 acties met 1+1 gratis, 14 met 2+1 gratis en 13 met 2e halve prijs bij acht supermarkten.
+1+1 gratis geeft de meeste korting: 50% per stuk, tegen 33% bij 2+1 gratis en 25% bij 2e halve prijs, als je alle producten ook gebruikt. In week 50 (7 t/m 13 december 2026) stonden op [checkdebonus](/) 106 acties met 1+1 gratis, 14 met 2+1 gratis en 13 met 2e halve prijs bij acht supermarkten.
 
 *Dit artikel is geen juridisch advies.*
 
