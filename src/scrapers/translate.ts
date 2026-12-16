@@ -15,7 +15,7 @@ import Anthropic from "@anthropic-ai/sdk";
 // Sonnet 5.5 ($2 / $10 per MTok): plenty for short product titles, and a fraction
 // of Opus. The daily run only sends products new in that day's offers.
 const MODEL = "claude-sonnet-5-5";
-const BATCH_SIZE = 60; // translate this many names per request.
+export const BATCH_SIZE = 60; // translate this many names per request.
 
 const INSTRUCTIONS_PATH = path.join(__dirname, "translate-instructions.md");
 let instructionsText: string | null = null;
@@ -64,8 +64,25 @@ function extractJson(text: string): string {
   return start !== -1 && end !== -1 ? body.slice(start, end + 1) : body;
 }
 
-async function translateBatch(client: Anthropic, names: string[]): Promise<(EnglishName | null)[]> {
-  const res = await client.messages.create({
+/** The one API method used, so tests can pass a stub. */
+export type CreateMessage = (params: Anthropic.MessageCreateParamsNonStreaming) => Promise<Anthropic.Message>;
+
+/** USD per million tokens for MODEL (thinking tokens are billed as output). */
+export const TRANSLATE_PRICES = { input: 2, output: 10 };
+
+export interface TranslateUsage {
+  inputTokens: number;
+  outputTokens: number;
+}
+
+/** What the tokens cost in USD at TRANSLATE_PRICES. */
+export function translateCost(u: TranslateUsage): number {
+  return (u.inputTokens * TRANSLATE_PRICES.input + u.outputTokens * TRANSLATE_PRICES.output) / 1e6;
+}
+
+/** One request. The usage is added before the reply is checked, so a bad reply's cost still counts. */
+async function translateBatch(create: CreateMessage, names: string[], usage: TranslateUsage): Promise<(EnglishName | null)[]> {
+  const res = await create({
     model: MODEL,
     max_tokens: 16000,
     system:
@@ -79,6 +96,8 @@ async function translateBatch(client: Anthropic, names: string[]): Promise<(Engl
       },
     ],
   });
+  usage.inputTokens += res.usage.input_tokens;
+  usage.outputTokens += res.usage.output_tokens;
 
   const text = res.content.find((b): b is Anthropic.TextBlock => b.type === "text")?.text ?? "";
   const parsed = JSON.parse(extractJson(text)) as { translations?: unknown };
@@ -93,20 +112,45 @@ async function translateBatch(client: Anthropic, names: string[]): Promise<(Engl
   });
 }
 
+export interface TranslateRun {
+  usage: TranslateUsage;
+  requests: number;
+  /** Names whose request failed (network, API or an unreadable reply): retried next run. */
+  failed: number;
+}
+
 /**
- * Translate Dutch names to English, preserving order. Processes in batches.
- * `onProgress` reports how many are done so the CLI can show a counter.
+ * Translate Dutch names to English, BATCH_SIZE per request. Each batch's results
+ * go to `onBatch` as soon as they arrive (index of the batch's first name, one
+ * entry per name, null = invalid), so the caller can save them before the next
+ * request: a later failure never throws away work already paid for. A failed
+ * request only skips its own batch; an error in `onBatch` (the database) stops
+ * the run, so nothing more is spent while results can't be saved.
  */
-export async function translateToEnglish(
+export async function translateInBatches(
   names: string[],
-  onProgress?: (done: number, total: number) => void,
-): Promise<(EnglishName | null)[]> {
-  const client = new Anthropic(); // reads ANTHROPIC_API_KEY from the environment.
-  const result: (EnglishName | null)[] = [];
+  opts: {
+    onBatch: (start: number, results: (EnglishName | null)[]) => Promise<void>;
+    onError?: (start: number, size: number, error: string) => void;
+    onProgress?: (done: number, total: number) => void;
+    create?: CreateMessage;
+  },
+): Promise<TranslateRun> {
+  // Reads ANTHROPIC_API_KEY from the environment.
+  const create: CreateMessage = opts.create ?? ((p) => new Anthropic().messages.create(p));
+  const run: TranslateRun = { usage: { inputTokens: 0, outputTokens: 0 }, requests: 0, failed: 0 };
   for (let i = 0; i < names.length; i += BATCH_SIZE) {
     const batch = names.slice(i, i + BATCH_SIZE);
-    result.push(...(await translateBatch(client, batch)));
-    onProgress?.(Math.min(i + BATCH_SIZE, names.length), names.length);
+    let results: (EnglishName | null)[] | null = null;
+    try {
+      run.requests++;
+      results = await translateBatch(create, batch, run.usage);
+    } catch (err) {
+      run.failed += batch.length;
+      opts.onError?.(i, batch.length, err instanceof Error ? err.message : String(err));
+    }
+    if (results) await opts.onBatch(i, results);
+    opts.onProgress?.(Math.min(i + BATCH_SIZE, names.length), names.length);
   }
-  return result;
+  return run;
 }
