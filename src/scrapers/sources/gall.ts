@@ -12,6 +12,14 @@
 // so the sale price is simply `price − discount`. The visible `.ptile_badges`
 // span carries the human promo label ("2e halve prijs", "OP=OP", …).
 //
+// Premium price: many wine deals are a price for Gall & Gall Premium members (a
+// paid membership), shown on the tile as "Premium € 7.99" in
+// `.ptile_loyalty-card_price` beside the normal price. The analytics payload
+// knows nothing of it (discount 0), so until 16 December 2026 those deals came
+// in at the normal price with only a "NIEUW" or "Dozendeal" badge, or were
+// skipped as filler. Now the Premium price is the sale price, the normal price
+// the original, and the text says it needs the membership.
+//
 // Breadth without touching Disallowed paths: SFCC's infinite grid pages via
 // `?start=` (robots-Disallowed, along with `Product-Show`, `?srule=`, `?prefn`,
 // `/*_*`), so we DON'T paginate. Instead we read `/acties` and every clean
@@ -87,6 +95,14 @@ export interface GallProduct {
   promotionName?: string;
 }
 
+/** "Premium € 7.99" (the Premium price's aria-label) → 7.99, else null. */
+export function euroFromLabel(label: string | undefined | null): number | null {
+  const m = label?.match(/(\d+)[.,](\d{2})/);
+  if (!m) return null;
+  const n = Number(`${m[1]}.${m[2]}`);
+  return n > 0 ? n : null;
+}
+
 /** Badges that describe a multi-buy mechanic → offerText only, never a synthetic %. */
 function isMultibuyBadge(badge: string | null): boolean {
   if (!badge) return false;
@@ -107,6 +123,8 @@ export function tileToOffer(
   imageUrl: string | null,
   validFrom: Date,
   validUntil: Date,
+  /** The tile's Premium (member) price, if it shows one. */
+  premiumPrice: number | null = null,
 ): ScrapedOffer | null {
   const name = dp.name?.trim();
   if (!name) return null;
@@ -116,16 +134,25 @@ export function tileToOffer(
   const discount = typeof dp.discount === "number" ? dp.discount : 0;
   const hasPriceCut = discount > 0;
   const multibuy = isMultibuyBadge(badge);
+  // A Premium price below the normal one, on a tile without a price cut for everyone.
+  const premium = !hasPriceCut && !multibuy && premiumPrice != null && premiumPrice < price ? premiumPrice : null;
 
-  // Not a real offer: no price cut AND no promo badge → skip (filler tile).
-  if (!hasPriceCut && !badge) return null;
+  // Not a real offer: no price cut, no Premium price AND no promo badge → skip (filler tile).
+  if (!hasPriceCut && premium == null && !badge) return null;
 
-  const saleRaw = hasPriceCut ? round2(price - discount) : price;
-  // Feed original only for a genuine straight cut; for a multi-buy badge leave it
-  // null so normalize can't derive a misleading per-unit %. offerText carries the
-  // deal in that case.
-  const originalIn = hasPriceCut && !multibuy ? price : null;
-  const norm = normalizePrice({ salePrice: saleRaw, originalPrice: originalIn, offerText: badge });
+  const saleRaw = hasPriceCut ? round2(price - discount) : premium ?? price;
+  // Feed original only for a genuine straight cut (or a Premium price); for a
+  // multi-buy badge leave it null so normalize can't derive a misleading
+  // per-unit %. offerText carries the deal in that case.
+  const originalIn = (hasPriceCut && !multibuy) || premium != null ? price : null;
+  // A Premium price says so, in Gall's own words for its box deal.
+  const offerTextIn =
+    premium != null
+      ? /dozendeal/i.test(badge ?? "")
+        ? "Dozendeal met Premium-lidmaatschap"
+        : "Met Premium-lidmaatschap"
+      : badge;
+  const norm = normalizePrice({ salePrice: saleRaw, originalPrice: originalIn, offerText: offerTextIn });
 
   // Gall's category path goes through the taxonomy map (taxonomy.ts): the drink
   // aisles allow only drink categories, so a fruit word in "STËLZ Mango" can't
@@ -274,7 +301,8 @@ export function parseActiePage(
     const img = tile.find("img.img, img").first();
     const imageUrl = bestImage(img.attr("srcset"), img.attr("src"));
 
-    const offer = tileToOffer(dp, badge, deepLink, imageUrl, validFrom, validUntil);
+    const premiumPrice = euroFromLabel(tile.find(".ptile_loyalty-card_price").first().attr("aria-label"));
+    const offer = tileToOffer(dp, badge, deepLink, imageUrl, validFrom, validUntil, premiumPrice);
     if (offer && !byId.has(dp.id)) byId.set(dp.id, offer);
   });
 

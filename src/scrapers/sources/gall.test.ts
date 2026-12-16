@@ -9,6 +9,7 @@ import {
   actiePeriod,
   collectActieCategoryUrls,
   parseActiePage,
+  euroFromLabel,
   type GallProduct,
 } from "./gall";
 
@@ -157,4 +158,46 @@ test("parseActiePage extracts offers by pid, widest image + deep link", () => {
   const m = map.get("160644")!;
   assert.equal(m.offerText, "2e halve prijs");
   assert.equal(m.discountPercent, null);
+});
+
+// --- Premium price (16 Dec 2026) --------------------------------------------
+
+const wine = (name: string, price: number): GallProduct => ({ name, id: name, price, discount: 0, brand: "X", category: "Wijn/Witte wijn", variant: "75CL" });
+const premiumTile = (name: string, price: number, premium: number, badge: string | null) =>
+  tileToOffer(wine(name, price), badge, null, null, VF, VU, premium);
+
+test("tileToOffer: a Premium price is the sale price, the normal price the original, and the text names the membership", () => {
+  const box = premiumTile("Clearwater Cove Sauvignon Blanc", 10.65, 7.99, "Dozendeal")!;
+  assert.equal(box.salePrice, 7.99);
+  assert.equal(box.originalPrice, 10.65);
+  assert.equal(box.discountPercent, 25);
+  assert.equal(box.offerText, "Dozendeal met Premium-lidmaatschap");
+
+  const plain = premiumTile("Valdivieso Estate Reserve Merlot", 7.29, 5.49, null)!; // no badge: was skipped as filler
+  assert.equal(plain.salePrice, 5.49);
+  assert.equal(plain.offerText, "Met Premium-lidmaatschap");
+
+  const nieuw = premiumTile("Errazuriz Gran Reserva Chardonnay", 10.65, 7.99, "NIEUW")!;
+  assert.equal(nieuw.originalPrice, 10.65);
+  assert.equal(nieuw.offerText, "Met Premium-lidmaatschap");
+});
+
+test("tileToOffer: a cut for everyone beats a Premium price", () => {
+  const o = tileToOffer({ ...wine("Mucho Más Gold Tinto", 9.99), discount: 2.0 }, "Kersttip!", null, null, VF, VU, 6.99)!;
+  assert.equal(o.salePrice, 7.99);
+  assert.equal(o.originalPrice, 9.99);
+  assert.equal(o.offerText, "Kersttip!");
+});
+
+test("parseActiePage reads the Premium price off the tile", () => {
+  const html = `<div class="c-product"><div class="ptile" data-product='{"name":"Vidal-Fleury Ventoux","id":"77","price":9.29,"discount":0,"category":"Wijn/Rode wijn","variant":"75CL"}'>
+    <a class="ptile_link" href="/vidal-fleury-ventoux-77.html"></a>
+    <div class="ptile_price-block"><strong class="price ptile_price" aria-label="€ 9.29"></strong>
+    <p class="ptile_loyalty-card" aria-label="Premium € 6.49">Premium <strong class="price ptile_loyalty-card_price" aria-label="Premium € 6.49"></strong></p></div>
+  </div></div>`;
+  const [offer] = [...parseActiePage(html, VF, VU).values()];
+  assert.equal(offer.salePrice, 6.49);
+  assert.equal(offer.originalPrice, 9.29);
+  assert.equal(euroFromLabel("Premium € 7.99"), 7.99);
+  assert.equal(euroFromLabel(undefined), null);
 });
