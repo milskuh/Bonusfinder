@@ -41,9 +41,9 @@ export const AUTHORS: readonly Author[] = [
     summary:
       "Milan Sluijter is de oprichter en maker van CheckDeBonus, de site die de aanbiedingen van Nederlandse supermarkten op één plek vergelijkt.",
     bio: [
-      "Ik begon CheckDeBonus toen ik beter op mijn boodschappenuitgaven ging letten. Folder na folder doorbladeren kostte veel tijd, en de meeste websites gaven me niet in één keer de aanbiedingen van de supermarkten waar ik zelf kom.",
+      "Ik begon check de bonus toen ik beter op mijn boodschappenuitgaven ging letten. Folder na folder doorbladeren kostte veel tijd, en de meeste websites gaven me niet in één keer de aanbiedingen van de supermarkten waar ik zelf kom.",
       "Mijn moeder is gek op koopjes en pluisde altijd de foldertjes door. Voor haar bouwde ik de eerste versie: één overzicht, zodat ze niet meer hoefde te zoeken.",
-      "Daarna ben ik blijven bouwen. CheckDeBonus haalt nu meerdere keren per dag de aanbiedingen op van acht supermarkten en Gall & Gall, en houdt de prijsgeschiedenis bij.",
+      "Daarna ben ik blijven bouwen. Check de bonus haalt nu meerdere keren per dag de aanbiedingen op van acht supermarkten en Gall & Gall, en houdt de prijsgeschiedenis bij.",
       "Hieronder vind je de artikelen die ik schrijf.",
     ],
     photo: {
