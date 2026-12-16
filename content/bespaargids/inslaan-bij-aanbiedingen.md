@@ -16,11 +16,11 @@ faq:
     a: "Vlees uit de aanbieding kun je invriezen, het liefst op de dag dat je het koopt. Ingevroren blijft het langer goed dan de te gebruiken tot-datum op de verpakking, aldus het Voedingscentrum."
   - q: "Hoeveel eten gooit een Nederlander per jaar weg?"
     a: "Een Nederlander gooide in 2025 gemiddeld 25,5 kilo eetbaar voedsel weg, ongeveer € 100 per persoon, volgens het Voedingscentrum. Brood, groente en fruit werden het vaakst weggegooid."
-  - q: "Zie je op Checkdebonus of een product volgende week in de aanbieding is?"
-    a: "Checkdebonus zet de aanbiedingen van volgende week online zodra een supermarkt ze zelf publiceert. Bij Albert Heijn is dat meestal vanaf vrijdag."
+  - q: "Zie je op CheckDeBonus of een product volgende week in de aanbieding is?"
+    a: "Check de bonus zet de aanbiedingen van volgende week online zodra een supermarkt ze zelf publiceert. Bij Albert Heijn is dat meestal vanaf vrijdag."
 ---
 
-Inslaan bij aanbiedingen loont als je de extra stuks toch had gekocht en ze opmaakt voor de datum; anders betaal je voor wat je weggooit. In week 50 (7 t/m 13 december 2026) moest je bij 280 van de 1.272 supermarktaanbiedingen op [checkdebonus](/) meer dan één stuk kopen voor de korting.
+Inslaan bij aanbiedingen loont als je de extra stuks toch had gekocht en ze opmaakt voor de datum; anders betaal je voor wat je weggooit. In week 50 (7 t/m 13 december 2026) moest je bij 280 van de 1.272 supermarktaanbiedingen op [check de bonus](/) meer dan één stuk kopen voor de korting.
 
 > **Kort gezegd**
 >
@@ -69,7 +69,7 @@ Acties met meer stuks zaten in week 50 niet alleen op producten die lang goed bl
 | Houdbaar | 26 van 88 (30%) | ja, ruim voor de datum |
 | Vlees | 8 van 84 (10%) | alleen als je het meteen invriest |
 
-*Telling van Checkdebonus op 11 december 2026, acht supermarkten zonder Gall & Gall. De categorieën komen uit de labels van de winkels en een automatische indeling, en zijn niet foutloos.*
+*Telling van check de bonus op 11 december 2026, acht supermarkten zonder Gall & Gall. De categorieën komen uit de labels van de winkels en een automatische indeling, en zijn niet foutloos.*
 
 Voor een voorraad kijk je dus eerst bij [houdbare aanbiedingen](/houdbaar), [drogisterij aanbiedingen](/drogisterij) en [diepvries aanbiedingen](/diepvries). Bij [maaltijden en salades](/maaltijden-salades) koop je beter alleen voor de komende dagen.
 
@@ -106,7 +106,7 @@ Vries niet meer in dan er in je vriezer past. Een vriezer vol vergeten pakjes is
 
 Je hoeft niet meer in te slaan dan je nodig hebt tot het product weer in de aanbieding is. Kijk daarom voor je groot inkoopt of het product volgende week ook in de folder staat, bij dezelfde of een andere supermarkt.
 
-Bij Albert Heijn staat de bonus van volgende week meestal vanaf vrijdag online. Checkdebonus toont hem zodra de winkel hem publiceert, bij [AH bonus volgende week](/albert-heijn/volgende-week). Op vrijdag 11 december 2026 stonden op Checkdebonus al 336 aanbiedingen voor de week erna, van Albert Heijn, PLUS en Jumbo.
+Bij Albert Heijn staat de bonus van volgende week meestal vanaf vrijdag online. Check de bonus toont hem zodra de winkel hem publiceert, bij [AH bonus volgende week](/albert-heijn/volgende-week). Op vrijdag 11 december 2026 stonden op check de bonus al 336 aanbiedingen voor de week erna, van Albert Heijn, PLUS en Jumbo.
 
 Vergelijk bij twee acties de prijs per kilo na korting, ook als de verpakkingen verschillen. Hoe je dat doet, staat in [prijs per kilo vergelijken](/bespaargids/prijs-per-kilo-vergelijken).
 
@@ -118,9 +118,9 @@ Het verschil tussen supermarkten is groot. In week 50 vroeg bij Albert Heijn 81 
 
 Heb je weinig ruimte of geld, kies dan acties met een lagere prijs per stuk in plaats van meer stuks. Of deel een actie met iemand: bij 1+1 gratis betaal je ieder de helft en krijg je ieder één stuk.
 
-## Inslaan bij aanbiedingen met Checkdebonus
+## Inslaan bij aanbiedingen met CheckDeBonus
 
-Checkdebonus zet de aanbiedingen van acht supermarkten en Gall & Gall op één rij, met bij een actie de actietekst van de winkel. Zo zie je meteen of je voor de korting meer dan één stuk moet kopen, zoals bij "1+1 gratis", "2+1 gratis" of "3 voor € 5".
+Check de bonus zet de aanbiedingen van acht supermarkten en Gall & Gall op één rij, met bij een actie de actietekst van de winkel. Zo zie je meteen of je voor de korting meer dan één stuk moet kopen, zoals bij "1+1 gratis", "2+1 gratis" of "3 voor € 5".
 
 Zo gebruik je dat bij een voorraad:
 
@@ -128,6 +128,6 @@ Zo gebruik je dat bij een voorraad:
 2. Check bij de winkel van je keuze of het product volgende week ook in de aanbieding is.
 3. Koop alleen het aantal dat je opmaakt voor de datum. Bij de meeste acties met meer stuks staat de prijs per stuk bij het hele aantal al bij de aanbieding.
 
-### Wat Checkdebonus niet doet
+### Wat CheckDeBonus niet doet
 
-Checkdebonus weet niet hoe lang een product houdbaar is, hoeveel je ervan gebruikt of wanneer het weer in de aanbieding komt. De site toont de aanbiedingen van volgende week pas als de winkel ze zelf publiceert, en kent geen voorraad of prijzen per filiaal. Meer manieren om met aanbiedingen minder uit te geven, staan in de gids over [besparen op boodschappen](/bespaargids/besparen-op-boodschappen).
+Check de bonus weet niet hoe lang een product houdbaar is, hoeveel je ervan gebruikt of wanneer het weer in de aanbieding komt. De site toont de aanbiedingen van volgende week pas als de winkel ze zelf publiceert, en kent geen voorraad of prijzen per filiaal. Meer manieren om met aanbiedingen minder uit te geven, staan in de gids over [besparen op boodschappen](/bespaargids/besparen-op-boodschappen).

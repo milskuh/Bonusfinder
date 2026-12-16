@@ -126,42 +126,60 @@ test("every post in content/bespaargids parses", () => {
   assert.doesNotThrow(() => getGuides({ includeDrafts: true }));
 });
 
-// Milan's rule (16 December 2026) for an internal link with the brand as its
-// anchor: "CheckDeBonus" when the link starts a sentence, "checkdebonus" anywhere
-// else. Unlinked mentions stay "Checkdebonus". Returns one message per link that
-// breaks the rule.
-function brandLinkProblems(html: string): string[] {
+// Milan's rule (16 December 2026) for the brand in a post: "check de bonus" in
+// running text, "Check de bonus" at the start of a sentence, "CheckDeBonus" in
+// headings (FAQ questions included). Links follow the same rule. The domain stays
+// checkdebonus.nl. Each helper returns one message per mention that breaks it.
+const BRAND = /check\s*de\s*bonus(?!\.nl)/gi;
+const stripTags = (html: string) => html.replace(/<[^>]*>/g, "");
+
+function brandInText(text: string): string[] {
   const problems: string[] = [];
-  for (const m of html.matchAll(/<a href="(\/[^"]*)">([^<]*)<\/a>/g)) {
-    const anchor = m[2];
-    if (!/^check\s*de\s*bonus$/i.test(anchor)) continue;
-    const before = html.slice(0, m.index);
-    const blockStart = Math.max(0, ...["<p>", "<li>", "<td>", "<th>", "<h2", "<h3", "<blockquote>"].map((t) => before.lastIndexOf(t)));
-    const lead = before.slice(blockStart).replace(/<[^>]*>/g, "").trim();
-    const want = lead === "" || /[.!?]["”')]*$/.test(lead) ? "CheckDeBonus" : "checkdebonus";
-    if (anchor !== want) problems.push(`"${anchor}" after "${lead.slice(-30)}" should be "${want}"`);
+  for (const m of text.matchAll(BRAND)) {
+    const lead = text.slice(0, m.index).trim();
+    const want = lead === "" || /[.!?]["”')]*$/.test(lead) ? "Check de bonus" : "check de bonus";
+    if (m[0] !== want) problems.push(`"${m[0]}" after "${lead.slice(-30)}" should be "${want}"`);
   }
   return problems;
 }
 
-test("a brand link is CheckDeBonus at the start of a sentence and checkdebonus elsewhere", () => {
-  assert.deepEqual(brandLinkProblems('<p><a href="/">CheckDeBonus</a> zette de cijfers op een rij.</p>'), []);
-  assert.deepEqual(brandLinkProblems('<p>Kort. <a href="/">CheckDeBonus</a> telde ze.</p>'), []);
-  assert.deepEqual(brandLinkProblems('<li><strong>Tip.</strong> <a href="/">CheckDeBonus</a> helpt.</li>'), []);
-  assert.deepEqual(brandLinkProblems('<p>Er stonden op <a href="/">checkdebonus</a> 84 acties.</p>'), []);
-  assert.equal(brandLinkProblems('<p>Er stonden op <a href="/">Checkdebonus</a> 84 acties.</p>').length, 1);
-  assert.equal(brandLinkProblems('<p><a href="/">checkdebonus</a> telde ze.</p>').length, 1);
-  assert.equal(brandLinkProblems('<p>Wel. <a href="/aanbiedingen">Checkdebonus</a> telde ze.</p>').length, 1);
-  // Other anchors, unlinked mentions and external links are not brand links.
-  assert.deepEqual(brandLinkProblems('<p>Checkdebonus telt. Zie <a href="/">de aanbiedingen</a>.</p>'), []);
+function brandInHeading(text: string): string[] {
+  return [...text.matchAll(BRAND)].filter((m) => m[0] !== "CheckDeBonus").map((m) => `"${m[0]}" in heading "${text}" should be "CheckDeBonus"`);
+}
+
+function brandProblems(html: string): string[] {
+  const problems: string[] = [];
+  for (const m of html.matchAll(/<(h[1-6])(?:\s[^>]*)?>([\s\S]*?)<\/\1>/g)) problems.push(...brandInHeading(stripTags(m[2])));
+  for (const m of html.matchAll(/<(p|li|td|th)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/g)) problems.push(...brandInText(stripTags(m[2])));
+  return problems;
+}
+
+test("the brand is check de bonus in text, Check de bonus at a sentence start, CheckDeBonus in headings", () => {
+  assert.deepEqual(brandProblems('<h2 id="x">Wat CheckDeBonus niet doet</h2>'), []);
+  assert.deepEqual(brandProblems('<p><a href="/">Check de bonus</a> zette de cijfers op een rij. Daarna telde check de bonus ze.</p>'), []);
+  assert.deepEqual(brandProblems('<p>Er stonden op <a href="/">check de bonus</a> 84 acties. Check de bonus telde ze.</p>'), []);
+  assert.deepEqual(brandProblems("<li><strong>Prijs per eenheid.</strong> Check de bonus rekent.</li>"), []);
+  assert.deepEqual(brandProblems("<li><strong>Check de bonus.</strong> Handig.</li>"), []);
+  assert.deepEqual(brandProblems("<p>Ga naar checkdebonus.nl voor de acties.</p>"), []);
+  assert.equal(brandProblems("<h3>Wat Check de bonus niet doet</h3>").length, 1);
+  assert.equal(brandProblems("<p>Er stonden op Check de bonus 84 acties.</p>").length, 1);
+  assert.equal(brandProblems("<p>check de bonus telde ze.</p>").length, 1);
+  assert.equal(brandProblems('<p>Er stonden op <a href="/">Checkdebonus</a> 84 acties.</p>').length, 1);
+  assert.equal(brandProblems("<p>Kort. CheckDeBonus telde ze.</p>").length, 1);
 });
 
-test('every published post links the brand to the homepage, capitalised by position, and never uses the old name', () => {
+test('every published post links "check de bonus" to the homepage, writes the brand by its place, and never uses the old name', () => {
   for (const g of getGuides({ includeDrafts: false })) {
-    assert.match(g.html, /<a href="\/">(CheckDeBonus|checkdebonus)<\/a>/, `${g.slug}: link the first brand mention to the homepage, [checkdebonus](/) or at the start of a sentence [CheckDeBonus](/)`);
-    assert.deepEqual(brandLinkProblems(g.html), [], `${g.slug}: brand links must follow the CheckDeBonus/checkdebonus rule`);
+    assert.match(g.html, /<a href="\/">[Cc]heck de bonus<\/a>/, `${g.slug}: link the first brand mention to the homepage, [check de bonus](/), or [Check de bonus](/) at the start of a sentence`);
+    const problems = [
+      ...brandProblems(g.html),
+      ...brandInHeading(g.title),
+      ...brandInText(g.description),
+      ...g.faq.flatMap((f) => [...brandInHeading(f.q), ...brandInText(f.a)]),
+    ];
+    assert.deepEqual(problems, [], `${g.slug}: write the brand as check de bonus / Check de bonus / CheckDeBonus (headings)`);
     const text = [g.title, g.description, g.html, JSON.stringify(g.faq)].join("\n");
-    assert.doesNotMatch(text, /bonusfinder/i, `${g.slug}: write "Checkdebonus", not the old name Bonusfinder`);
+    assert.doesNotMatch(text, /bonusfinder/i, `${g.slug}: write "check de bonus", not the old name Bonusfinder`);
   }
 });
 

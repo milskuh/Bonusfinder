@@ -73,14 +73,14 @@ Plain Markdown (GitHub flavour: tables, lists, links, images).
 
 ## House rules (CLAUDE.md)
 
-- In a post, call the site "Checkdebonus", not "checkdebonus.nl" (Milan, 12 December 2026). The
-  first mention in the body links to the homepage, so every post links to `/` at least once
+- In a post the brand is "check de bonus" (Milan, 16 December 2026): "check de bonus" in
+  running text ("stonden op [check de bonus](/) 84 acties"), "Check de bonus" at the start of a
+  sentence, and "CheckDeBonus" in headings, FAQ questions included. Links follow the same rule.
+  The domain stays checkdebonus.nl (no spaces), but don't call the site by its domain in a
+  post. `npm test` checks this for every published post.
+- The first mention in the body links to the homepage, so every post links to `/` at least once
   with the brand as its anchor. The site was called Bonusfinder until December 2026; don't use
   that name.
-- A link with the brand as its anchor is written by its place in the sentence (Milan,
-  16 December 2026): `[CheckDeBonus](/)` at the start of a sentence, `[checkdebonus](/)`
-  anywhere else ("stonden op [checkdebonus](/) 84 acties"). Mentions without a link stay
-  "Checkdebonus". `npm test` checks this for every published post.
 - Every number must be traceable to a week and a count in the data; never invent figures,
   quotes or facts about how the site works.
 - Keep Gall & Gall apart when comparing supermarkets: it is a drinks shop.
