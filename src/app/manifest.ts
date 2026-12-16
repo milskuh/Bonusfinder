@@ -3,7 +3,7 @@ import { APP_NAME, APP_DESCRIPTION } from "@/lib/config";
 
 // PWA web app manifest (App Router file convention → served at
 // /manifest.webmanifest, and the <link rel="manifest"> is injected for us).
-// Icons and theme colour come from the Bonusfinder brand kit in /public/brand.
+// Icons and theme colour come from the Checkdebonus brand kit in /public/brand.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: APP_NAME,
@@ -16,13 +16,13 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#147a50",
     icons: [
       {
-        src: "/brand/bonusfinder-icon-192.png",
+        src: "/brand/checkdebonus-icon-192.png",
         sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/brand/bonusfinder-icon-512.png",
+        src: "/brand/checkdebonus-icon-512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "any",

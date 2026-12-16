@@ -30,7 +30,7 @@ export async function NextWeekLanding({ store }: { store: StorePage }) {
   const question = nextWeekFaq(store, copy.online ? data.total : 0, true);
   const faq = { nl: [question.nl], en: [question.en] };
   const crumbs = [
-    { name: "Bonusfinder", path: "/" },
+    { name: "Checkdebonus", path: "/" },
     { name: store.name, path: storePath(store) },
     { name: "Volgende week", path: storeNextWeekPath(store) },
   ];

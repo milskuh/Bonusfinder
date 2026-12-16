@@ -38,10 +38,12 @@ const nextConfig: NextConfig = {
     return [
       // One host: www.bonusfinder.nu answered 200 with only a canonical pointing
       // at the bare domain. Redirect it permanently, keeping path and query.
+      // Since the rebrand (December 2026) it goes straight to the new domain in
+      // one hop; the other domain redirects are set in Vercel.
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.bonusfinder.nu" }],
-        destination: "https://bonusfinder.nu/:path*",
+        destination: "https://checkdebonus.nl/:path*",
         permanent: true,
       },
       { source: "/aanbiedingen/categorie/bier-wijn", destination: "/alcohol", permanent: true },

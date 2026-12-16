@@ -113,7 +113,7 @@ export function siteLd(): Json[] {
       "@type": "Organization",
       name: APP_NAME,
       url: SITE_URL,
-      logo: `${SITE_URL}/brand/bonusfinder-icon-512.png`,
+      logo: `${SITE_URL}/brand/checkdebonus-icon-512.png`,
     },
   ];
 }
@@ -122,14 +122,12 @@ export function siteLd(): Json[] {
 // Bespaargids
 // ---------------------------------------------------------------------------
 
-// Publisher of the posts. "Bonusfinder.nu", not "Bonusfinder", in schema
-// (CLAUDE.md: BonusFinder.com is another company). Their author is a person
-// (src/lib/guides/authors.ts).
+// Publisher of the posts. Their author is a person (src/lib/guides/authors.ts).
 const GUIDES_PUBLISHER: Json = {
   "@type": "Organization",
-  name: "Bonusfinder.nu",
+  name: "Checkdebonus",
   url: `${SITE_URL}/`,
-  logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/bonusfinder-icon-512.png`, width: 512, height: 512 },
+  logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/checkdebonus-icon-512.png`, width: 512, height: 512 },
 };
 
 /**

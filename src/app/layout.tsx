@@ -96,7 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 {/* Icon only below sm, and between lg and xl, where the four menu
                     items need the room (its green tile reads on any background). */}
                 <Image
-                  src="/brand/bonusfinder-icon.svg"
+                  src="/brand/checkdebonus-icon.svg"
                   alt=""
                   width={36}
                   height={36}
@@ -106,19 +106,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 />
                 {/* sm to lg and from xl, light: full lockup. */}
                 <Image
-                  src="/brand/bonusfinder-logo.svg"
+                  src="/brand/checkdebonus-logo.svg"
                   alt=""
-                  width={168}
+                  width={195}
                   height={36}
                   priority
                   unoptimized
                   className="hidden h-9 w-auto sm:block lg:hidden xl:block dark:hidden"
                 />
-                {/* The same widths, dark: reversed lockup (white "bonus", light-green "finder"). */}
+                {/* The same widths, dark: reversed lockup (white "check", light-green "debonus"). */}
                 <Image
-                  src="/brand/bonusfinder-logo-reversed.svg"
+                  src="/brand/checkdebonus-logo-reversed.svg"
                   alt=""
-                  width={168}
+                  width={195}
                   height={36}
                   unoptimized
                   className="hidden h-9 w-auto dark:sm:block dark:lg:hidden dark:xl:block"

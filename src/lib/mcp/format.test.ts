@@ -57,7 +57,7 @@ test("promo patterns match the label spellings found in the data", () => {
 
 test("feed links use the clean store/category path plus the site's params", () => {
   const url = new URL(feedLink({ q: "kipfilet", supermarket: "ah", category: Category.VLEES, timeframe: "upcoming" }));
-  assert.equal(url.origin, "https://bonusfinder.nu");
+  assert.equal(url.origin, "https://checkdebonus.nl");
   assert.equal(url.searchParams.get("q"), "kipfilet");
   assert.equal(url.pathname, "/albert-heijn/vlees");
   assert.equal(url.searchParams.get("supermarkets"), null);
@@ -98,20 +98,20 @@ test("every offer gets a price note, and only published numbers appear in it", (
 test("listings link to the clean store/category pages", () => {
   assert.equal(
     listingLink({ supermarket: "ah", timeframe: "current" }),
-    "https://bonusfinder.nu/albert-heijn?utm_source=mcp&utm_medium=assistant",
+    "https://checkdebonus.nl/albert-heijn?utm_source=mcp&utm_medium=assistant",
   );
   assert.equal(
     listingLink({ category: Category.SODA }),
-    "https://bonusfinder.nu/frisdrank?utm_source=mcp&utm_medium=assistant",
+    "https://checkdebonus.nl/frisdrank?utm_source=mcp&utm_medium=assistant",
   );
   assert.equal(
     listingLink({ supermarket: "ah", category: Category.ALCOHOL }),
-    "https://bonusfinder.nu/albert-heijn/alcohol?utm_source=mcp&utm_medium=assistant",
+    "https://checkdebonus.nl/albert-heijn/alcohol?utm_source=mcp&utm_medium=assistant",
   );
   // Search term and week stay query parameters on the clean path.
-  assert.ok(listingLink({ supermarket: "ah", q: "kaas" }).startsWith("https://bonusfinder.nu/albert-heijn?q=kaas&"));
-  assert.ok(listingLink({ supermarket: "ah", timeframe: "upcoming" }).startsWith("https://bonusfinder.nu/albert-heijn?timeframe=upcoming&"));
-  assert.equal(listingLink({ category: Category.OVERIG }), "https://bonusfinder.nu/?categories=OVERIG&utm_source=mcp&utm_medium=assistant");
+  assert.ok(listingLink({ supermarket: "ah", q: "kaas" }).startsWith("https://checkdebonus.nl/albert-heijn?q=kaas&"));
+  assert.ok(listingLink({ supermarket: "ah", timeframe: "upcoming" }).startsWith("https://checkdebonus.nl/albert-heijn?timeframe=upcoming&"));
+  assert.equal(listingLink({ category: Category.OVERIG }), "https://checkdebonus.nl/?categories=OVERIG&utm_source=mcp&utm_medium=assistant");
 });
 
 test("end days follow Dutch time and absorb the AH UTC end-of-day", () => {

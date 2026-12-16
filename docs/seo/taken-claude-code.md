@@ -53,16 +53,16 @@ De aanbiedingen laden nu via JavaScript uit `/api/offers`, en `/api/` staat dich
 
 **Klaar als:** pagina live, gelinkt vanuit homepage en footer, in de sitemap, met eigen title en description.
 
-### F1-06 301 van www naar bonusfinder.nu
+### F1-06 301 van www naar checkdebonus.nl
 
 - Kijk of dit in de app of de hosting-config in de repo kan (middleware, `vercel.json`, `netlify.toml`, nginx-config, enz.).
 - Kan dat niet: schrijf in de PR precies wat Milan bij DNS of hosting moet instellen (M1-03).
 
-**Klaar als:** `curl -sI https://www.bonusfinder.nu/albert-heijn` geeft 301 met `Location: https://bonusfinder.nu/albert-heijn`, ook voor andere paden en met querystring.
+**Klaar als:** `curl -sI https://www.checkdebonus.nl/albert-heijn` geeft 301 met `Location: https://checkdebonus.nl/albert-heijn`, ook voor andere paden en met querystring.
 
 ### F1-07 Organization- en WebSite-schema
 
-- JSON-LD op de homepage: `Organization` (of `Person` als maker) met naam "Bonusfinder.nu", url `https://bonusfinder.nu/`, logo, en een vaste `description` uit `docs/outreach/merkregels.md`.
+- JSON-LD op de homepage: `Organization` (of `Person` als maker) met naam "Checkdebonus", url `https://checkdebonus.nl/`, logo, en een vaste `description` uit `docs/outreach/merkregels.md`.
 - `sameAs`: de openbare GitHub-repo (F1-10). Directoryprofielen voegen we later toe.
 
 **Klaar als:** het JSON-LD is geldig (controleer de syntax); Milan test het in de Rich Results Test.
@@ -76,16 +76,16 @@ De aanbiedingen laden nu via JavaScript uit `/api/offers`, en `/api/` staat dich
 
 ### F1-09 Bronlink in elk MCP-antwoord
 
-- Elk antwoord bevat de URL van de bijbehorende pagina op bonusfinder.nu (winkel, categorie of product).
+- Elk antwoord bevat de URL van de bijbehorende pagina op checkdebonus.nl (winkel, categorie of product).
 - Voeg `utm_medium=mcp` en `utm_source=<client>` toe, waarbij `<client>` uit de `clientInfo.name` van de MCP-initialisatie komt (bijv. `claude-ai`, `chatgpt`). Onbekend: `utm_source=mcp`.
 
-**Klaar als:** een testaanroep van elke tool geeft minstens één link naar `https://bonusfinder.nu/...` met de utm-parameters.
+**Klaar als:** een testaanroep van elke tool geeft minstens één link naar `https://checkdebonus.nl/...` met de utm-parameters.
 
 ### F1-10 Openbare repo voor de MCP-server
 
-- Is de site-repo privé, maak dan de inhoud voor een aparte openbare repo (bijv. `bonusfinder-mcp`) met alleen documentatie: README, `server.json`, voorbeelden. Geen broncode met geheimen.
-- README: wat het is, connector-URL, hoe toevoegen in Claude en ChatGPT, tools met voorbeeldvragen, link naar `https://bonusfinder.nu/ai-assistent`.
-- `server.json` volgens het actuele schema van het officiële MCP Registry (controleer de huidige documentatie van `modelcontextprotocol/registry` op GitHub). Naam in reverse-DNS-vorm op het eigen domein, bijv. `nu.bonusfinder/aanbiedingen`, met de remote-URL van de server.
+- Is de site-repo privé, maak dan de inhoud voor een aparte openbare repo (bijv. `checkdebonus-mcp`) met alleen documentatie: README, `server.json`, voorbeelden. Geen broncode met geheimen.
+- README: wat het is, connector-URL, hoe toevoegen in Claude en ChatGPT, tools met voorbeeldvragen, link naar `https://checkdebonus.nl/ai-assistent`.
+- `server.json` volgens het actuele schema van het officiële MCP Registry (controleer de huidige documentatie van `modelcontextprotocol/registry` op GitHub). Naam in reverse-DNS-vorm op het eigen domein, bijv. `nl.checkdebonus/aanbiedingen`, met de remote-URL van de server.
 - Wacht op: M1-04 (repo aanmaken), tenzij `gh` is ingelogd.
 
 **Klaar als:** README en `server.json` staan klaar; `server.json` valideert tegen het schema.
@@ -105,13 +105,13 @@ De aanbiedingen laden nu via JavaScript uit `/api/offers`, en `/api/` staat dich
 - Wacht op: M2-01 (Milan installeert `mcp-publisher`, logt in en zet het DNS-TXT-record).
 - Publiceer daarna `server.json`.
 
-**Klaar als:** `https://registry.modelcontextprotocol.io/v0/servers?search=bonusfinder` geeft 1 resultaat.
+**Klaar als:** `https://registry.modelcontextprotocol.io/v0/servers?search=checkdebonus` geeft 1 resultaat.
 
 ### F2-02 Glama-claimbestand
 
 - Plaats `/.well-known/glama.json` volgens de actuele documentatie van Glama (controleer het formaat daar). Maintainer-e-mail: `TODO(Milan)`.
 
-**Klaar als:** `curl https://bonusfinder.nu/.well-known/glama.json` geeft geldige JSON.
+**Klaar als:** `curl https://checkdebonus.nl/.well-known/glama.json` geeft geldige JSON.
 
 ### F2-03 Uptime-check op de MCP-server
 
@@ -132,7 +132,7 @@ Schrijf `docs/outreach/directories.md` met, in het Nederlands en het Engels:
 
 ### F2-05 Tweakers-forumtopic
 
-Schrijf `docs/outreach/tweakers-topic.md`: een concept voor een topic over de bouw van Bonusfinder.nu en de MCP-server. Technisch, eerlijk over beperkingen, met de stack en hoe de data wordt verzameld (uit de methodepagina). Geen verkooppraat.
+Schrijf `docs/outreach/tweakers-topic.md`: een concept voor een topic over de bouw van Checkdebonus en de MCP-server. Technisch, eerlijk over beperkingen, met de stack en hoe de data wordt verzameld (uit de methodepagina). Geen verkooppraat.
 
 ### F2-06 Mediapitches
 
@@ -144,7 +144,7 @@ Schrijf `docs/outreach/pitches.md` met een pitch per doel, elk max. 150 woorden:
 - RTL Nieuws / Editie NL (persoonlijk verhaal)
 - regionale krant of omroep
 
-Elke pitch: één concreet cijfer uit de data, de link `https://bonusfinder.nu/`, de vaste omschrijving, het pers-e-mailadres. Zet onder elke pitch een lijstje "te checken vóór verzenden".
+Elke pitch: één concreet cijfer uit de data, de link `https://checkdebonus.nl/`, de vaste omschrijving, het pers-e-mailadres. Zet onder elke pitch een lijstje "te checken vóór verzenden".
 
 ### F2-07 Indieningsdossier Claude en ChatGPT
 
@@ -159,7 +159,7 @@ Schrijf `docs/outreach/indiening-claude-chatgpt.md` met alle gegevens die de por
 - Route bijv. `/cijfers` met per week een archief-URL (`/cijfers/2027-w05`).
 - In zinnen, niet alleen tellers: aantal aanbiedingen totaal en per keten, aandeel bulkacties (1+1, 2+1, x voor y) per keten, grootste korting, top-categorieën. Gall & Gall apart.
 - Week, datums en tijdstip van de laatste update zichtbaar.
-- Onder de cijfers: "Gebruik je deze cijfers? Verwijs naar bonusfinder.nu."
+- Onder de cijfers: "Gebruik je deze cijfers? Verwijs naar checkdebonus.nl."
 
 **Klaar als:** de cijfers staan in de HTML en komen uit hetzelfde script als F3-05.
 
@@ -186,6 +186,6 @@ Schrijf `docs/outreach/indiening-claude-chatgpt.md` met alle gegevens die de por
 
 - Schrijf per editie `docs/outreach/monitor-<maand>.md`: onderwerpregel, drie zinnen, het kopcijfer met bron, link naar de monitor. Voor de consumentenredacties van AD, NU.nl, De Telegraaf, de Volkskrant en de Consumentenbond.
 
-### F3-07 (later) "Gebouwd met Bonusfinder"
+### F3-07 (later) "Gebouwd met Checkdebonus"
 
 - Pas als anderen de MCP-server of data gebruiken: een pagina met die projecten.

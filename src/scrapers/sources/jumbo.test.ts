@@ -157,7 +157,7 @@ test("jumboDiscountPercent is null when the subtitle asks for a minimum spend", 
 
 // Promotions copied from jumbo.com/aanbiedingen/nu on 13 December 2026 (only
 // the fields promotionToOffer reads; values unchanged). That day 0 of the 160
-// Jumbo offers on bonusfinder.nu had a discountPercent.
+// Jumbo offers on checkdebonus.nl had a discountPercent.
 const PROMOTIONS_2026_12_13: JumboPromotion[] = [
   {"__typename":"Promotion","id":"3023671","title":"Jumbo aardappelen","subtitle":"Zak 1,5 kilo","group":"Week","active":true,"hidden":false,"image":"https://www.jumbo.com/INTERSHOP/static/WFS/Jumbo-Grocery-Site/-/Jumbo-Grocery/nl_NL/Images_Aanbiedingen/2026/Weekaanbiedingen/Week%2050/Weekaanbiedingen-Week-50_73.png","url":"/aanbiedingen/jumbo-aardappelen/3023671","start":{"iso":"2026-12-09T00:01:00+01:00"},"end":{"iso":"2026-12-13T23:59:59+01:00"},"tags":[{"text":"25% korting","inverse":false}]},
   {"__typename":"Promotion","id":"3023588","title":"Alle Malt Whiskies","subtitle":"Alle flessen à 500-700 ml","group":"Week","active":true,"hidden":false,"image":"https://www.jumbo.com/INTERSHOP/static/WFS/Jumbo-Grocery-Site/-/Jumbo-Grocery/nl_NL/Images_Aanbiedingen/2026/Weekaanbiedingen/Week%2051/Weekaanbiedingen-Week-51_77.png","url":"/aanbiedingen/alle-malt-whiskies/3023588","start":{"iso":"2026-12-14T00:01:00+01:00"},"end":{"iso":"2026-12-20T23:59:59+01:00"},"tags":[{"text":"25% korting","inverse":false},{"text":"Alleen in de slijterij","inverse":true}]},

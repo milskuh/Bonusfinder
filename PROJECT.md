@@ -1,4 +1,4 @@
-# Bonusfinder — Project Overview
+# Checkdebonus — Project Overview
 
 A web app that scrapes Dutch supermarket **weekly deals** ("aanbiedingen"),
 normalises them into one database, and shows them in a filterable, bilingual
@@ -8,7 +8,7 @@ build a basket that gets split across supermarkets for the lowest total.
 > Status: **ten live supermarkets** — **Hoogvliet, Albert Heijn, Jumbo, Aldi,
 > Lidl, Dirk, DekaMarkt, Gall & Gall, PLUS, Vomar** — well over a thousand real
 > offers per week. No fake/demo data. Deployed on Vercel + Supabase at
-> **bonusfinder.nu**.
+> **checkdebonus.nl**.
 
 ---
 
@@ -431,7 +431,7 @@ npm run dev                    # http://localhost:3000
 | `DATABASE_URL` | Prisma (pooled) |
 | `DIRECT_URL` | Prisma migrate (direct) |
 | `NEXT_PUBLIC_CLERK_*`, `CLERK_SECRET_KEY` | Clerk auth |
-| `NEXT_PUBLIC_SITE_URL` | canonical origin (sitemap/robots/metadata); defaults to `https://bonusfinder.nu` |
+| `NEXT_PUBLIC_SITE_URL` | canonical origin (sitemap/robots/metadata); defaults to `https://checkdebonus.nl` |
 | `ANTHROPIC_API_KEY` | only for `db:translate` (optional) |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | shared rate limiter (optional; falls back to in-memory) |
 

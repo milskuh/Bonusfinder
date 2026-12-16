@@ -85,7 +85,7 @@ type MatchMode = "exact" | "breed";
 
 /**
  * The words a query matches on, as the site resolves them (getOffers), so a
- * "breed" match and the bonusfinder.nu link built from the same term agree.
+ * "breed" match and the checkdebonus.nl link built from the same term agree.
  * `completed`: the last word was completed.
  */
 async function resolveWords(q: string, mode: MatchMode, now: Date): Promise<{ words: string[]; completed: boolean }> {
@@ -567,7 +567,7 @@ async function priceList(input: ShoppingListInput, now: Date) {
     ),
     let_op:
       "Totalen tellen alleen items die die week in de aanbieding zijn met een vaste actieprijs; " +
-      "normale winkelprijzen staan niet in Bonusfinder. Kijk daarom ook naar items_gevonden per winkel. " +
+      "normale winkelprijzen staan niet in Checkdebonus. Kijk daarom ook naar items_gevonden per winkel. " +
       "Items met match 'breed' zijn op een deel van het woord gevonden; controleer of het juiste product gekozen is.",
     link: feedLink({ timeframe }),
   };

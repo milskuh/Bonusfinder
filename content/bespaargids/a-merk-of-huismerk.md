@@ -16,11 +16,11 @@ faq:
     a: "Een budgetmerk is meestal de goedkoopste lijn van de supermarkt zelf; een huismerk is het gewone eigen merk. De Consumentenbond vergelijkt in prijspeilingen het goedkoopste alternatief voor een A-merk, en dat kan een budget- of een huismerk zijn."
   - q: "Worden A-merken duurder?"
     a: "A-merken werden tussen september 2025 en september 2026 gemiddeld 2% duurder, terwijl budgetmerken 6% goedkoper werden, volgens de Consumentenbond. Sinds 2023 stegen A-merken 16% en budgetmerken 2%."
-  - q: "Kun je op Bonusfinder een A-merk vergelijken tussen supermarkten?"
-    a: "Op Bonusfinder zoek je een A-merk op naam en zie je bij welke van de acht supermarkten het deze week in de aanbieding is. Gewone prijzen buiten de aanbiedingen toont de site niet."
+  - q: "Kun je op Checkdebonus een A-merk vergelijken tussen supermarkten?"
+    a: "Op Checkdebonus zoek je een A-merk op naam en zie je bij welke van de acht supermarkten het deze week in de aanbieding is. Gewone prijzen buiten de aanbiedingen toont de site niet."
 ---
 
-Een A-merk in de aanbieding is meestal nog duurder dan het huismerk: van 18 bekende A-merken was er in 2025 geen enkele goedkoper, ook niet met korting. In week 50 (7 t/m 13 december 2026) ging bij Albert Heijn 63 van de 153 aanbiedingen op [Bonusfinder](/) over een eigen merk van de winkel.
+Een A-merk in de aanbieding is meestal nog duurder dan het huismerk: van 18 bekende A-merken was er in 2025 geen enkele goedkoper, ook niet met korting. In week 50 (7 t/m 13 december 2026) ging bij Albert Heijn 63 van de 153 aanbiedingen op [Checkdebonus](/) over een eigen merk van de winkel.
 
 > **Kort gezegd**
 >
@@ -61,7 +61,7 @@ In dit rekenvoorbeeld kost het A-merk met 25% korting € 2,24 en met 1+1 gratis
 | 100% | meer dan 50% | 1+1 gratis maakt ze even duur |
 | 117% (huismerk 54% goedkoper) | meer dan 54% | alleen acties als 1+2 gratis |
 
-*Rekenvoorbeeld van Bonusfinder. Zo reken je elke actie om naar korting per stuk: [1+1 gratis of 2e halve prijs](/bespaargids/1-1-gratis-of-2e-halve-prijs).*
+*Rekenvoorbeeld van Checkdebonus. Zo reken je elke actie om naar korting per stuk: [1+1 gratis of 2e halve prijs](/bespaargids/1-1-gratis-of-2e-halve-prijs).*
 
 ## Bij welke producten is een A-merk in de aanbieding wel voordelig?
 
@@ -79,7 +79,7 @@ Een hoog percentage zegt dus weinig over de prijs die je betaalt. Supermarkten k
 
 ## Hoe vaak staat het huismerk zelf in de aanbieding?
 
-Het huismerk staat zelf ook vaak in de aanbieding. In week 50 ging bij Albert Heijn 63 van de 153 acties over een eigen merk, bij PLUS 64 van de 163 en bij Jumbo 37 van de 160, volgens een telling van Bonusfinder op productnaam.
+Het huismerk staat zelf ook vaak in de aanbieding. In week 50 ging bij Albert Heijn 63 van de 153 acties over een eigen merk, bij PLUS 64 van de 163 en bij Jumbo 37 van de 160, volgens een telling van Checkdebonus op productnaam.
 
 Bekijk de [AH bonus deze week](/albert-heijn), de [PLUS aanbiedingen](/plus) of de [Jumbo aanbiedingen](/jumbo) dus niet alleen op A-merken. Staat het huismerk in de actie, dan is het verschil met het A-merk nog groter. Aldi en Lidl liet de Consumentenbond buiten de vergelijking van A-merken, omdat hun assortiment daarvoor te klein is.
 
@@ -97,9 +97,9 @@ Het A-merk is een goede keuze als het met korting per kilo goedkoper is dan het 
 
 Smaak is persoonlijk, en een test zegt niet wat jij lekker vindt. Probeer het huismerk één keer; bevalt het niet, dan weet je dat het A-merk voor jou het geld waard is. Bij een dieet of allergie kies je het product met de ingrediënten die je nodig hebt, ongeacht het merk.
 
-## A-merk of huismerk vergelijken met Bonusfinder
+## A-merk of huismerk vergelijken met Checkdebonus
 
-Bonusfinder zet de aanbiedingen van acht supermarkten en Gall & Gall op één rij. De site herkent hetzelfde product bij verschillende winkels op naam, merk en verpakking. Zo zie je in één keer bij welke supermarkt een A-merk deze week in de aanbieding is.
+Checkdebonus zet de aanbiedingen van acht supermarkten en Gall & Gall op één rij. De site herkent hetzelfde product bij verschillende winkels op naam, merk en verpakking. Zo zie je in één keer bij welke supermarkt een A-merk deze week in de aanbieding is.
 
 Zo vergelijk je deze week:
 
@@ -107,6 +107,6 @@ Zo vergelijk je deze week:
 2. Kijk naar de prijs per kilo, liter of stuk, waar de winkel de inhoud noemt.
 3. Zet de prijs van het huismerk in je eigen winkel ernaast, via het schapkaartje of de app.
 
-### Wat Bonusfinder niet doet
+### Wat Checkdebonus niet doet
 
-Bonusfinder kent alleen de aanbiedingen, dus niet de gewone prijs van het huismerk buiten de actie. De site zegt niets over smaak of kwaliteit, en zet een A-merk niet vanzelf naast het huismerk. Meer manieren om je boodschappen goedkoper te maken, staan in de gids over [besparen op boodschappen](/bespaargids/besparen-op-boodschappen), en alle acties van deze week bij de [supermarktaanbiedingen per winkel en categorie](/aanbiedingen).
+Checkdebonus kent alleen de aanbiedingen, dus niet de gewone prijs van het huismerk buiten de actie. De site zegt niets over smaak of kwaliteit, en zet een A-merk niet vanzelf naast het huismerk. Meer manieren om je boodschappen goedkoper te maken, staan in de gids over [besparen op boodschappen](/bespaargids/besparen-op-boodschappen), en alle acties van deze week bij de [supermarktaanbiedingen per winkel en categorie](/aanbiedingen).

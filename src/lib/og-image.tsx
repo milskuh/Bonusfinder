@@ -10,7 +10,7 @@ export const OG_CONTENT_TYPE = "image/png";
 
 const BRAND = "#147A50";
 
-// public/brand/bonusfinder-mark.svg, in white for the green background.
+// public/brand/checkdebonus-mark.svg, in white for the green background.
 const MARK = `data:image/svg+xml;utf8,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><circle cx="217" cy="209" r="116" stroke-width="39"/><path d="M302 295 L372 365" stroke-width="39"/><path d="M171 264 L256 155" stroke-width="27"/></g><circle cx="178" cy="171" r="20" fill="#fff"/><circle cx="248" cy="248" r="20" fill="#fff"/></svg>`,
 )}`;
@@ -39,7 +39,7 @@ export function ogImage({ title, subtitle }: { title: string; subtitle: string }
           <span style={{ fontSize: title.length > 40 ? 64 : 76, fontWeight: 700, lineHeight: 1.1 }}>{title}</span>
           <span style={{ fontSize: 34, opacity: 0.9 }}>{subtitle}</span>
         </div>
-        <span style={{ fontSize: 28, opacity: 0.8 }}>bonusfinder.nu</span>
+        <span style={{ fontSize: 28, opacity: 0.8 }}>checkdebonus.nl</span>
       </div>
     ),
     OG_SIZE,

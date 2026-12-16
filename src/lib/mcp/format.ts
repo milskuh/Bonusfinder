@@ -1,7 +1,7 @@
 // src/lib/mcp/format.ts
 // Pure helpers for the MCP server (src/app/mcp/route.ts): the input vocabularies
 // (store slugs + the names people actually type, category keys, promo types),
-// bonusfinder.nu deep links, and money/date formatting. No database, no clock
+// checkdebonus.nl deep links, and money/date formatting. No database, no clock
 // unless passed in — unit-tested in format.test.ts like timeframe.ts.
 import { Category } from "@prisma/client";
 import { SITE_URL } from "@/lib/config";
@@ -142,7 +142,7 @@ export const timeframeForWeek = (week: Week): Timeframe =>
   week === "volgende" ? "upcoming" : "current";
 
 // ---------------------------------------------------------------------------
-// bonusfinder.nu links
+// checkdebonus.nl links
 // ---------------------------------------------------------------------------
 
 export { clampQuery };
@@ -155,7 +155,7 @@ export interface FeedLinkParams {
 }
 
 /**
- * A bonusfinder.nu feed URL with the given filters, in the same params the
+ * A checkdebonus.nl feed URL with the given filters, in the same params the
  * offers feed reads on load (offers-feed.tsx): q, supermarkets, categories,
  * timeframe. UTM tags let GA4 attribute visits that come from an AI assistant.
  */

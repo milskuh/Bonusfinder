@@ -1,5 +1,5 @@
 // src/app/mcp/route.ts
-// Remote MCP endpoint: https://bonusfinder.nu/mcp (Streamable HTTP transport).
+// Remote MCP endpoint: https://checkdebonus.nl/mcp (Streamable HTTP transport).
 //
 // Stateless: every POST gets a fresh server + transport and a plain JSON response
 // (no SSE stream, no session id). That fits Vercel's serverless functions — no
@@ -16,7 +16,7 @@
 // request, at most 4 requests in flight per instance, a 3-second statement
 // timeout per query (queries.ts) and the MCP's own 2-minute in-process cache. It lives outside /api/ so middleware.ts's limiter doesn't double-count.
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { createBonusfinderMcpServer } from "@/lib/mcp/server";
+import { createCheckdebonusMcpServer } from "@/lib/mcp/server";
 import { rateLimitKey, rateLimitKindFor, readMcpBody, releaseSlot, tryAcquireSlot } from "@/lib/mcp/guard";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
@@ -75,7 +75,7 @@ export async function POST(req: Request): Promise<Response> {
     return jsonRpcError(503, -32000, "Server busy, retry shortly.", { "Retry-After": "2" });
   }
 
-  const server = createBonusfinderMcpServer();
+  const server = createCheckdebonusMcpServer();
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined, // stateless
     enableJsonResponse: true,

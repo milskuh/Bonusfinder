@@ -142,9 +142,14 @@ export function slugify(s: string): string {
   );
 }
 
-/** Links to https://bonusfinder.nu/… become relative, so they also work on previews and localhost. */
+/**
+ * Links to https://checkdebonus.nl/… become relative, so they also work on previews
+ * and localhost. The old domain (bonusfinder.nu, the site's name until December
+ * 2026) stays in the list, so an old link in a post still stays on the site.
+ */
 function localHref(href: string): string {
-  for (const origin of new Set([SITE_URL, "https://bonusfinder.nu", "https://www.bonusfinder.nu"])) {
+  const origins = [SITE_URL, "https://checkdebonus.nl", "https://www.checkdebonus.nl", "https://bonusfinder.nu", "https://www.bonusfinder.nu"];
+  for (const origin of new Set(origins)) {
     if (href === origin) return "/";
     if (href.startsWith(`${origin}/`) || href.startsWith(`${origin}?`) || href.startsWith(`${origin}#`)) {
       return href.slice(origin.length);

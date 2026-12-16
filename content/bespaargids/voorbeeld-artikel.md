@@ -18,7 +18,7 @@ draft: true
 Dit is de inleiding. Een goede inleiding geeft in twee of drie zinnen antwoord op de vraag
 uit de titel, zodat een lezer (en een zoekmachine) meteen weet wat het artikel oplevert.
 Links naar de eigen pagina's van de site gaan zo: [de AH bonus van deze week](/albert-heijn)
-of [alle koffie aanbiedingen](https://bonusfinder.nu/koffie).
+of [alle koffie aanbiedingen](https://checkdebonus.nl/koffie).
 
 ## Wat betekenen de actietypes?
 

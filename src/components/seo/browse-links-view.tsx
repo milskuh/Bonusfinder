@@ -19,12 +19,12 @@ const TEXT = {
   nl: {
     stores: "Aanbiedingen per supermarkt",
     categories: "Aanbiedingen per categorie",
-    about: "Over Bonusfinder",
+    about: "Over Checkdebonus",
     aboutText:
-      `Bonusfinder verzamelt ${SCRAPE_FREQUENCY.nl} alle supermarkt aanbiedingen van Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt en Gall & Gall: de AH bonus, folderacties, 1+1 gratis en andere kortingen. Zo zie je in één overzicht waar je boodschappen deze week het goedkoopst zijn, zonder elke folder door te bladeren.`,
+      `Checkdebonus verzamelt ${SCRAPE_FREQUENCY.nl} alle supermarkt aanbiedingen van Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt en Gall & Gall: de AH bonus, folderacties, 1+1 gratis en andere kortingen. Zo zie je in één overzicht waar je boodschappen deze week het goedkoopst zijn, zonder elke folder door te bladeren.`,
     mcpTitle: "Nieuw: supermarkt aanbiedingen opvragen in Claude",
     mcpIntro:
-      "Met de Bonusfinder MCP-server stel je je vraag aan je AI-assistent, bijvoorbeeld: “Waar is koffie deze week het goedkoopst?” De assistent zoekt dan live in dezelfde aanbiedingen als deze site en linkt terug naar Bonusfinder.",
+      "Met de Checkdebonus MCP-server stel je je vraag aan je AI-assistent, bijvoorbeeld: “Waar is koffie deze week het goedkoopst?” De assistent zoekt dan live in dezelfde aanbiedingen als deze site en linkt terug naar Checkdebonus.",
     mcpPoints: [
       "Zoek aanbiedingen op product, supermarkt, categorie of actie, zoals 1+1 gratis of 2e halve prijs.",
       "Vergelijk één product bij alle supermarkten op prijs per kilo, liter of stuk.",
@@ -36,12 +36,12 @@ const TEXT = {
   en: {
     stores: "Deals by supermarket",
     categories: "Deals by category",
-    about: "About Bonusfinder",
+    about: "About Checkdebonus",
     aboutText:
-      `Bonusfinder collects all supermarket deals from Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt and Gall & Gall ${SCRAPE_FREQUENCY.en}: the AH bonus, flyer deals, buy-one-get-one-free and other discounts. One overview shows where your groceries are cheapest this week, without leafing through every flyer.`,
+      `Checkdebonus collects all supermarket deals from Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS, Hoogvliet, DekaMarkt and Gall & Gall ${SCRAPE_FREQUENCY.en}: the AH bonus, flyer deals, buy-one-get-one-free and other discounts. One overview shows where your groceries are cheapest this week, without leafing through every flyer.`,
     mcpTitle: "New: ask Claude about supermarket deals",
     mcpIntro:
-      "With the Bonusfinder MCP server you can ask your AI assistant things like “Where is coffee cheapest this week?” The assistant searches the same live deals as this site and links back to Bonusfinder.",
+      "With the Checkdebonus MCP server you can ask your AI assistant things like “Where is coffee cheapest this week?” The assistant searches the same live deals as this site and links back to Checkdebonus.",
     mcpPoints: [
       "Search deals by product, supermarket, category or promotion, such as buy one get one free.",
       "Compare one product across all supermarkets by price per kilo, litre or item.",

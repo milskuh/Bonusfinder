@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // scripts/seo/check-indexability.mjs
 //
-// Checks what a crawler sees on bonusfinder.nu (or a local production build):
+// Checks what a crawler sees on checkdebonus.nl (or a local production build):
 // status, redirects, robots (meta and header), canonical, Vercel cache, the
 // server-rendered offer cards and words in <main> (<article> or <body> on a
 // page without one), sitemap membership and the internal links of every page. Fails (exit 1) on the problems that make
@@ -13,7 +13,7 @@
 //
 // Flags:
 //   --site=<origin>      the canonical origin the pages and sitemap use
-//                        (default https://bonusfinder.nu, also for local runs)
+//                        (default https://checkdebonus.nl, also for local runs)
 //   --concurrency=<n>    parallel requests, 1 to 4 (default 4)
 //   --strict-links=false links from sitemap pages to noindex pages warn
 //                        instead of fail (they fail by default since I6)
@@ -32,7 +32,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const USER_AGENT = "bonusfinder-seo-check";
+const USER_AGENT = "checkdebonus-seo-check";
 const TIMEOUT_MS = 30_000;
 const MAX_HOPS = 6;
 
@@ -61,8 +61,8 @@ const flags = Object.fromEntries(
     }),
 );
 const trimSlash = (s) => s.replace(/\/+$/, "");
-const BASE = trimSlash(argv.find((a) => !a.startsWith("--")) ?? "https://bonusfinder.nu");
-const SITE = trimSlash(flags.site ?? "https://bonusfinder.nu");
+const BASE = trimSlash(argv.find((a) => !a.startsWith("--")) ?? "https://checkdebonus.nl");
+const SITE = trimSlash(flags.site ?? "https://checkdebonus.nl");
 const CONCURRENCY = Math.min(4, Math.max(1, Number(flags.concurrency ?? 4) || 4));
 const STRICT_LINKS = flags["strict-links"] !== "false";
 // Only the URLs from these sources: sitemap, combo, extra, param, linked.

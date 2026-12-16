@@ -1,6 +1,6 @@
 # Bespaargids posts
 
-Every `.md` file in this folder is one post at `https://bonusfinder.nu/bespaargids/<file-name>`.
+Every `.md` file in this folder is one post at `https://checkdebonus.nl/bespaargids/<file-name>`.
 `README.md` and files whose name starts with `_` are skipped.
 
 The pages are built at build time (`src/lib/guides/content.ts` reads this folder). A post
@@ -38,7 +38,7 @@ draft: true                                         # optional: only visible in 
 ---
 ```
 
-- **Meta title**: `<seoTitle or title> | Bonusfinder` when that fits in 60 characters, else
+- **Meta title**: `<seoTitle or title> | Checkdebonus` when that fits in 60 characters, else
   the title alone.
 - **`stores`** and **`categories`** use the URL slugs of the site's pages
   (`albert-heijn`, `jumbo`, `lidl`, `aldi`, `dirk`, `plus`, `hoogvliet`, `dekamarkt`,
@@ -62,7 +62,7 @@ Plain Markdown (GitHub flavour: tables, lists, links, images).
   at the top of the article on small screens, with an "Inhoud" button that opens it once
   you have scrolled past; beside the article, marking the section being read, from 1024 px.
 - Link to the site's own pages with relative links: `[AH bonus](/albert-heijn)`,
-  `[koffie aanbiedingen](/koffie)`. Absolute `https://bonusfinder.nu/...` links are made
+  `[koffie aanbiedingen](/koffie)`. Absolute `https://checkdebonus.nl/...` links are made
   relative automatically.
 - A **published** post may only link to published posts (`/bespaargids/<slug>`): a link to
   a draft or to a post that doesn't exist yet fails the build. Drafts may link ahead.
@@ -73,12 +73,12 @@ Plain Markdown (GitHub flavour: tables, lists, links, images).
 
 ## House rules (CLAUDE.md)
 
-- In a post, call the site "Bonusfinder", not "Bonusfinder.nu" (Milan, 12 December 2026). The
-  first mention in the body links to the homepage, `[Bonusfinder](/)`, so every post links to
-  `/` at least once with the brand as its anchor. Texts for outsiders (pitches, directories,
-  schema) keep "Bonusfinder.nu", as CLAUDE.md says.
+- In a post, call the site "Checkdebonus", not "checkdebonus.nl" (Milan, 12 December 2026). The
+  first mention in the body links to the homepage, `[Checkdebonus](/)`, so every post links to
+  `/` at least once with the brand as its anchor. The site was called Bonusfinder until
+  December 2026; don't use that name.
 - Every number must be traceable to a week and a count in the data; never invent figures,
   quotes or facts about how the site works.
 - Keep Gall & Gall apart when comparing supermarkets: it is a drinks shop.
 - Personal details of an author (bio, photo, profiles) only as they supplied them; what is
-  missing stays `TODO(Milan)`. Posts are published by "Bonusfinder.nu" as an organisation.
+  missing stays `TODO(Milan)`. Posts are published by "Checkdebonus" as an organisation.
