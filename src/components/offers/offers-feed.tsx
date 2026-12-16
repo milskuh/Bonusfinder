@@ -508,7 +508,7 @@ export function OffersFeed({
           count beside it, and the top deals. Full width; the content inside
           keeps the page's max width. */}
       <div className="border-b border-band-line bg-band text-band-foreground">
-        <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6">
           <header className="flex flex-col gap-3 pt-4 pb-4 sm:pt-5 sm:pb-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
             <div className="min-w-0">
               <h1 className="font-display text-[clamp(1.75rem,6.6vw,2.75rem)] leading-[1.05] font-[750] tracking-[-0.04em] text-balance [font-variation-settings:'opsz'_48]">
@@ -577,7 +577,7 @@ export function OffersFeed({
         </div>
       </div>
 
-      <div className="mx-auto max-w-page px-3 pt-4 pb-8 sm:px-6 lg:px-10 sm:pt-6 sm:pb-12">
+      <div className="mx-auto max-w-7xl px-3 pt-4 pb-8 sm:px-6 sm:pt-6 sm:pb-12">
       {/* Search + sort, category and store filters, and the results grid, at
           the full width of the page. */}
       <div ref={mainRef}>
@@ -815,7 +815,7 @@ export function OffersFeed({
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4 xl:grid-cols-5 2xl:grid-cols-6">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4 xl:grid-cols-5">
               {isPending
                 ? Array.from({ length: 8 }).map((_, i) => <OfferSkeleton key={i} />)
                 : // Each card sits in a reveal wrapper (not the card itself) so

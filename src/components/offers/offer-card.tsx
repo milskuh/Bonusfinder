@@ -272,7 +272,12 @@ export function OfferCard({
   );
 
   return (
-    <div className="group relative flex h-full flex-col rounded-[18px] bg-card p-1.5 text-card-foreground transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_10px_30px_rgba(20,32,26,0.08)] sm:rounded-[22px] sm:p-2">
+    <div
+      className={`group relative flex h-full flex-col rounded-[18px] bg-card p-1.5 text-card-foreground transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_10px_30px_rgba(20,32,26,0.08)] sm:rounded-[22px] sm:p-2 ${
+        // Top deals sit on a white card of their own: a hairline keeps them apart.
+        compact ? "ring-1 ring-black/[0.07] ring-inset dark:ring-white/10" : ""
+      }`}
+    >
       {/* The photo sits on a plate in a light tint of the store's own colour
           (supermarkets.ts), so the store reads at a glance. In dark mode the
           plate is dimmed a little so it doesn't glow inside the dark card. */}

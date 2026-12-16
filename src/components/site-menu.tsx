@@ -203,7 +203,7 @@ export function SiteMenu() {
           hidden={panel !== "stores"}
           className={dropdown}
         >
-          <div className="mx-auto max-w-page px-4 py-4 sm:px-6 lg:px-10">
+          <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6">
             <StoreLinks onPick={close} />
           </div>
         </div>
@@ -212,7 +212,7 @@ export function SiteMenu() {
           hidden={panel !== "categories"}
           className={dropdown}
         >
-          <div className="mx-auto max-w-page px-4 py-4 sm:px-6 lg:px-10">
+          <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6">
             <CategoryLinks onPick={close} />
           </div>
         </div>

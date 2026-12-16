@@ -26,7 +26,7 @@ export function NextWeekStores({ stores, faq }: { stores: NextWeekStoreRow[]; fa
   const items = faq[locale];
 
   return (
-    <div className="mx-auto max-w-page space-y-4 px-3 pb-8 sm:space-y-6 sm:px-6 lg:px-10">
+    <div className="mx-auto max-w-7xl space-y-4 px-3 pb-8 sm:space-y-6 sm:px-6">
       <section aria-labelledby="next-week-stores" className={styles.panel}>
         <h2 id="next-week-stores" className="mb-3 text-base font-bold tracking-tight sm:text-lg">
           {en ? "Next week by supermarket" : "Volgende week per supermarkt"}

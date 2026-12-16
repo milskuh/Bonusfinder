@@ -78,7 +78,7 @@ export function BrowseLinksView({
   const text = TEXT[locale];
 
   return (
-    <div className="mx-auto max-w-page space-y-4 px-3 pb-8 sm:space-y-6 sm:px-6 lg:px-10">
+    <div className="mx-auto max-w-7xl space-y-4 px-3 pb-8 sm:space-y-6 sm:px-6">
       <section aria-labelledby="browse-stores" className={styles.panel}>
         <h2 id="browse-stores" className="mb-3 text-base font-bold tracking-tight sm:text-lg">
           {text.stores}
