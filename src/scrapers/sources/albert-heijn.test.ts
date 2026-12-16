@@ -1,7 +1,7 @@
 // Unit tests for the Albert Heijn scraper's date handling. Run with `npm test`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { asDate, parseBonusGroup } from "./albert-heijn";
+import { asDate, parseBonusGroup, parseBonusProduct, type BonusProduct } from "./albert-heijn";
 
 const iso = (d: Date | null) => d?.toISOString() ?? null;
 
@@ -78,4 +78,109 @@ test("parseBonusGroup: validity window is the Dutch Mon 00:00 → Sun 23:59:59",
   })!;
   assert.equal(iso(summer.validFrom), "2026-07-26T22:00:00.000Z");
   assert.equal(iso(summer.validUntil), "2026-08-02T21:59:59.000Z");
+});
+
+// --- Single-product deals (section `product` entries, 16 Dec 2026) ---------
+
+const product = (p: Partial<BonusProduct>): BonusProduct => ({
+  webshopId: 1,
+  title: "AH Rundergehakt 500 gram",
+  isBonus: true,
+  bonusStartDate: "2026-12-14",
+  bonusEndDate: "2026-12-20",
+  images: [{ width: 800, url: "https://static.ah.nl/x.webp" }],
+  ...p,
+});
+
+test("parseBonusProduct: one item at a bonus price gets the regular price and the price per kg", () => {
+  const offer = parseBonusProduct(
+    product({
+      bonusMechanism: "VOOR 4.49",
+      discountLabels: [{ code: "DISCOUNT_FIXED_PRICE", price: 4.49 }],
+      priceBeforeBonus: 5.29,
+      currentPrice: 4.49,
+      unitPriceDescription: "normale prijs per kg €10.58",
+    }),
+    "Vlees",
+  )!;
+  assert.equal(offer.salePrice, 4.49);
+  assert.equal(offer.originalPrice, 5.29);
+  assert.equal(offer.discountPercent, 15);
+  assert.equal(offer.contentAmount, 0.5);
+  assert.equal(offer.contentUnit, "kg");
+  assert.equal(offer.deepLink, "https://www.ah.nl/producten/product/wi1");
+  assert.equal(offer.storeCategory, "Vlees");
+});
+
+test("parseBonusProduct: AH's stated percentage wins", () => {
+  const offer = parseBonusProduct(
+    product({
+      title: "Online only: AH Lychees net 300 gram",
+      bonusMechanism: "40% korting",
+      discountLabels: [{ code: "DISCOUNT_PERCENTAGE", percentage: 40 }],
+      priceBeforeBonus: 3.99,
+      currentPrice: 2.39,
+    }),
+    null,
+  )!;
+  assert.equal(offer.originalPrice, 3.99);
+  assert.equal(offer.discountPercent, 40);
+});
+
+test("parseBonusProduct: a weight deal is the price per 100 gram, without the pack's regular price", () => {
+  const offer = parseBonusProduct(
+    product({
+      title: "AH Varkenshaas 2 stuks",
+      bonusMechanism: "100 GRAM VOOR 0.99",
+      discountLabels: [{ code: "DISCOUNT_WEIGHT", count: 100, unit: "GRAM", price: 0.99 }],
+      priceBeforeBonus: 6.49,
+      currentPrice: 0.99,
+      unitPriceDescription: "normale prijs per kg €13.52",
+    }),
+    "Vlees",
+  )!;
+  assert.equal(offer.salePrice, 0.99);
+  assert.equal(offer.originalPrice, null);
+  assert.equal(offer.contentAmount, 0.1);
+  assert.equal(offer.contentUnit, "kg");
+});
+
+test("parseBonusProduct: free items carry no price, like a group; 'Online' is dropped from the text", () => {
+  const offer = parseBonusProduct(
+    product({
+      title: "Red Bull juneberry",
+      bonusMechanism: "Online 1+1 gratis",
+      discountLabels: [{ code: "DISCOUNT_X_PLUS_Y_FREE", count: 1 }],
+      priceBeforeBonus: 37.38,
+      currentPrice: 18.69,
+    }),
+    null,
+  )!;
+  assert.equal(offer.salePrice, null);
+  assert.equal(offer.originalPrice, null);
+  assert.equal(offer.offerText, "1+1 gratis");
+});
+
+test("Feestfavoriet (regular price, isBonus false) is not a deal, as a product or a group", () => {
+  assert.equal(
+    parseBonusProduct(
+      product({
+        title: "AH Excellent zoete stoofpeertjes",
+        bonusMechanism: "Feestfavoriet",
+        discountLabels: [{ code: "DISCOUNT_FESTIVE_FAVOURITE" }],
+        priceBeforeBonus: 3.29,
+        isBonus: false,
+      }),
+      null,
+    ),
+    null,
+  );
+  assert.equal(
+    parseBonusGroup({
+      segmentDescription: "AH Excellent luxe ragout",
+      discountDescription: "Feestfavoriet",
+      discountLabels: [{ code: "DISCOUNT_FESTIVE_FAVOURITE" }],
+    }),
+    null,
+  );
 });

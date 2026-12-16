@@ -190,3 +190,45 @@ test("parsePlusResponse: skips free delivery, maps cuts + multi-buys + tiles + a
   assert.equal(kaas.name, "Heks'nkaas");
   assert.equal(kaas.category, Category.KAAS);
 });
+
+// --- Single-product promotions: the regular price is in PriceOriginal_Product ---
+
+test("parsePlusResponse reads a single product's regular price from PriceOriginal_Product (16 Dec 2026)", () => {
+  const json: PlusResponse = {
+    data: {
+      PromotionOfferList: {
+        List: [
+          {
+            Category: {
+              CategoryLabel: "Aardappelen, groente, fruit",
+              Offers: {
+                List: [
+                  {
+                    Slug: "4506-210", Brand: "PLUS", Name: "Galia meloen", Variant: "",
+                    NewPrice: "2.49", PriceOriginal_Product: "2.99", PriceOriginal_Lowest: "0.0", PriceOriginal_Highest: "0.0",
+                    DisplayInfo_Label: "", StartDate: "2026-12-16", EndDate: "2026-12-20",
+                  },
+                ],
+              },
+            },
+            ProductPromotionTiles: {
+              List: [
+                {
+                  Slug: "4506-300", Brand: "PLUS", ProductName: "Kaki",
+                  NewPrice: "2.99", PriceOriginal: "3.55", PriceOriginal_Lowest: "0.0", PriceOriginal_Highest: "0.0",
+                  DisplayInfo_Label: "", StartDate: "2026-12-16", EndDate: "2026-12-20",
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  } as PlusResponse;
+  const [meloen, kaki] = parsePlusResponse(json, new Date(2026, 11, 16));
+  assert.equal(meloen.name, "PLUS Galia meloen");
+  assert.equal(meloen.originalPrice, 2.99);
+  assert.equal(meloen.discountPercent, 17);
+  assert.equal(kaki.originalPrice, 3.55);
+  assert.equal(kaki.discountPercent, 16);
+});

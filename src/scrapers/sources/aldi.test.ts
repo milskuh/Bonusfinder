@@ -155,3 +155,46 @@ test("productToOffer stores the hierarchy as the store category", () => {
   })!;
   assert.equal(offer.storeCategory, "Kaas en vleeswaren > Kaas");
 });
+
+// --- A deal that starts later in the week: read the promotion, not today's price ---
+
+test("productToOffer reads a promotion that starts later, not today's regular price (16 Dec 2026)", () => {
+  const product: AldiProduct = {
+    objectID: "friet",
+    name: "Verse friet",
+    salesUnit: "700 g",
+    currentPrice: {
+      priceValue: 1.67,
+      basePrice: [{ basePriceScale: "kg", basePriceValue: 2.39 }],
+      validFrom: 1796770800,
+      validUntil: 1797548399,
+    },
+    promotionPrices: [
+      {
+        priceValue: 1.29,
+        strikePrice: { strikePriceValue: 1.67 },
+        basePrice: [{ basePriceScale: "kg", basePriceValue: 1.84 }],
+        priceTagLabels: { promoText1: "-22%" },
+        validFrom: 1797548400,
+        validUntil: 1797807599,
+      },
+    ],
+  };
+  const offer = productToOffer(product, new Date("2026-12-16T12:00:00Z"))!;
+  assert.equal(offer.salePrice, 1.29);
+  assert.equal(offer.originalPrice, 1.67);
+  assert.equal(offer.discountPercent, 23);
+  assert.equal(offer.validFrom.toISOString(), new Date(1797548400 * 1000).toISOString());
+});
+
+test("productToOffer keeps today's price for an OP=OP special without a regular price", () => {
+  const product: AldiProduct = {
+    objectID: "amaryllis",
+    name: "Amaryllis",
+    currentPrice: { priceValue: 2.99, validFrom: 1797375600, validUntil: 1797807599 },
+    promotionPrices: [{ priceValue: 2.99, priceTagLabels: { promoText1: "OP=OP" }, validFrom: 1797375600, validUntil: 1797807599 }],
+  };
+  const offer = productToOffer(product, new Date("2026-12-16T12:00:00Z"))!;
+  assert.equal(offer.salePrice, 2.99);
+  assert.equal(offer.originalPrice, null);
+});

@@ -15,6 +15,16 @@
 // euro price, but a percentage or 1+1 deal has none — hence salePrice is
 // optional. Discount data comes structured in `discountLabels`.
 //
+// A section also lists deals on ONE product as `product` entries instead of
+// groups (AH Rundergehakt 500 gram "VOOR 4.49", Blauwe bessen "voor 3.69"). These
+// carry what a group lacks: the regular price (priceBeforeBonus), the bonus
+// price (currentPrice) and the regular price per kg or litre. Until 16 December
+// 2026 the scraper read only groups, so these deals (54 that week, 21 of them
+// real discounts) never reached the site. See parseBonusProduct.
+//
+// "Feestfavoriet" (DISCOUNT_FESTIVE_FAVOURITE) is AH's holiday pick at the
+// regular price: AH marks it isBonus false. Not a discount, so not a deal here.
+//
 // NEXT week: AH exposes only the current period, and gates the next one behind a
 // `nextPeriodVisibleFrom` date (a Friday). Until then next week is unreachable
 // (the `date=` param returns nothing), so the "next week" feed is simply empty
@@ -24,6 +34,7 @@
 // and /bonus itself is crawlable. We stay gentle: sequential, a short delay and
 // a realistic app user-agent.
 import { decideCategory } from "../decide";
+import { normalizePrice } from "../normalize";
 import type { ScrapedOffer, Scraper } from "../types";
 
 const API = "https://api.ah.nl";
@@ -80,8 +91,28 @@ interface BonusGroup {
   bonusStartDate?: string;
   bonusEndDate?: string;
 }
+/** A deal on one product, listed in a section beside the groups. */
+export interface BonusProduct {
+  webshopId?: number;
+  title?: string;
+  images?: { width: number; url: string }[];
+  bonusStartDate?: string;
+  bonusEndDate?: string;
+  /** The deal as AH words it: "VOOR 4.49", "40% korting", "Online 1+1 gratis". */
+  bonusMechanism?: string;
+  discountLabels?: (DiscountLabel & { count?: number; unit?: string; defaultDescription?: string })[];
+  /** Regular price of one item. */
+  priceBeforeBonus?: number | null;
+  /** Bonus price of one item (per `count` gram on a weight deal); null without one. */
+  currentPrice?: number | null;
+  /** False for a product that is on the bonus page without a discount (Feestfavoriet). */
+  isBonus?: boolean;
+  /** "normale prijs per kg €6.58": the REGULAR price per kg / litre / stuk. */
+  unitPriceDescription?: string | null;
+  mainCategory?: string;
+}
 interface BonusSection {
-  bonusGroupOrProducts?: { bonusGroup?: BonusGroup }[];
+  bonusGroupOrProducts?: { bonusGroup?: BonusGroup; product?: BonusProduct }[];
 }
 interface UrlMeta { url: string; bonusType?: string }
 interface Period {
@@ -158,6 +189,7 @@ export function parseBonusGroup(g: BonusGroup, today = new Date()): ScrapedOffer
   if (!name) return null;
 
   const label = g.discountLabels?.[0] ?? {};
+  if (label.code === "DISCOUNT_FESTIVE_FAVOURITE") return null; // regular price, see the header
   const salePrice = typeof label.price === "number" ? label.price : null;
   const discountPercent =
     label.code === "DISCOUNT_PERCENTAGE" && typeof label.percentage === "number"
@@ -195,6 +227,100 @@ export function parseBonusGroup(g: BonusGroup, today = new Date()): ScrapedOffer
   };
 }
 
+/** The regular price per unit in "normale prijs per kg €6.58", as content units. */
+function regularUnitPrice(desc: string | null | undefined): { price: number; unit: string } | null {
+  const m = desc?.toLowerCase().match(/per\s+(kg|kilo|liter|l|stuk)\s*€\s*(\d+(?:[.,]\d+)?)/);
+  if (!m) return null;
+  const price = parseFloat(m[2].replace(",", "."));
+  if (!(price > 0)) return null;
+  const unit = m[1] === "kilo" ? "kg" : m[1] === "liter" ? "l" : m[1];
+  return { price, unit };
+}
+
+const round3 = (n: number) => Math.round(n * 1000) / 1000;
+
+/**
+ * Map one single-product deal (a section's `product` entry) to a ScrapedOffer,
+ * or null when it isn't a discount (isBonus false: Feestfavoriet) or has no name.
+ *
+ * The deal reads as on a group (discountLabels), plus what only a product has:
+ *   * one item at a bonus price (FIXED_PRICE "VOOR 4.49", AMOUNT "1 euro
+ *     korting", PERCENTAGE "40% korting"): salePrice is currentPrice and the
+ *     regular price priceBeforeBonus, so normalize.ts gives the real percentage;
+ *   * a set (X_FOR_Y "2 voor 3.99"): the set price, as on a group, no was-price;
+ *   * free items (X_PLUS_Y_FREE, ONE_FREE "2e gratis"): no price, as on a group
+ *     (currentPrice is then the price per item when buying the set, which
+ *     next to "1+1 gratis" would read as the price of the deal);
+ *   * a weight price (WEIGHT "per 100 gram voor 0.99"): the price per 100 gram,
+ *     no was-price (the regular price is for the whole pack).
+ * The pack size comes from the regular price over the regular price per kg or
+ * litre, so the site shows the deal's own price per kg; on a weight deal the
+ * size is the weight the price is for.
+ */
+export function parseBonusProduct(
+  p: BonusProduct,
+  sectionCategory: string | null,
+  today = new Date(),
+): ScrapedOffer | null {
+  const name = p.title?.replace(/\s+/g, " ").trim();
+  if (!name || p.isBonus === false) return null;
+  const label = p.discountLabels?.[0] ?? {};
+  if (label.code === "DISCOUNT_FESTIVE_FAVOURITE") return null;
+
+  const regular = typeof p.priceBeforeBonus === "number" && p.priceBeforeBonus > 0 ? p.priceBeforeBonus : null;
+  const current = typeof p.currentPrice === "number" && p.currentPrice > 0 ? p.currentPrice : null;
+  const labelPrice = typeof label.price === "number" && label.price > 0 ? label.price : null;
+  const offerTextIn = p.bonusMechanism?.replace(/^\s*online\s+/i, "").replace(/\s+/g, " ").trim() || null;
+
+  const oneItem = ["DISCOUNT_FIXED_PRICE", "DISCOUNT_AMOUNT", "DISCOUNT_PERCENTAGE"].includes(label.code ?? "");
+  const freeItems = ["DISCOUNT_X_PLUS_Y_FREE", "DISCOUNT_ONE_FREE"].includes(label.code ?? "");
+  const weight = label.code === "DISCOUNT_WEIGHT";
+
+  const salePrice = freeItems ? null : oneItem ? (current ?? labelPrice) : (labelPrice ?? current);
+  const norm =
+    salePrice != null
+      ? normalizePrice({ salePrice, originalPrice: oneItem ? regular : null, offerText: offerTextIn })
+      : { salePrice: null, originalPrice: null, discountPercent: null, offerText: offerTextIn };
+  const discountPercent =
+    label.code === "DISCOUNT_PERCENTAGE" && typeof label.percentage === "number" ? label.percentage : norm.discountPercent;
+
+  let contentAmount: number | null = null;
+  let contentUnit: string | null = null;
+  const perUnit = regularUnitPrice(p.unitPriceDescription);
+  if (weight) {
+    const grams = typeof label.count === "number" && /gram/i.test(label.unit ?? "") ? label.count : null;
+    if (grams) [contentAmount, contentUnit] = [grams / 1000, "kg"];
+  } else if (oneItem && regular != null && perUnit) {
+    [contentAmount, contentUnit] = [round3(regular / perUnit.price), perUnit.unit];
+  }
+
+  const image = [...(p.images ?? [])].sort((a, b) => b.width - a.width)[0]?.url ?? null;
+  const validFrom = asDate(p.bonusStartDate) ?? today;
+  const validUntil = asDate(p.bonusEndDate, true) ?? new Date(today.getTime() + 7 * 864e5);
+  const storeCategory = sectionCategory || p.mainCategory || null;
+  const decided = decideCategory({ store: "ah", name, storeCategory: storeCategory ?? undefined });
+
+  return {
+    name,
+    brand: null,
+    category: decided.category,
+    categorySource: decided.categorySource,
+    subcategory: storeCategory,
+    storeCategory,
+    description: null,
+    imageUrl: image,
+    deepLink: p.webshopId ? `https://www.ah.nl/producten/product/wi${p.webshopId}` : null,
+    salePrice: norm.salePrice,
+    originalPrice: norm.originalPrice,
+    discountPercent,
+    offerText: norm.offerText,
+    contentAmount,
+    contentUnit,
+    validFrom,
+    validUntil,
+  };
+}
+
 // --- Orchestration ----------------------------------------------------------
 
 /** Section types that are Albert Heijn's own supermarket offers (not Gall/Etos). */
@@ -210,7 +336,18 @@ function nationalSections(meta: Metadata): UrlMeta[] {
   );
 }
 
-/** Fetch + parse every bonusGroup across the given sections, deduped by offer key. */
+/** The section's own category ("Groente, aardappelen") from its URL, as on its groups. */
+function sectionCategoryOf(url: string): string | null {
+  const m = url.match(/[?&]category=([^&]+)/);
+  if (!m) return null;
+  try {
+    return decodeURIComponent(m[1].replace(/\+/g, " "));
+  } catch {
+    return null;
+  }
+}
+
+/** Fetch + parse every bonusGroup and single-product deal across the given sections, deduped by offer key. */
 async function fetchSectionOffers(
   sections: UrlMeta[],
   token: string,
@@ -222,7 +359,15 @@ async function fetchSectionOffers(
     first = false;
     try {
       const data = await apiJson<BonusSection>(section.url, token);
+      const sectionCategory = sectionCategoryOf(section.url);
       for (const entry of data.bonusGroupOrProducts ?? []) {
+        if (entry.product) {
+          const key = `product:${entry.product.webshopId ?? entry.product.title}`;
+          if (byKey.has(key)) continue;
+          const offer = parseBonusProduct(entry.product, sectionCategory);
+          if (offer) byKey.set(key, offer);
+          continue;
+        }
         const group = entry.bonusGroup;
         if (!group) continue;
         const key = String(group.offerId ?? group.segmentId ?? group.segmentDescription);

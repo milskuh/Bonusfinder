@@ -132,6 +132,27 @@ function unixToDate(sec: number | undefined): Date | null {
   return isNaN(d.getTime()) ? null : d;
 }
 
+/** A price entry that is a deal: a struck-through (was) price, or a deal tag ("-22%", "2 VOOR", "-40 CENT"). */
+function isDealPrice(p: AldiPrice | undefined): boolean {
+  if (typeof p?.strikePrice?.strikePriceValue === "number") return true;
+  return /%|\bvoor\b|\bcent\b|korting/i.test(p?.priceTagLabels?.promoText1 ?? "");
+}
+
+/**
+ * The price entry to read: the one that is the deal. `currentPrice` is what the
+ * product costs today and `promotionPrices` the deals, each with its own dates.
+ * A deal that starts later this week (Aldi: Thursday, Friday or Saturday) is
+ * only in `promotionPrices`, while `currentPrice` is still the regular price:
+ * reading `currentPrice` first stored that regular price as the "deal", with no
+ * was-price (Verse friet 1,67 for the 1,29 that starts on Friday; 16 December
+ * 2026). Without any deal entry (an "OP=OP" special, which Aldi gives no
+ * regular price), today's price is the offer, as before.
+ */
+export function dealPrice(product: Pick<AldiProduct, "currentPrice" | "promotionPrices">): AldiPrice | undefined {
+  const entries = [product.currentPrice, ...(product.promotionPrices ?? [])];
+  return entries.find(isDealPrice) ?? product.currentPrice ?? product.promotionPrices?.[0];
+}
+
 /**
  * Map one Aldi product to a ScrapedOffer, or null if it isn't a usable offer.
  * Prices flow through normalize.ts: a strike-through price yields a real
@@ -143,7 +164,7 @@ export function productToOffer(product: AldiProduct, today = new Date()): Scrape
   if (!name) return null;
   if (product.isAvailable === false) return null;
 
-  const price = product.currentPrice ?? product.promotionPrices?.[0];
+  const price = dealPrice(product);
   const salePrice = typeof price?.priceValue === "number" ? price.priceValue : null;
   if (salePrice == null || salePrice <= 0) return null;
 

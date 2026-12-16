@@ -187,6 +187,12 @@ export function parseItem(item: HvItem, period: HvPeriod, section: string | null
 
   const origNums = priceNumbers(item.meta_original_price?.value);
   const originalPrice = origNums.length ? Math.min(...origNums) : null;
+  // "Vast Laag" is Hoogvliet's fixed low price: the deal price is the regular
+  // price (Luxe gourmetschotel 12,99 against 12,99), and the only label is the
+  // unit ("per stuk"). Not a discount, so not a deal on this site. Checked on
+  // hoogvliet.nl on 16 December 2026: all 27 deals without an original price were
+  // "Vast Laag"; every other deal type has one.
+  if (meta.actietype?.trim().toLowerCase() === "vast laag" && originalPrice == null) return null;
   const price = normalizePrice({ salePrice, originalPrice, offerText });
 
   const description = meta.promotie_beschrijving?.replace(/\s+/g, " ").trim() || null;
