@@ -2,8 +2,11 @@
 // The page behind /<winkel>, /<categorie> and /<winkel>/<categorie>: the same
 // interactive feed as the home page, opened on that filter, with its first page
 // rendered on the server (so the offers are in the HTML), then (on a category
-// page) the comparison per store, related links, the FAQ and structured data. Picking a filter in the feed moves the URL
-// between these pages without a reload (offers-feed.tsx).
+// page) the comparison per store, related links, the FAQ and structured data.
+// Picking a filter in the feed that leads to another of these pages navigates
+// there (offers-feed.tsx): the feed updates in place right away, and this
+// page's own title, comparison, figures and FAQ follow from the server, the
+// same as on a refresh. Search and sort only rewrite the query string.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PaginationNav } from "./pagination-nav";

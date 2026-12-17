@@ -1,8 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { ArrowDownUp, ChevronDown, Loader2, Search, X } from "lucide-react";
 import { useOffers, type OffersResponse } from "@/hooks/use-offers";
+import {
+  clearFeedHandoff,
+  feedUrlAction,
+  peekFeedHandoff,
+  pendingFeedHandoff,
+  setFeedHandoff,
+  type FeedHandoff,
+  type FeedScreen,
+} from "./feed-handoff";
 import { dateTimeLabel, filterPath } from "@/lib/seo";
 import { feedHeading, feedSectionTitles } from "@/lib/feed-heading";
 import type { LandingIntro } from "@/lib/landing-intro";
@@ -43,14 +53,16 @@ const sameList = (a: readonly string[], b: readonly string[]) =>
  * Gives an element a min-height that only ratchets up, so content that gets
  * shorter (a title that now fits one line) doesn't pull the page up under the
  * reader. Reset when the element's width changes (rotation, resize), since
- * wrapping depends on it.
+ * wrapping depends on it. A min-height already set when it starts (by the
+ * hand-off from the previous page's feed) is kept rather than reset.
  */
 function useNoShrink(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    let width = 0;
-    let max = 0;
+    const from = parseFloat(el.style.minHeight) || 0;
+    let width = from ? el.offsetWidth : 0;
+    let max = from;
     const ro = new ResizeObserver(() => {
       if (el.offsetWidth !== width) {
         width = el.offsetWidth;
@@ -84,6 +96,30 @@ function resultSetId(firstPage: object | undefined): number {
     resultSetIds.set(firstPage, id);
   }
   return id;
+}
+
+/**
+ * Where the feed sits on screen, for the next page's feed to take over
+ * (feed-handoff.ts). Undefined when the block is detached or hidden.
+ */
+function measureFeedScreen(
+  main: HTMLElement | null,
+  bar: HTMLElement | null,
+  title: HTMLElement | null,
+): FeedScreen | undefined {
+  if (!main?.isConnected || !bar) return undefined;
+  const rect = main.getBoundingClientRect();
+  if (rect.height === 0) return undefined;
+  const rows: Record<string, number> = {};
+  bar.querySelectorAll<HTMLElement>('[role="group"][id]').forEach((row) => {
+    rows[row.id] = row.scrollLeft;
+  });
+  return {
+    mainTop: rect.top,
+    titleHeight: title?.offsetHeight ?? 0,
+    rows,
+    barHidden: bar.hasAttribute("data-hidden"),
+  };
 }
 
 function OfferSkeleton() {
@@ -142,14 +178,24 @@ export function OffersFeed({
   initialTimeframe = "current",
 }: OffersFeedProps = {}) {
   const { t, locale } = useLang();
+  const router = useRouter();
+  const pathname = usePathname();
   // Filter chips read alphabetically in whichever language is active.
   const orderedCategories = useMemo(() => sortCategoriesByLabel(locale), [locale]);
-  const [sort, setSort] = useState<OfferSort>("newest");
-  const [timeframe, setTimeframe] = useState<Timeframe>(initialTimeframe);
+  // Set when a filter change in another page's feed brought you here
+  // (feed-handoff.ts): this feed starts with that feed's filters, search and
+  // sort, so the grid goes on showing what you picked instead of flashing
+  // this page's default view. Only ever set in the browser by a navigation,
+  // so the server render and hydration see the props alone.
+  const [handoff] = useState(() =>
+    peekFeedHandoff(filterPath(initialSupermarkets, initialCategories, initialTimeframe) ?? "/"),
+  );
+  const [sort, setSort] = useState<OfferSort>(handoff?.sort ?? "newest");
+  const [timeframe, setTimeframe] = useState<Timeframe>(handoff?.timeframe ?? initialTimeframe);
   // Props are identical on the server and the client, so seeding state from them
   // can't cause a hydration mismatch (unlike reading the URL during render).
-  const [categories, setCategories] = useState<string[]>(initialCategories);
-  const [supermarkets, setSupermarkets] = useState<string[]>(initialSupermarkets);
+  const [categories, setCategories] = useState<string[]>(handoff?.categories ?? initialCategories);
+  const [supermarkets, setSupermarkets] = useState<string[]>(handoff?.supermarkets ?? initialSupermarkets);
   // The stores to offer as chips: only those with active offers (empty until
   // loaded). While they load the row already holds its place (just "Alle"), so
   // the filter bar doesn't grow a row after first paint; a failed or empty
@@ -159,13 +205,13 @@ export function OffersFeed({
   // Set once the top-deals strip has been on screen. From then on the strip
   // keeps its place when a filter has too few deals of its own (see
   // TopDealsHero), so the filter bar under it doesn't jump up and down.
-  const [heroShown, setHeroShown] = useState(false);
+  const [heroShown, setHeroShown] = useState(handoff?.heroShown ?? false);
   const onHeroShown = useCallback(() => setHeroShown(true), []);
   // `rawQuery` mirrors the input on every keystroke; `query` is the debounced
   // term that actually drives the fetch + URL, so we don't fire a request per
   // keystroke.
-  const [rawQuery, setRawQuery] = useState("");
-  const [query, setQuery] = useState("");
+  const [rawQuery, setRawQuery] = useState(handoff?.rawQuery ?? "");
+  const [query, setQuery] = useState(handoff?.query ?? "");
   const firstSyncRef = useRef(true);
 
   // Hydrate the active filters from the URL's query once, so a shared/refreshed
@@ -174,7 +220,9 @@ export function OffersFeed({
   // params still work for multi-select views and old links. Read post-mount (not
   // a lazy initializer) to avoid an SSR vs. client hydration mismatch. Multi-value
   // params are comma-separated, matching parseOfferFilters on the server.
+  // Not after a hand-off: the state already is what the URL says.
   useEffect(() => {
+    if (handoff) return;
     const sp = new URLSearchParams(window.location.search);
     const list = (key: string) => {
       const v = sp.get(key);
@@ -194,7 +242,7 @@ export function OffersFeed({
     if (sortParam && SORTS.some((s) => s.value === sortParam)) {
       setSort(sortParam as OfferSort);
     }
-  }, []);
+  }, [handoff]);
 
   // Debounce keystrokes (~300 ms) into the effective search term.
   useEffect(() => {
@@ -213,17 +261,42 @@ export function OffersFeed({
   // ?pagina=N (a later page of a store/category page) only while that view is shown.
   const startPage = pageView ? (initialPage?.page ?? 1) : 1;
 
+  // A hand-off this feed wrote for the page it is navigating to (see below),
+  // and that page's path while the navigation is on its way.
+  const handoffRef = useRef<FeedHandoff | null>(null);
+  const navigatingToRef = useRef<string | null>(null);
+  // The search box and the top-deals strip change without a new URL, so a
+  // hand-off already written follows them until the next page's feed reads it.
+  const liveRef = useRef({ rawQuery, heroShown });
+  useEffect(() => {
+    liveRef.current = { rawQuery, heroShown };
+    const h = handoffRef.current;
+    if (h && pendingFeedHandoff() === h) {
+      h.rawQuery = rawQuery;
+      h.heroShown = heroShown;
+    }
+  }, [rawQuery, heroShown]);
+  // The navigation has landed (normally in a new feed, which starts with fresh
+  // refs; this covers one that kept this feed): nothing is pending any more.
+  useEffect(() => {
+    navigatingToRef.current = null;
+    clearFeedHandoff();
+  }, [pathname]);
+
   // Mirror the active filters to the URL so a filtered view is shareable and
-  // survives refresh — via the history API, which avoids forcing the Suspense
-  // boundary that useSearchParams would require. The infinite query resets on
-  // its own because these are part of its query key.
+  // survives refresh. The infinite query resets on its own because these are
+  // part of its query key.
   //
   // One store and/or one category become a clean path (/albert-heijn,
   // /alcohol, /albert-heijn/alcohol: the pages that render the same feed on a
   // refresh); several stores or categories fall back to ?supermarkets= /
   // ?categories= on "/". Search, week and sort stay query parameters: they
-  // reorder or narrow the same page rather than make a new one. Skip the
-  // initial mount so we don't rewrite the URL before hydration.
+  // reorder or narrow the same page rather than make a new one, so they only
+  // rewrite the URL (the history API, which avoids forcing the Suspense
+  // boundary that useSearchParams would require). A new path is another page,
+  // with its own title, comparison table, figures and FAQ around the feed, so
+  // the router renders it, as on a refresh (feedUrlAction). Skip the initial
+  // mount so we don't rewrite the URL before hydration.
   useEffect(() => {
     if (firstSyncRef.current) {
       firstSyncRef.current = false;
@@ -245,11 +318,44 @@ export function OffersFeed({
     sync("sort", sort === "newest" ? "" : sort);
     sync("pagina", startPage > 1 ? String(startPage) : "");
     const qs = params.toString();
-    const target = `${path ?? "/"}${qs ? `?${qs}` : ""}`;
-    if (target !== window.location.pathname + window.location.search) {
-      window.history.replaceState(window.history.state, "", target);
+    const targetPath = path ?? "/";
+    const target = `${targetPath}${qs ? `?${qs}` : ""}`;
+    const here = window.location.pathname;
+    if (feedUrlAction(targetPath, here, navigatingToRef.current) === "rewrite") {
+      if (target !== here + window.location.search) {
+        window.history.replaceState(window.history.state, "", target);
+      }
+      return;
     }
-  }, [query, categories, supermarkets, timeframe, sort, startPage]);
+    // Another page. This feed already shows the new offers; the page around
+    // it follows when the router has it (from the ISR cache, usually within
+    // 100 ms), and that page's feed takes over from this one (feed-handoff.ts).
+    // replace, not push: filter changes don't pile up behind the back button,
+    // as before.
+    if (targetPath === here) {
+      // Back to this page while a navigation is on its way: this replace
+      // cancels it, and this feed stays.
+      navigatingToRef.current = null;
+      handoffRef.current = null;
+      clearFeedHandoff();
+    } else {
+      navigatingToRef.current = targetPath;
+      const handoff: FeedHandoff = {
+        path: targetPath,
+        at: Date.now(),
+        ...liveRef.current,
+        query,
+        sort,
+        timeframe,
+        categories,
+        supermarkets,
+        screen: measureFeedScreen(mainRef.current, barRef.current, titleRef.current),
+      };
+      handoffRef.current = handoff;
+      setFeedHandoff(handoff);
+    }
+    router.replace(target, { scroll: false });
+  }, [query, categories, supermarkets, timeframe, sort, startPage, router]);
 
   // The docked filter bar on phones and tablets (below lg). It is sticky like
   // on desktop, but with a negative `top`: the week toggle (its first row)
@@ -264,6 +370,8 @@ export function OffersFeed({
   // the feed.
   const mainRef = useRef<HTMLDivElement | null>(null);
   const barRef = useRef<HTMLDivElement | null>(null);
+  // The title block in the mint band (never shrinks: useNoShrink below).
+  const titleRef = useRef<HTMLElement | null>(null);
   const weekRef = useRef<HTMLDivElement | null>(null);
   const searchRowRef = useRef<HTMLDivElement | null>(null);
   const headRef = useRef<HTMLDivElement | null>(null);
@@ -340,16 +448,55 @@ export function OffersFeed({
   // document when you pressed something in the bar, so a stale reading (older
   // than a few seconds, e.g. a swipe through the chips) is ignored. An
   // instant jump in a layout effect, so the stale position is never painted.
-  // Skips the first mount to keep back-navigation scroll.
+  // Skips the first mount to keep back-navigation scroll, except after a
+  // hand-off (feed-handoff.ts): then the new page's feed takes the old one's
+  // place on screen, so only the page around it changes.
   const barPressRef = useRef<{ offset: number; at: number } | null>(null);
   const noteBarPress = useCallback(() => {
     const main = mainRef.current;
     if (main) barPressRef.current = { offset: main.getBoundingClientRect().top + window.scrollY, at: Date.now() };
   }, []);
+  // As this feed goes away for the page it navigated to, note where it sat on
+  // screen at that moment (you may have scrolled since the navigation began).
+  // Layout cleanups run before React removes the old page from the document.
+  useLayoutEffect(() => {
+    const main = mainRef.current;
+    const bar = barRef.current;
+    const title = titleRef.current;
+    return () => {
+      const h = handoffRef.current;
+      if (h && pendingFeedHandoff() === h) h.screen = measureFeedScreen(main, bar, title) ?? h.screen;
+    };
+  }, []);
   const firstScrollRef = useRef(true);
   useLayoutEffect(() => {
     if (firstScrollRef.current) {
       firstScrollRef.current = false;
+      const screen = handoff?.screen;
+      const main = mainRef.current;
+      const bar = barRef.current;
+      if (!screen || !main || !bar) return;
+      // The docked bar's search row first (a translate, so no layout change),
+      // before anything forces a style pass that would animate it.
+      bar.toggleAttribute("data-hidden", screen.barHidden);
+      // The title keeps at least the old one's height (useNoShrink picks it up).
+      const title = titleRef.current;
+      if (title && screen.titleHeight > 0) title.style.minHeight = `${screen.titleHeight}px`;
+      for (const [id, left] of Object.entries(screen.rows)) {
+        const row = document.getElementById(id);
+        if (row && bar.contains(row)) row.scrollLeft = left;
+      }
+      let shift = main.getBoundingClientRect().top - screen.mainTop;
+      // Near the top of the page, less above the feed (the home page has no
+      // breadcrumb) can't be made up by scrolling: the title block takes the
+      // rest, as it does within a page.
+      const short = -(window.scrollY + shift);
+      if (short >= 1 && title) {
+        title.style.minHeight = `${title.offsetHeight + short}px`;
+        shift += short;
+      }
+      if (Math.abs(shift) >= 1) window.scrollTo({ top: window.scrollY + shift, behavior: "instant" });
+      lastScrollYRef.current = window.scrollY;
       return;
     }
     const main = mainRef.current;
@@ -369,7 +516,7 @@ export function OffersFeed({
         lastScrollYRef.current = window.scrollY;
       }
     }
-  }, [query, sort, timeframe, categories, supermarkets]);
+  }, [query, sort, timeframe, categories, supermarkets, handoff]);
 
   const {
     data,
@@ -603,7 +750,7 @@ export function OffersFeed({
   // shorter title, the "Laatst bijgewerkt" line dropping out after a filter
   // change, or a results heading that fits on one line instead of two would
   // otherwise pull everything below up by a line (and push it down again).
-  const titleRef = useRef<HTMLElement | null>(null);
+  // (titleRef is declared with the other layout refs above.)
   const resultsHeadingRef = useRef<HTMLHeadingElement | null>(null);
   useNoShrink(titleRef);
   useNoShrink(resultsHeadingRef);
@@ -839,6 +986,7 @@ export function OffersFeed({
               row that scrolls sideways at every width so the docked bar stays
               low. Slightly shorter chips from lg, for mouse users. */}
           <ChipRow
+            id="category-filter"
             label={t("filter.categories")}
             activeKey={categories.join(",")}
             prevLabel={t("filter.prev")}
