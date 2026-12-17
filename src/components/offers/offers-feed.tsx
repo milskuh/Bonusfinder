@@ -523,61 +523,6 @@ export function OffersFeed({
     };
   }, [hasNextPage, isFetchingNextPage, fetchNextPage, stale]);
 
-  // Scroll-reveal fallback. Where CSS scroll-driven animations are supported
-  // (animation-timeline: view()), the stylesheet reveals each panel/card on its
-  // own and this effect bails — no JS. Otherwise we drive the same reveal with
-  // an IntersectionObserver, marking elements .revealShown as they enter. A
-  // MutationObserver re-scans so cards added by infinite scroll are picked up
-  // too. Skipped under prefers-reduced-motion, where the CSS leaves everything
-  // in its final state.
-  const sectionRef = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    const container = sectionRef.current;
-    if (!container) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const supportsViewTimeline =
-      typeof CSS !== "undefined" && CSS.supports("animation-timeline: view()");
-    if (supportsViewTimeline) return;
-
-    const all = () =>
-      container.querySelectorAll<HTMLElement>(`.${styles.reveal}`);
-    // No IntersectionObserver (very old browsers): just show everything, since
-    // the fallback CSS has hidden it up front.
-    if (!("IntersectionObserver" in window)) {
-      all().forEach((el) => el.classList.add(styles.revealShown));
-      return;
-    }
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add(styles.revealShown);
-            io.unobserve(entry.target);
-          }
-        }
-      },
-      { rootMargin: "0px 0px -8% 0px" },
-    );
-    let raf = 0;
-    const scan = () => {
-      raf = 0;
-      all().forEach((el) => {
-        if (!el.classList.contains(styles.revealShown)) io.observe(el);
-      });
-    };
-    scan();
-    const mo = new MutationObserver(() => {
-      if (!raf) raf = requestAnimationFrame(scan);
-    });
-    mo.observe(container, { childList: true, subtree: true });
-    return () => {
-      io.disconnect();
-      mo.disconnect();
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-
   const toggleCategory = (cat: string) => {
     setCategories((prev) =>
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat],
@@ -664,7 +609,7 @@ export function OffersFeed({
   useNoShrink(resultsHeadingRef);
 
   return (
-    <section ref={sectionRef}>
+    <section>
       {/* The mint band right under the top bar: the page title with the live
           count beside it, and the top deals. Full width; the content inside
           keeps the page's max width. */}
@@ -767,8 +712,7 @@ export function OffersFeed({
             document itself is the scroll container (no overflow:auto/hidden on
             any ancestor), so position:sticky resolves against the viewport. The
             panel's own opaque surface covers grid cards scrolling underneath,
-            so no frosted backdrop is needed. No scroll-reveal on the bar
-            itself: a control you need shouldn't fade in.
+            so no frosted backdrop is needed.
 
             From lg up: week + search + sort in one row, then one scrolling row
             of categories and one of stores (order-last). On phones: week,
@@ -932,8 +876,10 @@ export function OffersFeed({
         </div>
 
         {/* Results panel — holds the loading skeletons, error/empty states, the
-            offer grid, and the infinite-scroll footer. */}
-        <div className={styles.reveal}>
+            offer grid, and the infinite-scroll footer. No fade-in on it or on
+            the cards: a scroll-driven reveal left the first screen of offers
+            half transparent until you scrolled (UX-01). */}
+        <div>
           {/* Heading + grid are at least a screen tall, so a filter with few
               offers doesn't pull the end-of-list line and the page footer up
               into view (and push them out again on the next filter). */}
@@ -973,19 +919,16 @@ export function OffersFeed({
             >
               {isPending
                 ? Array.from({ length: 8 }).map((_, i) => <OfferSkeleton key={i} />)
-                : // Each card sits in a reveal wrapper (not the card itself) so
-                  // the enter animation's transform can't clash with the card's
-                  // own hover-lift transform. h-full keeps cards equal-height.
+                : // The card's own h-full keeps cards equal-height in a row.
                   // The first row (up to 4 cards wide) loads its photos right
                   // away; the very first gets high priority when no top-deals
                   // strip sits above it. The rest stay lazy.
                   offers.map((offer, i) => (
-                    <div key={`${setId}:${offer.id}`} className={styles.reveal}>
-                      <OfferCard
-                        offer={offer}
-                        imagePriority={i === 0 && !showHero ? "high" : i < FIRST_ROW ? "eager" : "lazy"}
-                      />
-                    </div>
+                    <OfferCard
+                      key={`${setId}:${offer.id}`}
+                      offer={offer}
+                      imagePriority={i === 0 && !showHero ? "high" : i < FIRST_ROW ? "eager" : "lazy"}
+                    />
                   ))}
             </div>
           )}

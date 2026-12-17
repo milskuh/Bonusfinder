@@ -160,6 +160,8 @@ Use at most 4 requests at a time and the user agent `bonusfinder-seo-check`.
 | Pagination `?pagina=N` | Self-canonical, `index`, not in the sitemap (I3) |
 | Account pages | `noindex, follow` (I4) |
 
+**Changed 17 December 2026 (UX review SEO-01):** a store, category or store × category page with zero current offers is now `noindex, follow` and left out of the sitemap and the hub links, even when it is always-indexable or on the allowlist above. It still returns 200 with the fallback content. With at least one offer the table above applies unchanged. The count is the feed's own (`validFrom <= now <= validUntil`). Whether pages with 1 to 4 offers that aren't on the allowlist become indexable waits until the domain move has settled.
+
 **Allowlist:**
 
 - Store the allowlist as a committed file, for example `src/seo/indexable-combos.ts`. It must not be computed per request.

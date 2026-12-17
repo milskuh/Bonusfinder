@@ -124,7 +124,7 @@ The system is bright, neutral, and low-noise by default: near-white surfaces, a 
 - Shelf-label price typography with tabular figures.
 - One restrained green accent; color otherwise means something specific.
 - Single-family Inter type; hierarchy from weight/size/tracking.
-- Calm, dense, phone-first; motion is a quiet reveal, never a performance.
+- Calm, dense, phone-first; motion is quiet, never a performance.
 
 ## Colors
 

@@ -329,8 +329,8 @@ export function translateOfferText(text: string | null, locale: Locale): string 
   m = lower.match(/^([\d.,]+)\s*%\s*korting$/);
   if (m) return `${m[1]}% off`;
 
-  // "1.50 euro korting"
-  m = lower.match(/^([\d.,]+)\s*euro\s*korting$/);
+  // "1.50 euro korting"; "€ 1,50 korting", as formatDealLabel writes it
+  m = lower.match(/^([\d.,]+)\s*euro\s*korting$/) ?? lower.match(/^€\s*([\d.,]+)\s*korting$/);
   if (m) return `€${m[1]} off`;
 
   // "2 stapelen tot 50%"

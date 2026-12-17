@@ -48,8 +48,8 @@ export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; pa
   ]);
   const pageCount = feedPageCount(data.total);
   if (page > pageCount) notFound();
-  // No offers on this page this week: the page stays indexable and says so,
-  // dated by the week of all current offers (landingIntro).
+  // No offers on this page this week: the page says so, dated by the week of
+  // all current offers (landingIntro), and is noindex (landingMetadata, SEO-01).
   const site = data.total === 0 ? await getLandingData({}) : null;
   const siteWindow = site?.usualFrom && site.usualUntil ? { from: site.usualFrom, until: site.usualUntil } : null;
   const shown = feedPage ?? data.firstPage;
@@ -77,7 +77,7 @@ export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; pa
   // A store links to its store × category page only when that page is indexable (I6).
   const comparisonRows: ComparisonRow[] = (comparison ?? []).map((r) => {
     const s = storeByDbSlug(r.slug);
-    const linked = s && category && getIndexability({ kind: "landing", store: s, category }) === "index";
+    const linked = s && category && getIndexability({ kind: "landing", store: s, category, offers: r.count }) === "index";
     return { ...r, href: linked ? storeCategoryPath(s, category) : null, drinksShop: !!s?.drinksShop };
   });
   const pageHrefs = Array.from({ length: pageCount }, (_, i) => scopePagePath(scope, i + 1));
