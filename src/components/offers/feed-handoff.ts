@@ -5,8 +5,8 @@
 // tab title) is that page's own, as on a refresh. The new page's feed is a
 // fresh instance; this hand-off lets it start where the old one left off:
 // the same filters, search and sort (so the grid doesn't flash the page's
-// default view first), the filter bar at the same spot on screen and the chip
-// rows scrolled the same way. Browser-only module state: it is written just
+// default view first), the filter bar at the same spot on screen where
+// scrolling allows, and the chip rows scrolled the same way. Browser-only module state: it is written just
 // before a navigation and read by the next feed's first render, so the server
 // render and hydration never see it.
 import type { OfferSort, Timeframe } from "@/lib/validation/filters";

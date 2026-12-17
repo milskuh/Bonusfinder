@@ -455,8 +455,9 @@ export function OffersFeed({
   //
   // The layout effect skips the first mount to keep back-navigation scroll,
   // except after a hand-off (feed-handoff.ts): then the new page's feed takes
-  // the old one's place on screen and holds it there while its band settles,
-  // so only the page around it changes.
+  // the old one's place on screen as far as scrolling allows (near the top a
+  // shorter page above it moves the bar up, as on a refresh) and holds it
+  // there while its band settles.
   const bandRef = useRef<HTMLDivElement | null>(null);
   const holdRef = useRef<{ top: number; offset: number; at: number; scrolled: boolean } | null>(null);
   const holdFeed = useCallback(() => {
