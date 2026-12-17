@@ -1,6 +1,6 @@
 // /<winkel>/<categorie> (/albert-heijn/alcohol): one store's deals in one
-// category. Only allowlisted combinations are indexable and in the sitemap; the
-// rest are noindex, and a category the store doesn't sell is a 404
+// category. Only allowlisted combinations with offers this week are indexable
+// and in the sitemap; the rest are noindex, and a category the store doesn't sell is a 404
 // (getIndexability, src/lib/indexability.ts). Rendered on first visit, then
 // ISR-cached. Later pages (?pagina=2) are pagina/[n]/page.tsx.
 import type { Metadata } from "next";

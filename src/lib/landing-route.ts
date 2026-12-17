@@ -6,9 +6,9 @@
 // ISR-cached on its own).
 import type { Metadata } from "next";
 import { getLandingData } from "@/lib/queries/landing";
-import { categoryByUrlSlug, openGraphFor, storeByUrlSlug } from "@/lib/seo";
+import { categoryByUrlSlug, openGraphFor, storeByUrlSlug, storeSells } from "@/lib/seo";
 import { feedPageCount } from "@/lib/offers-query";
-import { getIndexability, robotsFor } from "@/lib/indexability";
+import { robotsFor } from "@/lib/indexability";
 import {
   landingDescription,
   landingMetaTitle,
@@ -34,7 +34,7 @@ export function scopeForCombo(slug: string, categorie: string): LandingScope | n
   const store = storeByUrlSlug(slug);
   const category = categoryByUrlSlug(categorie);
   if (!store || !category) return null;
-  return getIndexability({ kind: "landing", store, category }) === "notFound" ? null : { store, category };
+  return storeSells(store, category.category) ? { store, category } : null;
 }
 
 /** The page number in /<slug>/pagina/<n>: a whole number from 1, else null. */
@@ -53,7 +53,8 @@ export async function landingMetadata(scope: LandingScope, page = 1): Promise<Me
     title: { absolute: title },
     description,
     alternates: { canonical: path },
-    robots: robotsFor({ kind: "landing", ...scope, page }),
+    // The same count as the list on the page and its "Alle N" heading (SEO-01).
+    robots: robotsFor({ kind: "landing", ...scope, page, offers: data.total }),
     openGraph: openGraphFor({ title, description, path, imagePath: `${scopePath(scope)}/opengraph-image` }),
   };
 }
