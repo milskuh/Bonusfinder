@@ -50,6 +50,13 @@ export interface ScrapedOffer {
   /** Pre-discount (normal) price in euros, or null if the source shows none. */
   originalPrice: number | null;
   /**
+   * A deal on a group of products at different prices (AH "1 euro korting" on
+   * six kinds of chicken wings): salePrice / originalPrice are the cheapest
+   * product's, these the dearest product's. Omit (or null) for one price.
+   */
+  salePriceMax?: number | null;
+  originalPriceMax?: number | null;
+  /**
    * 1–100 when there is a real originalPrice > salePrice, otherwise null.
    * Deals like "1+1 gratis" keep this null and rely on `offerText` instead.
    */

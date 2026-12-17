@@ -207,6 +207,11 @@ model Offer {
   // "1+1 gratis") — those carry only offerText / discountPercent.
   salePrice       Decimal?  @db.Decimal(10, 2)
   originalPrice   Decimal?  @db.Decimal(10, 2)
+  // A deal on a group of products at different prices (AH "1 euro korting" on
+  // six kinds of chicken): salePrice and originalPrice are the cheapest
+  // product's, these the dearest product's. Null when the deal has one price.
+  salePriceMax     Decimal? @db.Decimal(10, 2)
+  originalPriceMax Decimal? @db.Decimal(10, 2)
   // Null when the offer has no separate "normal" price (e.g. "1+1 gratis",
   // "2e halve prijs") — those keep only salePrice + offerText. See
   // src/scrapers/normalize.ts.

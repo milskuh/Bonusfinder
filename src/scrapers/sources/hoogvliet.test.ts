@@ -169,3 +169,42 @@ test("hoogvlietImages: no thumbnail or SKUs, and odd SKUs never become a path", 
   assert.deepEqual(hoogvlietImages({}), { imageUrl: null, imageFallbacks: [] });
   assert.deepEqual(hoogvlietImages({ child_skus: ["../x", ""] }).imageFallbacks, []);
 });
+
+// --- "Vast Laag": Hoogvliet's fixed low price is not a discount -------------
+
+test("parsePeriods leaves out 'Vast Laag' items (deal price = regular price), keeps real deals (16 Dec 2026)", () => {
+  const period: HvPeriod = {
+    weekNr: "2026-51",
+    validFrom: "2026-12-16 00:00:00.000",
+    validTo: "2026-12-27 23:59:00.000",
+    groups: [
+      {
+        name: "Vlees, vis, vega",
+        items: [
+          {
+            sku: "202651001",
+            display_name: "Luxe gourmetschotel",
+            discount_label: "per stuk",
+            discount_label_bottom: 12.99,
+            meta_promotion_price: { value: "12.99" },
+            price_range: { minimum_price: { regular_price: { value: 12.99 }, final_price: { value: 12.99 } } },
+            promotion_meta_data: { promotie_beschrijving: "Per schotel", actietype: "Vast Laag", valid_to: "2026-12-27 23:59:00.000" },
+          },
+          {
+            sku: "202651002",
+            display_name: "Carpaccio",
+            discount_label: "per pak",
+            discount_label_bottom: 2.99,
+            meta_original_price: { value: "3.79" },
+            meta_promotion_price: { value: "2.99" },
+            promotion_meta_data: { promotie_beschrijving: "Pak 123 gram", actietype: "ACTIE", valid_to: "2026-12-27 23:59:00.000" },
+          },
+        ],
+      },
+    ],
+  };
+  const offers = parsePeriods([period]);
+  assert.deepEqual(offers.map((o) => o.name), ["Carpaccio"]);
+  assert.equal(offers[0].originalPrice, 3.79);
+  assert.equal(offers[0].discountPercent, 21);
+});

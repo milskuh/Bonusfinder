@@ -15,6 +15,13 @@ export type OfferListItem = {
   supermarketId: string;
   salePrice: string | null;
   originalPrice: string | null;
+  /**
+   * A deal on a group of products at different prices (AH "1 euro korting" on
+   * six kinds of chicken): salePrice / originalPrice are the lowest, these the
+   * highest. Null (or absent) for one price.
+   */
+  salePriceMax?: string | null;
+  originalPriceMax?: string | null;
   discountPercent: number | null;
   offerText: string | null;
   pricePerUnit: string | null;

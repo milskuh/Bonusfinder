@@ -245,10 +245,22 @@ const eur = (n: number) => `€${n.toFixed(2).replace(".", ",")}`;
 export function priceNote(o: {
   salePrice: number | null;
   originalPrice: number | null;
+  /** The highest prices on a deal over several products at different prices. */
+  salePriceMax?: number | null;
+  originalPriceMax?: number | null;
   discountPercent: number | null;
   offerText: string | null;
 }): string {
   const action = o.offerText?.trim();
+  const saleRange = o.salePrice != null && o.salePriceMax != null && o.salePriceMax > o.salePrice;
+  const wasRange = o.originalPrice != null && o.originalPriceMax != null && o.originalPriceMax > o.originalPrice;
+  if (o.salePrice != null && (saleRange || wasRange)) {
+    // AH "1 euro korting" on six kinds of chicken: each product has its own price.
+    const now = saleRange ? `${eur(o.salePrice)} tot ${eur(o.salePriceMax!)}` : eur(o.salePrice);
+    const was =
+      o.originalPrice == null ? "" : ` in plaats van ${wasRange ? `${eur(o.originalPrice)} tot ${eur(o.originalPriceMax!)}` : eur(o.originalPrice)}`;
+    return `${now}${was}, afhankelijk van het product${action ? ` (actie: ${action})` : ""}`;
+  }
   if (o.salePrice != null) {
     if (o.originalPrice != null && o.originalPrice > o.salePrice) {
       const pct = o.discountPercent != null ? ` (${o.discountPercent}% korting)` : "";

@@ -43,6 +43,9 @@ export interface ExistingOffer {
 export interface OfferData {
   salePrice: number | null;
   originalPrice: number | null;
+  /** The dearest product's prices on a group deal at several prices; null for one price. */
+  salePriceMax?: number | null;
+  originalPriceMax?: number | null;
   discountPercent: number | null;
   offerText: string | null;
   pricePerUnit: number | null;

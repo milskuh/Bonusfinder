@@ -141,6 +141,8 @@ const offerSelect = {
   id: true,
   salePrice: true,
   originalPrice: true,
+  salePriceMax: true,
+  originalPriceMax: true,
   discountPercent: true,
   offerText: true,
   pricePerUnit: true,
@@ -198,13 +200,25 @@ function linkFor(o: OfferRow, now: Date): string {
 function priceFields(o: OfferRow) {
   const salePrice = euros(o.salePrice);
   const originalPrice = euros(o.originalPrice);
+  // A deal on several products at different prices: the highest of each.
+  const salePriceMax = euros(o.salePriceMax);
+  const originalPriceMax = euros(o.originalPriceMax);
   const discountPercent = o.discountPercent ?? discountFromText(o.offerText);
   return {
     prijs: salePrice,
+    prijs_max: salePriceMax,
     normale_prijs: originalPrice,
+    normale_prijs_max: originalPriceMax,
     korting_procent: discountPercent,
     actie: o.offerText,
-    prijs_toelichting: priceNote({ salePrice, originalPrice, discountPercent, offerText: o.offerText }),
+    prijs_toelichting: priceNote({
+      salePrice,
+      originalPrice,
+      salePriceMax,
+      originalPriceMax,
+      discountPercent,
+      offerText: o.offerText,
+    }),
   };
 }
 

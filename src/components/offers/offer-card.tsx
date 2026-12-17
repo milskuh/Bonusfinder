@@ -173,11 +173,41 @@ const SAVING_KINDS: ReadonlySet<DealKind> = new Set<DealKind>([
 /** A deal text that limits who gets the price (a membership, a card, an app). */
 const CONDITION = /premium|lidmaatschap|\blid\b|bonuskaart|klantenkaart|\bapp\b|alleen online|online only/i;
 
-/** The main price (or, without one, the deal text) on the card's price line. */
-function PriceTag({ sale, lead, compact }: { sale: number | null; lead: string; compact: boolean }) {
+/**
+ * The main price (or, without one, the deal text) on the card's price line. A
+ * deal on several products at different prices (AH "1 euro korting" on six
+ * kinds of chicken) adds the top of its range smaller: "€2,59–5,25".
+ */
+function PriceTag({
+  sale,
+  saleMax = null,
+  lead,
+  compact,
+}: {
+  sale: number | null;
+  saleMax?: number | null;
+  lead: string;
+  compact: boolean;
+}) {
   return sale == null ? (
     <div className={`min-w-0 leading-tight font-bold tracking-[-0.025em] ${compact ? "text-sm sm:text-base" : "text-base sm:text-[22px]"}`}>
       {lead}
+    </div>
+  ) : saleMax != null && saleMax > sale ? (
+    // A range shares the line with the badge: smaller, and on a card too narrow
+    // for both ends ("€14,99–33,99" beside "-€5" on a phone) it breaks after
+    // the dash rather than running under the badge.
+    <div
+      className={`min-w-0 leading-[1.05] font-bold tracking-[-0.035em] tabular-nums ${
+        compact ? "text-[13px] sm:text-[15px]" : "text-[16px] sm:text-[21px]"
+      }`}
+    >
+      <span className="whitespace-nowrap">
+        €{splitEuro(sale).whole}
+        {splitEuro(sale).cents}–
+      </span>
+      <wbr />
+      <span className="whitespace-nowrap">{twoDecimals.format(saleMax)}</span>
     </div>
   ) : (
     <div
@@ -212,6 +242,10 @@ export function OfferCard({
 
   const sale = offer.salePrice != null ? Number(offer.salePrice) : null;
   const original = offer.originalPrice != null ? Number(offer.originalPrice) : null;
+  // A deal on several products at different prices: the highest of each.
+  const saleMax = offer.salePriceMax != null ? Number(offer.salePriceMax) : null;
+  const originalMax = offer.originalPriceMax != null ? Number(offer.originalPriceMax) : null;
+  const priceRange = (sale != null && saleMax != null && saleMax > sale) || (original != null && originalMax != null && originalMax > original);
   const discount = offer.discountPercent ?? 0;
   // For a not-yet-started (next-week) offer the end date alone is ambiguous, so
   // show the full "from t/m until" window; a running offer keeps the compact
@@ -245,6 +279,13 @@ export function OfferCard({
   // No single sale price → the price area leads with the deal text ("1+1
   // gratis"), else the discount, else a neutral "Bonus".
   const priceLead = dealText ?? (discount > 0 ? `-${discount}%` : t("card.bonus"));
+  // "1 euro korting" over several prices is 16% off one product and 28% off
+  // another: the euros off ("-€1") say it better than the smallest percentage.
+  const amountDeal = priceRange && offer.dealKind === "amount_off" ? parseDeal(offer.offerText, null) : null;
+  const badgeText =
+    amountDeal?.kind === "amount_off"
+      ? `-€${Number.isInteger(amountDeal.amountOff) ? amountDeal.amountOff : twoDecimals.format(amountDeal.amountOff)}`
+      : null;
   // The same product, cheaper in a published folder that starts later (only
   // set on this week's feed; see src/lib/cheaper-later.ts). Left off the
   // compact top-deals cards: at 128 px it takes three lines there, and the
@@ -266,8 +307,13 @@ export function OfferCard({
   // A deal the store publishes without its regular price (Lidl, Aldi's
   // specials, much of Dirk) and without a deal text: a grey "Actieprijs", so it
   // reads as the store's deal price rather than as a card with nothing on it.
-  const badge = discount > 0 ? `-${discount}%` : textTone ? dealText : sale != null ? t("card.dealPrice") : null;
-  const badgeTone = discount > 0 ? "deal" : (textTone ?? "label");
+  const percentBadge = discount > 0 && !badgeText;
+  const badge = percentBadge
+    ? `-${discount}%`
+    : (badgeText ?? (textTone ? dealText : sale != null ? t("card.dealPrice") : null));
+  const badgeTone = percentBadge || badgeText ? "deal" : (textTone ?? "label");
+  // "-30%" and "-€1" are one short line in the big block; deal words get two smaller lines.
+  const bigBadge = percentBadge || badgeText != null;
   // Who gets the price, when not everyone does ("Met Premium-lidmaatschap" at
   // Gall & Gall): beside a discount the deal text isn't in the block, so it gets
   // its own line under the price, or a -25% reads as a price for everyone.
@@ -383,7 +429,7 @@ export function OfferCard({
             compact ? "min-h-[22px] sm:min-h-[27px]" : "mt-1 min-h-[29px] sm:mt-1.5 sm:min-h-10"
           }`}
         >
-          <PriceTag sale={sale} lead={priceLead} compact={compact} />
+          <PriceTag sale={sale} saleMax={saleMax} lead={priceLead} compact={compact} />
           {showBadge && (
             // Every badge is the same block: the height of the price line, the
             // text centred in it. "-42%" on one line; deal words ("2e halve
@@ -392,7 +438,7 @@ export function OfferCard({
               className={`flex shrink-0 items-center justify-center text-center font-bold tabular-nums ${
                 badgeTone === "deal" ? "bg-deal text-white" : "bg-muted text-foreground/70"
               } ${
-                discount > 0
+                bigBadge
                   ? compact
                     ? "h-[22px] rounded-lg px-1.5 text-sm leading-none tracking-[-0.02em] sm:h-[27px] sm:rounded-[9px] sm:px-2 sm:text-[17px]"
                     : "h-[29px] rounded-[9px] px-2 text-[17px] leading-none tracking-[-0.02em] sm:h-10 sm:rounded-xl sm:px-[11px] sm:text-2xl"
@@ -401,13 +447,21 @@ export function OfferCard({
                     : "min-h-[29px] max-w-[70px] rounded-[9px] px-[7px] py-0.5 text-[11px] leading-[1.1] sm:min-h-10 sm:max-w-[92px] sm:rounded-xl sm:px-2.5 sm:text-sm"
               }`}
             >
-              <span className={discount > 0 ? undefined : "line-clamp-2"}>{badge}</span>
+              <span className={bigBadge ? undefined : "line-clamp-2"}>{badge}</span>
             </span>
           )}
         </div>
         {original != null && (
           <p className="-mt-0.5 text-[11px] leading-none text-muted-foreground line-through tabular-nums sm:text-[13px]">
-            {euro.format(original)}
+            {originalMax != null && originalMax > original
+              ? `${euro.format(original)}–${twoDecimals.format(originalMax)}`
+              : euro.format(original)}
+          </p>
+        )}
+        {priceRange && (
+          // A range is several products' prices, not one product's.
+          <p className="truncate text-[11px] font-medium text-muted-foreground sm:text-xs">
+            {t("card.pricePerProduct")}
           </p>
         )}
         {condition && (

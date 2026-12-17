@@ -28,7 +28,11 @@
 // models, so we use it and don't attempt per-store pricing (see plus.discovery.md).
 //
 // Prices: NewPrice is the sale price; PriceOriginal_Lowest is the pre-discount
-// "from" price. Multi-buy mechanics ("1+1 GRATIS", "3 VOOR 5.00", "2E HALVE PRIJS")
+// "from" price. A promotion on ONE product (IsSingleProduct: a melon, a stol,
+// blauwe bessen) leaves PriceOriginal_Lowest at "0.0" and carries its regular
+// price in PriceOriginal_Product instead (tiles: PriceOriginal). Checked on
+// plus.nl on 16 December 2026: 21 of 149 offers this week and 31 of 157 next
+// week, all shown on the site with that price struck through. Multi-buy mechanics ("1+1 GRATIS", "3 VOOR 5.00", "2E HALVE PRIJS")
 // come as a DisplayInfo_Label and go into offerText; normalize.ts then suppresses
 // any synthetic percentage for them, exactly like AH.
 import { decideCategory } from "../decide";
@@ -63,6 +67,10 @@ export interface PlusOffer {
   NewPrice?: string;
   PriceOriginal_Lowest?: string;
   PriceOriginal_Highest?: string;
+  /** Regular price of a single-product promotion (offers); "0.0" otherwise. */
+  PriceOriginal_Product?: string;
+  /** Regular price of a single-product promotion (tiles); "0.0" otherwise. */
+  PriceOriginal?: string;
   DisplayInfo_Label?: string;
   StartDate?: string;
   EndDate?: string;
@@ -84,6 +92,10 @@ export interface PlusTile {
   NewPrice?: string;
   PriceOriginal_Lowest?: string;
   PriceOriginal_Highest?: string;
+  /** Regular price of a single-product promotion (offers); "0.0" otherwise. */
+  PriceOriginal_Product?: string;
+  /** Regular price of a single-product promotion (tiles); "0.0" otherwise. */
+  PriceOriginal?: string;
   DisplayInfo_Label?: string;
   StartDate?: string;
   EndDate?: string;
@@ -115,6 +127,11 @@ function money(s: string | undefined): number | null {
   if (!s) return null;
   const n = parseFloat(s);
   return Number.isFinite(n) && n > 0 ? round2(n) : null;
+}
+
+/** The first of PLUS's price strings that holds an amount ("0.0" holds none). */
+function firstPrice(...prices: (string | undefined)[]): string | undefined {
+  return prices.find((p) => money(p) != null);
 }
 
 /**
@@ -270,7 +287,7 @@ export function parsePlusOffer(
 ): ScrapedOffer | null {
   return toOffer({
     brand: o.Brand, name: o.Name, slug: o.Slug, image: o.ImageURL,
-    newPrice: o.NewPrice, lowest: o.PriceOriginal_Lowest, label: o.DisplayInfo_Label,
+    newPrice: o.NewPrice, lowest: firstPrice(o.PriceOriginal_Lowest, o.PriceOriginal_Product), label: o.DisplayInfo_Label,
     variant: o.Variant, categoryLabel, isFreeDelivery: o.IsFreeDeliveryOffer,
     startDate: o.StartDate, endDate: o.EndDate, today,
   });
@@ -280,7 +297,7 @@ export function parsePlusOffer(
 export function parsePlusTile(t: PlusTile, today = new Date()): ScrapedOffer | null {
   return toOffer({
     brand: t.Brand, name: t.ProductName || t.PromotionLabel || t.Subtitle, slug: t.Slug,
-    image: t.ImageURL, newPrice: t.NewPrice, lowest: t.PriceOriginal_Lowest,
+    image: t.ImageURL, newPrice: t.NewPrice, lowest: firstPrice(t.PriceOriginal_Lowest, t.PriceOriginal),
     label: t.DisplayInfo_Label, variant: t.PromotionVariant,
     categoryLabel: undefined, isFreeDelivery: t.IsFreeDeliveryOffer,
     startDate: t.StartDate, endDate: t.EndDate, today,

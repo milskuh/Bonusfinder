@@ -91,8 +91,15 @@ export function offerListLd(opts: {
                 ...(o.product.brand && { brand: { "@type": "Brand", name: o.product.brand } }),
                 image,
                 offers: {
-                  "@type": "Offer",
-                  price: Number(o.salePrice).toFixed(2),
+                  // A deal on several products at different prices (AH "1 euro
+                  // korting" on six kinds of chicken) is a range, not one price.
+                  ...(o.salePriceMax != null && Number(o.salePriceMax) > Number(o.salePrice)
+                    ? {
+                        "@type": "AggregateOffer",
+                        lowPrice: Number(o.salePrice).toFixed(2),
+                        highPrice: Number(o.salePriceMax).toFixed(2),
+                      }
+                    : { "@type": "Offer", price: Number(o.salePrice).toFixed(2) }),
                   priceCurrency: "EUR",
                   validFrom: o.validFrom,
                   priceValidUntil: endDayNL(new Date(o.validUntil)),

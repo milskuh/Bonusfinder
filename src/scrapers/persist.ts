@@ -159,6 +159,8 @@ export async function persistOffers(
       originalPrice: true,
       validFrom: true,
       // The rest of what step 4 writes, to leave an unchanged offer alone.
+      salePriceMax: true,
+      originalPriceMax: true,
       discountPercent: true,
       offerText: true,
       pricePerUnit: true,
@@ -328,7 +330,12 @@ export async function persistOffers(
 
   const writes: OfferWrite[] = resolved.map(({ offer, productId, imageUrl }) => {
     const salePrice = offer.salePrice != null ? round2(offer.salePrice) : null;
-    const deal = parseDeal(offer.offerText, salePrice, salePriceMeans(scraper.slug));
+    const salePriceMax = offer.salePriceMax != null ? round2(offer.salePriceMax) : null;
+    const parsed = parseDeal(offer.offerText, salePrice, salePriceMeans(scraper.slug));
+    // A group of products at different prices (AH "1 euro korting" on six kinds
+    // of chicken, 2,59–5,25) has no one item price: the lowest would read as
+    // what any of them costs in the basket, price history and "eerder goedkoper".
+    const deal = salePriceMax != null ? { ...parsed, itemPrice: null } : parsed;
     // Per item when buying the deal's quantity, so "2 voor 5,00" compares at
     // 2,50 an item (it was 5,00 an item: the bundle price over one item's size).
     // None when the price covers several pack sizes ("Pak 16 of 36 stuks"): the
@@ -347,6 +354,8 @@ export async function persistOffers(
       data: {
         salePrice,
         originalPrice: offer.originalPrice != null ? round2(offer.originalPrice) : null,
+        salePriceMax,
+        originalPriceMax: offer.originalPriceMax != null ? round2(offer.originalPriceMax) : null,
         discountPercent: offer.discountPercent != null ? Math.round(offer.discountPercent) : null,
         offerText: offer.offerText ?? null,
         pricePerUnit,

@@ -95,6 +95,32 @@ test("every offer gets a price note, and only published numbers appear in it", (
   assert.equal(discountFromText("1+1 gratis"), null);
 });
 
+test("a deal over several products at different prices gets both ends", () => {
+  assert.equal(
+    priceNote({
+      salePrice: 2.59,
+      originalPrice: 3.59,
+      salePriceMax: 5.25,
+      originalPriceMax: 6.25,
+      discountPercent: 16,
+      offerText: "1 EURO KORTING",
+    }),
+    "€2,59 tot €5,25 in plaats van €3,59 tot €6,25, afhankelijk van het product (actie: 1 EURO KORTING)",
+  );
+  // One bonus price over several regular prices (AH "voor 1.49" on Croky).
+  assert.equal(
+    priceNote({
+      salePrice: 1.49,
+      originalPrice: 1.59,
+      salePriceMax: null,
+      originalPriceMax: 2.39,
+      discountPercent: 6,
+      offerText: "VOOR 1.49",
+    }),
+    "€1,49 in plaats van €1,59 tot €2,39, afhankelijk van het product (actie: VOOR 1.49)",
+  );
+});
+
 test("listings link to the clean store/category pages", () => {
   assert.equal(
     listingLink({ supermarket: "ah", timeframe: "current" }),
