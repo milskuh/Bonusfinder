@@ -103,7 +103,7 @@ function FavoritesList() {
 export default function FavoritesPage() {
   const { t } = useLang();
   return (
-    <main className="mx-auto max-w-6xl px-6 py-8">
+    <main className="mx-auto max-w-7xl px-6 py-8">
       <h1 className="mb-6 text-2xl font-bold tracking-tight">{t("favorites.title")}</h1>
 
       <SignedOut>

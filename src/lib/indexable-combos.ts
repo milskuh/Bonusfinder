@@ -6,7 +6,7 @@
 // getIndexability (src/lib/indexability.ts) reads this list. It is fixed in the
 // repo, not computed per request, so a page doesn't move in and out of the index
 // as this week's offer count goes up and down. An allowlisted page with no
-// offers in some week stays indexable and says so.
+// offers in some week says so and is noindex that week (SEO-01).
 //
 // How: every combination the store sells (StorePage.categories) with at least
 // INDEXABLE_COMBOS_MIN current offers on INDEXABLE_COMBOS_DATE; the comment after

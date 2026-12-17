@@ -119,7 +119,7 @@ Een voorbeeldweek met gerechten staat in [een weekmenu rond de aanbiedingen](/be
 
 Welke supermarkt voor jou het voordeligst is, hangt af van je boodschappenlijst, want de prijsverschillen tussen winkels verschillen sterk per product. Voor verse melk, rijst en pasta maakt de winkel vaak weinig uit, maar bij koffie, thee, frisdrank en huishoudelijke artikelen zijn de verschillen groot, zag de [Consumentenbond](https://www.consumentenbond.nl/nieuws/2025/supermarktprijzen-budgetboodschappen-goedkoper-a-merken-duurder) in december 2025. De bond vergeleek daarvoor 118 budgetproducten en 91 A-merkproducten bij 13 grote ketens.
 
-Voor gewone prijzen zijn de prijspeilingen van de Consumentenbond de beste bron; voor aanbiedingen vergelijk je per week. Daarvoor kun je de apps van de supermarkten zelf gebruiken, foldersites die de folders laten zien, of een vergelijker die de acties per product naast elkaar zet.
+Voor gewone prijzen zijn de prijspeilingen van de Consumentenbond de beste bron; voor aanbiedingen vergelijk je per week. Daarvoor kun je de apps van de supermarkten zelf gebruiken, foldersites die de folders laten zien, of een vergelijker die de acties per product naast elkaar zet. Een overzicht staat in [apps en sites die aanbiedingen vergelijken](/bespaargids/aanbiedingen-vergelijken-apps-en-sites).
 
 Op de pagina met [supermarktaanbiedingen per winkel en categorie](/aanbiedingen) zie je hoeveel acties elke winkel deze week heeft. Twee winkels bezoeken loont vooral als de tweede winkel op je route ligt; een extra rit kost tijd en soms benzine.
 

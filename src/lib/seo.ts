@@ -12,7 +12,7 @@ import { APP_NAME, DESCRIPTION_MAX, SITE_URL, TITLE_MAX, TITLE_SEPARATOR } from 
 // ---------------------------------------------------------------------------
 
 /**
- * Every title ends in " | CheckDeBonus" (one pattern for all pages): the first
+ * Every title ends in " | Check de bonus" (one pattern for all pages): the first
  * candidate that fits in TITLE_MAX characters with the brand, else the last
  * (shortest) one. Candidates go from most to least keyword-rich. Use the
  * result as `title: { absolute }` so the layout template doesn't add the brand
@@ -29,6 +29,12 @@ export function metaTitle(...candidates: string[]): string {
  * layout's Open Graph would otherwise lose (a page's openGraph replaces the
  * layout's whole). og:image: `imagePath`, the page's own opengraph-image route
  * (store and category pages), else the site's (src/app/opengraph-image.tsx).
+ * The site's image carries ?v=7 (v=2 since its redesign, v=3 with the type and
+ * secure_url tags, v=4 to v=6 laid out for WhatsApp's square crop, v=7 since
+ * WhatsApp gets its own square version), so apps that cache share images by
+ * URL (Discord, WhatsApp, LinkedIn) fetch it again. og:image:type and
+ * og:image:secure_url are there for WhatsApp; secure_url must be absolute,
+ * because Next resolves only `url` against metadataBase.
  */
 export function openGraphFor(o: {
   title: string;
@@ -36,6 +42,7 @@ export function openGraphFor(o: {
   path: string;
   imagePath?: string;
 }): Metadata["openGraph"] {
+  const image = o.imagePath ?? "/opengraph-image?v=7";
   return {
     title: o.title,
     description: o.description,
@@ -43,7 +50,7 @@ export function openGraphFor(o: {
     siteName: APP_NAME,
     type: "website",
     locale: "nl_NL",
-    images: [{ url: o.imagePath ?? "/opengraph-image", width: 1200, height: 630, alt: o.title }],
+    images: [{ url: image, secureUrl: `${SITE_URL}${image}`, type: "image/png", width: 1200, height: 630, alt: o.title }],
   };
 }
 
@@ -322,6 +329,35 @@ export function isoWeek(ymd: string): number {
   const jan4 = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
   jan4.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() + 6) % 7) + 3); // week 1's Thursday
   return 1 + Math.round((d.getTime() - jan4.getTime()) / (7 * 86_400_000));
+}
+
+/** The Monday and Sunday of the ISO week a YYYY-MM-DD day is in ("2026-12-17" → 14 and 20 December). */
+export function isoWeekDays(ymd: string): { from: string; until: string } {
+  const d = new Date(`${ymd}T12:00:00Z`);
+  const monday = d.getTime() - ((d.getUTCDay() + 6) % 7) * 86_400_000;
+  const day = (t: number) => new Date(t).toISOString().slice(0, 10);
+  return { from: day(monday), until: day(monday + 6 * 86_400_000) };
+}
+
+/**
+ * The validity window most of these offers share (YYYY-MM-DD, Dutch time): the
+ * most common start-and-end pair. Start and end are counted together, never
+ * apart: a separate most-common start and end can come from different offers
+ * and give a window no offer has ("30 november t/m 20 december": Gall & Gall's
+ * start with the supermarkets' end). Ties go to the window seen first.
+ */
+export function usualWindow(windows: Array<{ validFrom: Date; validUntil: Date }>): { from: string; until: string } | null {
+  const counts = new Map<string, number>();
+  for (const w of windows) {
+    const key = `${dayNL(w.validFrom)}|${endDayNL(w.validUntil)}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  let best: string | null = null;
+  let n = 0;
+  for (const [k, c] of counts) if (c > n) [best, n] = [k, c];
+  if (!best) return null;
+  const [from, until] = best.split("|");
+  return { from, until };
 }
 
 /**

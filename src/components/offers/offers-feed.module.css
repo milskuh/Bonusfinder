@@ -1,150 +1,46 @@
-/* Presentation layer for <OffersFeed> (offers-feed.tsx): the floating "panel"
-   cards, the redesigned Aanbiedingen header, a scroll-reveal for the panels +
-   offer cards, and the filter bar's auto-hide on phones. Purely visual — the
-   ambient logo marquee (logo-marquee-background) drifts through the gutters
-   between these panels, so each region reads as a card floating over it. */
+/* Presentation layer for <OffersFeed> (offers-feed.tsx): the filter bar's white
+   panel and its auto-hide on phones, and the results while a new filter loads.
+   Purely visual. The title band, the live count and the
+   cards are styled with utilities in the components themselves. */
 
 /* ── Panel ───────────────────────────────────────────────────────────────────
-   Shared surface for each region: a white (dark-aware) card with a 16px radius,
-   a 0.5px hairline border and a soft two-layer shadow, plus consistent inner
-   padding. Applied to the header, filter bar and results grid. */
+   The filter bar: a white card on the grey page ground, 24px corners, no
+   border. A faint shadow only so it still reads as a surface while it is docked
+   over the cards scrolling underneath. */
 .panel {
   background: var(--surface-2);
-  border: 0.5px solid var(--border);
-  border-radius: 16px;
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 10px 26px rgba(0, 0, 0, 0.05);
-  /* Tight on phones so the results panel gives the 2-col grid its full width;
-     restored to the roomier desktop padding at the sm breakpoint (640px). */
-  padding: 0.75rem;
+  border-radius: 20px;
+  box-shadow: 0 1px 0 rgba(20, 32, 26, 0.05), 0 8px 24px rgba(20, 32, 26, 0.04);
+  padding: 0.5rem;
 }
 
 @media (min-width: 640px) {
   .panel {
-    padding: 1.25rem;
+    border-radius: 24px;
+    padding: 1rem;
   }
 }
 
-/* ── Aanbiedingen header ─────────────────────────────────────────────────────
-   HEADER COLOURS — named constants, kept together so the whole header can be
-   re-skinned by editing this one block. The light "brand-tint" values live here;
-   the :global(.dark) block near the bottom overrides them for the dark panel
-   variant (near-black fill, white title). */
-.header {
-  --header-bg: #f3faf6;
-  --header-border: #d3e9dc;
-  --header-accent: #15914f;
-  --header-title: #14201a;
-  --header-subtitle: #55665d;
-  --header-pill-bg: #e2f4ea;
-  --header-pill-text: #15914f;
-  --header-dot: #15914f;
-
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  /* Room on the left for the accent bar so the title clears it. */
-  padding-left: 1.75rem;
-  background: var(--header-bg);
-  border-color: var(--header-border);
+/* ── Docked filter bar ───────────────────────────────────────────────────────
+   Sticky at the top edge from lg. Below lg, where the bar is four rows on a
+   short screen, it docks with a negative top so its first row (the week
+   toggle) stays just above the edge, and while you scroll down through the
+   offers (data-hidden, set by offers-feed.tsx) the search + sort row slides up
+   after it, leaving the store and category rows. Any scroll up brings the
+   search row back. offers-feed.tsx measures both offsets from the rows
+   (--bar-week, --bar-search); the fallbacks are the rows' usual heights plus
+   the gap. `translate` moves the bar without changing the layout, so the
+   grid under it never shifts. */
+.filterBar {
+  top: 0;
 }
 
-/* 4px rounded accent bar down the left edge, inset from the panel's rounded
-   corners so it reads as a floating rule rather than a hard border. */
-.header::before {
-  content: "";
-  position: absolute;
-  top: 0.75rem;
-  bottom: 0.75rem;
-  left: 0.75rem;
-  width: 4px;
-  border-radius: 999px;
-  background: var(--header-accent);
-}
-
-/* Let a long subtitle wrap instead of shoving the count pill off the edge. */
-.headerText {
-  min-width: 0;
-}
-
-.headerTitle {
-  font-family: var(--font-sans);
-  font-size: 25px;
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.021em;
-  color: var(--header-title);
-}
-
-.headerSubtitle {
-  margin-top: 2px;
-  font-size: 14px;
-  line-height: 1.3;
-  color: var(--header-subtitle);
-}
-
-/* On phones the header is only a wayfinding strip — shrink the title and drop
-   the subtitle so the deal grid rises toward the fold. Full size returns at the
-   sm breakpoint (640px). */
-@media (max-width: 639px) {
-  .headerTitle {
-    font-size: 19px;
-  }
-  .headerSubtitle {
-    display: none;
-  }
-  /* Less left inset for the accent bar now the title is smaller. */
-  .header {
-    padding-left: 1.4rem;
-  }
-}
-
-/* Live count pill: a small green dot + the real active-offer count. */
-.countPill {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: var(--header-pill-bg);
-  color: var(--header-pill-text);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.countDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--header-dot);
-}
-
-/* Dark panel variant — just re-point the named constants above. */
-:global(.dark) .header {
-  --header-bg: #14201a;
-  --header-border: rgba(255, 255, 255, 0.1);
-  --header-accent: #2fb574;
-  --header-title: #ffffff;
-  --header-subtitle: #9fb3a8;
-  --header-pill-bg: rgba(47, 181, 116, 0.16);
-  --header-pill-text: #6fe0a6;
-  --header-dot: #2fb574;
-}
-
-/* ── Filter bar auto-hide (below lg) ─────────────────────────────────────────
-   offers-feed.tsx sets data-hidden on the docked filter bar while you scroll
-   down through the offers, and removes it on any scroll up. Only below lg,
-   where the bar is three rows on a short screen. `translate` rather than
-   `transform`, so it composes with the .reveal animation instead of being
-   overridden by it; the extra 2rem takes the shadow along. */
 @media (max-width: 1023px) {
+  .filterBar {
+    top: calc(-1 * var(--bar-week, 56px));
+  }
   .filterBar[data-hidden] {
-    translate: 0 calc(-100% - 2rem);
+    translate: 0 calc(-1 * var(--bar-search, 58px));
   }
 }
 
@@ -154,50 +50,43 @@
   }
 }
 
-/* ── Scroll reveal (nice-to-have) ────────────────────────────────────────────
-   Each panel + offer card fades and rises 12px as it enters the viewport. The
-   preferred path is a pure-CSS scroll-driven animation (animation-timeline:
-   view()); browsers without it fall back to an IntersectionObserver in
-   offers-feed.tsx that toggles .revealShown. Both live inside
-   prefers-reduced-motion: no-preference, so reduced-motion users simply get the
-   final, static state (no hiding, no movement). */
-@keyframes reveal-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* ── Clear search ────────────────────────────────────────────────────────────
+   The round mint button in the search field, and the same look for the
+   "Wis zoekopdracht" button under an empty search. Mint fill, dark-green
+   cross, and a green outline that clears 3:1 against the grey field and the
+   white panel (WCAG 1.4.11) in both themes. Colours in globals.css. */
+.clearButton {
+  background: var(--clear-bg);
+  color: var(--clear-fg);
+  box-shadow: inset 0 0 0 1.5px var(--clear-ring);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Modern browsers: drive the reveal off each element's own view() progress —
-     no JS. animation-timeline is set on its own line so the `animation`
-     shorthand can't reset it back to `auto`. */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
+  .clearButton {
+    transition: background-color 0.15s ease;
   }
+}
 
-  /* Fallback: hide up front, then reveal as the observer marks each element.
-     (This app fetches its offers client-side, so a no-JS visitor sees no offers
-     to reveal anyway — nothing is stranded that would otherwise be visible.) */
-  @supports not (animation-timeline: view()) {
-    .reveal {
-      opacity: 0;
-      transform: translateY(12px);
-      transition:
-        opacity 0.6s ease,
-        transform 0.6s ease;
-    }
-    .revealShown {
-      opacity: 1;
-      transform: none;
-    }
+.clearButton:hover,
+:global(.group):hover > .clearButton {
+  background: var(--clear-bg-hover);
+}
+
+:global(.group):focus-visible > .clearButton,
+button.clearButton:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ── Results while a new filter loads ────────────────────────────────────────
+   The previous offers stay in place, a little faded, until the new ones
+   arrive (see keepPrevious in offers-feed.tsx). */
+.resultsStale {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .results {
+    transition: opacity 0.15s ease;
   }
 }

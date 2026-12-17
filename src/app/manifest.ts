@@ -3,7 +3,7 @@ import { APP_NAME, APP_DESCRIPTION } from "@/lib/config";
 
 // PWA web app manifest (App Router file convention → served at
 // /manifest.webmanifest, and the <link rel="manifest"> is injected for us).
-// Icons and theme colour come from the CheckDeBonus brand kit in /public/brand.
+// Icons and theme colour come from the check de bonus brand kit in /public/brand.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: APP_NAME,

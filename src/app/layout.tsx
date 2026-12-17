@@ -1,15 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import Image from "next/image";
 import Link from "next/link";
 
-// One professional workhorse, self-hosted by next/font at build (no runtime
-// request, so nothing for the CSP to block). Inter carries UI, body, headings and
-// price data (it has excellent tabular figures); hierarchy comes from weight,
-// size and tracking rather than a second decorative face — a cleaner, more
-// minimal register for this operational app. Wired into the Tailwind theme as
-// --font-sans (globals.css @theme).
-const fontSans = Inter({ subsets: ["latin"], variable: "--font-sans-src", display: "swap" });
+// Two faces, both self-hosted by next/font at build (no runtime request, so
+// nothing for the CSP to block). Google Sans Flex carries the UI, body and
+// prices; it isn't in next/font/google yet, so its Latin variable file (OFL,
+// via @fontsource-variable/google-sans-flex) lives in src/fonts. Bricolage
+// Grotesque is only for the big page title. Both are wired into the Tailwind
+// theme (globals.css @theme: font-sans, font-display).
+const fontSans = localFont({
+  src: "../fonts/google-sans-flex-latin-wght.woff2",
+  weight: "100 1000",
+  variable: "--font-sans-src",
+  display: "swap",
+});
+const fontDisplay = Bricolage_Grotesque({
+  subsets: ["latin"],
+  axes: ["opsz"],
+  variable: "--font-display-src",
+  display: "swap",
+});
+// The logo's wordmark is set in Inter Medium (the face the logo was drawn in).
+// As live text the browser renders it with the system's text smoothing, so it
+// stays sharp on 100% screens where the same shapes as an SVG look soft. Only
+// weight 500; "block" so the header never flashes a fallback wordmark.
+const fontLogo = Inter({ subsets: ["latin"], weight: "500", display: "block" });
 import { ClerkProvider } from "@clerk/nextjs";
 import { nlNL } from "@clerk/localizations";
 import { shadcn } from "@clerk/ui/themes";
@@ -18,7 +35,6 @@ import { HeaderNav } from "@/components/header-nav";
 import { SiteMenu } from "@/components/site-menu";
 import { SiteFooter } from "@/components/site-footer";
 import { CookieConsent } from "@/components/cookie-consent";
-import { LogoMarqueeBackground } from "@/components/logo-marquee-background";
 import { APP_NAME, APP_TITLE_DEFAULT, APP_DESCRIPTION, SITE_URL, TITLE_SEPARATOR } from "@/lib/config";
 import "./globals.css";
 
@@ -57,8 +73,8 @@ export const metadata: Metadata = {
 // colour lives separately in the manifest (src/app/manifest.ts).
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#0e5236" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e5236" },
   ],
 };
 
@@ -72,61 +88,51 @@ const themeScript = `(function(){try{var s=localStorage.getItem('theme');var m=w
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="nl" suppressHydrationWarning className={fontSans.variable}>
+    <html lang="nl" suppressHydrationWarning className={`${fontSans.variable} ${fontDisplay.variable}`}>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        {/* Ambient, faded supermarket-logo backdrop. Fixed at z-index -10 and
-            decorative, so it renders behind everything and shows through the
-            transparent page chrome. Kept just after the pre-paint theme script
-            (which must stay first) but before all rendered content. */}
-        <LogoMarqueeBackground />
         {/* App default language is Dutch, so the Clerk sign-in/up UI is
             localized to NL to match (English strings otherwise). */}
         <ClerkProvider localization={nlNL} appearance={{ theme: shadcn }}>
           <Providers>
-            {/* Opaque background so the fixed logo backdrop doesn't show through
-                the top bar — the logos stay in the gutters below it. */}
-            <header className="relative z-40 flex items-center justify-between gap-2 border-b bg-background px-4 py-3 sm:px-6">
-              <div className="flex items-center gap-2 lg:gap-6">
-              <Link
-                href="/"
-                aria-label={`${APP_NAME} home`}
-                className="inline-flex shrink-0 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-              >
-                {/* Icon only below sm, and between lg and xl, where the four menu
-                    items need the room (its green tile reads on any background). */}
-                <Image
-                  src="/brand/checkdebonus-icon.svg"
-                  alt=""
-                  width={36}
-                  height={36}
-                  priority
-                  unoptimized
-                  className="block h-9 w-9 sm:hidden lg:block xl:hidden"
-                />
-                {/* sm to lg and from xl, light: full lockup. */}
-                <Image
-                  src="/brand/checkdebonus-logo.svg"
-                  alt=""
-                  width={195}
-                  height={36}
-                  priority
-                  unoptimized
-                  className="hidden h-9 w-auto sm:block lg:hidden xl:block dark:hidden"
-                />
-                {/* The same widths, dark: reversed lockup (white "check", light-green "debonus"). */}
-                <Image
-                  src="/brand/checkdebonus-logo-reversed.svg"
-                  alt=""
-                  width={195}
-                  height={36}
-                  unoptimized
-                  className="hidden h-9 w-auto dark:sm:block dark:lg:hidden dark:xl:block"
-                />
-              </Link>
-              <SiteMenu />
+            {/* The top bar: dark brand green, the logo in its white "on green"
+                version, the menu and the account controls. The page's own title
+                band (offers-feed.tsx) sits right under it. */}
+            <header className="relative z-40 bg-brand-dark text-white">
+              {/* Full width with the old site's side padding: the logo sits at the
+                left edge, the account controls at the right edge. */}
+              <div className="flex h-14 items-center justify-between gap-2 px-3 sm:h-[3.75rem] sm:px-6">
+                <div className="flex min-w-0 items-center gap-2 lg:gap-6">
+                  <Link
+                    href="/"
+                    aria-label={`${APP_NAME} home`}
+                    className="inline-flex shrink-0 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-dark"
+                  >
+                    {/* The icon tile, plus the wordmark as text (Inter Medium, the
+                        logo's own face) in the proportions of the logo file:
+                        letters 0.85x the tile, a third of a tile apart. Icon only
+                        below sm, and between lg and xl, where the four menu items
+                        need the room. */}
+                    <Image
+                      src="/brand/checkdebonus-icon-on-green.svg"
+                      alt=""
+                      width={28}
+                      height={28}
+                      priority
+                      unoptimized
+                      className="size-7 shrink-0"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={`${fontLogo.className} ml-2 hidden translate-y-px text-[24px] leading-none font-medium tracking-[0.012em] whitespace-nowrap text-white sm:inline lg:hidden xl:inline`}
+                    >
+                      check<span className="text-[#c4f0d8]">debonus</span>
+                    </span>
+                  </Link>
+                  <SiteMenu />
+                </div>
+                <HeaderNav />
               </div>
-              <HeaderNav />
             </header>
             {children}
             <SiteFooter />

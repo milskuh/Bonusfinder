@@ -37,9 +37,9 @@ export const AUTHORS: readonly Author[] = [
   {
     slug: "milan-sluijter",
     name: "Milan Sluijter",
-    role: "Oprichter en maker van CheckDeBonus",
+    role: "Oprichter en maker van check de bonus",
     summary:
-      "Milan Sluijter is de oprichter en maker van CheckDeBonus, de site die de aanbiedingen van Nederlandse supermarkten op één plek vergelijkt.",
+      "Milan Sluijter is de oprichter en maker van check de bonus, de site die de aanbiedingen van Nederlandse supermarkten op één plek vergelijkt.",
     bio: [
       "Ik begon check de bonus toen ik beter op mijn boodschappenuitgaven ging letten. Folder na folder doorbladeren kostte veel tijd, en de meeste websites gaven me niet in één keer de aanbiedingen van de supermarkten waar ik zelf kom.",
       "Mijn moeder is gek op koopjes en pluisde altijd de foldertjes door. Voor haar bouwde ik de eerste versie: één overzicht, zodat ze niet meer hoefde te zoeken.",
@@ -47,12 +47,12 @@ export const AUTHORS: readonly Author[] = [
       "Hieronder vind je de artikelen die ik schrijf.",
     ],
     photo: {
-      src: "/bespaargids/auteurs/milan-sluijter.jpg",
+      src: "/bespaargids/auteurs/milan-sluijter-checkdebonus.jpg",
       width: 538,
       height: 610,
-      alt: "Milan Sluijter, maker van CheckDeBonus, voor een banner over supermarktaanbiedingen",
+      alt: "Milan Sluijter voor een banner van checkdebonus.nl over supermarktaanbiedingen",
     },
-    avatar: "/bespaargids/auteurs/milan-sluijter-avatar.jpg",
+    avatar: "/bespaargids/auteurs/milan-sluijter-checkdebonus-avatar.jpg",
     profiles: [{ label: "LinkedIn", url: "https://www.linkedin.com/in/milan-sluyter-6235ab261/" }],
   },
 ];

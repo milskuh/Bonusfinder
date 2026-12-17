@@ -1,11 +1,13 @@
 // src/scrapers/translate-run.ts
 // CLI: fill in English product names (Product.nameEn) with Claude.
 //
-//   npm run db:translate
+//   npm run db:translate [--limit 400] [--dry]
 //       Translates products WITH A CURRENT OFFER that have no English name yet,
 //       via the API (needs ANTHROPIC_API_KEY). Run daily after the scrape.
 //       Products without a current offer aren't on the site; they're translated
-//       when they reappear in an offer.
+//       when they reappear in an offer. At most --limit names per run (default
+//       400, newest first); each request's results are saved as they arrive, and
+//       the log ends with the tokens and the cost. --dry: read-only, the count only.
 //   npm run db:translate -- --export <dir> [--size 400]
 //       READ-ONLY. Writes the same products to <dir>/batches/batch-NNN.jsonl
 //       ({id, name} per line), for translation in Claude Code on the Max plan.
@@ -18,7 +20,10 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { db } from "../lib/db";
-import { checkTranslation, hasApiKey, translateToEnglish, type EnglishName } from "./translate";
+import { BATCH_SIZE, checkTranslation, hasApiKey, translateCost, translateInBatches, type EnglishName } from "./translate";
+
+/** Names per run at most, so one run's cost stays bounded (about 7 requests). */
+const DEFAULT_LIMIT = 400;
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -29,7 +34,7 @@ function arg(name: string): string | undefined {
 function pending() {
   return db.product.findMany({
     where: { nameEn: null, offers: { some: { validUntil: { gte: new Date() } } } },
-    orderBy: { id: "asc" },
+    orderBy: { createdAt: "desc" }, // newest first, so a capped run does today's products
     select: { id: true, name: true },
   });
 }
@@ -107,8 +112,8 @@ async function importResults(dir: string, dry: boolean) {
   console.log(`Done: wrote ${writes.length} English names.`);
 }
 
-async function translateWithApi() {
-  if (!hasApiKey()) {
+async function translateWithApi(dry: boolean, limit: number) {
+  if (!dry && !hasApiKey()) {
     console.error(
       "ANTHROPIC_API_KEY is not set. Add it to .env (see .env.example), then re-run `npm run db:translate`.",
     );
@@ -116,25 +121,45 @@ async function translateWithApi() {
     return;
   }
 
-  const rows = await pending();
-  if (rows.length === 0) {
+  const all = await pending();
+  if (all.length === 0) {
     console.log("All current product names are already translated. Nothing to do.");
     return;
   }
+  // --limit caps what one run can spend; the rest go next run, newest first.
+  const rows = all.slice(0, limit);
+  const capped = all.length > rows.length ? ` (capped at --limit ${limit}; ${all.length - rows.length} next run)` : "";
+  console.log(
+    `${dry ? "[dry] Would translate" : "Translating"} ${rows.length} of ${all.length} untranslated product names${capped}, ` +
+      `${Math.ceil(rows.length / BATCH_SIZE)} requests.`,
+  );
+  if (dry) return;
 
-  console.log(`Translating ${rows.length} product names to English…`);
-  const translations = await translateToEnglish(
+  // Each batch is saved as soon as it arrives, so a later failure loses only its
+  // own batch. An invalid translation stays untranslated and is retried next run.
+  let written = 0;
+  let invalid = 0;
+  const run = await translateInBatches(
     rows.map((p) => p.name),
-    (done, total) => console.log(`  ${done}/${total}…`),
+    {
+      onBatch: async (start, results) => {
+        const ok = results.flatMap((t, j) => (t ? [{ id: rows[start + j].id, t }] : []));
+        invalid += results.length - ok.length;
+        await db.$transaction(
+          ok.map(({ id, t }) => db.product.update({ where: { id }, data: { nameBrand: t.brand, nameEn: t.nameEn } })),
+        );
+        written += ok.length;
+      },
+      onError: (start, size, error) => console.warn(`  names ${start + 1}–${start + size}: request failed (${error}); retried next run.`),
+      onProgress: (done, total) => console.log(`  ${done}/${total}…`),
+    },
   );
-
-  // An invalid translation stays untranslated and is retried on the next run.
-  const ok = rows.flatMap((p, i) => (translations[i] ? [{ id: p.id, t: translations[i]! }] : []));
-  await db.$transaction(
-    ok.map(({ id, t }) => db.product.update({ where: { id }, data: { nameBrand: t.brand, nameEn: t.nameEn } })),
+  console.log(
+    `Done: translated ${written} of ${rows.length} product names (${invalid} invalid, ${run.failed} in failed requests; ` +
+      `both retried next run). ${run.requests} requests; tokens in ${run.usage.inputTokens}, out ${run.usage.outputTokens}, ` +
+      `about $${translateCost(run.usage).toFixed(4)}.`,
   );
-  if (ok.length < rows.length) console.warn(`${rows.length - ok.length} translations were invalid; retried next run.`);
-  console.log(`Done: translated ${ok.length} product names.`);
+  if (written === 0) process.exitCode = 1; // nothing came back: show it in the Actions log
 }
 
 async function main() {
@@ -144,7 +169,7 @@ async function main() {
   else if (importDir) {
     if (!existsSync(path.join(importDir, "results"))) throw new Error(`No results folder in ${importDir}`);
     await importResults(importDir, process.argv.includes("--dry"));
-  } else await translateWithApi();
+  } else await translateWithApi(process.argv.includes("--dry"), Number(arg("limit") ?? DEFAULT_LIMIT));
 }
 
 main()

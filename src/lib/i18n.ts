@@ -32,6 +32,11 @@ const DICT = {
     "offers.count": "{n} actieve aanbiedingen",
     "offers.activePill": "{n} actief",
     "offers.upcomingPill": "{n} volgende week",
+    "offers.liveLabel": "Nu actief",
+    "offers.upcomingLabel": "Volgende week",
+    "offers.countStores": "aanbiedingen bij {s} winkels",
+    "offers.countThisWeek": "aanbiedingen deze week",
+    "offers.countNextWeek": "aanbiedingen volgende week",
     "offers.loading": "Aanbiedingen laden…",
     "offers.empty": "Geen aanbiedingen in deze categorie.",
     "offers.emptySearch": "Geen aanbiedingen gevonden voor deze zoekopdracht.",
@@ -65,6 +70,7 @@ const DICT = {
     "hero.next": "Volgende deals",
     "card.bestDeal": "Beste deal",
     "card.bonus": "Bonus",
+    "card.dealPrice": "Actieprijs",
     "card.noImage": "Geen afbeelding",
     "card.enlargePhoto": "Foto vergroten: {name}",
     "card.closePhoto": "Foto sluiten",
@@ -148,6 +154,11 @@ const DICT = {
     "offers.count": "{n} active deals",
     "offers.activePill": "{n} active",
     "offers.upcomingPill": "{n} next week",
+    "offers.liveLabel": "Live now",
+    "offers.upcomingLabel": "Next week",
+    "offers.countStores": "deals at {s} stores",
+    "offers.countThisWeek": "deals this week",
+    "offers.countNextWeek": "deals next week",
     "offers.loading": "Loading deals…",
     "offers.empty": "No deals in this category.",
     "offers.emptySearch": "No deals found for this search.",
@@ -180,6 +191,7 @@ const DICT = {
     "hero.next": "Next deals",
     "card.bestDeal": "Best deal",
     "card.bonus": "Bonus",
+    "card.dealPrice": "Deal price",
     "card.noImage": "No image",
     "card.enlargePhoto": "Enlarge photo: {name}",
     "card.closePhoto": "Close photo",
@@ -319,8 +331,8 @@ export function translateOfferText(text: string | null, locale: Locale): string 
   m = lower.match(/^([\d.,]+)\s*%\s*korting$/);
   if (m) return `${m[1]}% off`;
 
-  // "1.50 euro korting"
-  m = lower.match(/^([\d.,]+)\s*euro\s*korting$/);
+  // "1.50 euro korting"; "€ 1,50 korting", as formatDealLabel writes it
+  m = lower.match(/^([\d.,]+)\s*euro\s*korting$/) ?? lower.match(/^€\s*([\d.,]+)\s*korting$/);
   if (m) return `€${m[1]} off`;
 
   // "2 stapelen tot 50%"

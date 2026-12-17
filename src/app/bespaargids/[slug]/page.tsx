@@ -30,7 +30,7 @@ export function generateStaticParams() {
   return getGuides().map((g) => ({ slug: g.slug }));
 }
 
-/** "<title> | CheckDeBonus" when that fits in TITLE_MAX, else the title alone. */
+/** "<title> | Check de bonus" when that fits in TITLE_MAX, else the title alone. */
 function metaTitleFor(g: Guide): string {
   const base = g.seoTitle ?? g.title;
   const branded = `${base}${TITLE_SEPARATOR}${APP_NAME}`;
@@ -89,7 +89,7 @@ export default async function GuidePage({ params }: Props) {
     : `${SITE_URL}${path}/opengraph-image`;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+    <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10">
       <JsonLd
         data={[
           articleLd({

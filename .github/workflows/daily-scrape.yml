@@ -10,8 +10,8 @@ name: Daily scrape
 # Required repository secrets (Settings → Secrets and variables → Actions):
 #   DATABASE_URL       pooled (PgBouncer) prod Supabase URL — same as Vercel
 #   DIRECT_URL         direct prod Supabase URL
-#   ANTHROPIC_API_KEY  optional: the classifier and translation steps below
-#                      (and the Vomar OCR scraper, which is out of use)
+#   ANTHROPIC_API_KEY  optional: the classifier, translation and search-terms
+#                      steps below (and the Vomar OCR scraper, which is out of use)
 #
 # Repository variable (Settings → Secrets and variables → Actions → Variables):
 #   CLASSIFIER_MODEL   claude-haiku-5-5 or claude-sonnet-5-5, picked with the eval
@@ -47,11 +47,17 @@ permissions:
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The scrape step alone took 13–26 min in December 2026, and a job that hits
+    # the limit is cancelled, which skips the AI steps after it (`!cancelled()`).
+    timeout-minutes: 45
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       DIRECT_URL: ${{ secrets.DIRECT_URL }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      # The AI steps (paid API calls) run in ONE of the three scheduled runs a day,
+      # the 06:17 UTC one, and in a manual run. Each product is sent only once
+      # anyway; this caps a failing step at one paid attempt a day. "true"/"false".
+      AI_RUN: ${{ github.event_name != 'schedule' || github.event.schedule == '17 6 * * *' }}
       SCRAPE_DEBUG: "1" # per-store progress in the Actions log
     steps:
       - uses: actions/checkout@v4
@@ -69,18 +75,28 @@ jobs:
       - name: Scrape all stores → prod DB
         run: npm run db:scrape
       # The steps below need ANTHROPIC_API_KEY (the classifier also CLASSIFIER_MODEL)
-      # and are skipped without it. A failure in them must not fail the run: the
+      # and are skipped without it, and outside the AI run (AI_RUN above). Each
+      # sends at most 400 products per run. A failure in them must not fail the run: the
       # offers are already saved, and what is left over is done next run.
+      # `!cancelled()`: they also run when the scrape step reports a problem (the
+      # drop alert, one store failing): every other store has saved by then. An
+      # `if:` without a status function would mean success() and skip them.
       - name: Classify new products
-        if: ${{ env.ANTHROPIC_API_KEY != '' && vars.CLASSIFIER_MODEL != '' }}
+        if: ${{ !cancelled() && env.AI_RUN == 'true' && env.ANTHROPIC_API_KEY != '' && vars.CLASSIFIER_MODEL != '' }}
         continue-on-error: true
         env:
           CLASSIFIER_MODEL: ${{ vars.CLASSIFIER_MODEL }}
         run: npm run db:classify
       - name: Translate new product names to English
-        if: ${{ env.ANTHROPIC_API_KEY != '' }}
+        if: ${{ !cancelled() && env.AI_RUN == 'true' && env.ANTHROPIC_API_KEY != '' }}
         continue-on-error: true
         run: npm run db:translate
+      # Sonnet 5.5 writes search terms for products on offer that have none yet,
+      # or whose name, brand, description or labels changed (SEARCH_DAILY_PLAN.md).
+      - name: Search terms for new products
+        if: ${{ !cancelled() && env.AI_RUN == 'true' && env.ANTHROPIC_API_KEY != '' }}
+        continue-on-error: true
+        run: npm run db:search-terms
       # GitHub disables scheduled workflows after 60 days without a commit
       # ("disabled_inactivity"), which silently stopped this job in Oct 2026.
       # Re-enabling it via the API on every run resets that timer.

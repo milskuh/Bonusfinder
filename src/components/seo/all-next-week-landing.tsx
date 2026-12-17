@@ -12,16 +12,16 @@ import { OffersFeed } from "@/components/offers/offers-feed";
 import { JsonLd } from "./json-ld";
 import { NextWeekStores } from "./next-week-stores";
 import { ThisWeekPreview } from "./this-week-preview";
-import { getNextWeekOverview, getTopThisWeek } from "@/lib/queries/landing";
+import { getHeroInitial, getNextWeekOverview, getTopThisWeek } from "@/lib/queries/landing";
 import { breadcrumbLd, faqLd, offerListLd } from "@/lib/structured-data";
 import { allStoresNextWeekCopy } from "@/lib/next-week";
 import { NEXT_WEEK_PATH, storeNextWeekPath } from "@/lib/seo";
 
 export async function AllNextWeekLanding() {
-  const [data, top] = await Promise.all([getNextWeekOverview(), getTopThisWeek()]);
+  const [data, top, hero] = await Promise.all([getNextWeekOverview(), getTopThisWeek(), getHeroInitial({}, "upcoming")]);
   const copy = allStoresNextWeekCopy(data.stores);
   const crumbs = [
-    { name: "CheckDeBonus", path: "/" },
+    { name: "Check de bonus", path: "/" },
     { name: "Volgende week", path: NEXT_WEEK_PATH },
   ];
 
@@ -39,14 +39,16 @@ export async function AllNextWeekLanding() {
       />
       <JsonLd data={faqLd(copy.faq.nl)} />
 
+      {/* In the mint title band, right above the page title (offers-feed.tsx). */}
+      <div className="bg-band text-band-muted [overflow-anchor:none]">
       <nav
         aria-label="Kruimelpad"
-        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 pt-4 text-sm text-muted-foreground sm:px-6"
+        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 pt-4 text-sm sm:px-6"
       >
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
             <Link prefetch={false} href="/" className="hover:text-foreground hover:underline">
-              CheckDeBonus
+              Check de bonus
             </Link>
           </li>
           <li className="flex items-center gap-1.5">
@@ -60,10 +62,12 @@ export async function AllNextWeekLanding() {
           Aanbiedingen deze week
         </Link>
       </nav>
+      </div>
 
       <OffersFeed
         initialTimeframe="upcoming"
         initialPage={data.firstPage}
+        heroInitial={hero}
         updatedAt={data.updatedAt}
         intro={copy.intro}
         source={null}

@@ -11,10 +11,12 @@ import { SCRAPE_FREQUENCY } from "@/lib/config";
 import {
   CATEGORY_PAGES,
   STORE_PAGES,
+  dayNL,
   dayRangeLabel,
   dealsPhrase,
   isSupermarket,
   isoWeek,
+  isoWeekDays,
   storeByDbSlug,
   urlLabel,
   type CategoryPage,
@@ -45,11 +47,54 @@ const count = (n: number, locale: "nl" | "en") => n.toLocaleString(locale === "e
 const keep = (first: string, ...rest: Array<string | null>) =>
   [first, ...rest.filter((s): s is string => !!s && s.length <= SENTENCE_MAX)].join(" ");
 
+/** How a page names its week: "week 51 (14 t/m 20 december 2026)", with and without "in". */
+export interface WeekWords {
+  /** This week's ISO week number. */
+  week: number;
+  nl: string;
+  inNl: string;
+  en: string;
+  inEn: string;
+}
+
+const DAY_MS = 86_400_000;
+
 /**
- * The H1 and answer block. A page with no offers this week (GSC indexing task
- * I2: store and category pages stay indexable then) says so, with the week and
- * dates of the site-wide offers (`siteWindow`, from all current offers). Null
- * when there is nothing to date it by: the page keeps the feed's own heading.
+ * Which week a page's offers are dated by. The number is always this week's
+ * (`today`'s ISO week): the page shows the offers running now, so an older
+ * week number is not relevant. `window`: a store's own folder (usualWindow),
+ * shown with its own dates. Without one (pages over every store, whose
+ * folders start on different days) the dates are this week's Monday to Sunday.
+ * A folder longer than a week that began in an earlier week is dated from its
+ * start: "sinds week 49 (30 november t/m 20 december 2026)", never week 51
+ * with November dates.
+ */
+export function weekWords(today: string, window?: { from: string; until: string } | null): WeekWords {
+  const thisWeek = isoWeekDays(today);
+  const w = window ?? thisWeek;
+  const rangeNl = dayRangeLabel(w.from, w.until, "nl");
+  const rangeEn = dayRangeLabel(w.from, w.until, "en");
+  const week = isoWeek(today);
+  const days = Math.round((Date.parse(w.until) - Date.parse(w.from)) / DAY_MS) + 1;
+  if (w.from < thisWeek.from && days > 7) {
+    const nl = `sinds week ${isoWeek(w.from)} (${rangeNl})`;
+    const en = `since week ${isoWeek(w.from)} (${rangeEn})`;
+    return { week, nl, inNl: nl, en, inEn: en };
+  }
+  return {
+    week,
+    nl: `week ${week} (${rangeNl})`,
+    inNl: `in week ${week} (${rangeNl})`,
+    en: `week ${week} (${rangeEn})`,
+    inEn: `in week ${week} (${rangeEn})`,
+  };
+}
+
+/**
+ * The H1 and answer block, dated by weekWords. A page with no offers this
+ * week (GSC indexing task I2: store and category pages stay indexable then)
+ * says so, when the site has offers this week (`siteWindow`, from all current
+ * offers). Null otherwise: the page keeps the feed's own heading.
  */
 export function landingIntro(
   scope: LandingScope,
@@ -57,13 +102,14 @@ export function landingIntro(
   siteWindow?: { from: string; until: string } | null,
   /** Current offers per store and category: a store × category page compares itself with them. */
   counts?: SiteCounts | null,
+  now = new Date(),
 ): LandingIntro | null {
-  if (data.total === 0) return siteWindow ? emptyWeekIntro(scope, siteWindow) : null;
+  const today = dayNL(now);
+  if (data.total === 0) return siteWindow ? emptyWeekIntro(scope, weekWords(today)) : null;
   if (!data.usualFrom || !data.usualUntil) return null;
   const { store, category } = scope;
-  const week = isoWeek(data.usualFrom);
-  const rangeNl = dayRangeLabel(data.usualFrom, data.usualUntil, "nl");
-  const rangeEn = dayRangeLabel(data.usualFrom, data.usualUntil, "en");
+  const when = weekWords(today, store ? { from: data.usualFrom, until: data.usualUntil } : null);
+  const week = when.week;
   const n = data.total;
   const nNl = count(n, "nl");
   const nEn = count(n, "en");
@@ -79,10 +125,10 @@ export function landingIntro(
   let extraNl: string | null = null;
   let extraEn: string | null = null;
   if (store && category) {
-    h1Nl = `${dealsPhrase(category)} bij ${store.name} in week ${week} (${rangeNl})`;
-    h1En = `${capitalise(catEn)} deals at ${store.name} in week ${week} (${rangeEn})`;
-    firstNl = `${store.name} heeft in week ${week} (${rangeNl}) ${nNl} ${offersNl} voor ${noun}.`;
-    firstEn = `${store.name} has ${nEn} ${catEn} ${dealsEn} in week ${week} (${rangeEn}).`;
+    h1Nl = `${dealsPhrase(category)} bij ${store.name} ${when.inNl}`;
+    h1En = `${capitalise(catEn)} deals at ${store.name} ${when.inEn}`;
+    firstNl = `${store.name} heeft ${when.inNl} ${nNl} ${offersNl} voor ${noun}.`;
+    firstEn = `${store.name} has ${nEn} ${catEn} ${dealsEn} ${when.inEn}.`;
     // "…, na Aldi (22) de meeste.": in the first sentence when it fits, else right after it.
     const cmp = counts ? comboComparison(store, category, n, counts) : null;
     if (cmp) {
@@ -94,25 +140,25 @@ export function landingIntro(
       else extraEn = cmp.en.sentence;
     }
   } else if (store) {
-    h1Nl = `${store.name} ${store.dealWord} week ${week} (${rangeNl})`;
-    h1En = `${store.name} deals week ${week} (${rangeEn})`;
+    h1Nl = `${store.name} ${store.dealWord} ${when.nl}`;
+    h1En = `${store.name} deals ${when.en}`;
     const what = store.dealWord === "bonus" ? `bonus${offersNl}` : offersNl;
-    firstNl = `${store.name} heeft in week ${week} (${rangeNl}) ${nNl} ${what}.`;
-    firstEn = `${store.name} has ${nEn} ${dealsEn} in week ${week} (${rangeEn}).`;
+    firstNl = `${store.name} heeft ${when.inNl} ${nNl} ${what}.`;
+    firstEn = `${store.name} has ${nEn} ${dealsEn} ${when.inEn}.`;
   } else {
-    h1Nl = `${dealsPhrase(category!)} in week ${week} (${rangeNl})`;
-    h1En = `${capitalise(catEn)} deals in week ${week} (${rangeEn})`;
+    h1Nl = `${dealsPhrase(category!)} ${when.inNl}`;
+    h1En = `${capitalise(catEn)} deals ${when.inEn}`;
     const slugs = data.byStore.map((s) => s.slug);
-    firstNl = `In week ${week} (${rangeNl}) ${n === 1 ? "is" : "zijn"} er ${nNl} ${offersNl} voor ${noun} bij ${storesLabel(slugs, "nl")}.`;
-    firstEn = `In week ${week} (${rangeEn}) there ${n === 1 ? "is" : "are"} ${nEn} ${catEn} ${dealsEn} at ${storesLabel(slugs, "en")}.`;
+    firstNl = `${capitalise(when.inNl)} ${n === 1 ? "is" : "zijn"} er ${nNl} ${offersNl} voor ${noun} bij ${storesLabel(slugs, "nl")}.`;
+    firstEn = `${capitalise(when.inEn)} there ${n === 1 ? "is" : "are"} ${nEn} ${catEn} ${dealsEn} at ${storesLabel(slugs, "en")}.`;
   }
 
   const d = data.biggestDiscount;
   const product = d ? productPhrase(d.name) : "";
   const discountNl = d && (store ? `De grootste korting is ${d.percent}% op ${product}.` : `De grootste korting is ${d.percent}% op ${product}, bij ${d.store}.`);
   const discountEn = d && (store ? `The biggest discount is ${d.percent}% off ${product}.` : `The biggest discount is ${d.percent}% off ${product}, at ${d.store}.`);
-  const sourceNl = `CheckDeBonus haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op bij ${store ? store.name : "de supermarkten"}.`;
-  const sourceEn = `CheckDeBonus collects the deals from ${store ? store.name : "the supermarkets"} ${SCRAPE_FREQUENCY.en}.`;
+  const sourceNl = `Check de bonus haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op bij ${store ? store.name : "de supermarkten"}.`;
+  const sourceEn = `Check de bonus collects the deals from ${store ? store.name : "the supermarkets"} ${SCRAPE_FREQUENCY.en}.`;
 
   return {
     week,
@@ -208,11 +254,9 @@ export function comboComparison(
 }
 
 /** "Er zijn deze week geen aanbiedingen": only what the data says, no guess about why. */
-function emptyWeekIntro(scope: LandingScope, window: { from: string; until: string }): LandingIntro {
+function emptyWeekIntro(scope: LandingScope, when: WeekWords): LandingIntro {
   const { store, category } = scope;
-  const week = isoWeek(window.from);
-  const rangeNl = dayRangeLabel(window.from, window.until, "nl");
-  const rangeEn = dayRangeLabel(window.from, window.until, "en");
+  const { week } = when;
   const noun = category?.noun ?? "";
   const catEn = category ? categoryLabel(category.category as Category, "en").toLowerCase() : "";
 
@@ -221,24 +265,24 @@ function emptyWeekIntro(scope: LandingScope, window: { from: string; until: stri
   let firstNl: string;
   let firstEn: string;
   if (store && category) {
-    h1Nl = `${dealsPhrase(category)} bij ${store.name} in week ${week} (${rangeNl})`;
-    h1En = `${capitalise(catEn)} deals at ${store.name} in week ${week} (${rangeEn})`;
-    firstNl = `${store.name} heeft in week ${week} (${rangeNl}) geen aanbiedingen voor ${noun} op CheckDeBonus.`;
-    firstEn = `${store.name} has no ${catEn} deals on CheckDeBonus in week ${week} (${rangeEn}).`;
+    h1Nl = `${dealsPhrase(category)} bij ${store.name} ${when.inNl}`;
+    h1En = `${capitalise(catEn)} deals at ${store.name} ${when.inEn}`;
+    firstNl = `${store.name} heeft ${when.inNl} geen aanbiedingen voor ${noun} op check de bonus.`;
+    firstEn = `${store.name} has no ${catEn} deals on check de bonus ${when.inEn}.`;
   } else if (store) {
-    h1Nl = `${store.name} ${store.dealWord} week ${week} (${rangeNl})`;
-    h1En = `${store.name} deals week ${week} (${rangeEn})`;
+    h1Nl = `${store.name} ${store.dealWord} ${when.nl}`;
+    h1En = `${store.name} deals ${when.en}`;
     const what = store.dealWord === "bonus" ? "bonusaanbiedingen" : "aanbiedingen";
-    firstNl = `${store.name} heeft in week ${week} (${rangeNl}) geen ${what} op CheckDeBonus.`;
-    firstEn = `${store.name} has no deals on CheckDeBonus in week ${week} (${rangeEn}).`;
+    firstNl = `${store.name} heeft ${when.inNl} geen ${what} op check de bonus.`;
+    firstEn = `${store.name} has no deals on check de bonus ${when.inEn}.`;
   } else {
-    h1Nl = `${dealsPhrase(category!)} in week ${week} (${rangeNl})`;
-    h1En = `${capitalise(catEn)} deals in week ${week} (${rangeEn})`;
-    firstNl = `In week ${week} (${rangeNl}) staan er bij geen enkele supermarkt aanbiedingen voor ${noun} op CheckDeBonus.`;
-    firstEn = `In week ${week} (${rangeEn}) CheckDeBonus has no ${catEn} deals at any supermarket.`;
+    h1Nl = `${dealsPhrase(category!)} ${when.inNl}`;
+    h1En = `${capitalise(catEn)} deals ${when.inEn}`;
+    firstNl = `${capitalise(when.inNl)} staan er bij geen enkele supermarkt aanbiedingen voor ${noun} op check de bonus.`;
+    firstEn = `${capitalise(when.inEn)} check de bonus has no ${catEn} deals at any supermarket.`;
   }
-  const sourceNl = `CheckDeBonus haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op bij ${store ? store.name : "de supermarkten"}.`;
-  const sourceEn = `CheckDeBonus collects the deals from ${store ? store.name : "the supermarkets"} ${SCRAPE_FREQUENCY.en}.`;
+  const sourceNl = `Check de bonus haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op bij ${store ? store.name : "de supermarkten"}.`;
+  const sourceEn = `Check de bonus collects the deals from ${store ? store.name : "the supermarkets"} ${SCRAPE_FREQUENCY.en}.`;
   return {
     week,
     nl: { h1: h1Nl, answer: keep(firstNl, sourceNl) },
@@ -318,8 +362,8 @@ export function landingFigures(
     }
     const share = siteTotal > 0 ? pct(data.total, siteTotal) : null;
     if (share) {
-      nl.push(`Met ${fmtNl(data.total)} aanbiedingen heeft ${store.name} ${share}% van alle ${fmtNl(siteTotal)} aanbiedingen die deze week op CheckDeBonus staan.`);
-      en.push(`With ${fmtEn(data.total)} deals, ${store.name} has ${share}% of all ${fmtEn(siteTotal)} deals on CheckDeBonus this week.`);
+      nl.push(`Met ${fmtNl(data.total)} aanbiedingen heeft ${store.name} ${share}% van alle ${fmtNl(siteTotal)} aanbiedingen die deze week op check de bonus staan.`);
+      en.push(`With ${fmtEn(data.total)} deals, ${store.name} has ${share}% of all ${fmtEn(siteTotal)} deals on check de bonus this week.`);
     }
   } else if (category) {
     // The supermarkets ranked; Gall & Gall, a drinks shop, apart (CLAUDE.md).

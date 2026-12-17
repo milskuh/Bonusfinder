@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { allStoresNextWeekCopy, nextFolderWindow, nextWeekCopy } from "./next-week";
+import { allStoresNextWeekCopy, folderWeek, nextFolderWindow, nextWeekCopy } from "./next-week";
 import { nextWeekFaq } from "./landing-copy";
 import { filterPath, storeByDbSlug } from "./seo";
 import type { NextWeekData, StoreUpcoming } from "./queries/landing";
@@ -20,8 +20,9 @@ const data = (over: Partial<NextWeekData> = {}): NextWeekData => ({
 test("next week online: week, dates and count in title, H1 and answer", () => {
   const c = nextWeekCopy(ah, data({ total: 120, usualFrom: "2026-12-14", usualUntil: "2026-12-20" }), wednesday);
   assert.equal(c.online, true);
-  assert.equal(c.title, "AH bonus volgende week (14 t/m 20 december) | CheckDeBonus");
-  assert.equal(c.intro.nl.h1, "Albert Heijn bonus volgende week: 14 t/m 20 december 2026");
+  assert.equal(c.title, "AH bonus volgende week (14 t/m 20 december) | Check de bonus");
+  assert.equal(c.intro.nl.h1, "Albert Heijn bonus volgende week: week 51, 14 t/m 20 december 2026");
+  assert.equal(c.intro.en.h1, "Albert Heijn deals next week: week 51, 14–20 December 2026");
   assert.match(c.intro.nl.answer, /^Albert Heijn heeft voor volgende week \(week 51, 14 t\/m 20 december 2026\) al 120 bonusaanbiedingen online\./);
   assert.ok(c.description.length <= 160);
 });
@@ -29,7 +30,7 @@ test("next week online: week, dates and count in title, H1 and answer", () => {
 test("not online yet: says when the folder is expected, no dates", () => {
   const c = nextWeekCopy(ah, data(), wednesday);
   assert.equal(c.online, false);
-  assert.equal(c.title, "AH bonus volgende week | CheckDeBonus");
+  assert.equal(c.title, "AH bonus volgende week | Check de bonus");
   assert.equal(c.intro.nl.h1, "Albert Heijn bonus volgende week");
   assert.match(c.intro.nl.answer, /vrijdagmiddag rond 13\.00 uur\.$/);
   assert.ok(c.intro.nl.answer.split(". ")[0].length <= 160);
@@ -59,6 +60,20 @@ test("not online yet, with a current folder: next week's dates", () => {
   assert.equal(c.intro.nl.h1, "Albert Heijn bonus volgende week: week 51, 14 t/m 20 december 2026");
   assert.match(c.intro.nl.answer, /^De Albert Heijn aanbiedingen van volgende week \(week 51, 14 t\/m 20 december 2026\) staan nog niet online\. Albert Heijn publiceert de nieuwe folder meestal op vrijdagmiddag rond 13\.00 uur\.$/);
   for (const t of [c.intro.nl.answer, c.intro.en.answer]) assert.ok(t.split(/(?<=\.) /)[0].length <= 160, t);
+});
+
+// 17 December 2026 (week 51): /dirk/volgende-week said "volgende week: week 51".
+// Dirk's next folder starts on Sunday 20 December but is mostly week 52.
+test("a folder is named after the week that holds most of its days", () => {
+  assert.equal(folderWeek({ from: "2026-12-20", until: "2026-12-26" }), 52);
+  assert.equal(folderWeek({ from: "2026-12-10", until: "2026-12-13" }), 50);
+  const thu = new Date("2026-12-17T12:00:00Z");
+  const dirk = nextWeekCopy(storeByDbSlug("dirk")!, data(), thu, { from: "2026-12-13", until: "2026-12-19" });
+  assert.equal(dirk.intro.week, 52);
+  assert.equal(dirk.intro.nl.h1, "Dirk aanbiedingen volgende week: week 52, 20 t/m 26 december 2026");
+  const online = nextWeekCopy(storeByDbSlug("dirk")!, data({ total: 40, usualFrom: "2026-12-20", usualUntil: "2026-12-26" }), thu);
+  assert.equal(online.online, true);
+  assert.equal(online.intro.nl.h1, "Dirk aanbiedingen volgende week: week 52, 20 t/m 26 december 2026");
 });
 
 test("no publication day or time for a store without a source", () => {
@@ -94,7 +109,7 @@ const up = (slug: string, total: number, usualFrom: string, usualUntil: string):
 test("/volgende-week before any folder is out: every supermarket waiting, known moments named", () => {
   const c = allStoresNextWeekCopy([], wednesday);
   assert.equal(c.online, false);
-  assert.equal(c.title, "Supermarkt aanbiedingen volgende week | CheckDeBonus");
+  assert.equal(c.title, "Supermarkt aanbiedingen volgende week | Check de bonus");
   assert.equal(c.intro.nl.h1, "Supermarkt aanbiedingen volgende week (week 51)");
   assert.equal(
     c.intro.nl.answer,

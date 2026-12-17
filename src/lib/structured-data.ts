@@ -40,11 +40,19 @@ export function faqLd(faq: Array<{ q: string; a: string }>): Json {
   };
 }
 
+/** The deal's photo, when it has one Google can fetch (an https URL). */
+function productImage(o: OfferListItem): string | undefined {
+  const first = offerImages(o)[0];
+  return first?.startsWith("https://") ? first : undefined;
+}
+
 /**
  * The page as a CollectionPage whose main entity is the list of deals shown:
- * every offer card in the HTML. Only offers with a published price become
- * Product/Offer items (an Offer without a price is invalid markup). Each Offer
- * points at this page: the canonical URL where the deal is shown.
+ * every offer card in the HTML. Only offers with a published price and a photo
+ * become Product/Offer items: an Offer without a price is invalid markup, and
+ * Google's merchant listings reject a Product without `image` ("Ontbrekend
+ * veld 'image'" in Search Console). Each Offer points at this page: the
+ * canonical URL where the deal is shown.
  */
 export function offerListLd(opts: {
   name: string;
@@ -67,11 +75,12 @@ export function offerListLd(opts: {
     mainEntity: {
       "@type": "ItemList",
       // Every offer whose card is on the page. One without a price (a "2e
-      // halve prijs" deal) is listed by name, not as a Product: a Product
-      // needs an Offer with a price.
+      // halve prijs" deal) or without a photo is listed by name, not as a
+      // Product: a Product needs an Offer with a price, and an image.
       numberOfItems: opts.offers.length,
-      itemListElement: opts.offers.map((o, i) =>
-        o.salePrice == null
+      itemListElement: opts.offers.map((o, i) => {
+        const image = productImage(o);
+        return o.salePrice == null || !image
           ? { "@type": "ListItem", position: i + 1, name: o.product.name, url }
           : {
               "@type": "ListItem",
@@ -80,7 +89,7 @@ export function offerListLd(opts: {
                 "@type": "Product",
                 name: o.product.name,
                 ...(o.product.brand && { brand: { "@type": "Brand", name: o.product.brand } }),
-                ...(offerImages(o)[0]?.startsWith("https://") && { image: offerImages(o)[0] }),
+                image,
                 offers: {
                   // A deal on several products at different prices (AH "1 euro
                   // korting" on six kinds of chicken) is a range, not one price.
@@ -98,8 +107,8 @@ export function offerListLd(opts: {
                   seller: { "@type": "Organization", name: o.supermarket.name },
                 },
               },
-            },
-      ),
+            };
+      }),
     },
   };
 }
@@ -132,7 +141,7 @@ export function siteLd(): Json[] {
 // Publisher of the posts. Their author is a person (src/lib/guides/authors.ts).
 const GUIDES_PUBLISHER: Json = {
   "@type": "Organization",
-  name: "CheckDeBonus",
+  name: "Check de bonus",
   url: `${SITE_URL}/`,
   logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/checkdebonus-icon-512.png`, width: 512, height: 512 },
 };

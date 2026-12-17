@@ -12,24 +12,49 @@ import type { LandingData } from "./queries/landing";
 const store = (s: string) => storeByUrlSlug(s)!;
 const category = (c: string) => categoryByUrlSlug(c)!;
 
-test("fixed pages, stores, categories and next week are always indexable", () => {
+test("fixed pages and next week are always indexable", () => {
   for (const kind of ["home", "hub", "privacy"] as const) assert.equal(getIndexability({ kind }), "index");
-  for (const s of STORE_PAGES) {
-    assert.equal(getIndexability({ kind: "landing", store: s }), "index", s.urlSlug);
-    assert.equal(getIndexability({ kind: "nextWeek", store: s }), "index", s.urlSlug);
-  }
-  // Also /eieren, whatever this week's count is: the rule doesn't read offers.
-  for (const c of CATEGORY_PAGES) assert.equal(getIndexability({ kind: "landing", category: c }), "index", c.urlSlug);
-  assert.equal(robotsFor({ kind: "landing", category: category("eieren") }), undefined);
+  assert.equal(getIndexability({ kind: "nextWeek" }), "index");
+  for (const s of STORE_PAGES) assert.equal(getIndexability({ kind: "nextWeek", store: s }), "index", s.urlSlug);
 });
 
-test("store × category: allowlisted index, other possible noindex, impossible notFound", () => {
+// SEO-01: a store or category page without current offers is noindex, follow
+// (and so out of the sitemap); a single offer makes it indexable.
+test("store and category pages: noindex at 0 offers, indexable from 1", () => {
+  for (const s of STORE_PAGES) {
+    assert.equal(getIndexability({ kind: "landing", store: s, offers: 0 }), "noindex", s.urlSlug);
+    assert.equal(getIndexability({ kind: "landing", store: s, offers: 1 }), "index", s.urlSlug);
+  }
+  for (const c of CATEGORY_PAGES) {
+    assert.equal(getIndexability({ kind: "landing", category: c, offers: 0 }), "noindex", c.urlSlug);
+    assert.equal(getIndexability({ kind: "landing", category: c, offers: 1 }), "index", c.urlSlug);
+  }
+  assert.deepEqual(robotsFor({ kind: "landing", category: category("eieren"), offers: 0 }), { index: false, follow: true });
+  assert.equal(robotsFor({ kind: "landing", category: category("eieren"), offers: 1 }), undefined);
+});
+
+test("store × category without offers: noindex, even on the allowlist; impossible stays notFound", () => {
+  for (const s of STORE_PAGES)
+    for (const c of CATEGORY_PAGES)
+      assert.equal(
+        getIndexability({ kind: "landing", store: s, category: c, offers: 0 }),
+        storeSells(s, c.category) ? "noindex" : "notFound",
+        `${s.urlSlug}/${c.urlSlug}`,
+      );
+  // /jumbo/vis is allowlisted: one offer makes it indexable, none makes it noindex.
+  const jumboVis = { kind: "landing", store: store("jumbo"), category: category("vis") } as const;
+  assert.ok(INDEXABLE_COMBOS.has("jumbo/vis"));
+  assert.equal(robotsFor({ ...jumboVis, offers: 1 }), undefined);
+  assert.deepEqual(robotsFor({ ...jumboVis, offers: 0 }), { index: false, follow: true });
+});
+
+test("store × category with offers: allowlisted index, other possible noindex, impossible notFound", () => {
   let index = 0;
   let noindex = 0;
   let notFound = 0;
   for (const s of STORE_PAGES)
     for (const c of CATEGORY_PAGES) {
-      const result = getIndexability({ kind: "landing", store: s, category: c });
+      const result = getIndexability({ kind: "landing", store: s, category: c, offers: 1 });
       const key = `${s.urlSlug}/${c.urlSlug}`;
       if (!storeSells(s, c.category)) assert.equal(result, "notFound", key);
       else assert.equal(result, INDEXABLE_COMBOS.has(key) ? "index" : "noindex", key);
@@ -39,8 +64,8 @@ test("store × category: allowlisted index, other possible noindex, impossible n
     }
   assert.equal(index, INDEXABLE_COMBOS.size);
   assert.equal(index + noindex + notFound, STORE_PAGES.length * CATEGORY_PAGES.length);
-  assert.equal(getIndexability({ kind: "landing", store: store("gall-en-gall"), category: category("huisdier") }), "notFound");
-  assert.deepEqual(robotsFor({ kind: "landing", store: store("albert-heijn"), category: category("eieren") }), {
+  assert.equal(getIndexability({ kind: "landing", store: store("gall-en-gall"), category: category("huisdier"), offers: 9 }), "notFound");
+  assert.deepEqual(robotsFor({ kind: "landing", store: store("albert-heijn"), category: category("eieren"), offers: 9 }), {
     index: false,
     follow: true,
   });
@@ -50,10 +75,10 @@ test("later pages follow page 1", () => {
   const s = store("albert-heijn");
   for (const c of CATEGORY_PAGES)
     assert.equal(
-      getIndexability({ kind: "landing", store: s, category: c, page: 3 }),
-      getIndexability({ kind: "landing", store: s, category: c }),
+      getIndexability({ kind: "landing", store: s, category: c, page: 3, offers: 60 }),
+      getIndexability({ kind: "landing", store: s, category: c, offers: 60 }),
     );
-  assert.equal(getIndexability({ kind: "landing", store: s, page: 2 }), "index");
+  assert.equal(getIndexability({ kind: "landing", store: s, page: 2, offers: 60 }), "index");
 });
 
 test("account pages are noindex, follow", () => {
@@ -72,7 +97,7 @@ test("the allowlist only names combinations that exist", () => {
   }
 });
 
-test("a page without offers says so, dated by the site-wide week", () => {
+test("a page without offers says so, dated by this week", () => {
   const empty = {
     firstPage: { items: [], total: 0, page: 1, pageSize: 24, pageCount: 1 },
     offers: [],
@@ -93,7 +118,7 @@ test("a page without offers says so, dated by the site-wide week", () => {
     { store: store("albert-heijn"), category: category("eieren") },
   ];
   for (const scope of scopes) {
-    const intro = landingIntro(scope, empty, window)!;
+    const intro = landingIntro(scope, empty, window, null, new Date("2026-12-09T12:00:00Z"))!;
     assert.equal(intro.week, 50);
     for (const t of [intro.nl, intro.en]) {
       assert.match(t.h1, /week 50/);
@@ -103,8 +128,8 @@ test("a page without offers says so, dated by the site-wide week", () => {
       assert.doesNotMatch(t.answer, /\*|undefined|NaN/);
     }
   }
-  assert.match(landingIntro({ category: category("eieren") }, empty, window)!.nl.answer, /geen enkele supermarkt aanbiedingen voor eieren/);
-  assert.match(landingIntro({ store: store("albert-heijn") }, empty, window)!.nl.answer, /^Albert Heijn heeft in week 50/);
+  assert.match(landingIntro({ category: category("eieren") }, empty, window, null, new Date("2026-12-09T12:00:00Z"))!.nl.answer, /geen enkele supermarkt aanbiedingen voor eieren/);
+  assert.match(landingIntro({ store: store("albert-heijn") }, empty, window, null, new Date("2026-12-09T12:00:00Z"))!.nl.answer, /^Albert Heijn heeft in week 50/);
 });
 
 // GSC indexing task I6: the link sections only point at indexable combinations;
@@ -135,6 +160,21 @@ test("hub links go only to indexable combinations; the filter reaches the rest",
   const ahLinks = landingLinks({ store: store("albert-heijn") }, full).flatMap((s) => s.links.map((l) => l.href));
   assert.ok(!ahLinks.includes("/albert-heijn/vis"));
   assert.equal(filterPath(["ah"], [category("vis").category]), "/albert-heijn/vis");
+});
+
+// SEO-01: an allowlisted combination without offers this week is noindex, so
+// the hub links skip it that week, like the sitemap does.
+test("hub links skip an allowlisted combination without offers", () => {
+  const jumbo = store("jumbo");
+  const counts = {
+    byStore: new Map([[jumbo.dbSlug, 100]]),
+    byCategory: new Map(CATEGORY_PAGES.map((c) => [c.category, 10])),
+    byStoreCategory: new Map(CATEGORY_PAGES.map((c) => [`${jumbo.dbSlug}|${c.category}`, c.urlSlug === "vis" ? 0 : 10] as const)),
+  };
+  const hrefs = landingLinks({ store: jumbo }, counts).flatMap((s) => s.links.map((l) => l.href));
+  assert.ok(INDEXABLE_COMBOS.has("jumbo/vis") && INDEXABLE_COMBOS.has("jumbo/kaas"));
+  assert.ok(!hrefs.includes("/jumbo/vis"));
+  assert.ok(hrefs.includes("/jumbo/kaas"));
 });
 
 test("the Bespaargids and an author page are indexable once they have a post; drafts never are", () => {

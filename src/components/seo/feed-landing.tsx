@@ -2,8 +2,11 @@
 // The page behind /<winkel>, /<categorie> and /<winkel>/<categorie>: the same
 // interactive feed as the home page, opened on that filter, with its first page
 // rendered on the server (so the offers are in the HTML), then (on a category
-// page) the comparison per store, related links, the FAQ and structured data. Picking a filter in the feed moves the URL
-// between these pages without a reload (offers-feed.tsx).
+// page) the comparison per store, related links, the FAQ and structured data.
+// Picking a filter in the feed that leads to another of these pages navigates
+// there (offers-feed.tsx): the feed updates in place right away, and this
+// page's own title, comparison, figures and FAQ follow from the server, the
+// same as on a refresh. Search and sort only rewrite the query string.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PaginationNav } from "./pagination-nav";
@@ -48,8 +51,8 @@ export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; pa
   ]);
   const pageCount = feedPageCount(data.total);
   if (page > pageCount) notFound();
-  // No offers on this page this week: the page stays indexable and says so,
-  // dated by the week of all current offers (landingIntro).
+  // No offers on this page this week: the page says so, dated by the week of
+  // all current offers (landingIntro), and is noindex (landingMetadata, SEO-01).
   const site = data.total === 0 ? await getLandingData({}) : null;
   const siteWindow = site?.usualFrom && site.usualUntil ? { from: site.usualFrom, until: site.usualUntil } : null;
   const shown = feedPage ?? data.firstPage;
@@ -77,7 +80,7 @@ export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; pa
   // A store links to its store × category page only when that page is indexable (I6).
   const comparisonRows: ComparisonRow[] = (comparison ?? []).map((r) => {
     const s = storeByDbSlug(r.slug);
-    const linked = s && category && getIndexability({ kind: "landing", store: s, category }) === "index";
+    const linked = s && category && getIndexability({ kind: "landing", store: s, category, offers: r.count }) === "index";
     return { ...r, href: linked ? storeCategoryPath(s, category) : null, drinksShop: !!s?.drinksShop };
   });
   const pageHrefs = Array.from({ length: pageCount }, (_, i) => scopePagePath(scope, i + 1));
@@ -96,9 +99,11 @@ export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; pa
       />
       {faq.nl.length > 0 && <JsonLd data={faqLd(faq.nl)} />}
 
+      {/* In the mint title band, right above the page title (offers-feed.tsx). */}
+      <div className="bg-band text-band-muted [overflow-anchor:none]">
       <nav
         aria-label="Kruimelpad"
-        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 pt-4 text-sm text-muted-foreground sm:px-6"
+        className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 pt-4 text-sm sm:px-6"
       >
         <ol className="flex flex-wrap items-center gap-1.5">
           {crumbs.map((c, i) => (
@@ -122,6 +127,7 @@ export async function FeedLanding({ scope, page = 1 }: { scope: LandingScope; pa
           </Link>
         )}
       </nav>
+      </div>
 
       <OffersFeed
         initialSupermarkets={store ? [store.dbSlug] : []}

@@ -52,6 +52,15 @@ export function nextFolderWindow(current: { from: string; until: string } | null
 }
 
 /**
+ * The ISO week a folder belongs to: the week of its middle day, which holds
+ * most of its days. Dirk's Sunday-to-Saturday folder of 20 to 26 December 2026
+ * is week 52, not week 51 (its Sunday); Lidl's Thursday-to-Sunday deals stay in
+ * the week they start in.
+ */
+export const folderWeek = (w: { from: string; until: string }) =>
+  isoWeek(addDays(w.from, Math.floor(Math.round((Date.parse(w.until) - Date.parse(w.from)) / DAY_MS) / 2)));
+
+/**
  * `currentFolder`: the store's current folder (getLandingData's usualFrom and
  * usualUntil), for next week's dates before its offers are online.
  */
@@ -63,16 +72,17 @@ export function nextWeekCopy(
 ): NextWeekCopy {
   const phrase = store.searchPhrase ?? `${store.name} aanbiedingen`;
   const source = {
-    nl: `CheckDeBonus haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op bij ${store.name}.`,
-    en: `CheckDeBonus collects the deals from ${store.name} ${SCRAPE_FREQUENCY.en}.`,
+    nl: `Check de bonus haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op bij ${store.name}.`,
+    en: `Check de bonus collects the deals from ${store.name} ${SCRAPE_FREQUENCY.en}.`,
   };
 
-  // Offers that have not started yet may still start this week (Lidl's
+  // Offers that have not started yet may still be this week's (Lidl's
   // Thursday deals): those are not next week's.
   const thisWeek = isoWeek(dayNL(now));
   const dated = data.total > 0 && data.usualFrom && data.usualUntil;
-  if (dated && isoWeek(data.usualFrom!) !== thisWeek) {
-    const week = isoWeek(data.usualFrom!);
+  const upcoming = dated ? { from: data.usualFrom!, until: data.usualUntil! } : null;
+  if (upcoming && folderWeek(upcoming) !== thisWeek) {
+    const week = folderWeek(upcoming);
     const rangeNl = dayRangeLabel(data.usualFrom!, data.usualUntil!, "nl");
     const rangeEn = dayRangeLabel(data.usualFrom!, data.usualUntil!, "en");
     const n = data.total;
@@ -80,7 +90,7 @@ export function nextWeekCopy(
     const what = store.dealWord === "bonus" ? `bonus${offersNl}` : offersNl;
     return {
       online: true,
-      // "AH bonus volgende week (14 t/m 20 december) | CheckDeBonus"
+      // "AH bonus volgende week (14 t/m 20 december) | Check de bonus"
       title: metaTitle(`${phrase} volgende week (${rangeNl.replace(/ \d{4}$/, "")})`, `${phrase} volgende week`),
       description: metaDescription(
         `${phrase} volgende week: ${n} acties van ${rangeNl}, met prijzen en kortingen op een rij.`,
@@ -89,11 +99,11 @@ export function nextWeekCopy(
       intro: {
         week,
         nl: {
-          h1: `${store.name} ${store.dealWord} volgende week: ${rangeNl}`,
+          h1: `${store.name} ${store.dealWord} volgende week: week ${week}, ${rangeNl}`,
           answer: `${store.name} heeft voor volgende week (week ${week}, ${rangeNl}) al ${n.toLocaleString("nl-NL")} ${what} online. ${source.nl}`,
         },
         en: {
-          h1: `${store.name} deals next week: ${rangeEn}`,
+          h1: `${store.name} deals next week: week ${week}, ${rangeEn}`,
           answer: `${store.name} already has ${n.toLocaleString("en-GB")} ${n === 1 ? "deal" : "deals"} online for next week (week ${week}, ${rangeEn}). ${source.en}`,
         },
       },
@@ -102,8 +112,11 @@ export function nextWeekCopy(
 
   // Not online yet: the dates of the folder after the current one, when there is one.
   const when = store.nextWeekOnline;
-  const next = nextFolderWindow(currentFolder);
-  const nextWeek = next ? isoWeek(next.from) : isoWeek(dayNL(new Date(now.getTime() + WEEK_MS)));
+  // A folder that would mostly fall in this week is not next week's: the
+  // current folder's dates were off (a short side folder).
+  const folder = nextFolderWindow(currentFolder);
+  const next = folder && folderWeek(folder) !== thisWeek ? folder : null;
+  const nextWeek = next ? folderWeek(next) : isoWeek(dayNL(new Date(now.getTime() + WEEK_MS)));
   const datesNl = next ? ` (week ${nextWeek}, ${dayRangeLabel(next.from, next.until, "nl")})` : "";
   const datesEn = next ? ` (week ${nextWeek}, ${dayRangeLabel(next.from, next.until, "en")})` : "";
   // Offers starting later this week, when there are any.
@@ -121,7 +134,7 @@ export function nextWeekCopy(
     description: when
       ? metaDescription(
           `${phrase} volgende week: ${store.name} publiceert de nieuwe folder meestal op ${when.nl}.`,
-          [`Bekijk tot die tijd de ${store.name} aanbiedingen van deze week op CheckDeBonus.`, "Bekijk tot die tijd de aanbiedingen van deze week."],
+          [`Bekijk tot die tijd de ${store.name} aanbiedingen van deze week op check de bonus.`, "Bekijk tot die tijd de aanbiedingen van deze week."],
         )
       : metaDescription(
           `${phrase} volgende week: zodra ${store.name} de nieuwe folder publiceert, staan de aanbiedingen op deze pagina.`,
@@ -213,7 +226,7 @@ export function allStoresNextWeekCopy(upcoming: StoreUpcoming[], now = new Date(
 
   const stores: StoreNextWeekStatus[] = STORE_PAGES.filter(isSupermarket).map((store) => {
     const u = upcoming.find((x) => x.slug === store.dbSlug);
-    const nextWeek = u && u.total > 0 && u.usualFrom && u.usualUntil && isoWeek(u.usualFrom) !== thisWeek;
+    const nextWeek = u && u.total > 0 && u.usualFrom && u.usualUntil && folderWeek({ from: u.usualFrom, until: u.usualUntil }) !== thisWeek;
     if (nextWeek) {
       const n = u.total;
       return {
@@ -240,8 +253,8 @@ export function allStoresNextWeekCopy(upcoming: StoreUpcoming[], now = new Date(
   const onlineNames = online.map((s) => s.store.name);
   const expected = whenSentence(waiting.map((s) => s.store));
   const source = {
-    nl: `CheckDeBonus haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op.`,
-    en: `CheckDeBonus collects the deals ${SCRAPE_FREQUENCY.en}.`,
+    nl: `Check de bonus haalt de aanbiedingen ${SCRAPE_FREQUENCY.nl} op.`,
+    en: `Check de bonus collects the deals ${SCRAPE_FREQUENCY.en}.`,
   };
 
   const answer = online.length

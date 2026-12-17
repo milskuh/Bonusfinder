@@ -18,21 +18,21 @@ const TEXT = {
   nl: {
     stores: "Aanbiedingen per supermarkt",
     categories: "Aanbiedingen per categorie",
-    site: "CheckDeBonus",
+    site: "Check de bonus",
     all: "Alle supermarkt aanbiedingen",
     overview: "Overzicht per winkel en categorie",
     nextWeek: "Aanbiedingen volgende week",
-    ai: "CheckDeBonus in je AI-assistent (MCP)",
+    ai: "Check de bonus in je AI-assistent (MCP)",
     report: "Fout gezien in een aanbieding? Meld het via",
   },
   en: {
     stores: "Deals by supermarket",
     categories: "Deals by category",
-    site: "CheckDeBonus",
+    site: "Check de bonus",
     all: "All supermarket deals",
     overview: "Overview by store and category",
     nextWeek: "Next week's deals",
-    ai: "CheckDeBonus in your AI assistant (MCP)",
+    ai: "Check de bonus in your AI assistant (MCP)",
     report: "Spotted a mistake in a deal? Let us know at",
   },
 } as const;
@@ -49,7 +49,7 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-12 border-t bg-background px-4 pt-10 pb-6 text-sm text-muted-foreground sm:px-6">
-      <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-[1fr_2fr_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-8 sm:grid-cols-2 lg:grid-cols-[1fr_2fr_1fr]">
         <nav aria-label={text.stores}>
           <p className={heading}>{text.stores}</p>
           <ul className="space-y-2">
@@ -120,7 +120,7 @@ export function SiteFooter() {
 
       {/* Shown once OWNER.contactEmail is filled in (config.ts). */}
       {OWNER.contactEmail && (
-        <p className="mx-auto mt-8 max-w-6xl text-center sm:text-left">
+        <p className="mx-auto mt-8 max-w-7xl text-center sm:text-left">
           {text.report}{" "}
           <a href={`mailto:${OWNER.contactEmail}`} className={`${link} text-foreground`}>
             {OWNER.contactEmail}
@@ -129,7 +129,7 @@ export function SiteFooter() {
         </p>
       )}
 
-      <p className="mx-auto mt-8 max-w-6xl border-t pt-6 text-center sm:text-left">
+      <p className="mx-auto mt-8 max-w-7xl border-t pt-6 text-center sm:text-left">
         © {new Date().getFullYear()} {APP_NAME}. {t("footer.tagline")}
       </p>
     </footer>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { toSearchParams, type OffersQuery } from "@/lib/offers-query";
 import type { CheaperLater } from "@/lib/cheaper-later";
 import type { HistoryNote } from "@/lib/history-note";
@@ -96,6 +96,13 @@ export function useOffers(
      * pass it while `query` is the one it was fetched for.
      */
     initialPage?: OffersResponse;
+    /**
+     * Keep showing the previous filter's offers while the new filter loads
+     * (isPlaceholderData is true meanwhile) instead of dropping back to the
+     * pending state, so the list doesn't collapse to skeletons and grow again
+     * on every filter change.
+     */
+    keepPrevious?: boolean;
   },
 ) {
   const start = options?.initialPage?.page ?? 1;
@@ -112,6 +119,7 @@ export function useOffers(
     // Lets a caller (e.g. the hero, which runs two mutually-exclusive query
     // branches) keep the inactive branch from fetching. Defaults to on.
     enabled: options?.enabled ?? true,
+    ...(options?.keepPrevious && { placeholderData: keepPreviousData }),
     ...(options?.initialPage && {
       initialData: { pages: [options.initialPage], pageParams: [start] },
     }),
