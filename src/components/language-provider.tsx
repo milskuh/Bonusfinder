@@ -12,6 +12,7 @@ import {
   type Locale,
   type TKey,
 } from "@/lib/i18n";
+import { formatDealLabel } from "@/lib/deal-label";
 
 type LanguageContextValue = {
   locale: Locale;
@@ -45,7 +46,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setLocale,
     t: (key, params) => translate(locale, key, params),
     formatDate: (date) => formatShortDate(locale, date),
-    offerText: (text) => translateOfferText(text, locale),
+    // One format for every store's deal text (UX-10), then the English rules.
+    offerText: (text) => translateOfferText(formatDealLabel(text), locale),
   };
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
