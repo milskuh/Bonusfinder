@@ -331,6 +331,35 @@ export function isoWeek(ymd: string): number {
   return 1 + Math.round((d.getTime() - jan4.getTime()) / (7 * 86_400_000));
 }
 
+/** The Monday and Sunday of the ISO week a YYYY-MM-DD day is in ("2026-12-17" → 14 and 20 December). */
+export function isoWeekDays(ymd: string): { from: string; until: string } {
+  const d = new Date(`${ymd}T12:00:00Z`);
+  const monday = d.getTime() - ((d.getUTCDay() + 6) % 7) * 86_400_000;
+  const day = (t: number) => new Date(t).toISOString().slice(0, 10);
+  return { from: day(monday), until: day(monday + 6 * 86_400_000) };
+}
+
+/**
+ * The validity window most of these offers share (YYYY-MM-DD, Dutch time): the
+ * most common start-and-end pair. Start and end are counted together, never
+ * apart: a separate most-common start and end can come from different offers
+ * and give a window no offer has ("30 november t/m 20 december": Gall & Gall's
+ * start with the supermarkets' end). Ties go to the window seen first.
+ */
+export function usualWindow(windows: Array<{ validFrom: Date; validUntil: Date }>): { from: string; until: string } | null {
+  const counts = new Map<string, number>();
+  for (const w of windows) {
+    const key = `${dayNL(w.validFrom)}|${endDayNL(w.validUntil)}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  let best: string | null = null;
+  let n = 0;
+  for (const [k, c] of counts) if (c > n) [best, n] = [k, c];
+  if (!best) return null;
+  const [from, until] = best.split("|");
+  return { from, until };
+}
+
 /**
  * A run of days: "7 t/m 13 december 2026", "30 november t/m 6 december 2026"
  * (English: "7–13 December 2026", "30 November – 6 December 2026").

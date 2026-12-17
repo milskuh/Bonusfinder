@@ -97,7 +97,7 @@ test("the allowlist only names combinations that exist", () => {
   }
 });
 
-test("a page without offers says so, dated by the site-wide week", () => {
+test("a page without offers says so, dated by this week", () => {
   const empty = {
     firstPage: { items: [], total: 0, page: 1, pageSize: 24, pageCount: 1 },
     offers: [],
@@ -118,7 +118,7 @@ test("a page without offers says so, dated by the site-wide week", () => {
     { store: store("albert-heijn"), category: category("eieren") },
   ];
   for (const scope of scopes) {
-    const intro = landingIntro(scope, empty, window)!;
+    const intro = landingIntro(scope, empty, window, null, new Date("2026-12-09T12:00:00Z"))!;
     assert.equal(intro.week, 50);
     for (const t of [intro.nl, intro.en]) {
       assert.match(t.h1, /week 50/);
@@ -128,8 +128,8 @@ test("a page without offers says so, dated by the site-wide week", () => {
       assert.doesNotMatch(t.answer, /\*|undefined|NaN/);
     }
   }
-  assert.match(landingIntro({ category: category("eieren") }, empty, window)!.nl.answer, /geen enkele supermarkt aanbiedingen voor eieren/);
-  assert.match(landingIntro({ store: store("albert-heijn") }, empty, window)!.nl.answer, /^Albert Heijn heeft in week 50/);
+  assert.match(landingIntro({ category: category("eieren") }, empty, window, null, new Date("2026-12-09T12:00:00Z"))!.nl.answer, /geen enkele supermarkt aanbiedingen voor eieren/);
+  assert.match(landingIntro({ store: store("albert-heijn") }, empty, window, null, new Date("2026-12-09T12:00:00Z"))!.nl.answer, /^Albert Heijn heeft in week 50/);
 });
 
 // GSC indexing task I6: the link sections only point at indexable combinations;

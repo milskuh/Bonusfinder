@@ -2,10 +2,19 @@
 // the week/date helpers they use. Run with `npm test`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { INTRO_FIRST_SENTENCE_MAX, landingFigures, landingIntro, landingSource, storesLabel } from "./landing-intro";
-import { CATEGORY_PAGES, STORE_PAGES, categoryByUrlSlug, dateTimeLabel, dayRangeLabel, isoWeek, storeByDbSlug } from "./seo";
+import { INTRO_FIRST_SENTENCE_MAX, landingFigures, landingIntro as landingIntroAt, landingSource, storesLabel, weekWords } from "./landing-intro";
+import { CATEGORY_PAGES, STORE_PAGES, categoryByUrlSlug, dateTimeLabel, dayRangeLabel, isoWeek, isoWeekDays, storeByDbSlug, usualWindow } from "./seo";
 import type { LandingScope } from "./landing-copy";
 import type { LandingData } from "./queries/landing";
+
+/** Wednesday 9 December 2026, week 50: the test data's folder (7–13 December) runs. */
+const WED = new Date("2026-12-09T12:00:00Z");
+const landingIntro = (
+  scope: LandingScope,
+  d: LandingData,
+  site: Parameters<typeof landingIntroAt>[2] = null,
+  counts: Parameters<typeof landingIntroAt>[3] = null,
+) => landingIntroAt(scope, d, site, counts, WED);
 
 const ah = storeByDbSlug("ah")!;
 const jumbo = storeByDbSlug("jumbo")!;
@@ -73,6 +82,70 @@ test("category and combination pages name the category", () => {
   const combo = landingIntro({ store: ah, category: groente }, data({ total: 16 }))!;
   assert.equal(combo.nl.h1, "Groente aanbiedingen bij Albert Heijn in week 50 (7 t/m 13 december 2026)");
   assert.match(combo.nl.answer, /^Albert Heijn heeft in week 50 .* 16 aanbiedingen voor groente\./);
+});
+
+// 17 December 2026 the pages said "week 49 (30 november t/m 20 december)" on
+// /alcohol and "week 51" on /baby-kind: the week number must be this week's.
+test("the week is always this week's; older folders say since when", () => {
+  const thu = new Date("2026-12-17T12:00:00Z"); // week 51
+  const gall = storeByDbSlug("gall")!;
+  const dirk = storeByDbSlug("dirk")!;
+  const hoogvliet = storeByDbSlug("hoogvliet")!;
+  const alcohol = categoryByUrlSlug("alcohol")!;
+  const at = (scope: LandingScope, from: string, until: string) =>
+    landingIntroAt(scope, data({ usualFrom: from, usualUntil: until }), null, null, thu)!;
+
+  // Every store at once: this week's Monday to Sunday, whatever the folders.
+  const cat = at({ category: alcohol }, "2026-11-30", "2026-12-20");
+  assert.equal(cat.week, 51);
+  assert.equal(cat.nl.h1, "Alcohol aanbiedingen in week 51 (14 t/m 20 december 2026)");
+  assert.match(cat.nl.answer, /^In week 51 \(14 t\/m 20 december 2026\) zijn er/);
+  assert.equal(at({ category: groente }, "2026-12-14", "2026-12-27").nl.h1, "Groente aanbiedingen in week 51 (14 t/m 20 december 2026)");
+
+  // A store's own folder: its own dates, this week's number…
+  assert.equal(at({ store: hoogvliet }, "2026-12-16", "2026-12-27").nl.h1, "Hoogvliet aanbiedingen week 51 (16 t/m 27 december 2026)");
+  assert.equal(at({ store: dirk }, "2026-12-13", "2026-12-19").nl.h1, "Dirk aanbiedingen week 51 (13 t/m 19 december 2026)");
+  // …and a folder of several weeks that began earlier says since which week.
+  const long = at({ store: gall }, "2026-11-30", "2026-12-20");
+  assert.equal(long.week, 51);
+  assert.equal(long.nl.h1, "Gall & Gall aanbiedingen sinds week 49 (30 november t/m 20 december 2026)");
+  assert.match(long.nl.answer, /^Gall & Gall heeft sinds week 49 \(30 november t\/m 20 december 2026\) 292 aanbiedingen\./);
+  assert.equal(long.en.h1, "Gall & Gall deals since week 49 (30 November – 20 December 2026)");
+  assert.equal(
+    at({ store: gall, category: alcohol }, "2026-11-30", "2026-12-20").nl.h1,
+    "Alcohol aanbiedingen bij Gall & Gall sinds week 49 (30 november t/m 20 december 2026)",
+  );
+
+  // A page without offers this week: this week's number and dates.
+  const empty = landingIntroAt({ store: dirk }, data({ total: 0 }), { from: "2026-11-30", until: "2026-12-20" }, null, thu)!;
+  assert.equal(empty.nl.h1, "Dirk aanbiedingen week 51 (14 t/m 20 december 2026)");
+});
+
+test("weekWords and isoWeekDays across the new year", () => {
+  assert.deepEqual(isoWeekDays("2026-12-17"), { from: "2026-12-14", until: "2026-12-20" });
+  assert.deepEqual(isoWeekDays("2027-01-01"), { from: "2026-12-28", until: "2027-01-03" });
+  assert.equal(weekWords("2027-01-01").nl, "week 53 (28 december 2026 t/m 3 januari 2027)");
+});
+
+// Start and end counted as one pair: separate most-common start and end days
+// gave windows no offer has ("2 t/m 27 december" on /jumbo/frisdrank).
+test("usualWindow takes the most common start-and-end pair", () => {
+  const w = (from: string, until: string) => ({ validFrom: new Date(`${from}T08:00:00Z`), validUntil: new Date(`${until}T20:00:00Z`) });
+  const windows = [
+    w("2026-12-02", "2026-12-20"),
+    w("2026-12-02", "2026-12-27"),
+    w("2026-12-02", "2026-12-27"),
+    w("2026-12-14", "2026-12-20"),
+    w("2026-12-14", "2026-12-20"),
+    w("2026-12-14", "2026-12-20"),
+  ];
+  assert.deepEqual(usualWindow(windows), { from: "2026-12-14", until: "2026-12-20" });
+  assert.equal(usualWindow([]), null);
+  // AH's end, Sunday 23:59:59 Dutch time stored in UTC, is still Sunday.
+  assert.deepEqual(
+    usualWindow([{ validFrom: new Date("2026-12-13T23:00:00Z"), validUntil: new Date("2026-12-20T22:59:59Z") }]),
+    { from: "2026-12-14", until: "2026-12-20" },
+  );
 });
 
 test("no offers: no intro, the feed keeps its own heading", () => {
