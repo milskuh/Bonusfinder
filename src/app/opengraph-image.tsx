@@ -2,13 +2,18 @@
 // /privacy). Store and category pages have theirs in [slug]/ (the plain green
 // one from src/lib/og-image.tsx).
 //
-// This one is in the site's own look (redesign "G"): the dark green top bar
-// with the white logo, the mint title band, the heading in Bricolage Grotesque,
-// the subtitle in Google Sans Flex and a row of the store tiles. Everything is
-// read from local files, so it needs no database or network access. next/og
-// can't read WOFF2 or variable fonts, so src/fonts/og holds static TTF
-// instances of both faces (Bricolage at weight 750 and opsz 48, as in the page
-// title); next.config.ts ships them with this route.
+// Everything is centred on the site's dark green: the app icon and the
+// wordmark, a short heading and the row of store tiles. All of it fits in the
+// middle square (x 285-915) on purpose: WhatsApp often shows a link with a
+// small square thumbnail cut from the centre of og:image, and at that size
+// only a big mark and a short word stay readable. That's also why the heading
+// is short and the tiles are small. The large preview (Discord, LinkedIn, X)
+// shows the whole card.
+//
+// Everything is read from local files, so it needs no database or network
+// access. next/og can't read WOFF2 or variable fonts, so src/fonts/og holds
+// static TTF instances of Google Sans Flex; next.config.ts ships them with
+// this route.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
@@ -22,20 +27,20 @@ export const contentType = OG_CONTENT_TYPE;
 
 // The site's tokens (src/app/globals.css).
 const BAR = "#0e5236"; // --color-brand-dark: the top bar
-const BAND = "#e3f1e8"; // --band: the title band
-const INK = "#14201a"; // --band-foreground
-const MUTED = "#4a5650"; // --band-muted
-const LINE = "rgba(20, 32, 26, 0.09)"; // --band-line
+
+// The wordmark's viewBox is 1167.8 × 169.8.
+const WORDMARK_W = 560;
+const WORDMARK_H = Math.round((WORDMARK_W * 169.8) / 1167.8);
 
 const fromRoot = (...p: string[]) => join(process.cwd(), ...p);
 const dataUri = (mime: string, buf: Buffer) => `data:${mime};base64,${buf.toString("base64")}`;
 
 export default async function Image() {
-  const [display, regular, semibold, logo, ...tiles] = await Promise.all([
-    readFile(fromRoot("src/fonts/og/bricolage-grotesque-750.ttf")),
+  const [regular, semibold, icon, wordmark, ...tiles] = await Promise.all([
     readFile(fromRoot("src/fonts/og/google-sans-flex-400.ttf")),
     readFile(fromRoot("src/fonts/og/google-sans-flex-600.ttf")),
-    readFile(fromRoot("public/brand/checkdebonus-logo-on-green.svg")),
+    readFile(fromRoot("public/brand/checkdebonus-icon-on-green.svg")),
+    readFile(fromRoot("public/brand/checkdebonus-wordmark-reversed.svg")),
     // A store without a tile (or with a missing file) is left out of the row.
     ...STORE_PAGES.map((s) => {
       const path = supermarketTile(s.dbSlug);
@@ -51,77 +56,43 @@ export default async function Image() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          background: BAND,
-          color: INK,
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "60px 0 58px",
+          background: BAR,
+          color: "#fff",
           fontFamily: "Google Sans Flex",
         }}
       >
-        {/* The top bar, as on the site: the logo in its white "on green" version. */}
-        <div
-          style={{
-            height: 112,
-            flexShrink: 0,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "0 64px 0 54px",
-            background: BAR,
-          }}
-        >
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- rendered to PNG by next/og */}
-          <img src={dataUri("image/svg+xml", logo)} width={378} height={70} alt="" />
-          <span style={{ fontSize: 26, fontWeight: 600, color: "rgba(255,255,255,0.72)" }}>checkdebonus.nl</span>
+          <img src={dataUri("image/svg+xml", icon)} width={176} height={176} alt="" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- rendered to PNG by next/og */}
+          <img
+            src={dataUri("image/svg+xml", wordmark)}
+            width={WORDMARK_W}
+            height={WORDMARK_H}
+            alt=""
+            style={{ marginTop: 26 }}
+          />
+          <span style={{ marginTop: 22, fontSize: 36, fontWeight: 400, color: "rgba(255,255,255,0.78)" }}>
+            Alle aanbiedingen van deze week
+          </span>
         </div>
 
-        {/* The title band, with the store tiles at the bottom. */}
-        <div
-          style={{
-            flex: 1,
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            padding: "44px 64px",
-          }}
-        >
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <span
-              style={{
-                fontFamily: "Bricolage Grotesque",
-                fontWeight: 700,
-                fontSize: 76,
-                lineHeight: 1.02,
-                letterSpacing: "-3.42px", // -0.045em, as the page title
-              }}
-            >
-              Alle supermarktaanbiedingen van deze week
-            </span>
-            <span style={{ marginTop: 22, fontSize: 30, lineHeight: 1.3, color: MUTED }}>
-              Albert Heijn, Jumbo, Lidl, Aldi, Dirk, PLUS en meer op één plek
-            </span>
-          </div>
-
-          <div style={{ display: "flex", alignItems: "center", gap: 16, paddingTop: 28, borderTop: `2px solid ${LINE}` }}>
-            {tiles
-              .filter((t): t is NonNullable<typeof t> => t !== null)
-              .map((t, i) => (
-                // eslint-disable-next-line @next/next/no-img-element -- rendered to PNG by next/og
-                <img
-                  key={i}
-                  src={dataUri("image/png", t)}
-                  width={76}
-                  height={76}
-                  alt=""
-                  style={{ borderRadius: 19, boxShadow: "0 1px 2px rgba(20,32,26,0.08), 0 0 0 1px rgba(20,32,26,0.06)" }}
-                />
-              ))}
-          </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          {tiles
+            .filter((t): t is NonNullable<typeof t> => t !== null)
+            .map((t, i) => (
+              // eslint-disable-next-line @next/next/no-img-element -- rendered to PNG by next/og
+              <img key={i} src={dataUri("image/png", t)} width={56} height={56} alt="" style={{ borderRadius: 14 }} />
+            ))}
         </div>
       </div>
     ),
     {
       ...OG_SIZE,
       fonts: [
-        { name: "Bricolage Grotesque", data: display, weight: 700, style: "normal" },
         { name: "Google Sans Flex", data: regular, weight: 400, style: "normal" },
         { name: "Google Sans Flex", data: semibold, weight: 600, style: "normal" },
       ],
