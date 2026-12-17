@@ -51,7 +51,7 @@ export async function NextWeekLanding({ store }: { store: StorePage }) {
       <JsonLd data={faqLd(faq.nl)} />
 
       {/* In the mint title band, right above the page title (offers-feed.tsx). */}
-      <div className="bg-band text-band-muted">
+      <div className="bg-band text-band-muted [overflow-anchor:none]">
       <nav
         aria-label="Kruimelpad"
         className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 pt-4 text-sm sm:px-6"
