@@ -10,7 +10,7 @@ import { db } from "@/lib/db";
 import { cached } from "@/lib/cache";
 import { getOffers } from "./offers";
 import { timeframeWhere } from "./timeframe";
-import { STORE_PAGES, dayNL, endDayNL, isSupermarket } from "@/lib/seo";
+import { STORE_PAGES, endDayNL, isSupermarket, usualWindow } from "@/lib/seo";
 import { isLabelName } from "@/lib/offer-text";
 import type { OfferListItem, OffersResponse } from "@/hooks/use-offers";
 import { parseOfferFilters, type Timeframe } from "@/lib/validation/filters";
@@ -92,14 +92,10 @@ const scopeWhere = (s: Scope) => ({
   ...(s.category && { product: { category: s.category } }),
 });
 
-/** Most frequent value — the "week" most of a scope's offers run in. */
-function mode(values: string[]): string | null {
-  const counts = new Map<string, number>();
-  for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
-  let best: string | null = null;
-  let n = 0;
-  for (const [v, c] of counts) if (c > n) [best, n] = [v, c];
-  return best;
+/** usualWindow as the page data's usualFrom/usualUntil. */
+function usualFromUntil(windows: Array<{ validFrom: Date; validUntil: Date }>) {
+  const w = usualWindow(windows);
+  return { usualFrom: w?.from ?? null, usualUntil: w?.until ?? null };
 }
 
 export interface LandingData {
@@ -184,8 +180,7 @@ export function getNextWeekData(storeSlug: string): Promise<NextWeekData> {
     return {
       firstPage,
       total: firstPage.total,
-      usualFrom: mode(windows.map((w) => dayNL(w.validFrom))),
-      usualUntil: mode(windows.map((w) => endDayNL(w.validUntil))),
+      ...usualFromUntil(windows),
       updatedAt: latestScrape(times, [storeSlug]),
     };
   });
@@ -234,8 +229,7 @@ export function getNextWeekOverview(): Promise<NextWeekOverview> {
       stores: [...bySlug].map(([slug, ws]) => ({
         slug,
         total: ws.length,
-        usualFrom: mode(ws.map((w) => dayNL(w.validFrom))),
-        usualUntil: mode(ws.map((w) => endDayNL(w.validUntil))),
+        ...usualFromUntil(ws),
       })),
       updatedAt: latestScrape(times, [...times.keys()]),
     };
@@ -386,8 +380,7 @@ async function loadLanding(scope: Scope): Promise<LandingData> {
     offers: firstPage.items,
     total: page.total,
     upcomingTotal,
-    usualFrom: mode(windows.map((w) => dayNL(w.validFrom))),
-    usualUntil: mode(windows.map((w) => endDayNL(w.validUntil))),
+    ...usualFromUntil(windows),
     biggestDiscount:
       topDiscount?.discountPercent != null
         ? {
