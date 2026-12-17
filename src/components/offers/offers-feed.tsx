@@ -79,6 +79,9 @@ function useNoShrink(ref: RefObject<HTMLElement | null>) {
   }, [ref]);
 }
 
+/** How long a press in the filter bar keeps the results in place (see holdFeed). */
+const HOLD_MS = 5000;
+
 /**
  * A number per result set (its first page object). Cards are keyed by it as
  * well as by offer id, so a new filter's results replace the old cards rather
@@ -439,22 +442,63 @@ export function OffersFeed({
   // it was on screen and the new offers right under it. Without this,
   // switching filters deep in the infinite list strands you at the bottom of
   // the new (often shorter) result set, and the scroll check below would load
-  // page after page to reach that stale depth. Above that point (title, top
-  // deals) the bar stays where it was on screen too: the page title above it
-  // is filter-specific and can gain a line ("Supermarktaanbiedingen" ->
-  // a longer category title), which would push the bar down, so the page
-  // scrolls by however much the content above the bar grew. That growth is
-  // measured from where the results block (which never sticks) sat in the
-  // document when you pressed something in the bar, so a stale reading (older
-  // than a few seconds, e.g. a swipe through the chips) is ignored. An
-  // instant jump in a layout effect, so the stale position is never painted.
-  // Skips the first mount to keep back-navigation scroll, except after a
-  // hand-off (feed-handoff.ts): then the new page's feed takes the old one's
-  // place on screen, so only the page around it changes.
-  const barPressRef = useRef<{ offset: number; at: number } | null>(null);
-  const noteBarPress = useCallback(() => {
+  // page after page to reach that stale depth.
+  //
+  // Above that point (title, top deals) the bar stays where it was on screen.
+  // The mint band above it changes with the filter: the title can gain a line
+  // ("Supermarktaanbiedingen" -> a longer category title), and the top deals
+  // arrive a moment later, taller or shorter than the ones before (or than
+  // their placeholders). So a press in the bar holds the results block (which
+  // never sticks) where it sat on screen, for a few seconds: the filter change
+  // and every change in the band's height after it scroll the page back by
+  // however much the block moved. The browser's own scroll anchoring may
+  // already have done that (the band is left out of it, so it holds on to
+  // this block), so only what is left is made up, never the same change
+  // twice. Scrolling yourself ends the hold; if you scrolled between the press
+  // and the filter change, that change is made up by how much the block moved
+  // in the document instead, so your scrolling isn't undone. Instant jumps, in
+  // a layout effect or a resize observer, so the moved block is never painted.
+  //
+  // The layout effect skips the first mount to keep back-navigation scroll,
+  // except after a hand-off (feed-handoff.ts): then the new page's feed takes
+  // the old one's place on screen and holds it there while its band settles,
+  // so only the page around it changes.
+  const bandRef = useRef<HTMLDivElement | null>(null);
+  const holdRef = useRef<{ top: number; offset: number; at: number; scrolled: boolean } | null>(null);
+  const holdFeed = useCallback(() => {
     const main = mainRef.current;
-    if (main) barPressRef.current = { offset: main.getBoundingClientRect().top + window.scrollY, at: Date.now() };
+    if (!main) return;
+    const top = main.getBoundingClientRect().top;
+    holdRef.current = { top, offset: top + window.scrollY, at: Date.now(), scrolled: false };
+  }, []);
+  useEffect(() => {
+    const main = mainRef.current;
+    const band = bandRef.current;
+    if (!main || !band) return;
+    const held = () => {
+      const h = holdRef.current;
+      return h && !h.scrolled && Date.now() - h.at < HOLD_MS ? h : null;
+    };
+    // The page's own corrections (and the browser's) leave the block where it
+    // was held, so a scroll that moved it is yours.
+    const onScroll = () => {
+      const h = held();
+      if (h && Math.abs(main.getBoundingClientRect().top - h.top) >= 1) h.scrolled = true;
+    };
+    const ro = new ResizeObserver(() => {
+      const h = held();
+      if (!h) return;
+      const moved = main.getBoundingClientRect().top - h.top;
+      if (Math.abs(moved) < 1) return;
+      window.scrollTo({ top: window.scrollY + moved, behavior: "instant" });
+      lastScrollYRef.current = window.scrollY;
+    });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    ro.observe(band);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      ro.disconnect();
+    };
   }, []);
   // As this feed goes away for the page it navigated to, note where it sat on
   // screen at that moment (you may have scrolled since the navigation began).
@@ -497,6 +541,7 @@ export function OffersFeed({
       }
       if (Math.abs(shift) >= 1) window.scrollTo({ top: window.scrollY + shift, behavior: "instant" });
       lastScrollYRef.current = window.scrollY;
+      holdFeed();
       return;
     }
     const main = mainRef.current;
@@ -504,19 +549,21 @@ export function OffersFeed({
     if (!main || !bar) return;
     const stickyTop = parseFloat(getComputedStyle(bar).top) || 0;
     const top = main.getBoundingClientRect().top;
-    const press = barPressRef.current;
-    barPressRef.current = null;
+    const hold = holdRef.current;
     if (top < stickyTop) {
+      holdRef.current = null;
       window.scrollTo({ top: window.scrollY + top - stickyTop, behavior: "instant" });
       lastScrollYRef.current = window.scrollY;
-    } else if (press && Date.now() - press.at < 5000) {
-      const grew = top + window.scrollY - press.offset;
-      if (Math.abs(grew) >= 1) {
-        window.scrollTo({ top: window.scrollY + grew, behavior: "instant" });
+    } else if (hold && Date.now() - hold.at < HOLD_MS) {
+      const moved = hold.scrolled ? top + window.scrollY - hold.offset : top - hold.top;
+      if (Math.abs(moved) >= 1) {
+        window.scrollTo({ top: window.scrollY + moved, behavior: "instant" });
         lastScrollYRef.current = window.scrollY;
       }
+      // Held from here while the band settles for the new filter.
+      holdFeed();
     }
-  }, [query, sort, timeframe, categories, supermarkets, handoff]);
+  }, [query, sort, timeframe, categories, supermarkets, handoff, holdFeed]);
 
   const {
     data,
@@ -759,8 +806,20 @@ export function OffersFeed({
     <section>
       {/* The mint band right under the top bar: the page title with the live
           count beside it, and the top deals. Full width; the content inside
-          keeps the page's max width. */}
-      <div className="border-b border-band-line bg-band text-band-foreground">
+          keeps the page's max width.
+
+          Left out of the browser's scroll anchoring (overflow-anchor), as is
+          the breadcrumb band above it on landing pages. Otherwise, scrolled
+          partway into the band, the browser keeps whatever text is at the top
+          of the screen in place: the title, which changes with the filter
+          and sits centred in its no-shrink block, so a shorter title moved
+          down inside it and the page scrolled along, pulling the filter bar up
+          by as much (59 px from "Kaas aanbiedingen in week …" back to
+          "Supermarktaanbiedingen"). Without the band, the browser holds on to
+          the filter bar or the grid instead, which is what should stay put
+          when the title or top deals change (holdFeed above does the same
+          where the browser doesn't, near the top of the page). */}
+      <div ref={bandRef} className="border-b border-band-line bg-band text-band-foreground [overflow-anchor:none]">
         <div className="mx-auto max-w-7xl px-3 sm:px-6">
           <header ref={titleRef} className="flex flex-col gap-3 pt-4 pb-4 sm:pt-5 sm:pb-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
             <div className="min-w-0">
@@ -866,8 +925,8 @@ export function OffersFeed({
             search + sort, stores, categories. */}
         <div
           ref={barRef}
-          onPointerDownCapture={noteBarPress}
-          onKeyDownCapture={noteBarPress}
+          onPointerDownCapture={holdFeed}
+          onKeyDownCapture={holdFeed}
           className={`${styles.panel} ${styles.filterBar} sticky z-30 mb-4 flex flex-col gap-2 sm:mb-6 sm:gap-2.5`}
         >
           <div ref={headRef} className="flex flex-col gap-2 sm:gap-2.5 lg:flex-row lg:items-center lg:gap-3">
