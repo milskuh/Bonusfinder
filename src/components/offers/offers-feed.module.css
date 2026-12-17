@@ -1,6 +1,6 @@
 /* Presentation layer for <OffersFeed> (offers-feed.tsx): the filter bar's white
-   panel, a scroll-reveal for the panels + offer cards, and the filter bar's
-   auto-hide on phones. Purely visual. The title band, the live count and the
+   panel and its auto-hide on phones, and the results while a new filter loads.
+   Purely visual. The title band, the live count and the
    cards are styled with utilities in the components themselves. */
 
 /* ── Panel ───────────────────────────────────────────────────────────────────
@@ -88,53 +88,5 @@ button.clearButton:focus-visible {
 @media (prefers-reduced-motion: no-preference) {
   .results {
     transition: opacity 0.15s ease;
-  }
-}
-
-/* ── Scroll reveal (nice-to-have) ────────────────────────────────────────────
-   Each panel + offer card fades and rises 12px as it enters the viewport. The
-   preferred path is a pure-CSS scroll-driven animation (animation-timeline:
-   view()); browsers without it fall back to an IntersectionObserver in
-   offers-feed.tsx that toggles .revealShown. Both live inside
-   prefers-reduced-motion: no-preference, so reduced-motion users simply get the
-   final, static state (no hiding, no movement). */
-@keyframes reveal-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Modern browsers: drive the reveal off each element's own view() progress —
-     no JS. animation-timeline is set on its own line so the `animation`
-     shorthand can't reset it back to `auto`. */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 80%;
-    }
-  }
-
-  /* Fallback: hide up front, then reveal as the observer marks each element.
-     (This app fetches its offers client-side, so a no-JS visitor sees no offers
-     to reveal anyway — nothing is stranded that would otherwise be visible.) */
-  @supports not (animation-timeline: view()) {
-    .reveal {
-      opacity: 0;
-      transform: translateY(12px);
-      transition:
-        opacity 0.6s ease,
-        transform 0.6s ease;
-    }
-    .revealShown {
-      opacity: 1;
-      transform: none;
-    }
   }
 }
