@@ -53,16 +53,15 @@ const sameList = (a: readonly string[], b: readonly string[]) =>
  * Gives an element a min-height that only ratchets up, so content that gets
  * shorter (a title that now fits one line) doesn't pull the page up under the
  * reader. Reset when the element's width changes (rotation, resize), since
- * wrapping depends on it. A min-height already set when it starts (by the
- * hand-off from the previous page's feed) is kept rather than reset.
+ * wrapping depends on it. Within one page only: another page starts from its
+ * own height, as on a refresh.
  */
 function useNoShrink(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const from = parseFloat(el.style.minHeight) || 0;
-    let width = from ? el.offsetWidth : 0;
-    let max = from;
+    let width = 0;
+    let max = 0;
     const ro = new ResizeObserver(() => {
       if (el.offsetWidth !== width) {
         width = el.offsetWidth;
@@ -105,11 +104,7 @@ function resultSetId(firstPage: object | undefined): number {
  * Where the feed sits on screen, for the next page's feed to take over
  * (feed-handoff.ts). Undefined when the block is detached or hidden.
  */
-function measureFeedScreen(
-  main: HTMLElement | null,
-  bar: HTMLElement | null,
-  title: HTMLElement | null,
-): FeedScreen | undefined {
+function measureFeedScreen(main: HTMLElement | null, bar: HTMLElement | null): FeedScreen | undefined {
   if (!main?.isConnected || !bar) return undefined;
   const rect = main.getBoundingClientRect();
   if (rect.height === 0) return undefined;
@@ -119,7 +114,6 @@ function measureFeedScreen(
   });
   return {
     mainTop: rect.top,
-    titleHeight: title?.offsetHeight ?? 0,
     rows,
     barHidden: bar.hasAttribute("data-hidden"),
   };
@@ -352,7 +346,7 @@ export function OffersFeed({
         timeframe,
         categories,
         supermarkets,
-        screen: measureFeedScreen(mainRef.current, barRef.current, titleRef.current),
+        screen: measureFeedScreen(mainRef.current, barRef.current),
       };
       handoffRef.current = handoff;
       setFeedHandoff(handoff);
@@ -506,10 +500,9 @@ export function OffersFeed({
   useLayoutEffect(() => {
     const main = mainRef.current;
     const bar = barRef.current;
-    const title = titleRef.current;
     return () => {
       const h = handoffRef.current;
-      if (h && pendingFeedHandoff() === h) h.screen = measureFeedScreen(main, bar, title) ?? h.screen;
+      if (h && pendingFeedHandoff() === h) h.screen = measureFeedScreen(main, bar) ?? h.screen;
     };
   }, []);
   const firstScrollRef = useRef(true);
@@ -523,22 +516,16 @@ export function OffersFeed({
       // The docked bar's search row first (a translate, so no layout change),
       // before anything forces a style pass that would animate it.
       bar.toggleAttribute("data-hidden", screen.barHidden);
-      // The title keeps at least the old one's height (useNoShrink picks it up).
-      const title = titleRef.current;
-      if (title && screen.titleHeight > 0) title.style.minHeight = `${screen.titleHeight}px`;
       for (const [id, left] of Object.entries(screen.rows)) {
         const row = document.getElementById(id);
         if (row && bar.contains(row)) row.scrollLeft = left;
       }
-      let shift = main.getBoundingClientRect().top - screen.mainTop;
-      // Near the top of the page, less above the feed (the home page has no
-      // breadcrumb) can't be made up by scrolling: the title block takes the
-      // rest, as it does within a page.
-      const short = -(window.scrollY + shift);
-      if (short >= 1 && title) {
-        title.style.minHeight = `${title.offsetHeight + short}px`;
-        shift += short;
-      }
+      // The new page keeps its own title block, as on a refresh: no height is
+      // carried over from the old page's title. Near the top of the page, what
+      // scrolling can't make up (less above the feed: "/" has no breadcrumb
+      // and no "Laatst bijgewerkt" line) moves the bar instead of being
+      // padded out with empty space in the band.
+      const shift = main.getBoundingClientRect().top - screen.mainTop;
       if (Math.abs(shift) >= 1) window.scrollTo({ top: window.scrollY + shift, behavior: "instant" });
       lastScrollYRef.current = window.scrollY;
       holdFeed();

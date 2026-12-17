@@ -28,16 +28,10 @@ export interface FeedHandoff {
   screen?: FeedScreen;
 }
 
-/** Where the feed sat on screen, to put the new page's feed in the same spot. */
+/** Where the feed sat on screen, to put the new page's feed in the same spot (where scrolling allows). */
 export interface FeedScreen {
   /** Viewport top of the filter bar + grid block. */
   mainTop: number;
-  /**
-   * Height of the title block above it. The feed's title never shrinks while
-   * you filter (useNoShrink), and neither does it across pages: at the top of
-   * the page a shorter title would otherwise pull the bar up.
-   */
-  titleHeight: number;
   /** Horizontal scroll of each chip row, by its id. */
   rows: Record<string, number>;
   /** The docked bar had its search row slid away (data-hidden). */
