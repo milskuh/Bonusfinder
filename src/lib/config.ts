@@ -56,17 +56,18 @@ export const TITLE_MAX = 63;
 export const DESCRIPTION_MAX = 155;
 
 /**
- * Homepage / default `<title>`. Leads with the target keyword ("supermarkt
- * aanbiedingen") and ends with the brand; 62 characters, under TITLE_MAX.
+ * Homepage / default `<title>`. Leads with the target keyword
+ * ("supermarktaanbiedingen") and ends with the brand; under TITLE_MAX.
  */
-export const APP_TITLE_DEFAULT = "Supermarkt aanbiedingen deze week vergelijken | Check de bonus";
+export const APP_TITLE_DEFAULT = "Supermarktaanbiedingen deze week | Check de bonus";
 
 /**
- * Homepage meta description. The first sentence opens with the target keyword,
- * then the store names people search for; at most DESCRIPTION_MAX characters.
+ * Homepage meta description. Opens with the brand, so Google can use it for
+ * searches on the name instead of a paragraph from the page, then the target
+ * keyword and the store names people search for; at most DESCRIPTION_MAX characters.
  */
 export const APP_DESCRIPTION =
-  "Supermarkt aanbiedingen van deze week op één plek: de AH bonus en alle acties van Jumbo, Lidl, Aldi, Dirk, PLUS en meer. Vergelijk prijzen en bespaar.";
+  "Check de bonus zet alle supermarkt aanbiedingen van deze week op één plek: de AH bonus en de acties van Jumbo, Lidl, Aldi, Dirk, PLUS en meer.";
 
 /**
  * Canonical, absolute site origin (no trailing slash). Drives `metadataBase`,
