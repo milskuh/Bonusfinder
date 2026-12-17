@@ -29,11 +29,12 @@ export function metaTitle(...candidates: string[]): string {
  * layout's Open Graph would otherwise lose (a page's openGraph replaces the
  * layout's whole). og:image: `imagePath`, the page's own opengraph-image route
  * (store and category pages), else the site's (src/app/opengraph-image.tsx).
- * The site's image carries ?v=6 (v=2 since its redesign, v=3 with the type and
- * secure_url tags, v=4 to v=6 laid out for WhatsApp's square crop), so apps
- * that cache share images by URL (Discord, WhatsApp, LinkedIn) fetch it again.
- * og:image:type and og:image:secure_url are there for WhatsApp; secure_url
- * must be absolute, because Next resolves only `url` against metadataBase.
+ * The site's image carries ?v=7 (v=2 since its redesign, v=3 with the type and
+ * secure_url tags, v=4 to v=6 laid out for WhatsApp's square crop, v=7 since
+ * WhatsApp gets its own square version), so apps that cache share images by
+ * URL (Discord, WhatsApp, LinkedIn) fetch it again. og:image:type and
+ * og:image:secure_url are there for WhatsApp; secure_url must be absolute,
+ * because Next resolves only `url` against metadataBase.
  */
 export function openGraphFor(o: {
   title: string;
@@ -41,7 +42,7 @@ export function openGraphFor(o: {
   path: string;
   imagePath?: string;
 }): Metadata["openGraph"] {
-  const image = o.imagePath ?? "/opengraph-image?v=6";
+  const image = o.imagePath ?? "/opengraph-image?v=7";
   return {
     title: o.title,
     description: o.description,
