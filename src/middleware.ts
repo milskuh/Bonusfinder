@@ -9,6 +9,15 @@ import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 // `createRouteMatcher` + `auth.protect()` here once the UI has protected pages.
 export default clerkMiddleware(async (auth, req) => {
   const { pathname } = req.nextUrl;
+
+  // WhatsApp shows the share image as a small square thumbnail and keeps only
+  // about 100 × 100 pixels of a wide one, so it gets the square version of the
+  // site's card (src/lib/og-brand-card.tsx). Its crawler identifies itself as
+  // "WhatsApp/2.x.x.x A|I|N" (Android, iOS, web/desktop).
+  if (pathname === "/opengraph-image" && req.headers.get("user-agent")?.startsWith("WhatsApp/")) {
+    return NextResponse.rewrite(new URL("/og/whatsapp", req.url));
+  }
+
   if (!pathname.startsWith("/api/")) return;
 
   // Fail-open: a limiter must never be the reason a request fails, so any error
