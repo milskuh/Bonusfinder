@@ -168,14 +168,20 @@ function ProductImage({
  * Price as a shelf label: small €, large whole number, small raised cents. With
  * no sale price (e.g. "1+1 gratis", "25% korting") the deal text leads instead.
  * A struck-through original sits beside the sale price when one is present.
+ * A deal on several products at different prices (AH "1 euro korting" on six
+ * kinds of chicken) shows both ends: "€ 2,59 –5,25", struck "€ 3,59–6,25".
  */
 function PriceTag({
   sale,
   original,
+  saleMax = null,
+  originalMax = null,
   lead,
 }: {
   sale: number | null;
   original: number | null;
+  saleMax?: number | null;
+  originalMax?: number | null;
   lead: string;
 }) {
   if (sale == null) {
@@ -192,10 +198,17 @@ function PriceTag({
         <span className="mt-0.5 text-sm font-semibold sm:text-base">€</span>
         <span className="text-2xl leading-none font-extrabold sm:text-3xl">{whole}</span>
         <span className="mt-0.5 text-base font-bold sm:text-lg">{cents}</span>
+        {saleMax != null && saleMax > sale && (
+          <span className="mt-0.5 ml-0.5 text-base font-bold whitespace-nowrap sm:text-lg">
+            –{twoDecimals.format(saleMax)}
+          </span>
+        )}
       </div>
       {original != null && (
-        <span className="text-xs text-muted-foreground line-through tabular-nums sm:text-sm">
-          {euro.format(original)}
+        <span className="text-xs whitespace-nowrap text-muted-foreground line-through tabular-nums sm:text-sm">
+          {originalMax != null && originalMax > original
+            ? `${euro.format(original)}–${twoDecimals.format(originalMax)}`
+            : euro.format(original)}
         </span>
       )}
     </div>
@@ -223,6 +236,10 @@ export function OfferCard({
 
   const sale = offer.salePrice != null ? Number(offer.salePrice) : null;
   const original = offer.originalPrice != null ? Number(offer.originalPrice) : null;
+  // A deal on several products at different prices: the highest of each.
+  const saleMax = offer.salePriceMax != null ? Number(offer.salePriceMax) : null;
+  const originalMax = offer.originalPriceMax != null ? Number(offer.originalPriceMax) : null;
+  const priceRange = (sale != null && saleMax != null && saleMax > sale) || (original != null && originalMax != null && originalMax > original);
   const discount = offer.discountPercent ?? 0;
   // For a not-yet-started (next-week) offer the end date alone is ambiguous, so
   // show the full "from t/m until" window; a running offer keeps the compact
@@ -256,6 +273,9 @@ export function OfferCard({
   // No single sale price → the price area leads with the deal text ("1+1
   // gratis"), else the discount, else a neutral "Bonus".
   const priceLead = dealText ?? (discount > 0 ? `-${discount}%` : t("card.bonus"));
+  // "1 euro korting" over several prices is 16% off one product and 28% off
+  // another: the store's own words say it better than the smallest percentage.
+  const badgeText = priceRange && offer.dealKind === "amount_off" && dealText ? dealText : null;
   // The same product, cheaper in a published folder that starts later (only
   // set on this week's feed; see src/lib/cheaper-later.ts). Left off the
   // compact top-deals cards: at 128 px it takes three lines there, and the
@@ -296,7 +316,7 @@ export function OfferCard({
         </div>
 
         <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3">
-          {discount > 0 ? (
+          {discount > 0 && !badgeText ? (
             <span
               className={`inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-[10px] font-bold tabular-nums text-white shadow-md sm:px-2.5 sm:py-1.5 sm:text-sm ${discountBadgeBg(
                 discount,
@@ -351,7 +371,7 @@ export function OfferCard({
         </h3>
 
         <div className="mt-auto pt-1">
-          <PriceTag sale={sale} original={original} lead={priceLead} />
+          <PriceTag sale={sale} original={original} saleMax={saleMax} originalMax={originalMax} lead={priceLead} />
           {later && (
             // Two parts, the second never broken: on a 143 px phone card that
             // is two tidy lines, on a wider card one.
@@ -386,6 +406,12 @@ export function OfferCard({
             </p>
           )}
         </div>
+        {priceRange && !perItem && (
+          // Same place and size as perItem: a range is several products' prices.
+          <p className="-mt-0.5 truncate text-[11px] font-medium text-muted-foreground sm:-mt-1.5 sm:text-xs">
+            {t("card.pricePerProduct")}
+          </p>
+        )}
         {perItem && (
           // Pulled up against the price (the column gap is 4 px, 8 px from sm).
           <p className="-mt-0.5 truncate text-[11px] font-medium tabular-nums text-muted-foreground sm:-mt-1.5 sm:text-xs">

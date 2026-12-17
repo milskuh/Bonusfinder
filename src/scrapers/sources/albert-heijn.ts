@@ -22,6 +22,12 @@
 // 2026 the scraper read only groups, so these deals (54 that week, 21 of them
 // real discounts) never reached the site. See parseBonusProduct.
 //
+// A group lists no prices, but its products do: bonuspage/v1/segment gives
+// each product's regular and bonus price. For a group where every product has
+// its own bonus price ("1 euro korting", "25% korting", "voor 2.99") we fetch
+// that, so the card shows "€ 2,59–5,25, was € 3,59–6,25" instead of only
+// "€ 1,00 korting" (until 17 December 2026). See groupPrices.
+//
 // "Feestfavoriet" (DISCOUNT_FESTIVE_FAVOURITE) is AH's holiday pick at the
 // regular price: AH marks it isBonus false. Not a discount, so not a deal here.
 //
@@ -79,7 +85,7 @@ interface DiscountLabel {
   price?: number | null;
   percentage?: number | null;
 }
-interface BonusGroup {
+export interface BonusGroup {
   offerId?: number;
   segmentId?: number;
   segmentDescription?: string;
@@ -217,7 +223,7 @@ export function parseBonusGroup(g: BonusGroup, today = new Date()): ScrapedOffer
     imageUrl: image,
     deepLink: null, // AH bonus groups have no stable per-deal public URL.
     salePrice,
-    originalPrice: null, // AH doesn't expose a "was" price at the group level.
+    originalPrice: null, // A group lists none; its products do (groupPrices).
     discountPercent,
     offerText: g.discountDescription?.trim() || null,
     contentAmount: null,
@@ -321,6 +327,106 @@ export function parseBonusProduct(
   };
 }
 
+/**
+ * Deals where every product has its own bonus price to buy alone: "1 euro
+ * korting", "25% korting", "voor 2.99". A group of these lists no price, but
+ * its products do (fetchGroupProducts). Sets ("2 voor 4.99"), free items and
+ * "2e halve prijs" have no such price per product, so they stay as they are.
+ */
+const ONE_ITEM_CODES: ReadonlySet<string> = new Set([
+  "DISCOUNT_FIXED_PRICE",
+  "DISCOUNT_AMOUNT",
+  "DISCOUNT_PERCENTAGE",
+]);
+
+/** True for a group whose products carry a bonus price each (see ONE_ITEM_CODES). */
+export function wantsGroupPrices(g: BonusGroup): boolean {
+  return g.segmentId != null && ONE_ITEM_CODES.has(g.discountLabels?.[0]?.code ?? "");
+}
+
+/** The prices of a group, from its products. */
+export interface GroupPrices {
+  /** The lowest bonus price and the lowest regular price. */
+  salePrice: number;
+  originalPrice: number;
+  /** The highest of each, or null when that price is the same for every product. */
+  salePriceMax: number | null;
+  originalPriceMax: number | null;
+  /** AH's own percentage on a "25% korting" deal, else the smallest real one. */
+  discountPercent: number;
+  /** With one product: its page and pack size, as on a single-product deal. */
+  deepLink: string | null;
+  contentAmount: number | null;
+  contentUnit: string | null;
+}
+
+const PRICE_EPSILON = 0.005;
+
+/**
+ * The prices to show for a group, from its products (bonuspage/v1/segment):
+ * the cheapest and dearest bonus price, and the cheapest and dearest regular
+ * price. AH "1 euro korting" on six kinds of chicken is 2,59–5,25, was
+ * 3,59–6,25. Only products that are on bonus with both prices, the bonus price
+ * below the regular one. The percentage is AH's own on a percentage deal, and
+ * otherwise the smallest of the products' (never more than any product gets).
+ * Null when no product qualifies.
+ */
+export function groupPrices(g: BonusGroup, products: BonusProduct[]): GroupPrices | null {
+  const label = g.discountLabels?.[0] ?? {};
+  if (!ONE_ITEM_CODES.has(label.code ?? "")) return null;
+  const priced = products.filter(
+    (p) =>
+      p.isBonus !== false &&
+      typeof p.currentPrice === "number" &&
+      typeof p.priceBeforeBonus === "number" &&
+      p.currentPrice > 0 &&
+      p.priceBeforeBonus - p.currentPrice >= PRICE_EPSILON,
+  ) as (BonusProduct & { currentPrice: number; priceBeforeBonus: number })[];
+  if (priced.length === 0) return null;
+
+  const sale = priced.map((p) => p.currentPrice);
+  const regular = priced.map((p) => p.priceBeforeBonus);
+  const lowest = Math.min(...sale);
+  const highest = Math.max(...sale);
+  const regularLow = Math.min(...regular);
+  const regularHigh = Math.max(...regular);
+
+  const percent =
+    label.code === "DISCOUNT_PERCENTAGE" && typeof label.percentage === "number"
+      ? label.percentage
+      : Math.min(...priced.map((p) => Math.round(((p.priceBeforeBonus - p.currentPrice) / p.priceBeforeBonus) * 100)));
+
+  const only = priced.length === 1 ? priced[0] : null;
+  const perUnit = only ? regularUnitPrice(only.unitPriceDescription) : null;
+  return {
+    salePrice: lowest,
+    originalPrice: regularLow,
+    salePriceMax: highest - lowest >= PRICE_EPSILON ? highest : null,
+    // A range from the lowest to the highest regular price, also when the bonus
+    // price is one ("voor 1.49" on Croky bags of 1,59 to 2,39).
+    originalPriceMax: regularHigh - regularLow >= PRICE_EPSILON ? regularHigh : null,
+    discountPercent: percent,
+    deepLink: only?.webshopId ? `https://www.ah.nl/producten/product/wi${only.webshopId}` : null,
+    contentAmount: only && perUnit ? round3(only.priceBeforeBonus / perUnit.price) : null,
+    contentUnit: only && perUnit ? perUnit.unit : null,
+  };
+}
+
+/** The offer with its group's prices (groupPrices). */
+export function withGroupPrices(offer: ScrapedOffer, prices: GroupPrices): ScrapedOffer {
+  return {
+    ...offer,
+    salePrice: prices.salePrice,
+    originalPrice: prices.originalPrice,
+    salePriceMax: prices.salePriceMax,
+    originalPriceMax: prices.originalPriceMax,
+    discountPercent: prices.discountPercent,
+    deepLink: prices.deepLink ?? offer.deepLink,
+    contentAmount: prices.contentAmount ?? offer.contentAmount,
+    contentUnit: prices.contentUnit ?? offer.contentUnit,
+  };
+}
+
 // --- Orchestration ----------------------------------------------------------
 
 /** Section types that are Albert Heijn's own supermarket offers (not Gall/Etos). */
@@ -347,12 +453,39 @@ function sectionCategoryOf(url: string): string | null {
   }
 }
 
-/** Fetch + parse every bonusGroup and single-product deal across the given sections, deduped by offer key. */
+/**
+ * The products of one group, with their prices (bonuspage/v1/segment). AH wants
+ * a date inside the bonus period; the group's first day is one. Empty on any
+ * failure: the group then keeps its deal text, as before.
+ */
+async function fetchGroupProducts(g: BonusGroup, token: string): Promise<BonusProduct[]> {
+  const date = g.validityPeriod?.start ?? g.bonusStartDate;
+  if (g.segmentId == null || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
+  try {
+    const data = await apiJson<{ products?: BonusProduct[] }>(
+      `bonuspage/v1/segment?segmentId=${g.segmentId}&date=${date}`,
+      token,
+    );
+    return data.products ?? [];
+  } catch (err) {
+    if (process.env.SCRAPE_DEBUG) console.error(`  [ah] group ${g.segmentId}: ${(err as Error).message}`);
+    return [];
+  }
+}
+
+/**
+ * Fetch + parse every bonusGroup and single-product deal across the given
+ * sections, deduped by offer key. Then, per group with a bonus price per
+ * product (wantsGroupPrices; about 45 of 150 groups a week), one more request
+ * for its products' prices: without them the card said "1 euro korting" and
+ * nothing else.
+ */
 async function fetchSectionOffers(
   sections: UrlMeta[],
   token: string,
 ): Promise<Map<string, ScrapedOffer>> {
   const byKey = new Map<string, ScrapedOffer>();
+  const toPrice: { key: string; group: BonusGroup }[] = [];
   let first = true;
   for (const section of sections) {
     if (!first) await sleep(REQUEST_DELAY_MS);
@@ -373,12 +506,24 @@ async function fetchSectionOffers(
         const key = String(group.offerId ?? group.segmentId ?? group.segmentDescription);
         if (byKey.has(key)) continue;
         const offer = parseBonusGroup(group);
-        if (offer) byKey.set(key, offer);
+        if (!offer) continue;
+        byKey.set(key, offer);
+        if (wantsGroupPrices(group)) toPrice.push({ key, group });
       }
     } catch (err) {
       if (process.env.SCRAPE_DEBUG) console.error(`  [ah] section ${section.url}: ${(err as Error).message}`);
     }
   }
+
+  let priced = 0;
+  for (const { key, group } of toPrice) {
+    await sleep(REQUEST_DELAY_MS);
+    const prices = groupPrices(group, await fetchGroupProducts(group, token));
+    if (!prices) continue;
+    byKey.set(key, withGroupPrices(byKey.get(key)!, prices));
+    priced++;
+  }
+  if (process.env.SCRAPE_DEBUG) console.error(`  [ah] prices for ${priced} of ${toPrice.length} groups`);
   return byKey;
 }
 

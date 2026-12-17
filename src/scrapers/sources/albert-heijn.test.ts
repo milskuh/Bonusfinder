@@ -1,7 +1,16 @@
 // Unit tests for the Albert Heijn scraper's date handling. Run with `npm test`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { asDate, parseBonusGroup, parseBonusProduct, type BonusProduct } from "./albert-heijn";
+import {
+  asDate,
+  groupPrices,
+  parseBonusGroup,
+  parseBonusProduct,
+  wantsGroupPrices,
+  withGroupPrices,
+  type BonusGroup,
+  type BonusProduct,
+} from "./albert-heijn";
 
 const iso = (d: Date | null) => d?.toISOString() ?? null;
 
@@ -183,4 +192,127 @@ test("Feestfavoriet (regular price, isBonus false) is not a deal, as a product o
     }),
     null,
   );
+});
+
+// --- groupPrices: a group's prices, from its products ----------------------
+
+// AH "1 euro korting" on six kinds of chicken, 17 December 2026 (segment 825489).
+const chicken: BonusGroup = {
+  segmentId: 825489,
+  segmentDescription: "AH Scharrelkipkluifjes, -hapjes of -vleugels",
+  discountDescription: "1 EURO KORTING",
+  category: "Vlees",
+  discountLabels: [{ code: "DISCOUNT_AMOUNT" }],
+  validityPeriod: { start: "2026-12-14", end: "2026-12-20" },
+};
+const chickenProducts: BonusProduct[] = (
+  [
+    [531884, "AH Scharrel kipkluifjes gemarineerd", 3.89, 2.89, "normale prijs per kg €7.78"],
+    [531882, "AH Scharrel kipborrelhapjes gemarineerd", 6.25, 5.25, "normale prijs per kg €6.94"],
+    [531883, "AH Scharrel kipkluifjes", 3.99, 2.99, "normale prijs per kg €7.98"],
+    [531881, "AH Scharrel kipborrelhapjes", 6.2, 5.2, "normale prijs per kg €6.89"],
+    [531859, "AH Scharrel kippenvleugels", 3.65, 2.65, "normale prijs per kg €6.89"],
+    [619344, "AH Scharrel chickenwings pikant", 3.59, 2.59, "normale prijs per kg €7.18"],
+  ] as const
+).map(([webshopId, title, was, now, unit]) => ({
+  webshopId,
+  title,
+  priceBeforeBonus: was,
+  currentPrice: now,
+  unitPriceDescription: unit,
+  isBonus: true,
+  discountLabels: [{ code: "DISCOUNT_AMOUNT" }],
+}));
+
+test("groupPrices: a euro-off group gets the range of bonus and regular prices", () => {
+  const prices = groupPrices(chicken, chickenProducts)!;
+  assert.equal(prices.salePrice, 2.59);
+  assert.equal(prices.salePriceMax, 5.25);
+  assert.equal(prices.originalPrice, 3.59);
+  assert.equal(prices.originalPriceMax, 6.25);
+  // 1 euro off 6,25 is 16%, off 3,59 28%: the smallest, never overstated.
+  assert.equal(prices.discountPercent, 16);
+  // Several products: no one product page or pack size.
+  assert.equal(prices.deepLink, null);
+  assert.equal(prices.contentAmount, null);
+
+  const offer = withGroupPrices(parseBonusGroup(chicken)!, prices);
+  assert.equal(offer.salePrice, 2.59);
+  assert.equal(offer.salePriceMax, 5.25);
+  assert.equal(offer.originalPrice, 3.59);
+  assert.equal(offer.originalPriceMax, 6.25);
+  assert.equal(offer.discountPercent, 16);
+  assert.equal(offer.offerText, "1 EURO KORTING");
+});
+
+test("groupPrices: a percentage group keeps AH's own percentage", () => {
+  const melons: BonusGroup = {
+    segmentId: 1,
+    segmentDescription: "Alle AH Meloenen",
+    discountLabels: [{ code: "DISCOUNT_PERCENTAGE", percentage: 30 }],
+  };
+  const prices = groupPrices(melons, [
+    { webshopId: 1, priceBeforeBonus: 2.99, currentPrice: 2.09 },
+    { webshopId: 2, priceBeforeBonus: 3.99, currentPrice: 2.79 },
+  ])!;
+  assert.equal(prices.discountPercent, 30);
+  assert.equal(prices.salePrice, 2.09);
+  assert.equal(prices.salePriceMax, 2.79);
+});
+
+test("groupPrices: one bonus price over several regular prices is one price, was a range", () => {
+  const croky: BonusGroup = {
+    segmentId: 2,
+    segmentDescription: "Alle Croky*",
+    discountLabels: [{ code: "DISCOUNT_FIXED_PRICE", price: 1.49 }],
+  };
+  const prices = groupPrices(croky, [
+    { webshopId: 1, priceBeforeBonus: 1.59, currentPrice: 1.49 },
+    { webshopId: 2, priceBeforeBonus: 2.39, currentPrice: 1.49 },
+  ])!;
+  assert.equal(prices.salePrice, 1.49);
+  assert.equal(prices.salePriceMax, null);
+  assert.equal(prices.originalPrice, 1.59);
+  assert.equal(prices.originalPriceMax, 2.39);
+  assert.equal(prices.discountPercent, 6); // 1,49 against 1,59
+});
+
+test("groupPrices: one product gets its page and pack size, as a single-product deal", () => {
+  const pumpkin: BonusGroup = {
+    segmentId: 3,
+    segmentDescription: "AH Biologisch flespompoen",
+    discountLabels: [{ code: "DISCOUNT_PERCENTAGE", percentage: 30 }],
+  };
+  const prices = groupPrices(pumpkin, [
+    { webshopId: 123, priceBeforeBonus: 2.98, currentPrice: 2.09, unitPriceDescription: "normale prijs per kg €2.98" },
+  ])!;
+  assert.equal(prices.salePriceMax, null);
+  assert.equal(prices.originalPriceMax, null);
+  assert.equal(prices.deepLink, "https://www.ah.nl/producten/product/wi123");
+  assert.equal(prices.contentAmount, 1);
+  assert.equal(prices.contentUnit, "kg");
+});
+
+test("groupPrices: products without a real discount are left out; none left is null", () => {
+  const group: BonusGroup = { segmentId: 4, segmentDescription: "X", discountLabels: [{ code: "DISCOUNT_AMOUNT" }] };
+  const prices = groupPrices(group, [
+    { webshopId: 1, priceBeforeBonus: 3.99, currentPrice: 2.99 },
+    { webshopId: 2, priceBeforeBonus: 9.99, currentPrice: 9.99 }, // no discount
+    { webshopId: 3, priceBeforeBonus: 5.0, currentPrice: 4.0, isBonus: false },
+    { webshopId: 4, priceBeforeBonus: null, currentPrice: 1.0 },
+  ])!;
+  assert.equal(prices.salePrice, 2.99);
+  assert.equal(prices.salePriceMax, null);
+  assert.equal(groupPrices(group, []), null);
+  assert.equal(groupPrices(group, [{ webshopId: 2, priceBeforeBonus: 9.99, currentPrice: 9.99 }]), null);
+});
+
+test("groupPrices: sets, free items and half price get no price per product", () => {
+  for (const code of ["DISCOUNT_X_FOR_Y", "DISCOUNT_ONE_FREE", "DISCOUNT_X_PLUS_Y_FREE", "DISCOUNT_ONE_HALF_PRICE"]) {
+    const group: BonusGroup = { segmentId: 5, segmentDescription: "X", discountLabels: [{ code }] };
+    assert.equal(wantsGroupPrices(group), false, code);
+    assert.equal(groupPrices(group, [{ webshopId: 1, priceBeforeBonus: 3.99, currentPrice: 2.99 }]), null, code);
+  }
+  assert.equal(wantsGroupPrices(chicken), true);
+  assert.equal(wantsGroupPrices({ ...chicken, segmentId: undefined }), false);
 });

@@ -342,7 +342,9 @@ async function loadLanding(scope: Scope): Promise<LandingData> {
         },
       }),
       db.offer.findMany({
-        where: { ...current, salePrice: { not: null } },
+        // Not a group's lowest price ("Alle Santa Maria" from 0,64): the page
+        // would name the whole group at its cheapest product's price.
+        where: { ...current, salePrice: { not: null }, salePriceMax: null },
         orderBy: [{ salePrice: "asc" }, { id: "asc" }],
         take: EXTREME_CANDIDATES,
         select: {
