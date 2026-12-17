@@ -26,15 +26,14 @@ const nextConfig: NextConfig = {
   // sitemap and llms.txt revalidate on the server, so those functions need the
   // files deployed with them. Next's automatic tracing misses them for the
   // sitemap (checked in .next/server/app/sitemap.xml/route.js.nft.json).
-  // The home share image (src/app/opengraph-image.tsx) reads its fonts, the
-  // logo and the store tiles from disk, the tiles by computed paths.
+  // The home share image (src/app/opengraph-image.tsx) reads the app icon and
+  // the wordmark from disk.
   outputFileTracingIncludes: {
     "/sitemap.xml": ["./content/bespaargids/**/*"],
     "/llms.txt": ["./content/bespaargids/**/*"],
     "/app/opengraph-image{,/**}": [
-      "./src/fonts/og/*.ttf",
-      "./public/brand/checkdebonus-logo-on-green.svg",
-      "./public/logos/tiles/*.png",
+      "./public/brand/checkdebonus-icon-on-green.svg",
+      "./public/brand/checkdebonus-wordmark-reversed.svg",
     ],
   },
   // The store and category pages moved from /aanbiedingen/<winkel> and
