@@ -5,8 +5,8 @@
 // tab title) is that page's own, as on a refresh. The new page's feed is a
 // fresh instance; this hand-off lets it start where the old one left off:
 // the same filters, search and sort (so the grid doesn't flash the page's
-// default view first), the filter bar at the same spot on screen and the chip
-// rows scrolled the same way. Browser-only module state: it is written just
+// default view first), the filter bar at the same spot on screen where
+// scrolling allows, and the chip rows scrolled the same way. Browser-only module state: it is written just
 // before a navigation and read by the next feed's first render, so the server
 // render and hydration never see it.
 import type { OfferSort, Timeframe } from "@/lib/validation/filters";
@@ -28,16 +28,10 @@ export interface FeedHandoff {
   screen?: FeedScreen;
 }
 
-/** Where the feed sat on screen, to put the new page's feed in the same spot. */
+/** Where the feed sat on screen, to put the new page's feed in the same spot (where scrolling allows). */
 export interface FeedScreen {
   /** Viewport top of the filter bar + grid block. */
   mainTop: number;
-  /**
-   * Height of the title block above it. The feed's title never shrinks while
-   * you filter (useNoShrink), and neither does it across pages: at the top of
-   * the page a shorter title would otherwise pull the bar up.
-   */
-  titleHeight: number;
   /** Horizontal scroll of each chip row, by its id. */
   rows: Record<string, number>;
   /** The docked bar had its search row slid away (data-hidden). */
