@@ -55,10 +55,10 @@ test("an item cheaper at store B than A: multi-store picks B, both stores appear
   );
   assert.equal(res.singleStore.best?.supermarket.slug, "jumbo");
 
-  // Savings: 199 (priciest) − 149 (multi) = 50, = 25.1% of 199.
-  assert.equal(res.savings.mostExpensiveStore?.slug, "ah");
-  assert.equal(res.savings.amountCents, 50);
-  assert.equal(res.savings.percent, 25.1);
+  // Compared with the cheapest store that has everything (jumbo, 149): no difference.
+  assert.equal(res.savings.compareStore?.slug, "jumbo");
+  assert.equal(res.savings.amountCents, 0);
+  assert.equal(res.savings.percent, 0);
 
   assert.equal(res.pricedItemCount, 1);
   assert.deepEqual(res.needsAttention, []);
@@ -158,8 +158,8 @@ test("multi-item basket: savings and coverage across stores", () => {
   assert.equal(jumbo?.totalCents, 270);
   assert.deepEqual(jumbo?.coverage, { covered: 2, total: 3 });
 
-  // Savings vs the priciest single store (AH, 600): 600 − 550 = 50 = 8.3%.
-  assert.equal(res.savings.mostExpensiveStore?.slug, "ah");
+  // Compared with the only store that has all 3 (AH, 600): 600 − 550 = 50 = 8.3%.
+  assert.equal(res.savings.compareStore?.slug, "ah");
   assert.equal(res.savings.amountCents, 50);
   assert.equal(res.savings.percent, 8.3);
 
@@ -200,8 +200,8 @@ test("no single store covers the whole basket: multi-store spans stores, nothing
 
   // Each store covers only half, so no store buys the same products as the
   // multi-store plan: there is no store to compare with.
-  assert.equal(res.savings.mostExpensiveStore, null);
-  assert.equal(res.savings.mostExpensiveTotalCents, 0);
+  assert.equal(res.savings.compareStore, null);
+  assert.equal(res.savings.compareTotalCents, 0);
   assert.equal(res.savings.amountCents, 0);
   assert.equal(res.savings.percent, 0);
   assert.deepEqual(res.singleStore.best?.coverage, { covered: 1, total: 2 });
@@ -301,7 +301,7 @@ test("no store has every product: the most products win, then the lower total", 
   );
   assert.deepEqual(res.singleStore.best?.coverage, { covered: 2, total: 3 });
   // Nobody has all three, so there is no store to compare the multi-store total with.
-  assert.equal(res.savings.mostExpensiveStore, null);
+  assert.equal(res.savings.compareStore, null);
   assert.equal(res.savings.amountCents, 0);
 });
 
@@ -318,7 +318,7 @@ test("same number of products at a different price: the cheaper store wins", () 
   );
 });
 
-test("the comparison skips a pricier store that lacks a product", () => {
+test("the comparison skips a store that lacks a product", () => {
   // big has both (300); pricey has only b but for 900. Comparing with pricey
   // would claim 900 − 250; the only fair comparison is big (300 − 250).
   const res = optimizeBasket(
@@ -331,8 +331,29 @@ test("the comparison skips a pricier store that lacks a product", () => {
     ],
   );
   assert.equal(res.multiStore.totalCents, 250);
-  assert.equal(res.savings.mostExpensiveStore?.slug, "big");
-  assert.equal(res.savings.mostExpensiveTotalCents, 300);
+  assert.equal(res.savings.compareStore?.slug, "big");
+  assert.equal(res.savings.compareTotalCents, 300);
   assert.equal(res.savings.amountCents, 50);
   assert.equal(res.savings.percent, 16.7);
+});
+
+test("the comparison uses the cheapest store that has every product, not the priciest", () => {
+  // x has both for 500, y has both for 400, z has only b for 100.
+  // Multi-store: a@y 150 + b@z 100 = 250. Compared with y (400), not x (500).
+  const res = optimizeBasket(
+    [line("a"), line("b")],
+    [
+      offer("a", "x", 200),
+      offer("b", "x", 300),
+      offer("a", "y", 150),
+      offer("b", "y", 250),
+      offer("b", "z", 100),
+    ],
+  );
+  assert.equal(res.multiStore.totalCents, 250);
+  assert.equal(res.singleStore.best?.supermarket.slug, "y");
+  assert.equal(res.savings.compareStore?.slug, "y");
+  assert.equal(res.savings.compareTotalCents, 400);
+  assert.equal(res.savings.amountCents, 150);
+  assert.equal(res.savings.percent, 37.5);
 });

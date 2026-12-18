@@ -125,13 +125,14 @@ export interface OptimizeBasketResult {
   };
   savings: {
     /**
-     * Multi-store total vs the most expensive store that prices every priced
-     * item, so both totals buy the same products. Null (and 0 below) when no
-     * single store prices them all: a store with fewer items is never compared.
+     * Multi-store total vs the cheapest store that prices every priced item, so
+     * both totals buy the same products and the difference is never inflated.
+     * Null (and 0 below) when no single store prices them all: a store with
+     * fewer items is never compared.
      */
-    mostExpensiveStore: BasketStore | null;
-    mostExpensiveTotalCents: number;
-    /** mostExpensiveTotal − multiStoreTotal (≥ 0). The UI shows it only when > 0. */
+    compareStore: BasketStore | null;
+    compareTotalCents: number;
+    /** compareTotal − multiStoreTotal (≥ 0). The UI shows it only when > 0. */
     amountCents: number;
     /** Saving as a % of the most expensive single-store total, 1 decimal place. */
     percent: number;
@@ -296,22 +297,15 @@ export function optimizeBasket(
     );
 
   const best = perStore.length > 0 ? perStore[0] : null;
-  // Compare only with stores that price every priced item (same products as the
-  // multi-store plan); the priciest of those, slug as tiebreak.
-  const complete = perStore.filter((p) => p.coverage.covered === pricedItemCount);
-  const mostExpensive = complete.reduce<StorePlan | null>(
-    (max, p) =>
-      !max || p.totalCents > max.totalCents ||
-      (p.totalCents === max.totalCents && bySlug(p.supermarket, max.supermarket) < 0)
-        ? p
-        : max,
-    null,
-  );
-  const mostExpensiveTotalCents = mostExpensive?.totalCents ?? 0;
-  const amountCents = mostExpensive ? mostExpensiveTotalCents - multiStoreTotalCents : 0;
+  // Compare only with a store that prices every priced item (same products as
+  // the multi-store plan): the cheapest of those, which with perStore's order is
+  // the first complete one.
+  const compare = perStore.find((p) => p.coverage.covered === pricedItemCount) ?? null;
+  const compareTotalCents = compare?.totalCents ?? 0;
+  const amountCents = compare ? compareTotalCents - multiStoreTotalCents : 0;
   const percent =
-    mostExpensiveTotalCents > 0
-      ? Math.round((amountCents / mostExpensiveTotalCents) * 1000) / 10
+    compareTotalCents > 0
+      ? Math.round((amountCents / compareTotalCents) * 1000) / 10
       : 0;
 
   return {
@@ -322,8 +316,8 @@ export function optimizeBasket(
     },
     singleStore: { best, perStore },
     savings: {
-      mostExpensiveStore: mostExpensive?.supermarket ?? null,
-      mostExpensiveTotalCents,
+      compareStore: compare?.supermarket ?? null,
+      compareTotalCents,
       amountCents,
       percent,
     },

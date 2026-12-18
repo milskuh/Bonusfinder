@@ -140,19 +140,19 @@ function BasketItemRow({ item }: { item: BasketListItem }) {
 function ComparisonCallout({ savings }: { savings: OptimizeBasketResult["savings"] }) {
   const { t, locale } = useLang();
   // Shown only when such a store exists and the difference is positive (basket.ts).
-  if (savings.amountCents <= 0 || !savings.mostExpensiveStore) return null;
+  if (savings.amountCents <= 0 || !savings.compareStore) return null;
   return (
     <div className="rounded-xl border border-brand/30 bg-brand/5 px-5 py-4">
       <p className="text-lg font-bold text-brand">
         {t("basket.compare", {
           amount: fmt(savings.amountCents),
-          store: savings.mostExpensiveStore.name,
+          store: savings.compareStore.name,
         })}
       </p>
       <p className="text-sm text-muted-foreground">
         {t("basket.compareDetail", {
           percent: pct(savings.percent, locale),
-          store: savings.mostExpensiveStore.name,
+          store: savings.compareStore.name,
         })}
       </p>
     </div>
