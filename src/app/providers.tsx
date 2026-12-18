@@ -8,6 +8,8 @@ import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LanguageProvider } from "@/components/language-provider";
 import { ThemeProvider } from "@/components/theme-provider";
+import { FavoritesMerge } from "@/components/favorites-merge";
+import { NoticeHost } from "@/components/notice";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -25,7 +27,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          {/* Favorites kept in the browser move to the account on sign-in. */}
+          <FavoritesMerge />
+          <NoticeHost />
+        </ThemeProvider>
       </LanguageProvider>
     </QueryClientProvider>
   );
