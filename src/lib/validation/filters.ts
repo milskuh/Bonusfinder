@@ -70,3 +70,11 @@ export type SearchParams = z.infer<typeof searchSchema>;
 
 export const favoriteBodySchema = z.object({ productId: z.string().cuid() });
 export type FavoriteBody = z.infer<typeof favoriteBodySchema>;
+
+/**
+ * A device's favorites, for POST /api/products/lookup (signed out) and POST
+ * /api/favorites/merge (on sign-in). At most MAX_LOCAL_FAVORITES, as the
+ * browser keeps (src/lib/local-favorites.ts).
+ */
+export const productIdsBodySchema = z.object({ ids: z.array(z.string().cuid()).max(200) });
+export type ProductIdsBody = z.infer<typeof productIdsBodySchema>;
