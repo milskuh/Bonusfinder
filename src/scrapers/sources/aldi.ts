@@ -20,6 +20,7 @@
 // /aanbiedingen.html. One plain GET with a desktop UA is within the rules.
 import { decideCategory } from "../decide";
 import { normalizePrice } from "../normalize";
+import { parseSourceSize, type SourceSize } from "../source-size";
 import type { ScrapedOffer, Scraper } from "../types";
 
 const ORIGIN = "https://www.aldi.nl";
@@ -154,6 +155,50 @@ export function dealPrice(product: Pick<AldiProduct, "currentPrice" | "promotion
 }
 
 /**
+ * The pack size of one Aldi product.
+ *
+ * Aldi states it in `salesUnit` ("750 g", "0.75 l", "6x330 ml", "4 stuks"), so
+ * that label comes first. Working it out from the price per kg or litre is off
+ * by rounding (Spruiten 1,19 at 1,59/kg gave 0.748 kg for a 750 g bag) and was
+ * skipped for "2 VOOR" deals, whose price is for the bundle.
+ *
+ * A label that states no single size ("Per stuk", "175-250 g", "Ca. 200 g",
+ * "750 ml/2-pack") means the product has none: the base price is NOT used then,
+ * since it would put a size on a product Aldi sells without one. Only when the
+ * label is missing is the size still worked out from the base price.
+ *
+ * Two Aldi label shapes the shared reader does not know:
+ * - "Per kg" / "Per liter": sold by the kilo or litre, so one kg or l (as the
+ *   base price gave before).
+ * - "Inhoud: 4 stuks, 400 g", "5 stuks, 625 g": a piece count and the weight of
+ *   the whole pack. The weight after the comma is the size.
+ */
+export function aldiSize(
+  salesUnit: string | null | undefined,
+  base: { basePriceValue?: number; basePriceScale?: string } | undefined,
+  salePrice: number,
+  isBundle: boolean,
+): SourceSize | null {
+  const label = (salesUnit ?? "").replace(/\s+/g, " ").trim();
+  if (label) {
+    const perUnit = label.match(/^per\s+(kg|kilo|kilogram|l|liter)\.?$/i);
+    if (perUnit) return { contentAmount: 1, contentUnit: /^l/i.test(perUnit[1]) ? "l" : "kg" };
+    const countThenWeight = label.match(/^(?:inhoud:\s*)?(?:ca\.?\s*)?\d+\s+[a-z]+,\s*([^,]+)$/i);
+    if (countThenWeight) {
+      const weight = parseSourceSize(countThenWeight[1]);
+      return weight && weight.contentUnit !== "stuk" ? weight : null;
+    }
+    return parseSourceSize(label);
+  }
+  // No label: work the size out from the base price, as before. Not for a
+  // bundle, whose price is for several packs.
+  if (isBundle || typeof base?.basePriceValue !== "number" || !(base.basePriceValue > 0)) return null;
+  const unit = base.basePriceScale;
+  if (unit !== "kg" && unit !== "l") return null;
+  return { contentAmount: round3(salePrice / base.basePriceValue), contentUnit: unit };
+}
+
+/**
  * Map one Aldi product to a ScrapedOffer, or null if it isn't a usable offer.
  * Prices flow through normalize.ts: a strike-through price yields a real
  * discountPercent; a "N VOOR" tag is treated as a multi-buy (bundle price kept
@@ -180,15 +225,10 @@ export function productToOffer(product: AldiProduct, today = new Date()): Scrape
 
   const norm = normalizePrice({ salePrice, originalPrice, offerText: offerTextIn });
 
-  // Recover the pack size from Aldi's own base (per-kg/l) price so persist.ts
-  // reproduces the same unit price. Skip multi-buys (salePrice is a bundle).
-  let contentAmount: number | null = null;
-  let contentUnit: string | null = null;
-  const base = price?.basePrice?.[0];
-  if (!nFor && base && typeof base.basePriceValue === "number" && base.basePriceValue > 0) {
-    contentAmount = round3(salePrice / base.basePriceValue);
-    contentUnit = base.basePriceScale ?? null;
-  }
+  // Aldi's own size label first; the base price only when there is no label.
+  const size = aldiSize(product.salesUnit, price?.basePrice?.[0], salePrice, nFor != null);
+  const contentAmount = size?.contentAmount ?? null;
+  const contentUnit = size?.contentUnit ?? null;
 
   const image =
     (product.assets?.find((a) => a.type === "primary") ?? product.assets?.[0])?.url ?? null;

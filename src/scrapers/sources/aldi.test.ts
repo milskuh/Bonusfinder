@@ -1,8 +1,10 @@
 // Unit tests for the Aldi scraper's pure helpers. Run with `npm test`.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Category } from "@prisma/client";
-import { aldiStoreCategory, parseAldiOffers, productToOffer, type AldiProduct } from "./aldi";
+import { aldiSize, aldiStoreCategory, parseAldiOffers, productToOffer, type AldiProduct } from "./aldi";
 
 // --- parseAldiOffers ---------------------------------------------------------
 
@@ -61,8 +63,8 @@ test("productToOffer computes a real discount from the strike price", () => {
   assert.equal(offer.validUntil.toISOString().slice(0, 10), "2026-08-02");
 });
 
-test("productToOffer backs the pack size out of the base price (per l/kg)", () => {
-  const offer = productToOffer(withStrike)!;
+test("productToOffer backs the pack size out of the base price (per l/kg) when Aldi sends no size label", () => {
+  const offer = productToOffer({ ...withStrike, salesUnit: undefined })!;
   // basePrice 3.71/l with sale 1.89 → contentAmount ≈ 0.509 l, so persist's
   // salePrice/contentAmount reproduces ~3.71/l.
   assert.equal(offer.contentUnit, "l");
@@ -103,7 +105,9 @@ test("productToOffer maps a 'N VOOR' tag to a multi-buy (no synthesized %)", () 
   assert.equal(offer.salePrice, 3); // bundle price kept
   assert.equal(offer.originalPrice, null); // multi-buy: was-price dropped
   assert.equal(offer.discountPercent, null); // never synthesized
-  assert.equal(offer.contentAmount, null); // no unit price for a bundle
+  // The size of one pack: persist.ts prices "2 voor" per item (src/lib/deal.ts).
+  assert.equal(offer.contentAmount, 0.35);
+  assert.equal(offer.contentUnit, "l");
 });
 
 test("productToOffer skips unusable products", () => {
@@ -197,4 +201,58 @@ test("productToOffer keeps today's price for an OP=OP special without a regular 
   const offer = productToOffer(product, new Date("2026-12-16T12:00:00Z"))!;
   assert.equal(offer.salePrice, 2.99);
   assert.equal(offer.originalPrice, null);
+});
+
+// --- Pack size from Aldi's own salesUnit label (fixtures/aldi-size.json) ------
+
+const sizeFixture = JSON.parse(readFileSync(join(__dirname, "fixtures", "aldi-size.json"), "utf8")) as {
+  products: AldiProduct[];
+};
+const real = (name: string): AldiProduct => {
+  const product = sizeFixture.products.find((p) => p.name === name);
+  if (!product) throw new Error(`no fixture product ${name}`);
+  return product;
+};
+const sizeOf = (product: AldiProduct) => {
+  const offer = productToOffer(product)!;
+  return { contentAmount: offer.contentAmount, contentUnit: offer.contentUnit };
+};
+
+test("Aldi size: the salesUnit label wins over the rounded base-price size (Spruiten 750 g, not 0.748 kg)", () => {
+  assert.deepEqual(sizeOf(real("Spruiten")), { contentAmount: 0.75, contentUnit: "kg" });
+});
+
+test("Aldi size: a '2 VOOR' deal gets the size of one pack from the label", () => {
+  const chips = productToOffer(real("Chips"))!;
+  assert.equal(chips.offerText, "2 voor 3,00");
+  assert.deepEqual({ contentAmount: chips.contentAmount, contentUnit: chips.contentUnit }, { contentAmount: 0.17, contentUnit: "kg" });
+});
+
+test("Aldi size: a piece count without a base price ('6 stuks')", () => {
+  assert.deepEqual(sizeOf(real("Appels")), { contentAmount: 6, contentUnit: "stuk" });
+});
+
+test("Aldi size: a range ('175-250 g') is no size, and the base price is not used instead", () => {
+  assert.deepEqual(sizeOf(real("Snoep")), { contentAmount: null, contentUnit: null });
+  // Aldi sent no base price for Snoep; with one, the label still says there is no one size.
+  const withBase = { basePriceValue: 7.99, basePriceScale: "kg" };
+  assert.equal(aldiSize("175-250 g", withBase, 1.69, false), null);
+  assert.equal(aldiSize("Ca. 200 g", withBase, 1.69, false), null);
+});
+
+test("Aldi size: 'Per stuk' is no size", () => {
+  assert.deepEqual(sizeOf(real("Courgette")), { contentAmount: null, contentUnit: null });
+  assert.equal(aldiSize("Per stuk", { basePriceValue: 1.18, basePriceScale: "kg" }, 0.59, false), null);
+});
+
+test("Aldi size: 'Per kg' is one kilo; 'Inhoud: 4 stuks, 400 g' is the pack weight", () => {
+  assert.deepEqual(sizeOf(real("Zoete aardappelen")), { contentAmount: 1, contentUnit: "kg" });
+  assert.deepEqual(sizeOf(real("Rundersaucijzen")), { contentAmount: 0.4, contentUnit: "kg" });
+});
+
+test("Aldi size: without a label the size still comes from the base price, but not for a bundle", () => {
+  const { salesUnit: _label, ...spruiten } = real("Spruiten");
+  assert.deepEqual(sizeOf(spruiten), { contentAmount: 0.748, contentUnit: "kg" });
+  const { salesUnit: _chipsLabel, ...chips } = real("Chips");
+  assert.deepEqual(sizeOf(chips), { contentAmount: null, contentUnit: null });
 });
