@@ -16,6 +16,7 @@
 // through the shared normalize.ts for the one canonical discount rule.
 import { decideCategory } from "../decide";
 import { normalizePrice } from "../normalize";
+import { parseSourceSize, sharedSize } from "../source-size";
 import type { ScrapedOffer, Scraper } from "../types";
 
 const ORIGIN = "https://www.lidl.nl";
@@ -35,7 +36,7 @@ async function httpText(url: string): Promise<string> {
 
 // --- Types mirroring the parts of the tile JSON we use ---------------------
 
-interface LidlProduct {
+export interface LidlProduct {
   productId?: string;
   itemId?: string;
   title?: string;
@@ -63,6 +64,8 @@ interface LidlProduct {
     packaging?: { text?: string };
     discount?: { deletedPrice?: number };
   };
+  /** Per-region prices; region "1" is the national one. Only the current deal is read, never futurePrices. */
+  regionsPrices?: Record<string, { currentPrice?: { discount?: { discountText?: string } } }>;
 }
 
 // --- Parsing (pure, exported for testing) ----------------------------------
@@ -167,6 +170,23 @@ export function parseLidlContent(text: string | null | undefined): {
   }
 }
 
+/**
+ * The pack size of a Lidl tile. price.packaging.text first, as before; it is often
+ * missing during a deal, and then keyfacts.description ("220 g") and the deal's own
+ * discountText ("1 liter") fill in, read strictly by parseSourceSize. When those two
+ * state different sizes ("3 x 120 g" against "3 x 120 stuks") there is none.
+ * futurePrices is never read: that is the price after the deal.
+ */
+export function lidlContent(product: LidlProduct): { contentAmount: number | null; contentUnit: string | null } {
+  const fromPackaging = parseLidlContent(product.price?.packaging?.text);
+  if (fromPackaging.contentAmount != null) return fromPackaging;
+  const found = [
+    parseSourceSize(lidlDescriptionText(product.keyfacts?.description)),
+    parseSourceSize(product.regionsPrices?.["1"]?.currentPrice?.discount?.discountText),
+  ].filter((size) => size != null);
+  return sharedSize(found) ?? { contentAmount: null, contentUnit: null };
+}
+
 /** Unix seconds → Date, or null. */
 function unixToDate(sec: number | undefined): Date | null {
   if (typeof sec !== "number" || !Number.isFinite(sec)) return null;
@@ -192,7 +212,7 @@ export function productToOffer(product: LidlProduct, today = new Date()): Scrape
   // One canonical discount rule for every source.
   const norm = normalizePrice({ salePrice, originalPrice, offerText: null });
 
-  const { contentAmount, contentUnit } = parseLidlContent(product.price?.packaging?.text);
+  const { contentAmount, contentUnit } = lidlContent(product);
   const image = product.imageList_V1?.[0]?.image || product.image || null;
   const path = product.canonicalPath || product.canonicalUrl;
   const deepLink = path ? new URL(path, ORIGIN).toString() : null;

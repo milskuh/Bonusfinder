@@ -1,0 +1,186 @@
+{
+  "source": "lidl.nl offers page, data-grid-data JSON per tile, 18 December 2026; trimmed",
+  "tiles": [
+    {
+      "why": "no packaging: description and discountText agree",
+      "expected": {
+        "contentAmount": 0.22,
+        "contentUnit": "kg"
+      },
+      "tile": {
+        "productId": 11150509,
+        "fullTitle": "NAUTICA Gerookte zalm",
+        "productType": "RETAIL",
+        "havingPrice": true,
+        "price": {
+          "price": 3.89
+        },
+        "keyfacts": {
+          "description": "<ul><li>220 g</li></ul>"
+        },
+        "regionsPrices": {
+          "1": {
+            "currentPrice": {
+              "discount": {
+                "discountText": "220 g"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "why": "no packaging, no description: discountText",
+      "expected": {
+        "contentAmount": 1,
+        "contentUnit": "l"
+      },
+      "tile": {
+        "productId": 11563269,
+        "fullTitle": "APPELSIENTJE Fruitdrink goudappel",
+        "productType": "RETAIL",
+        "havingPrice": true,
+        "price": {
+          "price": 0.89
+        },
+        "regionsPrices": {
+          "1": {
+            "currentPrice": {
+              "discount": {
+                "discountText": "1 liter"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "why": "description; discountText 'Halve kilo' states no number",
+      "expected": {
+        "contentAmount": 0.5,
+        "contentUnit": "kg"
+      },
+      "tile": {
+        "productId": 11323338,
+        "fullTitle": "MILBONA Plakken Goudse jong belegen kaas",
+        "productType": "RETAIL",
+        "havingPrice": true,
+        "price": {
+          "price": 3.99
+        },
+        "keyfacts": {
+          "description": "<ul><li>500 g</li></ul>"
+        },
+        "regionsPrices": {
+          "1": {
+            "currentPrice": {
+              "discount": {
+                "discountText": "Halve kilo"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "why": "description '3 x 120 g' against discountText '3 x 120 stuks'",
+      "expected": {
+        "contentAmount": null,
+        "contentUnit": null
+      },
+      "tile": {
+        "productId": 11007480,
+        "fullTitle": "CIEN Tissuedoos aloë-vera",
+        "productType": "RETAIL",
+        "havingPrice": true,
+        "price": {
+          "price": 2.89
+        },
+        "keyfacts": {
+          "description": "<ul><li>3-laags</li><li>3 x 120 g </li></ul>"
+        },
+        "regionsPrices": {
+          "1": {
+            "currentPrice": {
+              "discount": {
+                "discountText": "3 x 120 stuks"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "why": "packaging wins, as before",
+      "expected": {
+        "contentAmount": 0.06,
+        "contentUnit": "kg"
+      },
+      "tile": {
+        "productId": 11001365,
+        "fullTitle": "Roombotercroissant",
+        "productType": "RETAIL",
+        "havingPrice": true,
+        "price": {
+          "price": 0.47,
+          "packaging": {
+            "text": "60 g"
+          }
+        },
+        "keyfacts": {
+          "description": "<ul><li>Per stuk</li></ul>"
+        }
+      }
+    },
+    {
+      "why": "per stuk everywhere during the deal (95 g only in futurePrices)",
+      "expected": {
+        "contentAmount": null,
+        "contentUnit": null
+      },
+      "tile": {
+        "productId": 11004385,
+        "fullTitle": "Cronuts met chocolade",
+        "productType": "RETAIL",
+        "havingPrice": true,
+        "price": {
+          "price": 0.89,
+          "packaging": {
+            "text": "Per stuk"
+          }
+        },
+        "keyfacts": {
+          "description": "<ul><li>Per stuk</li></ul>"
+        },
+        "regionsPrices": {
+          "1": {
+            "currentPrice": {
+              "discount": {
+                "discountText": "Actie"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "why": "'1 Stk.': one piece",
+      "expected": {
+        "contentAmount": null,
+        "contentUnit": null
+      },
+      "tile": {
+        "productId": 11029883,
+        "fullTitle": "Mango",
+        "productType": "RETAIL",
+        "havingPrice": true,
+        "price": {
+          "price": 1.79,
+          "packaging": {
+            "text": "1 Stk."
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,12 +1,16 @@
 // Unit tests for the Lidl scraper's pure helpers. Run with `npm test`.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Category } from "@prisma/client";
 import {
   discoverOffersUrl,
+  lidlContent,
   parseGridData,
   parseLidlContent,
   productToOffer,
+  type LidlProduct,
 } from "./lidl";
 
 // --- discoverOffersUrl -------------------------------------------------------
@@ -122,4 +126,30 @@ test("productToOffer leaves the evidence null when Lidl sends none", () => {
   const offer = productToOffer(base)!;
   assert.equal(offer.storeCategory, null);
   assert.equal(offer.description, null);
+});
+
+// --- Pack size: packaging, then description and discountText (fixtures/lidl-size.json)
+
+const lidlSizes = JSON.parse(readFileSync(join(__dirname, "fixtures", "lidl-size.json"), "utf8")) as {
+  tiles: { why: string; expected: { contentAmount: number | null; contentUnit: string | null }; tile: LidlProduct }[];
+};
+
+for (const { why, expected, tile } of lidlSizes.tiles) {
+  test(`Lidl pack size: ${tile.fullTitle}: ${why}`, () => {
+    const offer = productToOffer(tile, new Date(2026, 11, 18));
+    assert.deepEqual({ contentAmount: offer?.contentAmount, contentUnit: offer?.contentUnit }, expected);
+  });
+}
+
+test("lidlContent: packaging wins; the fallbacks fill only a missing size and must agree", () => {
+  const tile = (packaging: string | undefined, description: string | undefined, discountText: string | undefined): LidlProduct => ({
+    price: { price: 1, ...(packaging ? { packaging: { text: packaging } } : {}) },
+    keyfacts: { description },
+    regionsPrices: { "1": { currentPrice: { discount: { discountText } } } },
+  });
+  assert.deepEqual(lidlContent(tile("60 g", "Per stuk", undefined)), { contentAmount: 0.06, contentUnit: "kg" });
+  assert.deepEqual(lidlContent(tile(undefined, "<ul><li>1,1 kg</li></ul>", "1,1 kilo")), { contentAmount: 1.1, contentUnit: "kg" });
+  assert.deepEqual(lidlContent(tile(undefined, "<ul><li>3-laags</li><li>3 x 120 g </li></ul>", "3 x 120 stuks")), { contentAmount: null, contentUnit: null });
+  assert.deepEqual(lidlContent(tile(undefined, undefined, "-45%")), { contentAmount: null, contentUnit: null });
+  assert.deepEqual(lidlContent(tile("1 Stk.", undefined, undefined)), { contentAmount: null, contentUnit: null });
 });
