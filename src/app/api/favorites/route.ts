@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { favoriteBodySchema } from "@/lib/validation/filters";
-import { timeframeWhere } from "@/lib/queries/timeframe";
+import { favoriteProductInclude } from "@/lib/queries/favorites";
 import { db } from "@/lib/db";
 
 export async function GET() {
@@ -12,21 +12,9 @@ export async function GET() {
   const favorites = await db.favorite.findMany({
     where: { userId: user.id },
     orderBy: { createdAt: "desc" },
-    include: {
-      product: {
-        include: {
-          offers: {
-            // "current" timeframe (validFrom <= now AND validUntil >= now) so a
-            // favourite's cheapest deal is one you can actually buy now, not a
-            // next-week offer already ingested into the DB.
-            where: timeframeWhere("current", new Date()),
-            orderBy: { pricePerUnit: "asc" },
-            take: 1,
-            include: { supermarket: { select: { slug: true, name: true, logoUrl: true } } },
-          },
-        },
-      },
-    },
+    // The product with its cheapest deal you can buy now (shared with
+    // POST /api/products/lookup, the signed-out favorites).
+    include: { product: { include: favoriteProductInclude(new Date()) } },
   });
   return NextResponse.json({ items: favorites });
 }

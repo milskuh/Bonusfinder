@@ -7,6 +7,10 @@ import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 // routes are auth-protected here yet — the favorites/basket APIs enforce auth
 // themselves by returning 401 when there's no signed-in user. Add
 // `createRouteMatcher` + `auth.protect()` here once the UI has protected pages.
+// POST endpoints that only read: a body carries what a URL can't (up to 200
+// product ids), but they count against the read allowance, not the mutation one.
+const READ_ONLY_POSTS = new Set(["/api/products/lookup"]);
+
 export default clerkMiddleware(async (auth, req) => {
   const { pathname } = req.nextUrl;
 
@@ -23,7 +27,7 @@ export default clerkMiddleware(async (auth, req) => {
   // Fail-open: a limiter must never be the reason a request fails, so any error
   // in here just lets the request continue to the handler.
   try {
-    const isMutation = req.method !== "GET" && req.method !== "HEAD";
+    const isMutation = req.method !== "GET" && req.method !== "HEAD" && !READ_ONLY_POSTS.has(pathname);
     // Prefer the signed-in user as the key (fair per-account limiting); fall back
     // to client IP for anonymous/public reads.
     const { userId } = await auth();
