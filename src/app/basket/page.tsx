@@ -1,5 +1,9 @@
 "use client";
 
+// The basket: the account's when signed in, else the one kept in this browser
+// (use-basket.ts serves both). Both show the same list and the same split over
+// stores. Stays noindex (layout.tsx, accountPageMetadata).
+
 import { useState } from "react";
 import { SignInButton, SignedIn, SignedOut } from "@clerk/nextjs";
 import {
@@ -332,7 +336,7 @@ function BasketView() {
   if (isError) {
     return <p className="text-sm text-destructive">{(error as Error).message}</p>;
   }
-  if (data.items.length === 0) {
+  if (!data || data.items.length === 0) {
     return <p className="text-sm text-muted-foreground">{t("basket.empty")}</p>;
   }
 
@@ -367,14 +371,15 @@ export default function BasketPage() {
       </h1>
 
       <SignedOut>
-        <div className="rounded-lg border px-4 py-10 text-center">
-          <p className="mb-4 text-sm text-muted-foreground">{t("basket.signedOut")}</p>
+        <div className="mb-6 flex flex-col gap-3 rounded-lg border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground">{t("basket.local")}</p>
           <SignInButton mode="modal">
-            <button className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">
+            <button className="shrink-0 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">
               {t("auth.login")}
             </button>
           </SignInButton>
         </div>
+        <BasketView />
       </SignedOut>
 
       <SignedIn>
