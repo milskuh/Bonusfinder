@@ -82,6 +82,7 @@ model Supermarket {
 
   offers       Offer[]
   priceHistory PriceHistory[]
+  dealArchive  DealArchive[]
 }
 
 model Product {
@@ -130,6 +131,7 @@ model Product {
   basketItems      BasketItem[]
   classification   ProductClassification?
   searchTermsCache ProductSearchTerms?
+  dealArchive      DealArchive[]
 
   @@index([category])
   @@index([subcategory])
@@ -276,6 +278,49 @@ model PriceHistory {
   itemPrice       Decimal?  @db.Decimal(10, 2)
 
   @@index([productId, recordedAt])
+}
+
+/// An offer that has ended, kept after src/scrapers/persist.ts deletes its Offer
+/// row (step 4). One row per Offer row, under the Offer's own id, so the number
+/// archived always equals the number deleted and a retried run writes nothing
+/// twice (src/scrapers/deal-archive.ts).
+///
+/// A store can run two offers on one product from the same day (Hoogvliet San
+/// Pellegrino "per blik" and "per pak"). To count how often a product was on
+/// offer, count distinct (productId, supermarketId, validFrom), not rows.
+model DealArchive {
+  /// The deleted Offer's id.
+  id String @id
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  supermarketId String
+  supermarket   Supermarket @relation(fields: [supermarketId], references: [id], onDelete: Cascade)
+
+  // The offer's last stored values; each column means what it means on Offer.
+  salePrice        Decimal?  @db.Decimal(10, 2)
+  originalPrice    Decimal?  @db.Decimal(10, 2)
+  salePriceMax     Decimal?  @db.Decimal(10, 2)
+  originalPriceMax Decimal?  @db.Decimal(10, 2)
+  discountPercent  Int?
+  offerText        String?
+  dealKind         DealKind?
+  dealMinQuantity  Int?
+  itemPrice        Decimal?  @db.Decimal(10, 2)
+  pricePerUnit     Decimal?  @db.Decimal(12, 4)
+  pricePerUnitOf   String?
+
+  /// The offer's planned run. An offer that left the ad early is kept until its
+  /// end date, so validUntil is that date, not the day it disappeared.
+  validFrom   DateTime
+  validUntil  DateTime
+  /// When the offer was first stored (Offer.createdAt).
+  firstSeenAt DateTime
+  archivedAt  DateTime @default(now())
+
+  @@index([productId, validFrom])
+  @@index([supermarketId, validFrom])
 }
 
 model User {

@@ -18,6 +18,8 @@
 //                    validity window are left alone; an offer is only ever deleted
 //                    once it is past its `validUntil`. (Matching lives in
 //                    offer-plan.ts.)
+//   * DealArchive  — a past-date offer is copied here, in the same transaction
+//                    that deletes it, so ended offers are kept (deal-archive.ts).
 //   * PriceHistory — a row is appended on first sighting or a price change, so the
 //                    price chart keeps a trail without piling up identical points
 //                    on every (e.g. daily) run. A sale point keeps the offer's
@@ -36,6 +38,7 @@ import { productMatchKey } from "./product-match";
 import { dealKey, matchSizeChanges } from "./size-change";
 import { redecide, writeDecisions } from "./redecide";
 import { changedFields } from "./write-diff";
+import { ARCHIVED_OFFER_FIELDS, archiveRows } from "./deal-archive";
 import { resolveImages } from "./image-check";
 import type { ScrapedOffer, Scraper } from "./types";
 
@@ -81,6 +84,8 @@ export interface PersistResult {
   imageFallbacks: number;
   /** Past-date offers removed. */
   expired: number;
+  /** Past-date offers copied to DealArchive just before (deal-archive.ts); equals `expired`. */
+  archived: number;
   /** Products whose category came from a cached classifier result (`llm`). */
   byClassifier: number;
   /** Of the products decided after writing, those on the review list. */
@@ -391,9 +396,17 @@ export async function persistOffers(
   );
 
   // 4. Apply everything in one transaction so readers never see a half-updated
-  //    ad: prune past-date offers, refresh the ones still running, insert the new
-  //    ones, and append any price-history points (sale and regular prices, in
-  //    one insert).
+  //    ad: archive and prune past-date offers, refresh the ones still running,
+  //    insert the new ones, and append any price-history points (sale and
+  //    regular prices, in one insert).
+  // The past-date offers are read first and then deleted by id, so exactly the
+  // rows that were archived are removed (deal-archive.ts). One that expires
+  // between the read and the delete can't: `now` is fixed for the whole run, and
+  // the running offers updated below are all on or after it.
+  const expiredOffers = await db.offer.findMany({
+    where: { supermarketId: market.id, validUntil: { lt: now } },
+    select: ARCHIVED_OFFER_FIELDS,
+  });
   // Sale points carry their deal (history-note.ts reads it); regular points don't.
   const point = (isOffer: boolean) => (h: { productId: string; price: number } & Partial<HistoryPoint>) => ({
     productId: h.productId,
@@ -412,9 +425,10 @@ export async function persistOffers(
     const stored = storedOffer.get(u.id);
     return !stored || changedFields(stored, { ...u.data, productId: u.productId }) !== null;
   });
-  const [expired] = await db.$transaction([
+  const [archived, expired] = await db.$transaction([
+    db.dealArchive.createMany({ data: archiveRows(expiredOffers), skipDuplicates: true }),
     db.offer.deleteMany({
-      where: { supermarketId: market.id, validUntil: { lt: now } },
+      where: { id: { in: expiredOffers.map((o) => o.id) }, validUntil: { lt: now } },
     }),
     // A row whose deal moved to another product moves with it (offer-plan.ts).
     ...updates.map((u) =>
@@ -441,6 +455,7 @@ export async function persistOffers(
     unchanged: plan.updates.length - updates.length,
     moved: plan.updates.filter((u) => u.productId).length,
     expired: expired.count,
+    archived: archived.count,
     deadImages,
     imageFallbacks,
     ...decided,

@@ -14,8 +14,9 @@
 // Per pair the older product stays, with its English name, category pin,
 // classifier result and favourites. It takes the newer product's pack size,
 // description, image, link and category (decided by the new code), and the newer
-// offer; the old offer is deleted. Price history, favourites and basket items of
-// the newer product move to the older one, then the newer product is deleted.
+// offer; the old offer is deleted. Price history, ended offers (DealArchive),
+// favourites and basket items of the newer product move to the older one, then
+// the newer product is deleted.
 //
 //   npm run db:merge-resized            # DRY RUN: the pairs and what moves
 //   npm run db:merge-resized -- --apply # merge them
@@ -120,6 +121,8 @@ async function merge(p: Pair): Promise<void> {
     await tx.offer.delete({ where: { id: p.keepOfferId } });
     await tx.offer.update({ where: { id: p.dropOfferId }, data: { productId: keep.id } });
     await tx.priceHistory.updateMany({ where: { productId: drop.id }, data: { productId: keep.id } });
+    // Ended offers (deal-archive.ts) are keyed by their own offer id, so they move without clashing.
+    await tx.dealArchive.updateMany({ where: { productId: drop.id }, data: { productId: keep.id } });
     // Favourites and basket items: a user who has both keeps the older one.
     for (const table of ["favorite", "basketItem"] as const) {
       const delegate = tx[table] as unknown as {
@@ -141,16 +144,17 @@ async function main() {
   const apply = process.argv.slice(2).includes("--apply");
   const pairs = await findPairs();
   const dropIds = pairs.map((p) => p.dropProductId);
-  const [favourites, basket, history] = [
+  const [favourites, basket, history, archived] = [
     await db.favorite.count({ where: { productId: { in: dropIds } } }),
     await db.basketItem.count({ where: { productId: { in: dropIds } } }),
     await db.priceHistory.count({ where: { productId: { in: dropIds } } }),
+    await db.dealArchive.count({ where: { productId: { in: dropIds } } }),
   ];
 
   const perStore = new Map<string, number>();
   for (const p of pairs) perStore.set(p.store, (perStore.get(p.store) ?? 0) + 1);
   console.log(`Deals stored twice after a pack-size change: ${pairs.length}`, Object.fromEntries(perStore));
-  console.log(`On the newer products, to move: ${history} price points, ${favourites} favourites, ${basket} basket items.`);
+  console.log(`On the newer products, to move: ${history} price points, ${archived} ended offers, ${favourites} favourites, ${basket} basket items.`);
   console.log(`Older products with an English name: ${pairs.filter((p) => p.nameEn).length}.\n`);
   for (const p of pairs) console.log(`  ${p.store} · ${p.name} (${p.nameEn ?? "no English name"}): size ${p.keepSize} → ${p.dropSize}`);
 
