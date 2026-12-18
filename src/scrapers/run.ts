@@ -23,6 +23,7 @@ import { db } from "../lib/db";
 import { persistOffers } from "./persist";
 import { BASELINE_RUNS, countRunning, dropVerdict } from "./ingestion-health";
 import { labelVerdict, MAPPED_STORES } from "./taxonomy";
+import { SizeMemo } from "./size-memo";
 import type { ScrapedOffer, Scraper } from "./types";
 
 const SCRAPERS: Scraper[] = [hoogvliet, albertHeijn, jumbo, aldi, lidl, dirk, dekamarkt, gall, plus, vomar];
@@ -65,6 +66,65 @@ const minOffersFor = (slug: string) => MIN_OFFERS[slug] ?? DEFAULT_MIN_OFFERS;
 // they pass their validity date; refresh with `db:scrape hoogvliet` when it lets
 // requests through.
 const BEST_EFFORT = new Set<string>(["gall", "hoogvliet"]);
+
+// Stores whose scraper asks one request per deal for its pack size, and so
+// remembers the answers (size-memo.ts, PackSizeMemo).
+const SIZE_MEMO_STORES = new Set<string>(["ah"]);
+
+/**
+ * The store's remembered pack sizes. The memo only saves requests: when it
+ * can't be read (the migration not yet applied), the scraper asks every deal.
+ */
+async function loadSizeMemo(store: string): Promise<SizeMemo | undefined> {
+  if (!SIZE_MEMO_STORES.has(store)) return undefined;
+  try {
+    const rows = await db.packSizeMemo.findMany({ where: { store } });
+    return new SizeMemo(
+      store,
+      rows.map((r) => ({
+        key: r.key,
+        contentAmount: r.contentAmount == null ? null : Number(r.contentAmount),
+        contentUnit: r.contentUnit,
+        checkedAt: r.checkedAt,
+      })),
+    );
+  } catch (err) {
+    console.error(`  ⚠ Pack-size memo not readable, asking every deal: ${firstLine(err)}`);
+    return new SizeMemo(store);
+  }
+}
+
+/** An error in one line: Prisma's code and its last line, which says what went wrong. */
+function firstLine(err: unknown): string {
+  const text = err instanceof Error ? err.message : String(err);
+  const code = (err as { code?: unknown })?.code;
+  const last = text.split("\n").map((l) => l.trim()).filter(Boolean).pop()?.slice(0, 200) ?? "";
+  return typeof code === "string" ? `${code}: ${last}` : last;
+}
+
+/** Save what this scrape learned. Never on a dry run; a failure only costs requests next time. */
+async function saveSizeMemo(memo: SizeMemo | undefined, dry: boolean): Promise<void> {
+  const changes = memo?.changes() ?? [];
+  if (!memo || changes.length === 0) return;
+  if (dry) {
+    console.log(`  Pack-size memo: ${changes.length} answers not saved (dry run).`);
+    return;
+  }
+  try {
+    await db.$transaction(
+      changes.map((c) =>
+        db.packSizeMemo.upsert({
+          where: { store_key: { store: memo.store, key: c.key } },
+          create: { store: memo.store, ...c },
+          update: { contentAmount: c.contentAmount, contentUnit: c.contentUnit, checkedAt: c.checkedAt },
+        }),
+      ),
+    );
+    console.log(`  Pack-size memo: ${changes.length} answers saved.`);
+  } catch (err) {
+    console.error(`  ⚠ Pack-size memo not saved: ${firstLine(err)}`);
+  }
+}
 
 async function main() {
   const args = process.argv.slice(2);
@@ -111,7 +171,9 @@ async function main() {
     const run: RunRecord = { store: scraper.slug, startedAt, status: "error", offers: null, running: null };
     console.log(`\n▶ Scraping ${scraper.name} (${scraper.slug})…`);
     try {
-      const offers = await scraper.scrape();
+      const sizeMemo = await loadSizeMemo(scraper.slug);
+      const offers = await scraper.scrape({ sizeMemo });
+      await saveSizeMemo(sizeMemo, dry);
       const secs = ((Date.now() - started) / 1000).toFixed(1);
       const running = countRunning(offers, startedAt);
       run.offers = offers.length;
@@ -154,6 +216,7 @@ async function main() {
           ...offers.map((o) => ({
             store: scraper.slug, name: o.name, brand: o.brand, storeCategory: o.storeCategory,
             description: o.description, category: o.category, categorySource: o.categorySource ?? null,
+            contentAmount: o.contentAmount, contentUnit: o.contentUnit,
           })),
         );
         // Categorisation evidence coverage (CATEGORIZATION_REDESIGN.md §4.1).
@@ -166,6 +229,11 @@ async function main() {
         console.log(
           `  Prices: sale price on ${count((o) => o.salePrice != null)}, regular price on ` +
             `${count((o) => o.originalPrice != null)}, discount % on ${count((o) => o.discountPercent != null)}.`,
+        );
+        const runningNow = (o: ScrapedOffer) => o.validFrom <= startedAt && o.validUntil >= startedAt;
+        console.log(
+          `  Pack size on ${count((o) => o.contentAmount != null)} ` +
+            `(running now: ${offers.filter((o) => runningNow(o) && o.contentAmount != null).length}/${offers.filter(runningNow).length}).`,
         );
         const byCategory = offers.reduce<Record<string, number>>((acc, o) => {
           acc[o.category] = (acc[o.category] ?? 0) + 1;

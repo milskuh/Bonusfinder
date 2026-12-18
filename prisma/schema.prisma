@@ -323,6 +323,22 @@ model DealArchive {
   @@index([supermarketId, validFrom])
 }
 
+/// What a store's product data said about a deal's pack size, so a scraper asks
+/// once per deal instead of every night (src/scrapers/size-memo.ts). Albert
+/// Heijn lists a group's pack sizes only per product, one request per group.
+/// Both amount and unit null: asked, and the products have no one pack size.
+model PackSizeMemo {
+  /// Supermarket.slug.
+  store         String
+  /// The deal's name, normalised (size-memo.ts memoKey).
+  key           String
+  contentAmount Decimal? @db.Decimal(10, 3)
+  contentUnit   String?
+  checkedAt     DateTime @default(now())
+
+  @@id([store, key])
+}
+
 model User {
   id         String   @id @default(cuid())
   externalId String   @unique // Clerk user id

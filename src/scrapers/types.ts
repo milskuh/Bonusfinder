@@ -4,6 +4,7 @@
 // offer listing into a list of `ScrapedOffer`s; `persist.ts` handles all
 // database writes so every source stays thin and uniform.
 import type { Category, CategorySource } from "@prisma/client";
+import type { SizeMemo } from "./size-memo";
 
 /** One offer as scraped from a supermarket, before it touches the database. */
 export interface ScrapedOffer {
@@ -85,5 +86,14 @@ export interface Scraper {
   name: string;
   logoUrl?: string;
   /** Fetch + parse the current offers. Should throw on hard failures. */
-  scrape(): Promise<ScrapedOffer[]>;
+  scrape(ctx?: ScrapeContext): Promise<ScrapedOffer[]>;
+}
+
+/** What run.ts hands a scraper besides the network. */
+export interface ScrapeContext {
+  /**
+   * Pack sizes this store's product data gave earlier (size-memo.ts), so a
+   * scraper that needs one request per deal for them asks only once.
+   */
+  sizeMemo?: SizeMemo;
 }

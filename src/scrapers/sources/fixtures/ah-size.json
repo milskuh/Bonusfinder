@@ -1,0 +1,230 @@
+{
+ "_note": "Trimmed from api.ah.nl bonuspage/v1/segment, 18 December 2026: per deal only the fields the pack-size tests read.",
+ "oneSize": {
+  "group": {
+   "segmentId": 825509,
+   "segmentDescription": "Alle AH Stamppotten 2-vaks-maaltijden 500 gram",
+   "discountLabels": [
+    {
+     "code": "DISCOUNT_FIXED_PRICE",
+     "price": 3.75
+    }
+   ],
+   "validityPeriod": {
+    "start": "2026-12-14",
+    "end": "2026-12-20"
+   }
+  },
+  "products": [
+   {
+    "title": "AH Stamppot zuurkool rookworst",
+    "salesUnitSize": "500 g",
+    "unitPriceDescription": "normale prijs per kg €9.38",
+    "isBonus": true,
+    "priceBeforeBonus": 4.69,
+    "currentPrice": 3.75
+   },
+   {
+    "title": "AH Hollandse stamppot boerenkool rookworst",
+    "salesUnitSize": "500 g",
+    "unitPriceDescription": "normale prijs per kg €9.38",
+    "isBonus": true,
+    "priceBeforeBonus": 4.69,
+    "currentPrice": 3.75
+   },
+   {
+    "title": "AH Stamppot hutspot hachee",
+    "salesUnitSize": "500 g",
+    "unitPriceDescription": "normale prijs per kg €9.98",
+    "isBonus": true,
+    "priceBeforeBonus": 4.99,
+    "currentPrice": 3.75
+   },
+   {
+    "title": "AH Stamppot spinazie gehaktballetjes",
+    "salesUnitSize": "500 g",
+    "unitPriceDescription": "normale prijs per kg €9.98",
+    "isBonus": true,
+    "priceBeforeBonus": 4.99,
+    "currentPrice": 3.75
+   },
+   {
+    "title": "AH Stamppot andijvie",
+    "salesUnitSize": "500 g",
+    "unitPriceDescription": "normale prijs per kg €9.98",
+    "isBonus": true,
+    "priceBeforeBonus": 4.99,
+    "currentPrice": 3.75
+   },
+   {
+    "title": "AH Stamppot bloemkool broccoli",
+    "salesUnitSize": "500 g",
+    "unitPriceDescription": "normale prijs per kg €9.98",
+    "isBonus": true,
+    "priceBeforeBonus": 4.99,
+    "currentPrice": 3.75
+   },
+   {
+    "title": "AH Stamppot witlof kaassaus",
+    "salesUnitSize": "500 g",
+    "unitPriceDescription": "normale prijs per kg €9.98",
+    "isBonus": true,
+    "priceBeforeBonus": 4.99,
+    "currentPrice": 3.75
+   }
+  ]
+ },
+ "mixedSizes": {
+  "group": {
+   "segmentId": 825489,
+   "segmentDescription": "AH Scharrelkipkluifjes, -hapjes of -vleugels",
+   "discountLabels": [
+    {
+     "code": "DISCOUNT_AMOUNT"
+    }
+   ],
+   "validityPeriod": {
+    "start": "2026-12-14",
+    "end": "2026-12-20"
+   }
+  },
+  "products": [
+   {
+    "title": "AH Scharrel kipkluifjes gemarineerd",
+    "salesUnitSize": "500 g",
+    "unitPriceDescription": "normale prijs per kg €7.78",
+    "isBonus": true,
+    "priceBeforeBonus": 3.89,
+    "currentPrice": 2.89
+   },
+   {
+    "title": "AH Scharrel kipborrelhapjes gemarineerd",
+    "salesUnitSize": "900 g",
+    "unitPriceDescription": "normale prijs per kg €6.94",
+    "isBonus": true,
+    "priceBeforeBonus": 6.25,
+    "currentPrice": 5.25
+   },
+   {
+    "title": "AH Scharrel kipkluifjes",
+    "salesUnitSize": "500 g",
+    "unitPriceDescription": "normale prijs per kg €7.98",
+    "isBonus": true,
+    "priceBeforeBonus": 3.99,
+    "currentPrice": 2.99
+   },
+   {
+    "title": "AH Scharrel kipborrelhapjes",
+    "salesUnitSize": "900 g",
+    "unitPriceDescription": "normale prijs per kg €6.89",
+    "isBonus": true,
+    "priceBeforeBonus": 6.2,
+    "currentPrice": 5.2
+   },
+   {
+    "title": "AH Scharrel kippenvleugels",
+    "salesUnitSize": "ca. 530 g",
+    "unitPriceDescription": "normale prijs per kg €6.89",
+    "isBonus": true,
+    "priceBeforeBonus": 3.65,
+    "currentPrice": 2.65
+   },
+   {
+    "title": "AH Scharrel chickenwings pikant",
+    "salesUnitSize": "500 g",
+    "unitPriceDescription": "normale prijs per kg €7.18",
+    "isBonus": true,
+    "priceBeforeBonus": 3.59,
+    "currentPrice": 2.59
+   }
+  ]
+ },
+ "multipack": {
+  "group": {
+   "segmentId": 825527,
+   "segmentDescription": "Pepsi, Rivella of 7UP 1.5 literflessen 4-pack",
+   "discountLabels": [
+    {
+     "code": "DISCOUNT_PERCENTAGE",
+     "percentage": 50
+    }
+   ],
+   "validityPeriod": {
+    "start": "2026-12-14",
+    "end": "2026-12-20"
+   }
+  },
+  "products": [
+   {
+    "title": "Pepsi Zero sugar cola 4-pack",
+    "salesUnitSize": "4 x 1,5 l",
+    "unitPriceDescription": "normale prijs per liter €1.83",
+    "isBonus": true,
+    "priceBeforeBonus": 10.99,
+    "currentPrice": 5.49
+   },
+   {
+    "title": "Rivella Rivella 4-pack",
+    "salesUnitSize": "4 x 1,5 l",
+    "unitPriceDescription": "normale prijs per liter €2.06",
+    "isBonus": true,
+    "priceBeforeBonus": 12.35,
+    "currentPrice": 6.17
+   },
+   {
+    "title": "Pepsi Cola 4-pack",
+    "salesUnitSize": "4 x 1,5 l",
+    "unitPriceDescription": "normale prijs per liter €1.83",
+    "isBonus": true,
+    "priceBeforeBonus": 10.99,
+    "currentPrice": 5.49
+   }
+  ]
+ },
+ "noSize": {
+  "group": {
+   "segmentId": 831444,
+   "segmentDescription": "Alle AH 2- tot 4-persoons Gesneden verspakketten",
+   "discountLabels": [
+    {
+     "code": "DISCOUNT_AMOUNT"
+    }
+   ],
+   "validityPeriod": {
+    "start": "2026-12-14",
+    "end": "2026-12-20"
+   }
+  },
+  "products": [
+   {
+    "title": "AH Gesneden verspakket nasi",
+    "salesUnitSize": "2-3 pers|15 min",
+    "isBonus": true,
+    "priceBeforeBonus": 6.99,
+    "currentPrice": 5.99
+   },
+   {
+    "title": "AH Gesneden verspakket bami",
+    "salesUnitSize": "2-3 pers|20 min",
+    "isBonus": true,
+    "priceBeforeBonus": 6.99,
+    "currentPrice": 5.99
+   },
+   {
+    "title": "AH Gesneden verspakket gehaktschotel",
+    "salesUnitSize": "2-3 pers|15 min",
+    "unitPriceDescription": "normale prijs per kg €6.96",
+    "isBonus": true,
+    "priceBeforeBonus": 6.89,
+    "currentPrice": 5.89
+   },
+   {
+    "title": "AH Gesneden verspakket pompoen risotto",
+    "salesUnitSize": "2-3 pers|30 min",
+    "isBonus": true,
+    "priceBeforeBonus": 6.89,
+    "currentPrice": 5.89
+   }
+  ]
+ }
+}

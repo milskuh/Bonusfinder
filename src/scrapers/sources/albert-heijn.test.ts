@@ -1,11 +1,17 @@
-// Unit tests for the Albert Heijn scraper's date handling. Run with `npm test`.
+// Unit tests for the Albert Heijn scraper. Run with `npm test`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { SizeMemo } from "../size-memo";
 import {
   asDate,
   groupPrices,
   parseBonusGroup,
   parseBonusProduct,
+  segmentSize,
+  sizeForName,
+  sizeStep,
   wantsGroupPrices,
   withGroupPrices,
   type BonusGroup,
@@ -315,4 +321,85 @@ test("groupPrices: sets, free items and half price get no price per product", ()
   }
   assert.equal(wantsGroupPrices(chicken), true);
   assert.equal(wantsGroupPrices({ ...chicken, segmentId: undefined }), false);
+});
+
+// --- Pack size from AH's own labels (salesUnitSize) -------------------------
+// Real deals of 18 December 2026, trimmed (fixtures/ah-size.json).
+
+interface SizeFixture {
+  group: BonusGroup;
+  products: BonusProduct[];
+}
+const sizeFixtures = JSON.parse(readFileSync(join(__dirname, "fixtures", "ah-size.json"), "utf8")) as Record<
+  "oneSize" | "mixedSizes" | "multipack" | "noSize",
+  SizeFixture
+>;
+
+test("segmentSize: every product 500 g is a 500 g deal", () => {
+  const { products } = sizeFixtures.oneSize; // Alle AH Stamppotten, 7 products
+  assert.deepEqual(segmentSize(products), { contentAmount: 0.5, contentUnit: "kg" });
+});
+
+test("segmentSize: 500 g, 900 g and ca. 530 g is no one size", () => {
+  assert.equal(segmentSize(sizeFixtures.mixedSizes.products), null);
+});
+
+test("segmentSize: a 4-pack of 1,5 l is 6 l", () => {
+  assert.deepEqual(segmentSize(sizeFixtures.multipack.products), { contentAmount: 6, contentUnit: "l" });
+});
+
+test("segmentSize: persons and minutes are no pack size", () => {
+  assert.equal(segmentSize(sizeFixtures.noSize.products), null); // "2-3 pers|15 min"
+});
+
+test("segmentSize: a product not on bonus doesn't count; none at all is null", () => {
+  const { products } = sizeFixtures.oneSize;
+  assert.deepEqual(segmentSize([...products, { title: "x", salesUnitSize: "1 kg", isBonus: false }]), {
+    contentAmount: 0.5,
+    contentUnit: "kg",
+  });
+  assert.equal(segmentSize([]), null);
+});
+
+test("groupPrices: the group's size comes from AH's labels, not from prices", () => {
+  const { group, products } = sizeFixtures.multipack; // 50% korting, 3 priced products
+  const prices = groupPrices(group, products)!;
+  assert.equal(prices.contentAmount, 6);
+  assert.equal(prices.contentUnit, "l");
+  // A name that already states the same size keeps it: the same match key.
+  const { group: stamp, products: stampProducts } = sizeFixtures.oneSize;
+  const stampPrices = groupPrices(stamp, stampProducts)!;
+  assert.equal(stampPrices.contentAmount, 0.5);
+});
+
+test("sizeForName: a name with another size keeps its own (no new match key)", () => {
+  const size = { contentAmount: 0.5, contentUnit: "kg" as const };
+  assert.deepEqual(sizeForName("Alle AH Stamppotten", size), size);
+  assert.deepEqual(sizeForName("Alle AH Stamppotten 2-vaks-maaltijden 500 gram", size), size);
+  assert.equal(sizeForName("Alle AH Stamppotten 2-vaks-maaltijden 450 gram", size), null);
+  assert.equal(sizeForName("Alle AH Stamppotten", null), null);
+});
+
+test("sizeStep: ask only for a deal without a size the memo doesn't know", () => {
+  const offer = parseBonusGroup(sizeFixtures.mixedSizes.group)!;
+  const memo = new SizeMemo("ah");
+  assert.deepEqual(sizeStep(offer, memo), { ask: true });
+  assert.deepEqual(sizeStep(offer, undefined), { ask: true });
+
+  // A size from the name or from prices: nothing to ask.
+  const named = parseBonusGroup(sizeFixtures.oneSize.group)!; // "… 500 gram"
+  assert.deepEqual(sizeStep(named, memo), { ask: false, offer: named });
+  const sized = { ...offer, contentAmount: 1, contentUnit: "kg" };
+  assert.deepEqual(sizeStep(sized, memo), { ask: false, offer: sized });
+
+  // Remembered: the size is sent again without a request, every scrape.
+  memo.remember(offer.name, { contentAmount: 0.9, contentUnit: "kg" });
+  const step = sizeStep(offer, memo);
+  assert.equal(step.ask, false);
+  assert.equal(!step.ask && step.offer.contentAmount, 0.9);
+
+  // Remembered "no one size": not asked again either.
+  const multi = parseBonusGroup(sizeFixtures.noSize.group)!;
+  memo.remember(multi.name, null);
+  assert.deepEqual(sizeStep(multi, memo), { ask: false, offer: multi });
 });
