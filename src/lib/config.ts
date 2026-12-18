@@ -26,7 +26,7 @@ export const APP_NAME_IN_TEXT = "check de bonus";
 export const SCRAPE_FREQUENCY = { nl: "drie keer per dag", en: "three times a day" } as const;
 
 /** When the privacy policy last changed (YYYY-MM-DD): shown on /privacy and its sitemap lastmod. */
-export const PRIVACY_UPDATED = "2026-12-09";
+export const PRIVACY_UPDATED = "2026-12-18";
 
 export const OWNER: {
   legalName: string | null;
