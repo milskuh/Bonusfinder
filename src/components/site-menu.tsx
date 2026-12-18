@@ -138,7 +138,7 @@ function Chevron({ open }: { open: boolean }) {
 }
 
 export function SiteMenu() {
-  const { locale } = useLang();
+  const { locale, t } = useLang();
   const text = TEXT[locale];
   const pathname = usePathname();
   const [panel, setPanel] = useState<Panel>(null);
@@ -352,6 +352,12 @@ export function SiteMenu() {
           >
             {locale === "en" ? GUIDES.nameEn : GUIDES.name}
           </Link>
+          {/* On a phone the header has no room for the favorites link before
+              signing in (header-nav.tsx), so it is here. A plain link: the
+              favorites page is a client page that loads its own data. */}
+          <a href="/favorites" onClick={close} className={`${linkClass} font-medium sm:hidden`}>
+            {t("nav.favorites")}
+          </a>
         </div>
       </nav>
     </div>

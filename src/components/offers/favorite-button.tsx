@@ -1,7 +1,6 @@
 "use client";
 
 import { Heart } from "lucide-react";
-import { SignInButton, useAuth } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/components/language-provider";
 import { useFavoriteIds, useToggleFavorite } from "@/hooks/use-favorites";
@@ -21,24 +20,10 @@ export function FavoriteButton({
   className?: string;
 }) {
   const { t } = useLang();
-  const { isSignedIn } = useAuth();
+  // Signed in: saved on the account. Signed out: saved in this browser at once,
+  // with a short notice (use-favorites.ts); no sign-in window.
   const { data: ids } = useFavoriteIds();
   const toggle = useToggleFavorite();
-
-  // Signed out: the heart opens the Clerk sign-in modal instead of mutating.
-  if (!isSignedIn) {
-    return (
-      <SignInButton mode="modal">
-        <button
-          className={cn(base, className)}
-          aria-label={t("fav.login")}
-          title={t("fav.login")}
-        >
-          <Heart className="size-[18px]" />
-        </button>
-      </SignInButton>
-    );
-  }
 
   const isFav = ids?.has(productId) ?? false;
 

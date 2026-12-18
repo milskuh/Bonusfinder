@@ -1,5 +1,9 @@
 "use client";
 
+// Favorites: the account's when signed in, else the ones kept in this browser
+// (looked up with their deals now). Both show the same cards. Stays noindex
+// (layout.tsx, accountPageMetadata).
+
 import { SignInButton, SignedIn, SignedOut } from "@clerk/nextjs";
 import { Heart } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
@@ -7,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLang } from "@/components/language-provider";
 import { ProductName } from "@/components/product-name";
-import { useFavorites, useToggleFavorite, type FavoriteItem } from "@/hooks/use-favorites";
+import { useFavorites, useLocalFavorites, useToggleFavorite, type FavoriteItem } from "@/hooks/use-favorites";
 
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
 
@@ -69,9 +73,37 @@ function FavoriteCard({ fav }: { fav: FavoriteItem }) {
   );
 }
 
-function FavoritesList() {
+type FavoritesQuery = {
+  data: { items: FavoriteItem[] } | undefined;
+  isPending: boolean;
+  isError: boolean;
+  error: unknown;
+};
+
+function AccountFavorites() {
+  return <FavoritesList query={useFavorites()} />;
+}
+
+function LocalFavorites() {
   const { t } = useLang();
-  const { data, isPending, isError, error } = useFavorites();
+  return (
+    <>
+      <div className="mb-6 flex flex-col gap-3 rounded-lg border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted-foreground">{t("favorites.local")}</p>
+        <SignInButton mode="modal">
+          <button className="shrink-0 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">
+            {t("auth.login")}
+          </button>
+        </SignInButton>
+      </div>
+      <FavoritesList query={useLocalFavorites()} />
+    </>
+  );
+}
+
+function FavoritesList({ query }: { query: FavoritesQuery }) {
+  const { t } = useLang();
+  const { data, isPending, isError, error } = query;
 
   if (isPending) {
     return (
@@ -87,14 +119,14 @@ function FavoritesList() {
     return <p className="text-sm text-destructive">{(error as Error).message}</p>;
   }
 
-  if (data.items.length === 0) {
+  if (!data || data.items.length === 0) {
     return <p className="text-sm text-muted-foreground">{t("favorites.empty")}</p>;
   }
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {data.items.map((fav) => (
-        <FavoriteCard key={fav.id} fav={fav} />
+        <FavoriteCard key={fav.productId} fav={fav} />
       ))}
     </div>
   );
@@ -107,18 +139,11 @@ export default function FavoritesPage() {
       <h1 className="mb-6 text-2xl font-bold tracking-tight">{t("favorites.title")}</h1>
 
       <SignedOut>
-        <div className="rounded-lg border px-4 py-10 text-center">
-          <p className="mb-4 text-sm text-muted-foreground">{t("favorites.signedOut")}</p>
-          <SignInButton mode="modal">
-            <button className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">
-              {t("auth.login")}
-            </button>
-          </SignInButton>
-        </div>
+        <LocalFavorites />
       </SignedOut>
 
       <SignedIn>
-        <FavoritesList />
+        <AccountFavorites />
       </SignedIn>
     </main>
   );

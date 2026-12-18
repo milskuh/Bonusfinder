@@ -13,6 +13,7 @@ import {
 } from "@clerk/nextjs";
 import { useLang, LanguageToggle } from "@/components/language-provider";
 import { ThemeToggle } from "@/components/theme-provider";
+import { cn } from "@/lib/utils";
 
 // Clerk's default buttons render as bare ~24px text links; our own children give
 // them a proper padded tap target (and a brand CTA for sign-up).
@@ -36,6 +37,13 @@ export function HeaderNav() {
           page jumped down (CLS 0.22). Until then, the same two buttons as plain
           links to the sign-in and sign-up pages hold their place; they also work
           when Clerk is slow or blocked. */}
+      {/* Favorites work signed in and out (signed out they are kept in this
+          browser), so from 640 px the link is always there, also while Clerk
+          loads. A phone has no room for it next to the sign-in buttons: there it
+          shows signed in (below), and signed out it is in the menu (site-menu.tsx). */}
+      <a href="/favorites" className={cn(linkClass, "hidden sm:inline-flex")}>
+        {t("nav.favorites")}
+      </a>
       <ClerkLoading>
         <a href="/sign-in" rel="nofollow" className={loginClass}>
           {t("auth.login")}
@@ -45,10 +53,7 @@ export function HeaderNav() {
         </a>
       </ClerkLoading>
       <SignedIn>
-        <a
-          href="/favorites"
-          className={linkClass}
-        >
+        <a href="/favorites" className={cn(linkClass, "sm:hidden")}>
           {t("nav.favorites")}
         </a>
         <a
