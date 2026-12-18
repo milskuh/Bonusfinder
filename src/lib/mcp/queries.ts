@@ -526,25 +526,21 @@ async function priceList(input: ShoppingListInput, now: Date) {
     });
   };
 
-  // The optimiser orders stores by total alone, which ranks a store that has one
-  // item cheap above one that has the whole list. For "where do I shop" the
-  // store that covers the most items wins first, then the lower total.
-  const perStore = [...result.singleStore.perStore]
-    .sort((a, b) => b.coverage.covered - a.coverage.covered || a.totalCents - b.totalCents)
-    .map((p) => {
-      const have = new Set(p.lines.map((l) => l.productId));
-      return {
-        supermarkt: p.supermarket.name,
-        supermarkt_id: p.supermarket.slug,
-        totaal: fromCents(p.totalCents),
-        items_gevonden: `${p.coverage.covered} van ${p.coverage.total}`,
-        regels: p.lines.map((l) =>
-          lineFor(l.productId, p.supermarket.slug, l.quantity, l.unitPriceCents, l.lineTotalCents),
-        ),
-        ontbreekt: lines.filter((l) => !have.has(l.productId)).map((l) => l.product.name),
-        winkelpagina: listingLink({ supermarket: p.supermarket.slug, timeframe }),
-      };
-    });
+  // The optimiser already orders stores by most items covered, then lower total.
+  const perStore = result.singleStore.perStore.map((p) => {
+    const have = new Set(p.lines.map((l) => l.productId));
+    return {
+      supermarkt: p.supermarket.name,
+      supermarkt_id: p.supermarket.slug,
+      totaal: fromCents(p.totalCents),
+      items_gevonden: `${p.coverage.covered} van ${p.coverage.total}`,
+      regels: p.lines.map((l) =>
+        lineFor(l.productId, p.supermarket.slug, l.quantity, l.unitPriceCents, l.lineTotalCents),
+      ),
+      ontbreekt: lines.filter((l) => !have.has(l.productId)).map((l) => l.product.name),
+      winkelpagina: listingLink({ supermarket: p.supermarket.slug, timeframe }),
+    };
+  });
 
   const best = perStore[0];
 

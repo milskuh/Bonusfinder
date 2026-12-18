@@ -35,6 +35,8 @@ import type { NeedsAttentionItem, OptimizeBasketResult } from "@/lib/queries/bas
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
 /** Integer cents → formatted euros (same money handling as the offer card). */
 const fmt = (cents: number) => euro.format(cents / 100);
+const pct = (n: number, locale: string) =>
+  n.toLocaleString(locale === "en" ? "en-GB" : "nl-NL", { maximumFractionDigits: 1 });
 
 // --- Small building blocks ---------------------------------------------------
 
@@ -133,20 +135,24 @@ function BasketItemRow({ item }: { item: BasketListItem }) {
 
 // --- Optimisation strategies -------------------------------------------------
 
-function SavingsCallout({ savings }: { savings: OptimizeBasketResult["savings"] }) {
-  const { t } = useLang();
-  // Only ever advertise a positive saving (see basket.ts — amountCents can be ≤ 0
-  // when no single store covers the whole basket).
-  if (savings.amountCents <= 0 || !savings.mostExpensiveStore) return null;
+// A named, bounded comparison with one store that has every priced product:
+// never a promise about the whole grocery bill.
+function ComparisonCallout({ savings }: { savings: OptimizeBasketResult["savings"] }) {
+  const { t, locale } = useLang();
+  // Shown only when such a store exists and the difference is positive (basket.ts).
+  if (savings.amountCents <= 0 || !savings.compareStore) return null;
   return (
     <div className="rounded-xl border border-brand/30 bg-brand/5 px-5 py-4">
       <p className="text-lg font-bold text-brand">
-        {t("basket.savings", { amount: fmt(savings.amountCents) })}
+        {t("basket.compare", {
+          amount: fmt(savings.amountCents),
+          store: savings.compareStore.name,
+        })}
       </p>
       <p className="text-sm text-muted-foreground">
-        {t("basket.savingsDetail", {
-          percent: savings.percent,
-          store: savings.mostExpensiveStore.name,
+        {t("basket.compareDetail", {
+          percent: pct(savings.percent, locale),
+          store: savings.compareStore.name,
         })}
       </p>
     </div>
@@ -163,7 +169,7 @@ function MultiStoreCard({ multi }: { multi: OptimizeBasketResult["multiStore"] }
           {t("basket.multiStore.title")}
         </CardTitle>
         <CardDescription>
-          {t("basket.multiStore.subtitle")} · {t("basket.multiStore.stores", { n: multi.storeCount })}
+          {t("basket.multiStore.subtitle")} · {t(multi.storeCount === 1 ? "basket.multiStore.store" : "basket.multiStore.stores", { n: multi.storeCount })}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -198,11 +204,20 @@ function MultiStoreCard({ multi }: { multi: OptimizeBasketResult["multiStore"] }
   );
 }
 
-function SingleStoreCard({ single }: { single: OptimizeBasketResult["singleStore"] }) {
+function SingleStoreCard({
+  single,
+  products,
+}: {
+  single: OptimizeBasketResult["singleStore"];
+  /** Every product in the basket, in basket order. */
+  products: Array<{ productId: string; product: NeedsAttentionItem["product"] }>;
+}) {
   const { t, locale } = useLang();
   const best = single.best;
   if (!best) return null;
   const partial = best.coverage.covered < best.coverage.total;
+  const here = new Set(best.lines.map((l) => l.productId));
+  const missing = products.filter((p) => !here.has(p.productId));
   return (
     <Card>
       <CardHeader>
@@ -210,7 +225,9 @@ function SingleStoreCard({ single }: { single: OptimizeBasketResult["singleStore
           <Store className="size-4 text-brand" aria-hidden />
           {t("basket.singleStore.title")}
         </CardTitle>
-        <CardDescription>{t("basket.singleStore.subtitle")}</CardDescription>
+        <CardDescription>
+          {t(partial ? "basket.singleStore.subtitlePartial" : "basket.singleStore.subtitle")}
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex items-center justify-between gap-3">
@@ -244,6 +261,17 @@ function SingleStoreCard({ single }: { single: OptimizeBasketResult["singleStore
             );
           })}
         </ul>
+        {missing.length > 0 && (
+          <p className="border-t pt-3 text-sm text-muted-foreground">
+            {t("basket.singleStore.missing")}{" "}
+            {missing.map((m, i) => (
+              <span key={m.productId}>
+                {i > 0 && ", "}
+                <ProductName product={m.product} locale={locale} />
+              </span>
+            ))}
+          </p>
+        )}
       </CardContent>
     </Card>
   );
@@ -304,11 +332,14 @@ function OptimizationSection() {
 
   return (
     <div className="space-y-4">
-      <SavingsCallout savings={data.savings} />
+      <ComparisonCallout savings={data.savings} />
       {data.pricedItemCount > 0 ? (
         <div className="grid items-start gap-4 md:grid-cols-2">
           <MultiStoreCard multi={data.multiStore} />
-          <SingleStoreCard single={data.singleStore} />
+          <SingleStoreCard
+            single={data.singleStore}
+            products={[...data.multiStore.lines, ...data.needsAttention]}
+          />
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">{t("basket.noPricedItems")}</p>
