@@ -1,0 +1,50 @@
+{
+  "source": "hoogvliet.nl/aanbiedingen, __NEXT_DATA__ props.pageProps.promotionPeriods[].groups[].items[], 18 December 2026. Trimmed to the fields parseItem reads.",
+  "period": { "weekNr": "2026-51", "validFrom": "2026-12-15T23:00:00Z", "validTo": "2026-12-27T22:59:00Z" },
+  "items": [
+    {
+      "sku": "202651041",
+      "display_name": "Luxe kipdijrollade",
+      "brand": { "value": "Hoogvliet" },
+      "discount_label": "per bak",
+      "discount_label_bottom": 6.99,
+      "meta_original_price": { "value": "11.99" },
+      "meta_promotion_price": { "value": "6.99" },
+      "promotion_meta_data": { "valid_from": "2026-12-15T23:00:00Z", "valid_to": "2026-12-27T22:59:00Z", "promotie_beschrijving": "Per stuk", "actietype": "ACTIE" },
+      "sub_title_attributes": { "volume": "750", "unit": "Gram" }
+    },
+    {
+      "sku": "202651114",
+      "display_name": "Heineken",
+      "brand": { "value": "Heineken" },
+      "discount_label": "per doos",
+      "discount_label_bottom": 12.99,
+      "meta_original_price": { "value": "13.99" },
+      "meta_promotion_price": { "value": "12.99" },
+      "promotion_meta_data": { "valid_from": "2026-12-15T23:00:00Z", "valid_to": "2026-12-27T22:59:00Z", "promotie_beschrijving": "Doos met 24 flesjes van 0.25 liter", "actietype": "ACTIE" },
+      "sub_title_attributes": { "volume": "24", "unit": "Stuks" }
+    },
+    {
+      "sku": "202651036",
+      "display_name": "Ambachtelijke cordon bleu",
+      "brand": { "value": "Hoogvliet" },
+      "discount_label": "per bak",
+      "discount_label_bottom": 2.49,
+      "meta_original_price": { "value": "3.99" },
+      "meta_promotion_price": { "value": "2.49" },
+      "promotion_meta_data": { "valid_from": "2026-12-15T23:00:00Z", "valid_to": "2026-12-27T22:59:00Z", "promotie_beschrijving": "Per schaal 2 stuks", "actietype": "ACTIE" },
+      "sub_title_attributes": { "volume": "340", "unit": "Gram" }
+    },
+    {
+      "sku": "202651251",
+      "display_name": "Galia meloen",
+      "brand": { "value": "" },
+      "discount_label": "per stuk",
+      "discount_label_bottom": 1.99,
+      "meta_original_price": { "value": "2.29" },
+      "meta_promotion_price": { "value": "1.99" },
+      "promotion_meta_data": { "valid_from": "2026-12-15T23:00:00Z", "valid_to": "2026-12-27T22:59:00Z", "promotie_beschrijving": "Per stuk", "actietype": "ACTIE" },
+      "sub_title_attributes": { "volume": "1", "unit": "Stuk" }
+    }
+  ]
+}

@@ -44,6 +44,7 @@
 import * as cheerio from "cheerio";
 import { decideCategory } from "../decide";
 import { normalizePrice } from "../normalize";
+import { parseSourceSize } from "../source-size";
 import type { ScrapedOffer, Scraper } from "../types";
 
 const ORIGIN = "https://www.gall.nl";
@@ -185,6 +186,8 @@ export function tileToOffer(
 /**
  * Parse Gall's `variant` pack size ("75CL", "100CL", "70CL", "1.5L", "1ST") to a
  * base unit. Volumes normalise to litres; a bare piece count ("1ST") → stuk.
+ * A multipack ("6X33CL", "4X6X33CL") is the total, read by parseSourceSize (1.98 l,
+ * 7.92 l); one without a volume ("2X6XFL") or with two ("1X50CL-1X70CL") has none.
  */
 export function parseVariant(variant: string | undefined): {
   contentAmount: number | null;
@@ -193,7 +196,7 @@ export function parseVariant(variant: string | undefined): {
   if (!variant) return { contentAmount: null, contentUnit: null };
   const s = variant.toLowerCase().replace(",", ".");
   const m = s.match(/(\d+(?:\.\d+)?)\s*(cl|ml|l|st|stuks?|x)?/);
-  if (!m) return { contentAmount: null, contentUnit: null };
+  if (!m || m[2] === "x") return parseSourceSize(variant) ?? { contentAmount: null, contentUnit: null };
   const value = parseFloat(m[1]);
   if (!Number.isFinite(value)) return { contentAmount: null, contentUnit: null };
   switch (m[2]) {

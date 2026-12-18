@@ -1,8 +1,11 @@
 // Unit tests for the Dirk scraper's pure helpers. Run with `npm test`.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Category } from "@prisma/client";
 import {
+  dirkSize,
   parseSalePrice,
   parseOriginalPrice,
   parseDirkContent,
@@ -223,4 +226,62 @@ test("parseOffersPage: ACTIE van X computes a real discount, Op=Op → offerText
   assert.equal(o.offerText, "Op=Op");
   assert.equal(o.category, Category.FRUIT); // "aardbeien"
   assert.deepEqual({ a: o.contentAmount, u: o.contentUnit }, { a: 0.5, u: "kg" }); // 2 x 250 g
+});
+
+// --- Pack size: the subtitle, else the price label (fixtures/dirk-size.json) ---
+
+type DirkCard = { page: string; section: string; id: string; name: string; label: string; subtitle: string; large: string; small: string };
+const dirkCards = (JSON.parse(readFileSync(join(__dirname, "fixtures", "dirk-size.json"), "utf8")) as { cards: DirkCard[] }).cards;
+
+/** The fixture cards of one page in Dirk's markup, as parseOffersPage reads it. */
+function dirkPageHtml(page: string): string {
+  const sections = [...new Set(dirkCards.filter((c) => c.page === page).map((c) => c.section))];
+  return sections
+    .map(
+      (section) =>
+        `<section class="department"><h2>${section}</h2>` +
+        dirkCards
+          .filter((c) => c.page === page && c.section === section)
+          .map(
+            (c) =>
+              `<article data-product-id="${c.id}"><div class="price-container"><div class="label price-label">` +
+              `<span class="description">${c.label}</span></div><div class="price">` +
+              `<span class="hasEuros price-large">${c.large}</span><span class="price-small">${c.small}</span></div></div>` +
+              `<a class="bottom"><p class="title">${c.name}</p><span class="subtitle">${c.subtitle}</span></a></article>`,
+          )
+          .join("") +
+        `</section>`,
+    )
+    .join("");
+}
+const dirkSizes = (page: string) =>
+  new Map(
+    parseOffersPage(dirkPageHtml(page), new Date(2026, 11, 18), { sizeFromLabel: page === "/aanbiedingen" }).map((o) => [
+      o.name,
+      { contentAmount: o.contentAmount, contentUnit: o.contentUnit },
+    ]),
+  );
+
+test("Dirk size: the price label fills in on /aanbiedingen when the subtitle has none", () => {
+  const sizes = dirkSizes("/aanbiedingen");
+  assert.deepEqual(sizes.get("De Vleeschmeesters Kipvleugels"), { contentAmount: 0.8, contentUnit: "kg" }); // "800 GRAM"
+  assert.deepEqual(sizes.get("Campina yoghurt Griekse stijl"), { contentAmount: 1, contentUnit: "kg" }); // "1 KILO"
+});
+
+test("Dirk size: the subtitle still wins over the label", () => {
+  // Loose ginger: the label is the weight the price is for, the subtitle the size.
+  assert.deepEqual(dirkSizes("/aanbiedingen").get("Gember los"), { contentAmount: 1, contentUnit: "kg" });
+});
+
+test("Dirk size: no label size on /kanskoopjes, 'PER STUK', or a choice of two packs", () => {
+  // "750 ML" is what the storage jar holds.
+  assert.deepEqual(dirkSizes("/kanskoopjes").get("Glazen voorraadpot 750ml"), { contentAmount: null, contentUnit: null });
+  const sizes = dirkSizes("/aanbiedingen");
+  assert.deepEqual(sizes.get("Granaatappel"), { contentAmount: null, contentUnit: null });
+  assert.deepEqual(sizes.get("Page toiletpapier"), { contentAmount: null, contentUnit: null }); // "Pak 9 of 12 rollen"
+  // A kanskoopjes section is non-food on /aanbiedingen too.
+  const onAanbiedingen = parseOffersPage(dirkPageHtml("/kanskoopjes"), new Date(2026, 11, 18), { sizeFromLabel: true });
+  assert.equal(onAanbiedingen[0].contentAmount, null);
+  const jar = dirkCards.find((c) => c.page === "/kanskoopjes")!;
+  assert.deepEqual(dirkSize(jar.name, jar.subtitle, jar.label, false), { contentAmount: null, contentUnit: null });
 });

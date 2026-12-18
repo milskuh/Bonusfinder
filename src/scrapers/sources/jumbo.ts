@@ -24,6 +24,10 @@
 // no promo price there, so their pages are not fetched. We never synthesise a
 // price: every price is one Jumbo shows for a product.
 //
+// The pack size comes from the same two places: the tile's subtitle ("Zak 500
+// gram") and, on the detail pages we fetch for prices anyway, each product's
+// subtitle ("500 G"). No page is fetched for the size alone (jumboPackSize).
+//
 // robots.txt (verified 2026-07-30, again 2026-12-13): jumbo.com only Disallows
 // internal keyword search and login/personal pages — `/aanbiedingen/` and its
 // detail pages are allowed, with no crawl delay. One request at a time with a
@@ -31,6 +35,7 @@
 import { parseDeal } from "../../lib/deal";
 import { categorize } from "../categorize";
 import { normalizePrice, statedDiscountPercent } from "../normalize";
+import { parseSourceSize, sharedSize, type SourceSize } from "../source-size";
 import type { ScrapedOffer, Scraper } from "../types";
 
 const ORIGIN = "https://www.jumbo.com";
@@ -226,6 +231,7 @@ export function promotionToOffer(promo: JumboPromotion, today = new Date()): Scr
   const validUntil = isoToDate(promo.end?.iso) ?? new Date(today.getTime() + 7 * 864e5);
   const deepLink = promo.url ? new URL(promo.url, ORIGIN).toString() : null;
   const category = categorize(name, [promo.subtitle, deslug(promo.url)]);
+  const size = jumboPackSize(promo.subtitle);
 
   return {
     name,
@@ -241,11 +247,71 @@ export function promotionToOffer(promo: JumboPromotion, today = new Date()): Scr
     originalPrice: null, // the overview has none; see withDetailPrices
     discountPercent: jumboDiscountPercent(promoTag, promo.subtitle),
     offerText: promoTag,
-    contentAmount: null,
-    contentUnit: null,
+    contentAmount: size?.contentAmount ?? null,
+    contentUnit: size?.contentUnit ?? null,
     validFrom,
     validUntil,
   };
+}
+
+// --- Pack size (pure, exported for testing) ---------------------------------
+
+/**
+ * The pack size Jumbo states for a promotion, read from the tile's subtitle
+ * ("Zak 500 gram", "Tray blikken á 24x250ml"; jumboTileSize) and, when its
+ * detail page is fetched anyway (for prices), from every listed product's
+ * subtitle ("500 G", "4 x 6 x 330 ml"; parseSourceSize). The rule: every size
+ * Jumbo shows for the deal must agree.
+ * - Only the tile: its size, or null.
+ * - With the product list: the tile's size, else the one size every listed
+ *   product has (in stock or not: the deal covers them all; sharedSize). Any
+ *   product with another size makes it null (Stegeman droge worst: 120 to
+ *   225 g). A product without a size label does not contradict the tile.
+ * Never read from a product name, and never a guess: a wrong size puts a deal
+ * on the wrong product (product-match.ts).
+ */
+export function jumboPackSize(
+  subtitle: string | null | undefined,
+  products?: readonly JumboDetailProduct[] | null,
+): SourceSize | null {
+  const tile = jumboTileSize(subtitle);
+  if (!products || products.length === 0) return tile;
+  const listed = products.map((p) => parseSourceSize(p.subtitle));
+  const size = tile ?? sharedSize(listed);
+  if (!size) return null;
+  return listed.every((s) => s == null || sharedSize([s, size]) != null) ? size : null;
+}
+
+// How a Jumbo tile states the size of the whole deal, on a line of its own: a
+// pack word or two (or none), then the size, then at most "per <pack>": "Zak
+// 500 gram", "Alle flessen à 750 ml, per fles", "Tray blikken á 24x250ml",
+// "Verpakking 10x 20 stuks", "24 x 33 cl". A size inside a list of products
+// names one of them: "Lay's chips 300 gram, Lay's Sensations, … of Doritos
+// snackboxen", "Krat, set à 6 flesjes of blikjes of los blik à 50 cl" (both 18
+// December 2026). "Tray met 24 blikken à 33cl" is no single can either.
+const TILE_SIZE_LINE =
+  /^(?:(?:alle\s+)?[a-z]+(?:\s+[a-z]+)?\s+(?:[àá]\s+)?)?\d[\d.,]*(?:\s*[x×]\s*\d[\d.,]*)*\s*[a-z]+(?:,\s*per\s+[a-z]+)?$/i;
+
+/**
+ * The size a tile's subtitle states for the whole deal (parseSourceSize), or
+ * null when the line that holds it is not in the shape above. Subtitles put
+ * lines apart with "<br />".
+ */
+export function jumboTileSize(subtitle: string | null | undefined): SourceSize | null {
+  const size = parseSourceSize(subtitle?.replace(/<br\s*\/?>/gi, "\n"));
+  if (!size) return null;
+  const lines = (subtitle ?? "").normalize("NFKC").split(/<br\s*\/?>/i).map((l) => l.replace(/\s+/g, " ").trim());
+  return lines.every((l) => parseSourceSize(l) == null || TILE_SIZE_LINE.test(l)) ? size : null;
+}
+
+/** The offer with the pack size its tile and detail page agree on. */
+export function withDetailSize(
+  offer: ScrapedOffer,
+  promo: JumboPromotion,
+  products: readonly JumboDetailProduct[],
+): ScrapedOffer {
+  const size = jumboPackSize(promo.subtitle, products);
+  return { ...offer, contentAmount: size?.contentAmount ?? null, contentUnit: size?.contentUnit ?? null };
 }
 
 // --- Promotion detail pages: prices (pure parts exported for testing) -------
@@ -254,6 +320,8 @@ export function promotionToOffer(promo: JumboPromotion, today = new Date()): Scr
 export interface JumboDetailProduct {
   sku?: string;
   title?: string;
+  /** The product's size label: "500 G", "1.5 L", "24 x 250 ml", or null. */
+  subtitle?: string | null;
   availability?: { isAvailable?: boolean } | null;
   price?: { price?: number | null; promoPrice?: number | null } | null;
 }
@@ -431,9 +499,10 @@ export async function addDetailPrices(
       continue;
     }
     failuresInARow = 0;
+    const sized = withDetailSize(offer, promo, products);
     const prices = pickDetailPrices(offer.offerText, products);
     if (prices) run.priced++;
-    run.offers.push(prices ? withDetailPrices(offer, prices) : offer);
+    run.offers.push(prices ? withDetailPrices(sized, prices) : sized);
   }
   return run;
 }

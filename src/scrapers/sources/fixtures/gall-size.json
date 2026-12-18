@@ -1,0 +1,85 @@
+{
+  "source": "gall.nl /acties category pages, .ptile[data-product] JSON, 18 December 2026; trimmed",
+  "products": [
+    {
+      "why": "one bottle, as before",
+      "expected": {
+        "contentAmount": 0.75,
+        "contentUnit": "l"
+      },
+      "dataProduct": {
+        "name": "R de Ruinart",
+        "id": "108863",
+        "price": 77,
+        "discount": 17.01,
+        "brand": "Ruinart",
+        "category": "Mousserend/Champagne",
+        "variant": "75CL"
+      }
+    },
+    {
+      "why": "multipack: the total",
+      "expected": {
+        "contentAmount": 1.98,
+        "contentUnit": "l"
+      },
+      "dataProduct": {
+        "name": "Heineken Premium Pilsener Bier Blik 0.0",
+        "id": "147710",
+        "price": 6.54,
+        "discount": 1.96,
+        "brand": "Heineken",
+        "category": "Bier/Alcoholvrij & alcoholarm bier",
+        "variant": "6X33CL"
+      }
+    },
+    {
+      "why": "4 trays of 6 cans: the total",
+      "expected": {
+        "contentAmount": 7.92,
+        "contentUnit": "l"
+      },
+      "dataProduct": {
+        "name": "Heineken Premium Pilsener Bier Blik",
+        "id": "801623",
+        "price": 26.6,
+        "discount": 6.65,
+        "brand": "Heineken",
+        "category": "Bier/Pils",
+        "variant": "4X6X33CL"
+      }
+    },
+    {
+      "why": "lower-case multipack",
+      "expected": {
+        "contentAmount": 3,
+        "contentUnit": "l"
+      },
+      "dataProduct": {
+        "name": "Faustino Red Wine Tasting Experience Cadeaupakket",
+        "id": "143588",
+        "price": 57,
+        "discount": 10.01,
+        "brand": "Faustino",
+        "category": "Wijn/Rode wijn/Stevige rode wijn/Ferm & Stevige rode wijn",
+        "variant": "4x75CL"
+      }
+    },
+    {
+      "why": "bottle count without a volume",
+      "expected": {
+        "contentAmount": null,
+        "contentUnit": null
+      },
+      "dataProduct": {
+        "name": "Bierpakket Tripel 6x2 flessen",
+        "id": "487570",
+        "price": 31.18,
+        "discount": 3.19,
+        "brand": "Gall & Gall",
+        "category": "Bier/Bierpakketten",
+        "variant": "2X6XFL"
+      }
+    }
+  ]
+}

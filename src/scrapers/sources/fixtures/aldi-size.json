@@ -1,0 +1,73 @@
+{
+  "source": "aldi.nl/aanbiedingen.html, __NEXT_DATA__ OFFER_GET algoliaDataMap, 18 December 2026. Trimmed to the fields the size rule reads.",
+  "products": [
+    {
+      "objectID": "1219371",
+      "name": "Spruiten",
+      "salesUnit": "750 g",
+      "currentPrice": {
+        "priceValue": 1.19,
+        "strikePrice": { "strikePriceValue": 1.89 },
+        "basePrice": [{ "basePriceValue": 1.59, "basePriceScale": "kg" }],
+        "priceTagLabels": { "promoText1": "-37%" }
+      }
+    },
+    {
+      "objectID": "91214107",
+      "name": "Chips",
+      "salesUnit": "170 g",
+      "currentPrice": {
+        "priceValue": 3,
+        "basePrice": [{ "basePriceValue": 17.65, "basePriceScale": "kg" }],
+        "priceTagLabels": { "promoText1": "2 VOOR" }
+      }
+    },
+    {
+      "objectID": "1204033",
+      "name": "Appels",
+      "salesUnit": "6 stuks",
+      "currentPrice": {
+        "priceValue": 2.49,
+        "strikePrice": { "strikePriceValue": 2.99 },
+        "priceTagLabels": { "promoText1": "-16%" }
+      }
+    },
+    {
+      "objectID": "91212098",
+      "name": "Snoep",
+      "salesUnit": "175-250 g",
+      "currentPrice": { "priceValue": 1.69, "priceTagLabels": { "promoText1": "OP=OP" } }
+    },
+    {
+      "objectID": "1219382",
+      "name": "Courgette",
+      "salesUnit": "Per stuk",
+      "currentPrice": {
+        "priceValue": 0.59,
+        "strikePrice": { "strikePriceValue": 0.72 },
+        "priceTagLabels": { "promoText1": "-18%" }
+      }
+    },
+    {
+      "objectID": "1207991",
+      "name": "Zoete aardappelen",
+      "salesUnit": "Per kg",
+      "currentPrice": {
+        "priceValue": 1.39,
+        "basePrice": [{ "basePriceValue": 1.39, "basePriceScale": "kg" }],
+        "priceTagLabels": { "promoText1": "OP=OP" }
+      }
+    },
+    {
+      "objectID": "1217946",
+      "name": "Rundersaucijzen",
+      "salesUnit": "Inhoud: 4 stuks, 400 g",
+      "currentPrice": {
+        "priceValue": 3.99,
+        "strikePrice": { "strikePriceValue": 4.94 },
+        "basePrice": [{ "basePriceValue": 9.98, "basePriceScale": "kg" }],
+        "priceTagLabels": { "promoText1": "-19%" }
+      }
+    }
+  ]
+}

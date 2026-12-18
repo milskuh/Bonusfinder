@@ -20,12 +20,14 @@ import { db } from "../lib/db";
 import {
   archiveTable,
   coverage,
+  duplicateDeals,
   historyStats,
   matchParts,
   NEAR_MATCH_JACCARD,
   NEAR_MATCH_KINDS,
   nearMatches,
   productCounts,
+  sizeGapsByStore,
   storesByProduct,
   SUSPECT_FACTOR,
   suspectLinks,
@@ -121,6 +123,7 @@ async function main() {
           validUntil: true,
           pricePerUnit: true,
           pricePerUnitOf: true,
+          salePrice: true,
           supermarket: { select: { slug: true } },
         },
       }),
@@ -132,6 +135,7 @@ async function main() {
     validUntil: o.validUntil,
     pricePerUnit: o.pricePerUnit == null ? null : Number(o.pricePerUnit),
     pricePerUnitOf: o.pricePerUnitOf,
+    salePrice: o.salePrice == null ? null : Number(o.salePrice),
   }));
 
   const historyRows = await readOnly(
@@ -170,6 +174,11 @@ async function main() {
   const archive = archiveTable(archiveRows, supermarkets.map((s) => s.slug));
   const countsAll = productCounts(products);
   const countsCurrent = productCounts(products.filter((p) => storesNow.has(p.id)));
+  const sizeGaps = sizeGapsByStore(offers, byId, now);
+  const duplicates = duplicateDeals(offers, byId, now);
+  const sum = (f: (r: (typeof sizeGaps)[number]) => number) => sizeGaps.reduce((n, r) => n + f(r), 0);
+  const sizeTotal = { offers: sum((r) => r.offers), noStoreSize: sum((r) => r.noStoreSize), noSize: sum((r) => r.noSize), pct: null as number | null };
+  sizeTotal.pct = sizeTotal.offers ? Math.round((sizeTotal.noSize / sizeTotal.offers) * 1000) / 10 : null;
 
   // Cheapest running unit price per product, for the near-match lines.
   const ppuNow = new Map<string, string>();
@@ -216,6 +225,8 @@ async function main() {
         ["Percentage", pctText(thisTotal.pct), pctText(nextTotal.pct)],
         ["Producten met lopende actie bij Gall & Gall", thisTotal.gall, nextTotal.gall],
         ["Rijen in DealArchive (totaal)", archive.total, "–"],
+        ["Acties zonder verpakkingsgrootte", `${nl(sizeTotal.noSize)} van ${nl(sizeTotal.offers)} (${pctText(sizeTotal.pct)})`, "–"],
+        ["Dubbele acties (zelfde winkel, week, naam, merk en prijs op twee producten)", duplicates.length, "–"],
       ],
     ),
     "",
@@ -287,6 +298,29 @@ async function main() {
       ["", "Totaal", "Zonder merk", "Zonder nameBrand", "Zonder beide", "Geen maat van de winkel", "Geen maat (ook niet in naam)", "Labelnaam"],
       [countsRow("Alle producten", countsAll), countsRow("Met lopende actie", countsCurrent)],
     ),
+    "",
+    "### Lopende acties zonder verpakkingsgrootte, per winkel",
+    "",
+    "Per actie die nu loopt (een product met acties bij twee winkels telt bij elke winkel). Meeste gaten eerst.",
+    "",
+    table(
+      ["Winkel", "Lopende acties", "Geen maat van de winkel", "Geen maat (ook niet in naam)", "%"],
+      [
+        ...sizeGaps.map((r) => [store(r.store), r.offers, r.noStoreSize, r.noSize, pctText(r.noSizePct)]),
+        ["Totaal", sizeTotal.offers, sizeTotal.noStoreSize, sizeTotal.noSize, pctText(sizeTotal.pct)],
+      ],
+    ),
+    "",
+    "### Dubbele acties",
+    "",
+    "Lopende acties van één winkel in één folderweek, met dezelfde naam, merk en prijs, op twee of meer producten. Hoort 0 te zijn: een grootte die er in de bron bij komt, mag een actie niet verdubbelen.",
+    "",
+    duplicates.length === 0
+      ? "Geen."
+      : table(
+          ["Winkel", "Actie (week · naam · merk · prijs)", "Producten"],
+          duplicates.slice(0, 50).map((d) => [store(d.store), cell(d.deal.replace(/::/g, " · ")), d.productIds.join(", ")]),
+        ),
     "",
     "## 6. Archief: rijen in DealArchive per winkel en week",
     "",

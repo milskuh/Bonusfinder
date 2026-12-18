@@ -22,6 +22,7 @@ import * as cheerio from "cheerio";
 import { decideCategory } from "../decide";
 import { labelVerdict } from "../taxonomy";
 import { normalizePrice } from "../normalize";
+import { parseSourceSize } from "../source-size";
 import type { ScrapedOffer, Scraper } from "../types";
 
 const ORIGIN = "https://www.dirk.nl";
@@ -137,6 +138,26 @@ export function parseDirkContent(text: string | null): {
   }
 }
 
+/**
+ * The pack size of one card: the subtitle as before, else the price label above
+ * the price ("800 GRAM" on Kipvleugels, whose subtitle is "Per pak. OP=OP").
+ *
+ * The label only fills a gap, and only for groceries (`labelSizes`): on the
+ * non-food kanskoopjes it is what the article holds ("750 ML" on a storage
+ * jar), not the content of a pack. And never for produce sold loose: there the
+ * label is the weight the price is for ("Gember los", 500 GRAM over "1 kg").
+ */
+export function dirkSize(
+  name: string,
+  subtitle: string | null,
+  label: string | null,
+  labelSizes: boolean,
+): { contentAmount: number | null; contentUnit: string | null } {
+  const fromSubtitle = parseDirkContent(subtitle);
+  if (fromSubtitle.contentAmount != null || !labelSizes) return fromSubtitle;
+  if (/(?:^|[^a-z])(?:los|ca)(?:[^a-z]|$)/i.test(`${name} ${subtitle ?? ""}`)) return fromSubtitle;
+  return parseSourceSize(label) ?? { contentAmount: null, contentUnit: null };
+}
 
 // --- Validity helpers (exported for testing) -------------------------------
 
@@ -211,8 +232,15 @@ export function weekendWindow(from: Date, until: Date): { validFrom: Date; valid
  * section — when that happens we keep the mapped-category occurrence so the
  * category/subcategory are the specific ones (the weekend label, and thus the
  * weekend validity, is present on both).
+ *
+ * `sizeFromLabel`: read a pack size from the price label when the subtitle has
+ * none. True for /aanbiedingen only (see dirkSize).
  */
-export function parseOffersPage(html: string, today = new Date()): ScrapedOffer[] {
+export function parseOffersPage(
+  html: string,
+  today = new Date(),
+  { sizeFromLabel = false }: { sizeFromLabel?: boolean } = {},
+): ScrapedOffer[] {
   const $ = cheerio.load(html);
 
   const headerDate = $(".calender-button.current .date").first().text().trim();
@@ -257,7 +285,9 @@ export function parseOffersPage(html: string, today = new Date()): ScrapedOffer[
       const offerTextIn = flags.length ? flags.join(", ") : null;
 
       const norm = normalizePrice({ salePrice, originalPrice, offerText: offerTextIn });
-      const { contentAmount, contentUnit } = parseDirkContent(subtitle);
+      // A kanskoopjes section is non-food even on /aanbiedingen.
+      const labelSizes = sizeFromLabel && !/^kanskoopjes/i.test(heading);
+      const { contentAmount, contentUnit } = dirkSize(name, subtitle, description, labelSizes);
 
       const rawImg = art.find("img.main-image").first().attr("src") || null;
       let imageUrl: string | null = null;
@@ -317,7 +347,7 @@ async function scrape(): Promise<ScrapedOffer[]> {
     first = false;
     try {
       const html = await httpText(`${ORIGIN}${path}`);
-      const offers = parseOffersPage(html, today);
+      const offers = parseOffersPage(html, today, { sizeFromLabel: path === "/aanbiedingen" });
       if (process.env.SCRAPE_DEBUG) console.error(`  [dirk] ${path}: ${offers.length} offers`);
       for (const offer of offers) {
         const key = offer.deepLink ?? offer.name;

@@ -1,12 +1,15 @@
 // Unit tests for the Hoogvliet scraper's pure helpers. Run with `npm test`.
 // No network: the promotion periods are inline fixtures shaped like the real
 // hoogvliet.nl /aanbiedingen `__NEXT_DATA__` (props.pageProps.promotionPeriods).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Category } from "@prisma/client";
 import {
   extractPeriods,
   hoogvlietImages,
+  hoogvlietSize,
   parseContent,
   parseHvDate,
   parsePeriods,
@@ -207,4 +210,39 @@ test("parsePeriods leaves out 'Vast Laag' items (deal price = regular price), ke
   assert.deepEqual(offers.map((o) => o.name), ["Carpaccio"]);
   assert.equal(offers[0].originalPrice, 3.79);
   assert.equal(offers[0].discountPercent, 21);
+});
+
+// --- Pack size: description first, then the shelf product's attributes -------
+
+const hvSizeFixture = JSON.parse(readFileSync(join(__dirname, "fixtures", "hoogvliet-size.json"), "utf8")) as {
+  period: HvPeriod;
+  items: NonNullable<NonNullable<HvPeriod["groups"]>[number]["items"]>;
+};
+const hvSizes = () =>
+  new Map(
+    parsePeriods([{ ...hvSizeFixture.period, groups: [{ name: "Aanbiedingen", items: hvSizeFixture.items }] }]).map((o) => [
+      o.name,
+      { contentAmount: o.contentAmount, contentUnit: o.contentUnit },
+    ]),
+  );
+
+test("Hoogvliet size: sub_title_attributes fill in when description and label name none", () => {
+  // "Per stuk" / "per bak", but the shelf product is 750 Gram.
+  assert.deepEqual(hvSizes().get("Hoogvliet Luxe kipdijrollade"), { contentAmount: 0.75, contentUnit: "kg" });
+});
+
+test("Hoogvliet size: the description still wins over the attributes", () => {
+  const sizes = hvSizes();
+  // "Doos met 24 flesjes van 0.25 liter" is 6 l; the attributes say "24 Stuks".
+  assert.deepEqual(sizes.get("Heineken"), { contentAmount: 6, contentUnit: "l" });
+  // "Per schaal 2 stuks" as before, not the attributes' 340 Gram.
+  assert.deepEqual(sizes.get("Hoogvliet Ambachtelijke cordon bleu"), { contentAmount: 2, contentUnit: "stuk" });
+});
+
+test("Hoogvliet size: one piece ('1 Stuk') is no size", () => {
+  assert.deepEqual(hvSizes().get("Galia meloen"), { contentAmount: null, contentUnit: null });
+  assert.deepEqual(hoogvlietSize({ sub_title_attributes: null }, "Alle soorten", "per pak"), {
+    contentAmount: null,
+    contentUnit: null,
+  });
 });

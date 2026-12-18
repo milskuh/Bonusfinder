@@ -7,6 +7,7 @@
 // unit-tested (match-report-calc.test.ts); the script only fetches and prints.
 import { isLabelName } from "@/lib/offer-text";
 import { productMatchKey, type ProductIdentity } from "./product-match";
+import { dealKey } from "./size-change";
 
 /** Gall & Gall is a drinks shop, not a supermarket: counted on its own. */
 export const GALL_SLUG = "gall";
@@ -28,6 +29,8 @@ export interface ReportOffer {
   validUntil: Date;
   pricePerUnit: number | null;
   pricePerUnitOf: string | null;
+  /** The sale price, for telling one deal from another (duplicateDeals). Optional: null when absent. */
+  salePrice?: number | null;
 }
 
 /** Whether an offer runs at moment `at` (both ends inclusive, as the site reads them). */
@@ -410,6 +413,80 @@ export function productCounts(products: readonly ReportProduct[]): ProductCounts
     if (isLabelName(p.name)) c.labelName++;
   }
   return c;
+}
+
+export interface StoreSizeRow {
+  store: string;
+  /** Offers running at the moment. */
+  offers: number;
+  /** Of those, offers whose product has no contentAmount/contentUnit from the store. */
+  noStoreSize: number;
+  /** Of those, offers whose product has no pack size at all (none from the store, none in the name). */
+  noSize: number;
+  /** noSize / offers as a percentage, one decimal; null without offers. */
+  noSizePct: number | null;
+}
+
+/**
+ * Per store: running offers whose product has no pack size, most gaps first.
+ * An offer whose product is unknown is skipped.
+ */
+export function sizeGapsByStore(
+  offers: readonly ReportOffer[],
+  productsById: ReadonlyMap<string, ReportProduct>,
+  at: Date,
+): StoreSizeRow[] {
+  const rows = new Map<string, StoreSizeRow>();
+  const sizeOf = new Map<string, { store: boolean; any: boolean }>();
+  for (const o of offers) {
+    if (!runsAt(o, at)) continue;
+    const p = productsById.get(o.productId);
+    if (!p) continue;
+    let s = sizeOf.get(p.id);
+    if (!s) sizeOf.set(p.id, (s = { store: p.contentAmount != null && !!p.contentUnit, any: matchParts(p).size !== "" }));
+    let row = rows.get(o.store);
+    if (!row) rows.set(o.store, (row = { store: o.store, offers: 0, noStoreSize: 0, noSize: 0, noSizePct: null }));
+    row.offers++;
+    if (!s.store) row.noStoreSize++;
+    if (!s.any) row.noSize++;
+  }
+  const list = [...rows.values()];
+  for (const r of list) r.noSizePct = pct(r.noSize, r.offers);
+  return list.sort((a, b) => b.noSize - a.noSize || a.store.localeCompare(b.store));
+}
+
+export interface DuplicateDeal {
+  store: string;
+  /** size-change.ts dealKey: weekly ad, name, brand and sale price. */
+  deal: string;
+  productIds: string[];
+}
+
+/**
+ * Running deals stored twice: one store, one weekly ad, the same name, brand and
+ * sale price, on two or more products. A pack size that appears in the source
+ * must not cause this (size-change.ts, offer-plan.ts); the report shows it.
+ */
+export function duplicateDeals(
+  offers: readonly ReportOffer[],
+  productsById: ReadonlyMap<string, ReportProduct>,
+  at: Date,
+): DuplicateDeal[] {
+  const groups = new Map<string, { store: string; deal: string; ids: Set<string> }>();
+  for (const o of offers) {
+    if (!runsAt(o, at)) continue;
+    const p = productsById.get(o.productId);
+    if (!p) continue;
+    const deal = dealKey({ name: p.name, brand: p.brand, salePrice: o.salePrice ?? null, validFrom: o.validFrom });
+    const k = `${o.store}::${deal}`;
+    let g = groups.get(k);
+    if (!g) groups.set(k, (g = { store: o.store, deal, ids: new Set() }));
+    g.ids.add(o.productId);
+  }
+  return [...groups.values()]
+    .filter((g) => g.ids.size > 1)
+    .map((g) => ({ store: g.store, deal: g.deal, productIds: [...g.ids].sort() }))
+    .sort((a, b) => a.store.localeCompare(b.store) || a.deal.localeCompare(b.deal));
 }
 
 // ---------------------------------------------------------------------------

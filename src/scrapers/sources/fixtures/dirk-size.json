@@ -1,0 +1,11 @@
+{
+  "source": "dirk.nl/aanbiedingen and dirk.nl/kanskoopjes, article[data-product-id], 18 December 2026. Per card only the texts the size rule reads: section h2, p.title, .price-label .description (label), span.subtitle, and the price spans.",
+  "cards": [
+    { "page": "/aanbiedingen", "section": "Vlees & vis", "id": "174763", "name": "De Vleeschmeesters Kipvleugels", "label": "800 GRAM", "subtitle": "Per pak. OP=OP", "large": "3", "small": "99" },
+    { "page": "/aanbiedingen", "section": "Zuivel & kaas", "id": "171893", "name": "Campina yoghurt Griekse stijl", "label": "1 KILO", "subtitle": "Per emmer.", "large": "1", "small": "69" },
+    { "page": "/aanbiedingen", "section": "Aardappelen, groente & fruit", "id": "55786", "name": "Gember los", "label": "500 GRAM", "subtitle": "1 kg", "large": "4", "small": "98" },
+    { "page": "/aanbiedingen", "section": "Aardappelen, groente & fruit", "id": "76100", "name": "Granaatappel", "label": "PER STUK", "subtitle": "Per stuk", "large": "1", "small": "29" },
+    { "page": "/aanbiedingen", "section": "Huishoud & huisdieren", "id": "172810", "name": "Page toiletpapier", "label": "STUNTPRIJS", "subtitle": "Pak 9 of 12 rollen. OP=OP", "large": "2", "small": "99" },
+    { "page": "/kanskoopjes", "section": "Kanskoopjes voor de kleinste prijsjes", "id": "127315", "name": "Glazen voorraadpot 750ml", "label": "750 ML", "subtitle": "Per stuk", "large": "1", "small": "99" }
+  ]
+}

@@ -1,8 +1,11 @@
 // Unit tests for the DekaMarkt scraper's pure helpers. Run with `npm test`.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Category } from "@prisma/client";
 import {
+  dekaSize,
   parseDekaPrice,
   parseDekaContent,
   parseDutchDate,
@@ -199,4 +202,58 @@ test("parseOffersPage: 25% KORTING is a real per-unit cut → keeps its %", () =
   // The fixture files it under "Aardappelen, Groente & Fruit": a keyword
   // ("mozzarella") can't move a product out of its aisle (taxonomy.ts).
   assert.equal(o.category, Category.GROENTE);
+});
+
+// --- Pack size: the subtitle, else the deal chip (fixtures/dekamarkt-size.json) --
+
+type DekaCard = {
+  id: string;
+  name: string;
+  addition: string | null;
+  chip: string;
+  packaging?: string;
+  price: string;
+  strike: string;
+};
+const dekaCards = (
+  JSON.parse(readFileSync(join(__dirname, "fixtures", "dekamarkt-size.json"), "utf8")) as { cards: DekaCard[] }
+).cards;
+const dekaCard = (name: string) => dekaCards.find((c) => c.name === name)!;
+
+/** One fixture card in DekaMarkt's markup, as parseOffersPage reads it. */
+function dekaCardHtml(c: DekaCard): string {
+  const [euros, cents] = c.price.split(".");
+  return (
+    `<article class="product__card" data-product-id="${c.id}"><p class="title">${c.name}</p>` +
+    (c.addition ? `<span class="addition">${c.addition}</span>` : "") +
+    (c.packaging ? `<span class="packaging">${c.packaging}</span>` : "") +
+    `<div class="chip"><span>${c.chip}</span></div>` +
+    `<div class="prices__offer"><span>${euros}.</span><small><span>${cents}</span></small></div>` +
+    `<span class="regular regular-strike">${c.strike}</span></article>`
+  );
+}
+const dekaSizes = () => {
+  const html = `<section class="offers__department"><h3>Aanbiedingen</h3>${dekaCards.map(dekaCardHtml).join("")}</section>`;
+  const offers = parseOffersPage(html, new Date(2026, 11, 18));
+  return new Map(offers.map((o) => [o.name, { contentAmount: o.contentAmount, contentUnit: o.contentUnit }]));
+};
+
+test("DekaMarkt size: the chip fills in when the subtitle has none", () => {
+  const sizes = dekaSizes();
+  assert.deepEqual(sizes.get("Blauwe Bessen"), { contentAmount: 0.3, contentUnit: "kg" }); // "Per schaal." + "300 gram 3,99"
+  assert.deepEqual(sizes.get("Kipdijfilet"), { contentAmount: 0.6, contentUnit: "kg" }); // no subtitle
+});
+
+test("DekaMarkt size: the chip never overrides a subtitle size ('Ca. 650 gram' over '500 gram 4,99')", () => {
+  const c = dekaCard("Procureurrollade");
+  assert.deepEqual(dekaSize(c.addition, c.chip), parseDekaContent(c.addition, c.chip));
+  assert.deepEqual(dekaSizes().get("Procureurrollade"), { contentAmount: 0.65, contentUnit: "kg" });
+});
+
+test("DekaMarkt size: no chip size for loose produce, 'per stuk', or a multi-product deal", () => {
+  const sizes = dekaSizes();
+  assert.deepEqual(sizes.get("Hollandse Gieser Wildeman Stoofperen"), { contentAmount: null, contentUnit: null }); // "Los."
+  assert.deepEqual(sizes.get("Prei"), { contentAmount: null, contentUnit: null });
+  // "bijv. 2 pakken à 250 gram" is an example, not every product's size.
+  assert.deepEqual(sizes.get("Lurpak Smeerbaar"), { contentAmount: null, contentUnit: null });
 });

@@ -28,6 +28,15 @@
 // that, so the card shows "€ 2,59–5,25, was € 3,59–6,25" instead of only
 // "€ 1,00 korting" (until 17 December 2026). See groupPrices.
 //
+// Pack size: a group's products each carry AH's own size label
+// (`salesUnitSize`: "500 g", "4 x 1,5 l", "per stuk") in the same segment
+// request. A deal gets a size only when every product has the same one
+// (segmentSize, source-size.ts). For a deal that has no size from its name,
+// from its own prices or from a segment already fetched for prices, the segment
+// is asked once and the answer remembered (size-memo.ts, PackSizeMemo): about 86
+// requests on the first run, after that only for new deals. Until 18 December
+// 2026 AH deals had a size only when one product was priced (80% had none).
+//
 // "Feestfavoriet" (DISCOUNT_FESTIVE_FAVOURITE) is AH's holiday pick at the
 // regular price: AH marks it isBonus false. Not a discount, so not a deal here.
 //
@@ -41,7 +50,10 @@
 // a realistic app user-agent.
 import { decideCategory } from "../decide";
 import { normalizePrice } from "../normalize";
-import type { ScrapedOffer, Scraper } from "../types";
+import { parseSizeFromText, productMatchKey } from "../product-match";
+import type { SizeMemo } from "../size-memo";
+import { parseSourceSize, sharedSize, type SourceSize } from "../source-size";
+import type { ScrapeContext, ScrapedOffer, Scraper } from "../types";
 
 const API = "https://api.ah.nl";
 const USER_AGENT = "Appie/8.22.3 Model/phone Android/13";
@@ -115,6 +127,10 @@ export interface BonusProduct {
   isBonus?: boolean;
   /** "normale prijs per kg €6.58": the REGULAR price per kg / litre / stuk. */
   unitPriceDescription?: string | null;
+  /** AH's own pack-size label: "500 g", "4 x 1,5 l", "per stuk", "2-3 pers|15 min". */
+  salesUnitSize?: string | null;
+  /** The product's own deal (a section's single-product entry): its segment. */
+  segmentId?: string | number;
   mainCategory?: string;
 }
 interface BonusSection {
@@ -397,7 +413,12 @@ export function groupPrices(g: BonusGroup, products: BonusProduct[]): GroupPrice
       : Math.min(...priced.map((p) => Math.round(((p.priceBeforeBonus - p.currentPrice) / p.priceBeforeBonus) * 100)));
 
   const only = priced.length === 1 ? priced[0] : null;
-  const perUnit = only ? regularUnitPrice(only.unitPriceDescription) : null;
+  // AH's own size labels first. Only one priced product without a label keeps
+  // the size worked out from its regular price over its price per kg or litre.
+  const listed = segmentSize(products);
+  const perUnit = only && !only.salesUnitSize ? regularUnitPrice(only.unitPriceDescription) : null;
+  const derived = only && perUnit ? { contentAmount: round3(only.priceBeforeBonus / perUnit.price), contentUnit: perUnit.unit } : null;
+  const size = sizeForName(g.segmentDescription ?? "", listed) ?? derived;
   return {
     salePrice: lowest,
     originalPrice: regularLow,
@@ -407,9 +428,32 @@ export function groupPrices(g: BonusGroup, products: BonusProduct[]): GroupPrice
     originalPriceMax: regularHigh - regularLow >= PRICE_EPSILON ? regularHigh : null,
     discountPercent: percent,
     deepLink: only?.webshopId ? `https://www.ah.nl/producten/product/wi${only.webshopId}` : null,
-    contentAmount: only && perUnit ? round3(only.priceBeforeBonus / perUnit.price) : null,
-    contentUnit: only && perUnit ? perUnit.unit : null,
+    contentAmount: size?.contentAmount ?? null,
+    contentUnit: size?.contentUnit ?? null,
   };
+}
+
+/**
+ * The one pack size every product of a segment has, from AH's own labels
+ * (salesUnitSize), or null. Products not on bonus (Feestfavoriet) don't count.
+ */
+export function segmentSize(products: readonly BonusProduct[]): SourceSize | null {
+  return sharedSize(products.filter((p) => p.isBonus !== false).map((p) => parseSourceSize(p.salesUnitSize)));
+}
+
+/**
+ * The size to send for a deal of this name: the size the products give, unless
+ * the name states another one. The name's size is what the deal is matched on
+ * when no size is sent (product-match.ts); a conflicting one would move it.
+ */
+export function sizeForName(name: string, size: SourceSize | null): SourceSize | null {
+  if (!size || !parseSizeFromText(name).size) return size;
+  return productMatchKey({ name, brand: null, ...size }) === productMatchKey({ name, brand: null }) ? size : null;
+}
+
+/** The offer with this size, when it had none. */
+function withSize(offer: ScrapedOffer, size: SourceSize | null): ScrapedOffer {
+  return size && offer.contentAmount == null ? { ...offer, ...size } : offer;
 }
 
 /** The offer with its group's prices (groupPrices). */
@@ -459,18 +503,49 @@ function sectionCategoryOf(url: string): string | null {
  * failure: the group then keeps its deal text, as before.
  */
 async function fetchGroupProducts(g: BonusGroup, token: string): Promise<BonusProduct[]> {
-  const date = g.validityPeriod?.start ?? g.bonusStartDate;
-  if (g.segmentId == null || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
+  const segment = segmentOf(g);
+  return (segment && (await fetchSegment(segment, token))) ?? [];
+}
+
+interface SegmentRef {
+  segmentId: string;
+  date: string;
+}
+
+/** A deal's segment and a date inside its bonus period, or null without one. */
+function segmentOf(d: BonusGroup | BonusProduct): SegmentRef | null {
+  const date = ("validityPeriod" in d ? d.validityPeriod?.start : undefined) ?? d.bonusStartDate;
+  const id = d.segmentId;
+  if (id == null || !/^\d+$/.test(String(id)) || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  return { segmentId: String(id), date };
+}
+
+/** A segment's products, or null when the request failed (never remembered). */
+async function fetchSegment(s: SegmentRef, token: string): Promise<BonusProduct[] | null> {
   try {
     const data = await apiJson<{ products?: BonusProduct[] }>(
-      `bonuspage/v1/segment?segmentId=${g.segmentId}&date=${date}`,
+      `bonuspage/v1/segment?segmentId=${s.segmentId}&date=${s.date}`,
       token,
     );
     return data.products ?? [];
   } catch (err) {
-    if (process.env.SCRAPE_DEBUG) console.error(`  [ah] group ${g.segmentId}: ${(err as Error).message}`);
-    return [];
+    if (process.env.SCRAPE_DEBUG) console.error(`  [ah] segment ${s.segmentId}: ${(err as Error).message}`);
+    return null;
   }
+}
+
+/**
+ * Whether to ask a deal's segment for its pack size: it has none yet (from its
+ * prices or name) and the memo doesn't know it. A known answer is applied.
+ */
+export function sizeStep(
+  offer: ScrapedOffer,
+  memo: SizeMemo | undefined,
+): { ask: false; offer: ScrapedOffer } | { ask: true } {
+  if (offer.contentAmount != null || parseSizeFromText(offer.name).size) return { ask: false, offer };
+  const known = memo?.lookup(offer.name);
+  if (known?.known) return { ask: false, offer: withSize(offer, known.size) };
+  return { ask: true };
 }
 
 /**
@@ -483,9 +558,11 @@ async function fetchGroupProducts(g: BonusGroup, token: string): Promise<BonusPr
 async function fetchSectionOffers(
   sections: UrlMeta[],
   token: string,
+  memo?: SizeMemo,
 ): Promise<Map<string, ScrapedOffer>> {
   const byKey = new Map<string, ScrapedOffer>();
   const toPrice: { key: string; group: BonusGroup }[] = [];
+  const segments = new Map<string, SegmentRef>();
   let first = true;
   for (const section of sections) {
     if (!first) await sleep(REQUEST_DELAY_MS);
@@ -499,6 +576,8 @@ async function fetchSectionOffers(
           if (byKey.has(key)) continue;
           const offer = parseBonusProduct(entry.product, sectionCategory);
           if (offer) byKey.set(key, offer);
+          const segment = segmentOf(entry.product);
+          if (offer && segment) segments.set(key, segment);
           continue;
         }
         const group = entry.bonusGroup;
@@ -508,6 +587,8 @@ async function fetchSectionOffers(
         const offer = parseBonusGroup(group);
         if (!offer) continue;
         byKey.set(key, offer);
+        const segment = segmentOf(group);
+        if (segment) segments.set(key, segment);
         if (wantsGroupPrices(group)) toPrice.push({ key, group });
       }
     } catch (err) {
@@ -516,14 +597,41 @@ async function fetchSectionOffers(
   }
 
   let priced = 0;
+  const fetched = new Set<string>();
   for (const { key, group } of toPrice) {
     await sleep(REQUEST_DELAY_MS);
-    const prices = groupPrices(group, await fetchGroupProducts(group, token));
-    if (!prices) continue;
-    byKey.set(key, withGroupPrices(byKey.get(key)!, prices));
-    priced++;
+    const products = await fetchGroupProducts(group, token);
+    fetched.add(key);
+    const prices = groupPrices(group, products);
+    const offer = prices ? withGroupPrices(byKey.get(key)!, prices) : byKey.get(key)!;
+    // A group without prices still has its products' sizes.
+    byKey.set(key, withSize(offer, sizeForName(offer.name, segmentSize(products))));
+    if (prices) priced++;
   }
   if (process.env.SCRAPE_DEBUG) console.error(`  [ah] prices for ${priced} of ${toPrice.length} groups`);
+
+  // Pack sizes for the rest, from the memo or one request per deal.
+  let asked = 0;
+  let fromMemo = 0;
+  for (const [key, segment] of segments) {
+    if (fetched.has(key)) continue;
+    const before = byKey.get(key)!;
+    const step = sizeStep(before, memo);
+    if (!step.ask) {
+      if (before.contentAmount == null && step.offer.contentAmount != null) fromMemo++;
+      byKey.set(key, step.offer);
+      continue;
+    }
+    await sleep(REQUEST_DELAY_MS);
+    const products = await fetchSegment(segment, token);
+    asked++;
+    if (!products) continue;
+    const offer = byKey.get(key)!;
+    const size = sizeForName(offer.name, segmentSize(products));
+    memo?.remember(offer.name, size);
+    byKey.set(key, withSize(offer, size));
+  }
+  console.log(`  [ah] pack sizes: ${asked} segments asked, ${fromMemo} sizes from the memo`);
   return byKey;
 }
 
@@ -553,6 +661,7 @@ async function fetchUpcomingOffers(
   token: string,
   now: Date,
   current: Map<string, ScrapedOffer>,
+  memo?: SizeMemo,
 ): Promise<ScrapedOffer[]> {
   const period = meta.periods?.[0];
   const visibleFrom = asDate(period?.nextPeriodVisibleFrom);
@@ -565,7 +674,7 @@ async function fetchUpcomingOffers(
     const nextMeta = await apiJson<Metadata>(`bonuspage/v3/metadata?date=${nextDate}`, token);
     const sections = nationalSections(nextMeta).map((s) => ({ ...s, url: withDate(s.url, nextDate) }));
     await sleep(REQUEST_DELAY_MS);
-    const fetched = await fetchSectionOffers(sections, token);
+    const fetched = await fetchSectionOffers(sections, token, memo);
     const upcoming: ScrapedOffer[] = [];
     for (const [key, offer] of fetched) {
       if (offer.validFrom > currentEnd && !current.has(key)) upcoming.push(offer);
@@ -577,15 +686,16 @@ async function fetchUpcomingOffers(
   }
 }
 
-async function scrape(): Promise<ScrapedOffer[]> {
+async function scrape(ctx?: ScrapeContext): Promise<ScrapedOffer[]> {
   const now = new Date();
+  const memo = ctx?.sizeMemo;
   const token = await anonymousToken();
   const meta = await apiJson<Metadata>("bonuspage/v3/metadata", token);
 
-  const current = await fetchSectionOffers(nationalSections(meta), token);
+  const current = await fetchSectionOffers(nationalSections(meta), token, memo);
   if (process.env.SCRAPE_DEBUG) console.error(`  [ah] ${current.size} current bonus deals`);
 
-  const upcoming = await fetchUpcomingOffers(meta, token, now, current);
+  const upcoming = await fetchUpcomingOffers(meta, token, now, current, memo);
   if (process.env.SCRAPE_DEBUG) console.error(`  [ah] ${upcoming.length} upcoming bonus deals`);
 
   const offers = [...current.values(), ...upcoming];

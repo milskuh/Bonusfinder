@@ -28,6 +28,7 @@ import * as cheerio from "cheerio";
 import { db } from "../../lib/db";
 import { decideCategory } from "../decide";
 import { normalizePrice } from "../normalize";
+import { parseSourceSize } from "../source-size";
 import type { ScrapedOffer, Scraper } from "../types";
 
 const ORIGIN = "https://www.dekamarkt.nl";
@@ -126,6 +127,28 @@ export function parseDekaContent(text: string | null, offerText: string | null =
   }
 }
 
+/**
+ * The pack size of one card: the `.addition` subtitle as before, else the deal
+ * chip ("300 gram 3,99" on Blauwe Bessen, whose subtitle is "Per schaal.").
+ *
+ * The chip is the amount the price is for, not always the pack (one in four
+ * chips with a size differs from the subtitle's size, December 2026), so it
+ * only fills a gap: never over a subtitle size, and never when the subtitle
+ * says the product is sold loose or by estimate ("Los", "Ca.", "varieert").
+ * The `.packaging` note ("bijv. 2 pakken à 250 gram") is an example, never used.
+ */
+export function dekaSize(addition: string | null, chip: string | null): {
+  contentAmount: number | null;
+  contentUnit: string | null;
+} {
+  const fromAddition = parseDekaContent(addition, chip);
+  if (fromAddition.contentAmount != null) return fromAddition;
+  if (/(?:^|[^a-z])(?:los|ca|circa|varieert)(?:[^a-z]|$)/i.test(addition ?? "")) {
+    return { contentAmount: null, contentUnit: null };
+  }
+  const fromChip = parseSourceSize(chip);
+  return fromChip ?? { contentAmount: null, contentUnit: null };
+}
 
 // --- Validity helpers (exported for testing) -------------------------------
 
@@ -284,7 +307,7 @@ export function parseOffersPage(html: string, today = new Date(), knownStart: Da
       const packaging = card.find(".packaging").first().text().replace(/\s+/g, " ").trim() || null;
 
       const norm = normalizePrice({ salePrice, originalPrice, offerText: chip });
-      const { contentAmount, contentUnit } = parseDekaContent(addition, chip);
+      const { contentAmount, contentUnit } = dekaSize(addition, chip);
       const singleDay = parseSingleDayValidity(packaging, today);
       const validity = singleDay ?? period;
 
