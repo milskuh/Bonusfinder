@@ -52,12 +52,21 @@ test("ranges, choices and estimates give no size", () => {
   assert.equal(parseSourceSize("Ca. 650 gram"), null); // DekaMarkt
   assert.equal(parseSourceSize("Van € 2.79 tot € 5.49"), null); // DekaMarkt
   assert.equal(parseSourceSize("1X50CL-1X70CL"), null); // Gall & Gall: two drinks
+  assert.equal(parseSourceSize("Krat, set à 6 flesjes of blikjes of los blik à 50 cl"), null); // Jumbo
 });
 
 test("an exclusion names another product's size", () => {
   // PLUS: until December 2026 this gave Ajax 1 l.
   assert.equal(parseSourceSize("Alle Ajax M.U.V. Ajax allesreiniger fles 1000 ml"), null);
   assert.equal(parseSourceSize("muv 1000 ml"), null);
+});
+
+test("a count of items at a size is no pack size (the item's, or the set's?)", () => {
+  assert.equal(parseSourceSize("Tray met 24 blikken à 33cl"), null); // Jumbo: 0,33 l was the can
+  assert.equal(parseSourceSize("Alle sets van 8 blikjes à 15 cl"), null); // PLUS
+  // Packaging words before "à" are fine: the size is the pack's.
+  assert.deepEqual(parseSourceSize("Alle flessen à 75 cl"), size(0.75, "l"));
+  assert.deepEqual(parseSourceSize("Tray blikken á 24x250ml"), size(6, "l"));
 });
 
 test("counts of something else are no pack size", () => {

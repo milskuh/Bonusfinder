@@ -9,7 +9,8 @@
 // gives it a wrong price per kg. So anything that is not one clear size gives
 // null: a range ("175-250 g"), a choice ("6x 350 of 6x 400 gram", "750 ml/2-pack"),
 // an estimate ("ca. 300 g"), an exclusion ("M.U.V. … 1000 ml"), a count of
-// something else ("50 capsules", "65 wasbeurten", "2-3 pers"), "per stuk" or a
+// something else ("50 capsules", "65 wasbeurten", "2-3 pers"), a count of items
+// at a size ("24 blikken à 33cl": the can's size, not the tray's), "per stuk" or a
 // single piece (which says nothing about the article), and two different sizes.
 //
 // Multipacks are the total, as product-match.ts reads them from a name:
@@ -62,7 +63,8 @@ const REJECT: readonly RegExp[] = [
   /(?:^|[^a-z])(?:ca|circa|ongeveer|varieert|vanaf|tot)(?:[^a-z]|$)|±/i, // an estimate or a range in words
   /m\.?\s?u\.?\s?v\b|\bbehalve\b|\buitgezonderd\b/i, // an exclusion names another product's size
   /\d\s*[-–]\s*\d/, // a range: 175-250 g, 750-1000 ml
-  /\d\D{0,15}?(?:\bof\b|\ben\b|\/)\D{0,15}?\d/i, // a choice: 6x 350 of 6x 400 gram, 750 ml/2-pack, 33 cl en 50 cl
+  /\d\D{0,30}?(?:\bof\b|\ben\b|\/)\D{0,30}?\d/i, // a choice: 6x 350 of 6x 400 gram, 750 ml/2-pack, 6 flesjes of los blik à 50 cl
+  /\d+\s+[a-z]+(?:\s+[a-z]+)?\s+[àá]\s*\d/i, // a count of items at a size: "24 blikken à 33cl" is the can, not the tray
   /\d+\s*(?:capsules?|cups?|pads?|wasbeurten|wb|rollen|zakjes|tabs|tabletten|doekjes|plakken|porties|pers(?:onen)?|min(?:uten)?)\b/i,
 ];
 
