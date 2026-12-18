@@ -216,7 +216,7 @@ async function main() {
           ...offers.map((o) => ({
             store: scraper.slug, name: o.name, brand: o.brand, storeCategory: o.storeCategory,
             description: o.description, category: o.category, categorySource: o.categorySource ?? null,
-            contentAmount: o.contentAmount, contentUnit: o.contentUnit,
+            contentAmount: o.contentAmount, contentUnit: o.contentUnit, validFrom: o.validFrom, validUntil: o.validUntil,
           })),
         );
         // Categorisation evidence coverage (CATEGORIZATION_REDESIGN.md §4.1).
