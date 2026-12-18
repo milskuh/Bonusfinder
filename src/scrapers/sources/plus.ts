@@ -37,6 +37,7 @@
 // any synthetic percentage for them, exactly like AH.
 import { decideCategory } from "../decide";
 import { normalizePrice } from "../normalize";
+import { parseSourceSize } from "../source-size";
 import type { ScrapedOffer, Scraper } from "../types";
 
 const ORIGIN = "https://www.plus.nl";
@@ -60,6 +61,8 @@ export interface PlusOffer {
   Offer_Id?: string;
   Brand?: string;
   Name?: string;
+  /** "Per 550 g" on a single-product promotion; "Bijv. …" (an example product) otherwise. */
+  Example?: string;
   Variant?: string;
   Package?: string;
   Slug?: string;
@@ -75,6 +78,8 @@ export interface PlusOffer {
   StartDate?: string;
   EndDate?: string;
   IsFreeDeliveryOffer?: boolean;
+  /** A promotion on one product: then Example states that product's own pack size. */
+  IsSingleProduct?: boolean;
   IsProductOverMajorityAge?: boolean;
   Product_IsNIX18?: boolean;
 }
@@ -179,15 +184,23 @@ function toBaseSize(value: number, unit: string): { contentAmount: number; conte
 }
 
 /**
- * Best-effort pack size from a PLUS "price form" label ("500 GRAM 1.19") or a
- * simple `variant` ("Schaal 500 gram"). Deliberately conservative: a variant that
- * is a range ("500-1000 gram"), a multipack ("12 x 33 cl") or a per-item "à N unit"
- * descriptor is left null, because a guessed size would mislead the per-unit price.
- * Normalised to kg / l like the other sources.
+ * The pack size of a PLUS offer, normalised to kg / l (or a count of pieces).
+ * The sources in order; a later one only fills a size the earlier ones lack:
+ *   1. The "price form" label ("500 GRAM 1.19"): the size the price is for. It wins
+ *      over Example, which for loose produce is a typical piece ("Per 150 gram").
+ *   2. The variant ("Alle flessen à 75 cl", "Schaal 500 gram"), read strictly by
+ *      parseSourceSize: a range, a choice or an exclusion ("M.U.V. Ajax … 1000 ml")
+ *      gives no size. Only a weight or volume counts: "Alle dozen à 20 stuks" also
+ *      covers boxes of 40 g. And when a count comes before "à" ("sets van 8 blikjes
+ *      à 15 cl") the size is one item's, not the set's.
+ *   3. Example on a single-product promotion ("Per 550 g", "Per 12 st"); on a
+ *      multi-product one it names an example product ("Bijv. …") and is skipped.
  */
 export function parsePlusContent(
   label: string | undefined,
   variant: string | undefined,
+  example?: string,
+  isSingleProduct?: boolean,
 ): { contentAmount: number | null; contentUnit: string | null } {
   const none = { contentAmount: null, contentUnit: null };
 
@@ -195,13 +208,12 @@ export function parsePlusContent(
   const fromLabel = (label ?? "").match(new RegExp(`^(\\d+(?:[.,]\\d+)?)\\s*${CONTENT_UNIT}\\b`, "i"));
   if (fromLabel) return toBaseSize(parseFloat(fromLabel[1].replace(",", ".")), fromLabel[2]) ?? none;
 
-  // 2. The variant, only when it names exactly ONE size and isn't a range / multipack
-  //    / per-item ("à") descriptor — otherwise the size is not the product's own.
-  const v = (variant ?? "").toLowerCase();
-  if (!v || /à|[×x]\s*\d|\d\s*[-–]\s*\d/.test(v)) return none;
-  const sizes = [...v.matchAll(new RegExp(`\\b(\\d+(?:[.,]\\d+)?)\\s*${CONTENT_UNIT}\\b`, "gi"))];
-  if (sizes.length !== 1) return none;
-  return toBaseSize(parseFloat(sizes[0][1].replace(",", ".")), sizes[0][2]) ?? none;
+  // 2. The variant: one clear weight or volume, not an item of a set.
+  const fromVariant = /\d\s*[a-z]+\s+[àá]\s/i.test(variant ?? "") ? null : parseSourceSize(variant);
+  if (fromVariant && fromVariant.contentUnit !== "stuk") return fromVariant;
+
+  // 3. A single product's own Example.
+  return (isSingleProduct && parseSourceSize(example)) || none;
 }
 
 /** Absolute https image URL from PLUS's (often protocol-relative) ImageURL. */
@@ -226,6 +238,8 @@ function toOffer(o: {
   lowest?: string;
   label?: string;
   variant?: string;
+  example?: string;
+  isSingleProduct?: boolean;
   categoryLabel?: string;
   isFreeDelivery?: boolean;
   startDate?: string;
@@ -255,7 +269,7 @@ function toOffer(o: {
   // name only (the brand is already part of it).
   const decided = decideCategory({ store: "plus", name, storeCategory: o.categoryLabel });
 
-  const { contentAmount, contentUnit } = parsePlusContent(o.label, o.variant);
+  const { contentAmount, contentUnit } = parsePlusContent(o.label, o.variant, o.example, o.isSingleProduct);
   const { validFrom, validUntil } = plusValidity(o.startDate, o.endDate, o.today);
 
   return {
@@ -288,7 +302,8 @@ export function parsePlusOffer(
   return toOffer({
     brand: o.Brand, name: o.Name, slug: o.Slug, image: o.ImageURL,
     newPrice: o.NewPrice, lowest: firstPrice(o.PriceOriginal_Lowest, o.PriceOriginal_Product), label: o.DisplayInfo_Label,
-    variant: o.Variant, categoryLabel, isFreeDelivery: o.IsFreeDeliveryOffer,
+    variant: o.Variant, example: o.Example, isSingleProduct: o.IsSingleProduct,
+    categoryLabel, isFreeDelivery: o.IsFreeDeliveryOffer,
     startDate: o.StartDate, endDate: o.EndDate, today,
   });
 }

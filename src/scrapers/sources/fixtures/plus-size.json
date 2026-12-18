@@ -1,0 +1,181 @@
+{
+  "source": "plus.nl promotions API (DataActionGetPromotionList_Optimization), list feed, 18 December 2026; trimmed to the fields the size rule reads",
+  "offers": [
+    {
+      "why": "Example on a single product, never read before",
+      "expected": {
+        "contentAmount": 0.55,
+        "contentUnit": "kg"
+      },
+      "offer": {
+        "Brand": "Feestelijk PLUS",
+        "Name": "Luxe Appelstol",
+        "Example": "Per 550 g",
+        "Variant": "",
+        "NewPrice": "3.49",
+        "DisplayInfo_Label": "",
+        "IsSingleProduct": true
+      }
+    },
+    {
+      "why": "Variant 'à 75 cl', thrown away before for its 'à'",
+      "expected": {
+        "contentAmount": 0.75,
+        "contentUnit": "l"
+      },
+      "offer": {
+        "Brand": "Gato Negro",
+        "Name": "",
+        "Example": "",
+        "Variant": "Alle flessen à 75 cl",
+        "NewPrice": "3.99",
+        "DisplayInfo_Label": "",
+        "IsSingleProduct": false
+      }
+    },
+    {
+      "why": "label '500 GRAM' wins over Example 'Per 150 gram' (a typical piece)",
+      "expected": {
+        "contentAmount": 0.5,
+        "contentUnit": "kg"
+      },
+      "offer": {
+        "Brand": "PLUS",
+        "Name": "Gember los",
+        "Example": "Per 150 gram",
+        "Variant": "",
+        "NewPrice": "0.90",
+        "DisplayInfo_Label": "500 GRAM 2.99",
+        "IsSingleProduct": true
+      }
+    },
+    {
+      "why": "Variant is an exclusion: M.U.V. … 1000 ml gave 1 l before",
+      "expected": {
+        "contentAmount": null,
+        "contentUnit": null
+      },
+      "offer": {
+        "Brand": "Ajax, Wc Eend en 3G professioneel",
+        "Name": "Alle flessen à 500-1250 ml",
+        "Example": "",
+        "Variant": "M.U.V. Ajax allesreiniger fles 1000 ml OP=OP",
+        "NewPrice": "3.99",
+        "DisplayInfo_Label": "2 VOOR 3.99",
+        "IsSingleProduct": false
+      }
+    },
+    {
+      "why": "Variant 'à 20 stuks': a count, 4 of 23 products are 40 g",
+      "expected": {
+        "contentAmount": null,
+        "contentUnit": null
+      },
+      "offer": {
+        "Brand": "Clipper",
+        "Name": "Thee",
+        "Example": "Bijv. Rooibos & Orange",
+        "Variant": "Alle dozen à 20 stuks",
+        "NewPrice": "3.79",
+        "DisplayInfo_Label": "1+1 GRATIS",
+        "IsSingleProduct": false
+      }
+    },
+    {
+      "why": "Variant 'sets van 8 blikjes à 15 cl': one can's size, not the set's",
+      "expected": {
+        "contentAmount": null,
+        "contentUnit": null
+      },
+      "offer": {
+        "Brand": "Coca-Cola",
+        "Name": "",
+        "Example": "",
+        "Variant": "Alle sets van 8 blikjes à 15 cl",
+        "NewPrice": "3.49",
+        "DisplayInfo_Label": "",
+        "IsSingleProduct": false
+      }
+    },
+    {
+      "why": "Variant is a range",
+      "expected": {
+        "contentAmount": null,
+        "contentUnit": null
+      },
+      "offer": {
+        "Brand": "Alpro",
+        "Name": "Houdbaar",
+        "Example": "",
+        "Variant": "Alle varianten à 750-1000 ml",
+        "NewPrice": "1.99",
+        "DisplayInfo_Label": "",
+        "IsSingleProduct": false
+      }
+    },
+    {
+      "why": "Variant is a choice",
+      "expected": {
+        "contentAmount": null,
+        "contentUnit": null
+      },
+      "offer": {
+        "Brand": "Capri-Sun, Arizona en Oasis",
+        "Name": "",
+        "Example": "",
+        "Variant": "Alle pakken à 33 cl en flessen à 50 cl",
+        "NewPrice": "0.99",
+        "DisplayInfo_Label": "",
+        "IsSingleProduct": false
+      }
+    },
+    {
+      "why": "multi-product: Example 'Bijv. …' names an example product",
+      "expected": {
+        "contentAmount": null,
+        "contentUnit": null
+      },
+      "offer": {
+        "Brand": "Alle Unox",
+        "Name": "Soep in zak",
+        "Example": "Bijv. Soep in zak Tomaat Creme Masc",
+        "Variant": "",
+        "NewPrice": "3.49",
+        "DisplayInfo_Label": "1+1 GRATIS",
+        "IsSingleProduct": false
+      }
+    },
+    {
+      "why": "no size anywhere",
+      "expected": {
+        "contentAmount": null,
+        "contentUnit": null
+      },
+      "offer": {
+        "Brand": "Bolsius",
+        "Name": "Theelichten",
+        "Example": "Bijv. Theelicht 6-uur zak 60",
+        "Variant": "Op=Op",
+        "NewPrice": "4.24",
+        "DisplayInfo_Label": "50 % KORTING",
+        "IsSingleProduct": false
+      }
+    },
+    {
+      "why": "Example 'Per 12 st' on a single product: a count of pieces",
+      "expected": {
+        "contentAmount": 12,
+        "contentUnit": "stuk"
+      },
+      "offer": {
+        "Brand": "PLUS",
+        "Name": "Toiletpapier 4-laags",
+        "Example": "Per 12 st",
+        "Variant": "",
+        "NewPrice": "0.0",
+        "DisplayInfo_Label": "2 VOOR 9.99",
+        "IsSingleProduct": true
+      }
+    }
+  ]
+}

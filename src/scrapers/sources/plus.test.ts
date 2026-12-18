@@ -1,14 +1,18 @@
 // Unit tests for the PLUS scraper's pure helpers. Run with `npm test`.
 // No network: the promotions JSON is an inline fixture shaped like the real
 // DataAction response (see plus.discovery.md).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Category } from "@prisma/client";
 import {
   parsePlusContent,
+  parsePlusOffer,
   parsePlusResponse,
   plusOfferText,
   plusValidity,
+  type PlusOffer,
   type PlusResponse,
 } from "./plus";
 
@@ -231,4 +235,33 @@ test("parsePlusResponse reads a single product's regular price from PriceOrigina
   assert.equal(meloen.discountPercent, 17);
   assert.equal(kaki.originalPrice, 3.55);
   assert.equal(kaki.discountPercent, 16);
+});
+
+// --- Pack size from PLUS's own fields (fixtures/plus-size.json) --------------
+
+const plusSizes = JSON.parse(readFileSync(join(__dirname, "fixtures", "plus-size.json"), "utf8")) as {
+  offers: { why: string; expected: { contentAmount: number | null; contentUnit: string | null }; offer: PlusOffer }[];
+};
+
+for (const { why, expected, offer } of plusSizes.offers) {
+  test(`PLUS pack size: ${offer.Brand} ${offer.Name}: ${why}`, () => {
+    const parsed = parsePlusOffer(offer, undefined, new Date(2026, 11, 18));
+    assert.deepEqual({ contentAmount: parsed?.contentAmount, contentUnit: parsed?.contentUnit }, expected);
+  });
+}
+
+test("parsePlusContent: the label first, then the variant, then a single product's Example", () => {
+  // Loose gember: the label's 500 g is what the price is for; Example is one piece.
+  assert.deepEqual(parsePlusContent("500 GRAM 2.99", "", "Per 150 gram", true), { contentAmount: 0.5, contentUnit: "kg" });
+  assert.deepEqual(parsePlusContent("", "Alle zakken à 400 gram", "Per 1 kg", true), { contentAmount: 0.4, contentUnit: "kg" });
+  assert.deepEqual(parsePlusContent("", "", "Per 550 g", true), { contentAmount: 0.55, contentUnit: "kg" });
+  // A multi-product deal's Example names one product, not the deal's size.
+  assert.deepEqual(parsePlusContent("", "", "Per 550 g", false), { contentAmount: null, contentUnit: null });
+  assert.deepEqual(parsePlusContent("", "", "Per 1 st", true), { contentAmount: null, contentUnit: null }); // one piece
+});
+
+test("parsePlusContent: an exclusion's size never becomes the deal's (Ajax, 18 Dec 2026)", () => {
+  const ajax = "M.U.V. Ajax allesreiniger fles 1000 ml OP=OP";
+  assert.deepEqual(parsePlusContent("2 VOOR 3.99", ajax), { contentAmount: null, contentUnit: null });
+  assert.deepEqual(parsePlusContent("", ajax, "", false), { contentAmount: null, contentUnit: null });
 });
