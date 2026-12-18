@@ -3,13 +3,13 @@
 // Favorites, with an account on the server (/api/favorites) and without one in
 // this browser (use-local-favorites.ts). Components don't need to know which:
 // the same hooks serve both. Signing in moves the browser's list to the account
-// (components/favorites-merge.tsx).
+// (components/local-merge.tsx).
 import { useAuth } from "@clerk/nextjs";
-import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLang } from "@/components/language-provider";
 import { showNotice } from "@/components/notice";
 import { addLocalFavoriteId, removeLocalFavoriteId, useLocalFavoriteIds } from "@/hooks/use-local-favorites";
+import { setOf, useProductLookup } from "@/hooks/use-product-lookup";
 
 const IDS_KEY = ["favorites", "ids"] as const;
 const LIST_KEY = ["favorites", "list"] as const;
@@ -66,19 +66,6 @@ async function mutateFavorite(productId: string, add: boolean): Promise<void> {
   if (!res.ok) throw new Error(`Favoriet bijwerken mislukt (${res.status})`);
 }
 
-/** The products of a device's favorites, with their deals now (signed out). */
-async function lookupFavorites(ids: string[]): Promise<{ items: FavoriteItem[] }> {
-  if (ids.length === 0) return { items: [] };
-  const res = await fetch("/api/products/lookup", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ids }),
-  });
-  if (!res.ok) throw new Error(`Kon favorieten niet laden (${res.status})`);
-  const { items } = (await res.json()) as { items: Omit<FavoriteItem, "createdAt">[] };
-  return { items: items.map((item) => ({ ...item, createdAt: "" })) };
-}
-
 /** Set of favorited productIds: the account's when signed in, else this browser's. */
 export function useFavoriteIds(): { data: Set<string> | undefined } {
   const { isSignedIn } = useAuth();
@@ -91,14 +78,6 @@ export function useFavoriteIds(): { data: Set<string> | undefined } {
   });
   const localSet = setOf(local);
   return isSignedIn ? { data: account.data } : { data: localSet };
-}
-
-const setCache = new WeakMap<string[], Set<string>>();
-/** One Set per stored list (use-local-favorites keeps the array until it changes). */
-function setOf(ids: string[]): Set<string> {
-  let set = setCache.get(ids);
-  if (!set) setCache.set(ids, (set = new Set(ids)));
-  return set;
 }
 
 /** Full favorites list for the favorites page (signed in). */
@@ -116,32 +95,9 @@ export function useFavorites() {
  * order of the browser's ids; one removed here drops out without a new request.
  */
 export function useLocalFavorites() {
-  const { isSignedIn, isLoaded } = useAuth();
   const ids = useLocalFavoriteIds();
-  // The ids last asked for. A removal only filters what is there; an id that
-  // wasn't asked for yet (saved in another tab) asks again for the whole list.
-  const [requested, setRequested] = useState<string[] | null>(null);
-  const hydrated = useHydrated();
-  useEffect(() => {
-    if (!hydrated) return;
-    if (requested === null || ids.some((id) => !requested.includes(id))) setRequested(ids);
-  }, [hydrated, ids, requested]);
-  const query = useQuery({
-    queryKey: ["favorites", "local", requested],
-    queryFn: () => lookupFavorites(requested ?? []),
-    enabled: isLoaded && !isSignedIn && requested !== null,
-    placeholderData: (prev) => prev,
-  });
-  const keep = setOf(ids);
-  const items = query.data?.items.filter((item) => keep.has(item.productId));
-  return { ...query, isPending: query.isPending || requested === null, data: query.data && { items: items ?? [] } };
-}
-
-/** False on the server and during hydration, true after: localStorage is readable. */
-function useHydrated(): boolean {
-  const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
-  return hydrated;
+  const { items, ...state } = useProductLookup("favorites", ids);
+  return { ...state, data: items && { items: items.map((item) => ({ ...item, createdAt: "" })) } };
 }
 
 /**

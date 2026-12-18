@@ -1,7 +1,6 @@
 "use client";
 
 import { ShoppingCart } from "lucide-react";
-import { SignInButton, useAuth } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/components/language-provider";
 import { useBasketIds, useToggleBasketItem } from "@/hooks/use-basket";
@@ -21,24 +20,10 @@ export function BasketButton({
   className?: string;
 }) {
   const { t } = useLang();
-  const { isSignedIn } = useAuth();
+  // Signed in: saved on the account. Signed out: saved in this browser at once,
+  // with a short notice (use-basket.ts); no sign-in window.
   const { data: ids } = useBasketIds();
   const toggle = useToggleBasketItem();
-
-  // Signed out: the cart opens the Clerk sign-in modal instead of mutating.
-  if (!isSignedIn) {
-    return (
-      <SignInButton mode="modal">
-        <button
-          className={cn(base, idle, className)}
-          aria-label={t("basket.addLogin")}
-          title={t("basket.addLogin")}
-        >
-          <ShoppingCart className="size-[18px]" />
-        </button>
-      </SignInButton>
-    );
-  }
 
   const inBasket = ids?.has(productId) ?? false;
 

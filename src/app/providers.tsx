@@ -8,7 +8,7 @@ import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LanguageProvider } from "@/components/language-provider";
 import { ThemeProvider } from "@/components/theme-provider";
-import { FavoritesMerge } from "@/components/favorites-merge";
+import { LocalMerge } from "@/components/local-merge";
 import { NoticeHost } from "@/components/notice";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -29,8 +29,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <LanguageProvider>
         <ThemeProvider>
           {children}
-          {/* Favorites kept in the browser move to the account on sign-in. */}
-          <FavoritesMerge />
+          {/* Favorites and basket kept in the browser move to the account on sign-in. */}
+          <LocalMerge />
           <NoticeHost />
         </ThemeProvider>
       </LanguageProvider>

@@ -352,11 +352,14 @@ export function SiteMenu() {
           >
             {locale === "en" ? GUIDES.nameEn : GUIDES.name}
           </Link>
-          {/* On a phone the header has no room for the favorites link before
-              signing in (header-nav.tsx), so it is here. A plain link: the
-              favorites page is a client page that loads its own data. */}
-          <a href="/favorites" onClick={close} className={`${linkClass} font-medium sm:hidden`}>
+          {/* Below 768 px the header has no room for the favorites and basket
+              links before signing in (header-nav.tsx), so they are here. Plain
+              links: both are client pages that load their own data. */}
+          <a href="/favorites" onClick={close} className={`${linkClass} font-medium md:hidden`}>
             {t("nav.favorites")}
+          </a>
+          <a href="/basket" onClick={close} className={`${linkClass} font-medium md:hidden`}>
+            {t("nav.basket")}
           </a>
         </div>
       </nav>
