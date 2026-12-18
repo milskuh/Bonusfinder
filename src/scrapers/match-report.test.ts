@@ -7,7 +7,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const source = readFileSync(join(__dirname, "match-report.ts"), "utf8");
+// Line endings normalised: a Windows checkout (core.autocrlf) has CRLF.
+const source = readFileSync(join(__dirname, "match-report.ts"), "utf8").replace(/\r\n/g, "\n");
 // Comments may mention the forbidden words; only the code counts.
 const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
 

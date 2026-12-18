@@ -6,6 +6,7 @@ import {
   addDays,
   archiveTable,
   coverage,
+  duplicateDeals,
   historyStats,
   isoWeek,
   jaccard,
@@ -13,6 +14,7 @@ import {
   nearMatches,
   productCounts,
   reportBrand,
+  sizeGapsByStore,
   storesByProduct,
   suspectLinks,
   TOTAL_ROW,
@@ -359,6 +361,62 @@ test("productCounts: brand, size and label names", () => {
     product("5", "BONUS"),
   ]);
   assert.deepEqual(c, { total: 5, noBrand: 4, noNameBrand: 3, noBrandNorNameBrand: 3, noStoreSize: 4, noSize: 3, labelName: 2 });
+});
+
+test("sizeGapsByStore: no offers, no rows", () => {
+  assert.deepEqual(sizeGapsByStore([], new Map(), NOW), []);
+});
+
+test("sizeGapsByStore: per store, running offers without a size from the store and without any size", () => {
+  const products = new Map(
+    [
+      product("sized", "Pindakaas", { contentAmount: 350, contentUnit: "g" }),
+      product("named", "Coca-Cola Regular 1,5 L"), // size only in the name
+      product("none", "Spruiten"),
+    ].map((p) => [p.id, p]),
+  );
+  const rows = sizeGapsByStore(
+    [
+      offer("sized", "lidl"),
+      offer("named", "jumbo"),
+      offer("none", "jumbo"),
+      offer("none", "jumbo"), // two offers on one product count twice
+      offer("none", "aldi", NEXT_WEEK), // not running now
+      offer("unknown", "ah"),
+    ],
+    products,
+    NOW,
+  );
+  assert.deepEqual(rows, [
+    { store: "jumbo", offers: 3, noStoreSize: 3, noSize: 2, noSizePct: 66.7 },
+    { store: "lidl", offers: 1, noStoreSize: 0, noSize: 0, noSizePct: 0 },
+  ]);
+});
+
+test("duplicateDeals: none when every deal is on one product", () => {
+  const products = new Map([product("a", "Spruiten"), product("b", "Spruiten", { contentAmount: 0.75, contentUnit: "kg" })].map((p) => [p.id, p]));
+  // Same name at two stores, or at one store at two prices, is not a duplicate.
+  assert.deepEqual(
+    duplicateDeals([offer("a", "jumbo", { salePrice: 1.99 }), offer("b", "lidl", { salePrice: 1.99 }), offer("b", "aldi", { salePrice: 1.49 })], products, NOW),
+    [],
+  );
+  assert.deepEqual(duplicateDeals([], products, NOW), []);
+});
+
+test("duplicateDeals: one store, one week, same name, brand and price on two products", () => {
+  // The 9 December 2026 case: Aldi sent a size, the deal landed on a new product, the old offer stayed.
+  const products = new Map(
+    [product("old", "Spruiten"), product("new", "Spruiten", { contentAmount: 0.75, contentUnit: "kg" })].map((p) => [p.id, p]),
+  );
+  const r = duplicateDeals([offer("old", "aldi", { salePrice: 1.19 }), offer("new", "aldi", { salePrice: 1.19 })], products, NOW);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].store, "aldi");
+  assert.deepEqual(r[0].productIds, ["new", "old"]);
+  // Next week's ad of the same deal is another week: not a duplicate.
+  assert.deepEqual(
+    duplicateDeals([offer("old", "aldi", { salePrice: 1.19 }), offer("new", "aldi", { salePrice: 1.19, ...NEXT_WEEK })], products, NEXT),
+    [],
+  );
 });
 
 // ---------------------------------------------------------------------------
