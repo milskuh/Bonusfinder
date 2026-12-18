@@ -21,6 +21,7 @@
     "scrape:weekly": "node scripts/weekly-scrape.mjs",
     "db:recategorize": "tsx src/scrapers/recategorize.ts",
     "db:categories:audit": "tsx src/scrapers/categories-audit.ts",
+    "db:match-report": "tsx src/scrapers/match-report.ts",
     "eval:categories": "tsx src/scrapers/classifier/eval-run.ts",
     "eval:search": "tsx src/lib/search/eval-run.ts",
     "db:search-terms": "tsx src/scrapers/search-terms-run.ts",
