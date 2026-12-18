@@ -1,4 +1,6 @@
 // Unit tests for the Jumbo scraper's pure helpers. Run with `npm test`.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Category } from "@prisma/client";
@@ -15,6 +17,9 @@ import {
   pickDetailPrices,
   withDetailPrices,
   addDetailPrices,
+  jumboPackSize,
+  jumboTileSize,
+  withDetailSize,
   type JumboDetailProduct,
   type JumboPromotion,
 } from "./jumbo";
@@ -556,4 +561,169 @@ test("addDetailPrices: failing pages leave the offers as they were, and stop aft
   // Out of time: nothing is fetched.
   const late = await addDetailPrices(entries, async () => assert.fail("fetched"), { delayMs: 0, budgetMs: -1 });
   assert.equal(late.skipped, 8);
+});
+
+// --- Pack size -----------------------------------------------------------------
+
+/** A promotion and its products as jumbo.com showed them (fixtures/jumbo-size.json). */
+interface SizeCase {
+  id?: string;
+  title: string;
+  subtitle: string | null;
+  tag: string;
+  products: (JumboDetailProduct & { pricePerUnit: { price: number; unit: string } | null })[];
+}
+
+// Real promotions and their promotion pages, 18 December 2026, cut down to the
+// fields these tests read.
+const SIZE_CASES: Record<string, SizeCase> = JSON.parse(
+  readFileSync(join(__dirname, "fixtures", "jumbo-size.json"), "utf8"),
+);
+const sizeCase = (name: string): SizeCase => {
+  const c = SIZE_CASES[name];
+  assert.ok(c, name);
+  return c;
+};
+const packSize = (name: string, withPage = true) => {
+  const c = sizeCase(name);
+  return jumboPackSize(c.subtitle, withPage ? c.products : null);
+};
+const packTile = (c: SizeCase): JumboPromotion => ({
+  __typename: "Promotion",
+  id: c.id,
+  title: c.title,
+  subtitle: c.subtitle,
+  group: "Week",
+  active: true,
+  hidden: false,
+  url: `/aanbiedingen/promotie/${c.id}`,
+  tags: [{ text: c.tag }],
+});
+const sz = (contentAmount: number, contentUnit: "kg" | "l" | "stuk") => ({ contentAmount, contentUnit });
+
+test("pack size: one size on the tile, and the same on the page", () => {
+  assert.deepEqual(packSize("spruiten", false), sz(0.5, "kg")); // "Zak 500 gram"
+  assert.deepEqual(packSize("spruiten"), sz(0.5, "kg")); // product "500 G"
+  const offer = promotionToOffer(packTile(sizeCase("spruiten")), today);
+  assert.equal(offer?.contentAmount, 0.5);
+  assert.equal(offer?.contentUnit, "kg");
+  assert.equal(offer?.description, "Zak 500 gram"); // the subtitle stays the description
+});
+
+test("pack size: only on the promotion page", () => {
+  assert.equal(sizeCase("feeststol").subtitle, null);
+  assert.equal(packSize("feeststol", false), null);
+  assert.deepEqual(packSize("feeststol"), sz(0.75, "kg")); // product "750 g"
+});
+
+test("pack size: many products with one size", () => {
+  // Fanta, Sprite of Fernandes: "Alle flessen à 1,5 liter", 13 products "1.5 L".
+  assert.deepEqual(packSize("fanta", false), sz(1.5, "l"));
+  assert.deepEqual(packSize("fanta"), sz(1.5, "l"));
+  // Appelsientje: "Alle pakken à 1 liter"; products without a size label do not
+  // contradict it.
+  assert.ok(sizeCase("appelsientje").products.some((p) => p.subtitle == null));
+  assert.deepEqual(packSize("appelsientje"), sz(1, "l"));
+  // Magere kwark: the tile names an exclusion ("M.u.v. Naturel"), so it gives no
+  // size; the four products on the page are all "500 g".
+  assert.equal(packSize("kwark", false), null);
+  assert.deepEqual(packSize("kwark"), sz(0.5, "kg"));
+});
+
+test("pack size: many products in several sizes give none", () => {
+  // Stegeman droge worst: "Alle verpakkingen à 120-225 gram"; 120 to 225 g.
+  assert.equal(packSize("stegeman", false), null);
+  assert.equal(packSize("stegeman"), null);
+  // Lay's multipack: "Boxen á 12, 15 of 30 stuks"; 752.5, 370.5 and 330 g.
+  assert.equal(packSize("lays", false), null);
+  assert.equal(packSize("lays"), null);
+});
+
+test("pack size: a size inside a list of products is not the deal's", () => {
+  // Shapes Jumbo uses for the whole deal.
+  assert.deepEqual(jumboTileSize("Alle flessen à 750 ml, per fles<br />Land van herkomst: Spanje"), sz(0.75, "l"));
+  assert.deepEqual(jumboTileSize("Ruby, Tawny of White<br />Fles 750 ml, per fles<br />Land van herkomst: Portugal"), sz(0.75, "l"));
+  assert.deepEqual(jumboTileSize("Verpakking 10x 20 stuks"), sz(200, "stuk"));
+  assert.deepEqual(jumboTileSize("24 x 33 cl"), sz(7.92, "l"));
+  // One product's size among several products, live on 18 December 2026.
+  assert.equal(packSize("laysOfDoritos"), null); // "Lay's chips 300 gram, Lay's Sensations, …"
+  assert.equal(packSize("grolschSpeciaal"), null); // "Krat, set à 6 flesjes of blikjes of los blik à 50 cl"
+  // A tray of 24 cans is not one 33 cl can (a season tile, 18 December 2026).
+  assert.equal(jumboTileSize("Tray met 24 blikken à 33cl"), null);
+});
+
+test("pack size: no size stated", () => {
+  // Granaatappel: "Los, per stuk", product without a size label.
+  assert.equal(packSize("granaatappel", false), null);
+  assert.equal(packSize("granaatappel"), null);
+  assert.equal(jumboPackSize(null, []), null);
+  assert.equal(jumboPackSize(null, null), null);
+});
+
+test("pack size: multipacks are the total", () => {
+  // Red Bull: "Tray blikken á 24x250ml", products "24 x 250 ml".
+  assert.deepEqual(packSize("redBull", false), sz(6, "l"));
+  assert.deepEqual(packSize("redBull"), sz(6, "l"));
+  // Leffe Blond Blik 4x6-pack: no subtitle; product "4 x 6 x 330 ml".
+  assert.equal(packSize("leffe", false), null);
+  assert.deepEqual(packSize("leffe"), sz(7.92, "l"));
+});
+
+test("pack size: the tile and the page disagree, so none", () => {
+  // Jumbo aardappelen, 13 December 2026: "Zak 1,5 kilo", but the page listed a
+  // 1,5 kg and a 1 kg bag (product subtitles written as Jumbo writes them).
+  const aardappelen = [{ subtitle: "1.5 KG" }, { subtitle: "1 KG" }];
+  assert.equal(jumboPackSize("Zak 1,5 kilo", aardappelen), null);
+  // One product of another size among products without a label is enough.
+  assert.equal(jumboPackSize("Zak 500 gram", [{ subtitle: null }, { subtitle: "1 KG" }]), null);
+  // The real Spruiten tile against a page that said otherwise.
+  assert.equal(jumboPackSize(sizeCase("spruiten").subtitle, [{ subtitle: "1 KG" }]), null);
+  // withDetailSize drops the tile's size when the page disagrees.
+  const offer = promotionToOffer({ ...base, subtitle: "Zak 1,5 kilo", tags: [{ text: "25% korting" }] }, today);
+  assert.ok(offer);
+  assert.equal(offer.contentAmount, 1.5);
+  const sized = withDetailSize(offer, { ...base, subtitle: "Zak 1,5 kilo" }, aardappelen);
+  assert.deepEqual([sized.contentAmount, sized.contentUnit], [null, null]);
+});
+
+test("pack size: the unit agrees with Jumbo's own price per unit", () => {
+  for (const [name, c] of Object.entries(SIZE_CASES)) {
+    if (name.startsWith("_")) continue;
+    const size = jumboPackSize(c.subtitle, c.products);
+    if (!size || size.contentUnit === "stuk") continue;
+    for (const p of c.products) {
+      if (p.pricePerUnit) assert.equal(p.pricePerUnit.unit, size.contentUnit, `${name}: ${p.title}`);
+    }
+  }
+});
+
+test("addDetailPrices: a size from a fetched promotion page reaches the offer; no page is fetched for a size", async () => {
+  const cases = ["spruiten", "feeststol", "fanta", "granaatappel", "leffe"].map(sizeCase);
+  const entries = cases.map((c) => {
+    const promo = packTile(c);
+    const offer = promotionToOffer(promo, today);
+    assert.ok(offer, c.title);
+    return { promo, offer };
+  });
+  const fetched: string[] = [];
+  const run = await addDetailPrices(
+    entries,
+    async (url) => {
+      const id = url.split("/").pop()!;
+      fetched.push(id);
+      const c = cases.find((x) => x.id === id)!;
+      return nuxtPayload({ [`promotion-products:${id}`]: { products: c.products } });
+    },
+    { delayMs: 0 },
+  );
+  // "2 voor 3,99" (Fanta) has no promo price on its page: not fetched.
+  assert.deepEqual(fetched, ["3025253", "3023474", "3025238", "3023356"]);
+  const shown = run.offers.map((o) => [o.name, o.contentAmount, o.contentUnit]);
+  assert.deepEqual(shown, [
+    ["Spruiten", 0.5, "kg"],
+    ["Jumbo luxe feeststol", 0.75, "kg"],
+    ["Fanta, Sprite of Fernandes", 1.5, "l"],
+    ["Granaatappel", null, null],
+    ["Leffe Blond Blik 4x6-pack", 7.92, "l"],
+  ]);
 });

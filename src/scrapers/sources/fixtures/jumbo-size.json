@@ -1,0 +1,591 @@
+{
+  "_source": "jumbo.com offers page and promotion pages, 18 December 2026; only the fields the tests read, values unchanged",
+  "spruiten": {
+    "id": "3025253",
+    "title": "Spruiten",
+    "subtitle": "Zak 500 gram",
+    "tag": "voor 0,79",
+    "products": [
+      {
+        "title": "Jumbo Spruiten 500 g",
+        "subtitle": "500 G",
+        "pricePerUnit": {
+          "price": 158,
+          "unit": "kg"
+        }
+      }
+    ]
+  },
+  "feeststol": {
+    "id": "3023474",
+    "title": "Jumbo luxe feeststol",
+    "subtitle": null,
+    "tag": "voor 2,49",
+    "products": [
+      {
+        "title": "Jumbo Luxe Feeststol Gevuld met Amandelspijs 750 g",
+        "subtitle": "750 g",
+        "pricePerUnit": {
+          "price": 332,
+          "unit": "kg"
+        }
+      }
+    ]
+  },
+  "fanta": {
+    "id": "3023738",
+    "title": "Fanta, Sprite of Fernandes",
+    "subtitle": "Alle flessen à 1,5 liter",
+    "tag": "2 voor 3,99",
+    "products": [
+      {
+        "title": "Fanta Cassis 1,5 L",
+        "subtitle": "1.5 L",
+        "pricePerUnit": {
+          "price": 193,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Sprite Lemon-Lime 1,5 L",
+        "subtitle": "1.5 L",
+        "pricePerUnit": {
+          "price": 179,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Fanta Pomelo zero sugar 1,5 L",
+        "subtitle": "1.5 L",
+        "pricePerUnit": {
+          "price": 193,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Fanta Zero Sugar Pineapple Grapefruit 1,5 L",
+        "subtitle": "1.5 L",
+        "pricePerUnit": {
+          "price": 193,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Cherry Bouquet Zero Sugar 1,5L",
+        "subtitle": "1.5 L",
+        "pricePerUnit": {
+          "price": 203,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Fanta Orange zero sugar 1,5 L ",
+        "subtitle": "1.5 L",
+        "pricePerUnit": {
+          "price": 179,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Fanta Orange 1,5 L",
+        "subtitle": "1.5 L",
+        "pricePerUnit": {
+          "price": 179,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Sprite Zero Sugar Lemon-Lime 1,5 L",
+        "subtitle": "1.5 L",
+        "pricePerUnit": {
+          "price": 179,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Fanta Exotic zero sugar 1,5 L",
+        "subtitle": "1.5 L",
+        "pricePerUnit": {
+          "price": 193,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Fanta Lemon zero sugar 1,5 L",
+        "subtitle": "1.5 L",
+        "pricePerUnit": {
+          "price": 193,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Fernandes Cherry Bouquet 1,5L",
+        "subtitle": "1.5 L",
+        "pricePerUnit": {
+          "price": 203,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Fernandes Green Punch 1,5L",
+        "subtitle": "1.5 L",
+        "pricePerUnit": {
+          "price": 203,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Fernandes Super Pineapple 1,5L",
+        "subtitle": "1.5 L",
+        "pricePerUnit": {
+          "price": 203,
+          "unit": "l"
+        }
+      }
+    ]
+  },
+  "stegeman": {
+    "id": "3023467",
+    "title": "Stegeman droge worst",
+    "subtitle": "Alle verpakkingen à 120-225 gram",
+    "tag": "2 voor 4,99",
+    "products": [
+      {
+        "title": "Stegeman Pittige Pepperoni 225 g",
+        "subtitle": "225 G",
+        "pricePerUnit": {
+          "price": 1907,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Stegeman Salami Light 200 g",
+        "subtitle": "200 gram",
+        "pricePerUnit": {
+          "price": 1995,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Stegeman Ambachtelijke Fuet Naturel 130 g",
+        "subtitle": "130 gram",
+        "pricePerUnit": {
+          "price": 2992,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Stegeman Salami Italiaanse Kruiden 200 g",
+        "subtitle": "200 gram",
+        "pricePerUnit": {
+          "price": 2145,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Stegeman Salami Mild Gekruid 225 g",
+        "subtitle": "225 G",
+        "pricePerUnit": {
+          "price": 1862,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Stegeman Chorizo Licht Pittig 225 g",
+        "subtitle": "225 G",
+        "pricePerUnit": {
+          "price": 1907,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Stegeman Fuet Oude Kaas 130 g",
+        "subtitle": null,
+        "pricePerUnit": {
+          "price": 3069,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Stegeman Bistro Walnoot 150 g",
+        "subtitle": "150 G",
+        "pricePerUnit": {
+          "price": 2860,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Stegeman Ambachtelijke Fuet Naturel Snack Sticks 120 g",
+        "subtitle": "120 gram",
+        "pricePerUnit": {
+          "price": 2992,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Stegeman Chorizo Light 200 g",
+        "subtitle": null,
+        "pricePerUnit": {
+          "price": 2225,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Stegeman Ambachtelijke Fuet Knoflook Snack Sticks 120 g",
+        "subtitle": "120 gram",
+        "pricePerUnit": {
+          "price": 2992,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Stegeman Fuet Knoflook Basilicum 130 g",
+        "subtitle": "130 gram",
+        "pricePerUnit": {
+          "price": 3069,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Stegeman Cervelaat Fijn 225 g",
+        "subtitle": "225 G",
+        "pricePerUnit": {
+          "price": 1773,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Stegeman Cervelaat Dijon Mosterd 200 g",
+        "subtitle": null,
+        "pricePerUnit": {
+          "price": 2195,
+          "unit": "kg"
+        }
+      }
+    ]
+  },
+  "granaatappel": {
+    "id": "3025238",
+    "title": "Granaatappel",
+    "subtitle": "Los, per stuk",
+    "tag": "voor 1,49",
+    "products": [
+      {
+        "title": "Jumbo Granaatappel",
+        "subtitle": null,
+        "pricePerUnit": {
+          "price": 149,
+          "unit": "pieces"
+        }
+      }
+    ]
+  },
+  "redBull": {
+    "id": "3023430",
+    "title": "Red Bull",
+    "subtitle": "Tray blikken á 24x250ml",
+    "tag": "voor 29,99",
+    "products": [
+      {
+        "title": "Red Bull Energy Drink Suikervrij 250ml",
+        "subtitle": "24 x 250 ml",
+        "pricePerUnit": {
+          "price": 500,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Red Bull Energy Drink Zero 250ml",
+        "subtitle": "24 x 250 ml",
+        "pricePerUnit": {
+          "price": 500,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Red Bull Winter Edition 24 x 250ML",
+        "subtitle": "24 x 250 ml",
+        "pricePerUnit": {
+          "price": 500,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Red Bull Energy Drink 250 ml",
+        "subtitle": "24 x 250 ml",
+        "pricePerUnit": {
+          "price": 500,
+          "unit": "l"
+        }
+      }
+    ]
+  },
+  "leffe": {
+    "id": "3023356",
+    "title": "Leffe Blond Blik 4x6-pack",
+    "subtitle": null,
+    "tag": "25% korting",
+    "products": [
+      {
+        "title": "Leffe - Blond Belgisch Abdijbier - Blik - 4 x 6 x 330ML",
+        "subtitle": "4 x 6 x 330 ml",
+        "pricePerUnit": {
+          "price": 373,
+          "unit": "l"
+        }
+      }
+    ]
+  },
+  "kwark": {
+    "id": "3023396",
+    "title": "Jumbo magere kwark 0% vet",
+    "subtitle": "Alle bekers à 500 gram<br />M.u.v. Naturel",
+    "tag": "2 voor 1,99",
+    "products": [
+      {
+        "title": "Jumbo Magere Kwark met Yoghurt Aardbei Framboos 0% Vet 500 g",
+        "subtitle": "500 g",
+        "pricePerUnit": {
+          "price": 338,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Jumbo Magere Kwark met Yoghurt Appel Kaneel 0% Vet 500 g",
+        "subtitle": "500 g",
+        "pricePerUnit": {
+          "price": 318,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Jumbo Magere Kwark met Yoghurt Mango Passievrucht 0% Vet 500 g",
+        "subtitle": "500 g",
+        "pricePerUnit": {
+          "price": 318,
+          "unit": "kg"
+        }
+      },
+      {
+        "title": "Jumbo Magere Kwark met Yoghurt Vanille 0% Vet 500 g",
+        "subtitle": "500 g",
+        "pricePerUnit": {
+          "price": 338,
+          "unit": "kg"
+        }
+      }
+    ]
+  },
+  "appelsientje": {
+    "id": "3023512",
+    "title": "Appelsientje of Dubbeldrank",
+    "subtitle": "Alle pakken à 1 liter",
+    "tag": "1+1 gratis",
+    "products": [
+      {
+        "title": "Appelsientje FruitDrink Goudappeltje 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 229,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "DubbelDrank Mango & Guanabana met Appel 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 255,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Appelsientje Sinaasappel Extra Vruchtvlees 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 299,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Appelsientje Tomatientje 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 249,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Appelsientje FruitDrink Sinaasappel 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 249,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Appelsientje Zwarte Bes 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 359,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Appelsientje Goudappeltje Troebel 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 200,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "DubbelDrank Kiwi-Ananas Geen Suiker Toegevoegd 1L",
+        "subtitle": null,
+        "pricePerUnit": {
+          "price": 255,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Appelsientje Fruitdrink Multifruit 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 249,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Appelsientje Vezelrijk Peer 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 299,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "DubbelDrank Sinaasappel & Perzik met Appel 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 255,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Appelsientje Goudappeltje 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 295,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "DubbelDrank Mango & Passievrucht 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 255,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Appelsientje Zontomaatje 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 239,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Appelsientje Vezelrijk  Multrifruit 1 L",
+        "subtitle": null,
+        "pricePerUnit": {
+          "price": 299,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "DubbelDrank Ananas & Guave met Sinaasappel en Appel 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 255,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Appelsientje Sinaasappel 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 299,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Appelsientje FruitDrink Mango 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 249,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "Appelsientje Ananasje 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 299,
+          "unit": "l"
+        }
+      },
+      {
+        "title": "DubbelDrank Sinaasappel & Perzik met Appel 1 L",
+        "subtitle": "1 L",
+        "pricePerUnit": {
+          "price": 255,
+          "unit": "l"
+        }
+      }
+    ]
+  },
+  "lays": {
+    "id": "3023877",
+    "title": "Lay's multipack",
+    "subtitle": "Boxen á 12, 15 of 30 stuks",
+    "tag": "20% korting",
+    "products": [
+      {
+        "title": "Lay's Cheetos Doritos Celebration Box Multipack Chips 30 pack",
+        "subtitle": "752.5 Gram",
+        "pricePerUnit": {
+          "price": 32,
+          "unit": "pieces"
+        }
+      },
+      {
+        "title": "Lay's Cheetos Family Box Multipack Chips 15 pack",
+        "subtitle": "370.5 GRM",
+        "pricePerUnit": {
+          "price": 559,
+          "unit": "pieces"
+        }
+      },
+      {
+        "title": "Lay's Doritos Chill Box Multipack Chips 12 pack",
+        "subtitle": "330 Gram",
+        "pricePerUnit": {
+          "price": 479,
+          "unit": "pieces"
+        }
+      }
+    ]
+  },
+  "laysOfDoritos": {
+    "title": "Lay's of Doritos",
+    "subtitle": "Lay's chips 300 gram, Lay's Sensations, Lay's Gourmet, Lay's Wavy of Doritos snackboxen",
+    "tag": "2 voor 3,99",
+    "products": []
+  },
+  "grolschSpeciaal": {
+    "title": "Speciaalbieren van Grolsch, Grolsch Radler of Grimbergen",
+    "subtitle": "Krat, set à 6 flesjes of blikjes of los blik à 50 cl",
+    "tag": "25% korting",
+    "products": []
+  }
+}
