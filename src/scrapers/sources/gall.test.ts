@@ -1,4 +1,6 @@
 // Unit tests for the Gall & Gall scraper's pure helpers. Run with `npm test`.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Category } from "@prisma/client";
@@ -200,4 +202,25 @@ test("parseActiePage reads the Premium price off the tile", () => {
   assert.equal(offer.originalPrice, 9.29);
   assert.equal(euroFromLabel("Premium € 7.99"), 7.99);
   assert.equal(euroFromLabel(undefined), null);
+});
+
+// --- Pack size from data-product.variant (fixtures/gall-size.json) ----------
+
+const gallSizes = JSON.parse(readFileSync(join(__dirname, "fixtures", "gall-size.json"), "utf8")) as {
+  products: { why: string; expected: { contentAmount: number | null; contentUnit: string | null }; dataProduct: GallProduct }[];
+};
+
+for (const { why, expected, dataProduct } of gallSizes.products) {
+  test(`Gall pack size: ${dataProduct.name} (${dataProduct.variant}): ${why}`, () => {
+    const offer = tileToOffer(dataProduct, null, null, null, VF, VU);
+    assert.deepEqual({ contentAmount: offer?.contentAmount, contentUnit: offer?.contentUnit }, expected);
+  });
+}
+
+test("parseVariant: a multipack is the total; two sizes or no volume is none", () => {
+  assert.deepEqual(parseVariant("6X33CL"), { contentAmount: 1.98, contentUnit: "l" });
+  assert.deepEqual(parseVariant("4X6X33CL"), { contentAmount: 7.92, contentUnit: "l" });
+  assert.deepEqual(parseVariant("4X25CL"), { contentAmount: 1, contentUnit: "l" }); // Red Bull's own variant
+  assert.deepEqual(parseVariant("1X50CL-1X70CL"), { contentAmount: null, contentUnit: null });
+  assert.deepEqual(parseVariant("2X6XFL"), { contentAmount: null, contentUnit: null });
 });
