@@ -20,6 +20,7 @@
 // paths. Plain HTTP is enough (no bot challenge); a realistic desktop user-agent.
 import { decideCategory } from "../decide";
 import { normalizePrice } from "../normalize";
+import { sourceSizeFromParts } from "../source-size";
 import type { ScrapedOffer, Scraper } from "../types";
 
 const ORIGIN = "https://hoogvliet.nl";
@@ -64,6 +65,8 @@ type HvItem = {
     actietype?: string;
   } | null;
   categories?: { name?: string }[] | null;
+  /** The shelf product's own size, on single-product deals: { volume: "750", unit: "Gram" }. */
+  sub_title_attributes?: { volume?: string | number | null; unit?: string | null } | null;
 };
 
 export type HvPeriod = {
@@ -147,6 +150,27 @@ export function parseContent(description: string | null): Content {
 }
 
 /**
+ * The pack size of one deal. The description ("Potten van 200 gram") usually
+ * names it; produce often only has it in the label ("per 1000 gram"). Those
+ * stay first: for a crate the description counts the bottles ("Doos met 24
+ * flesjes van 0.25 liter" → 6 l) where the shelf product says "24 Stuks".
+ *
+ * When neither names a size, the shelf product's own `sub_title_attributes`
+ * fill the gap (Luxe kipdijrollade: "Per stuk", but 750 Gram). Hoogvliet sends
+ * them only on single-product deals; one piece ("1 Stuk") is no size.
+ */
+export function hoogvlietSize(
+  item: Pick<HvItem, "sub_title_attributes">,
+  description: string | null,
+  offerText: string | null,
+): Content {
+  const fromText = parseContent([description, offerText].filter(Boolean).join(" "));
+  if (fromText.contentAmount != null) return fromText;
+  const attrs = item.sub_title_attributes;
+  return sourceSizeFromParts(attrs?.volume, attrs?.unit) ?? NO_CONTENT;
+}
+
+/**
  * Parse a Hoogvliet timestamp. Item-level dates are naive local times
  * ("2026-11-04 00:00:00.000"); period-level ones are sometimes UTC
  * ("2026-11-10T23:00:00.000000Z", "… +00"). Naive values are read as local time.
@@ -196,9 +220,7 @@ export function parseItem(item: HvItem, period: HvPeriod, section: string | null
   const price = normalizePrice({ salePrice, originalPrice, offerText });
 
   const description = meta.promotie_beschrijving?.replace(/\s+/g, " ").trim() || null;
-  // The description ("Potten van 200 gram") usually names the size; produce often
-  // only has it in the label ("per 1000 gram").
-  const { contentAmount, contentUnit } = parseContent([description, offerText].filter(Boolean).join(" "));
+  const { contentAmount, contentUnit } = hoogvlietSize(item, description, offerText);
 
   const validFrom = parseHvDate(meta.valid_from) ?? parseHvDate(period.validFrom) ?? new Date();
   const validUntil =
