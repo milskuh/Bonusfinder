@@ -114,20 +114,24 @@ export interface OptimizeBasketResult {
     storeCount: number;
   };
   singleStore: {
-    /** Lowest-total store (the "single-store cheapest"), or null if none price anything. */
+    /**
+     * The store that prices the most items, cheapest total among those (the
+     * "single-store cheapest"), or null if none price anything. A store with
+     * fewer items never wins on a lower total.
+     */
     best: StorePlan | null;
-    /** Every store that prices ≥1 item, cheapest total first. */
+    /** Every store that prices ≥1 item: most items first, then cheapest total. */
     perStore: StorePlan[];
   };
   savings: {
-    /** Multi-store total vs the most expensive single-store total. */
+    /**
+     * Multi-store total vs the most expensive store that prices every priced
+     * item, so both totals buy the same products. Null (and 0 below) when no
+     * single store prices them all: a store with fewer items is never compared.
+     */
     mostExpensiveStore: BasketStore | null;
     mostExpensiveTotalCents: number;
-    /**
-     * mostExpensiveTotal − multiStoreTotal. Can be ≤ 0 when no single store
-     * covers the whole priced basket (multi-store then buys strictly more items
-     * than any one store can). The UI only advertises a positive saving.
-     */
+    /** mostExpensiveTotal − multiStoreTotal (≥ 0). The UI shows it only when > 0. */
     amountCents: number;
     /** Saving as a % of the most expensive single-store total, 1 decimal place. */
     percent: number;
@@ -274,8 +278,9 @@ export function optimizeBasket(
   const multiStoreTotalCents = multiStoreLines.reduce((s, l) => s + l.lineTotalCents, 0);
   const multiStoreSlugs = new Set(multiStoreLines.map((l) => l.supermarket.slug));
 
-  // Store plans, cheapest total first (tiebreak: more coverage, then slug). With
-  // this order perStore[0] is the single-store cheapest and the last is priciest.
+  // Store plans: most items covered first, then cheapest total, then slug. A
+  // store with fewer items never outranks one with more on a lower total, so
+  // perStore[0] is the single-store answer.
   const perStore: StorePlan[] = [...storeAcc.values()]
     .map((p) => ({
       supermarket: p.store,
@@ -285,15 +290,25 @@ export function optimizeBasket(
     }))
     .sort(
       (a, b) =>
-        a.totalCents - b.totalCents ||
         b.coverage.covered - a.coverage.covered ||
+        a.totalCents - b.totalCents ||
         bySlug(a.supermarket, b.supermarket),
     );
 
   const best = perStore.length > 0 ? perStore[0] : null;
-  const mostExpensive = perStore.length > 0 ? perStore[perStore.length - 1] : null;
+  // Compare only with stores that price every priced item (same products as the
+  // multi-store plan); the priciest of those, slug as tiebreak.
+  const complete = perStore.filter((p) => p.coverage.covered === pricedItemCount);
+  const mostExpensive = complete.reduce<StorePlan | null>(
+    (max, p) =>
+      !max || p.totalCents > max.totalCents ||
+      (p.totalCents === max.totalCents && bySlug(p.supermarket, max.supermarket) < 0)
+        ? p
+        : max,
+    null,
+  );
   const mostExpensiveTotalCents = mostExpensive?.totalCents ?? 0;
-  const amountCents = mostExpensiveTotalCents - multiStoreTotalCents;
+  const amountCents = mostExpensive ? mostExpensiveTotalCents - multiStoreTotalCents : 0;
   const percent =
     mostExpensiveTotalCents > 0
       ? Math.round((amountCents / mostExpensiveTotalCents) * 1000) / 10
