@@ -92,6 +92,7 @@ function CookieTable({ locale }: { locale: "nl" | "en" }) {
         ["cookie-consent (localStorage)", "Essentieel", "Onthoudt je cookiekeuze.", "Tot je hem wist"],
         ["theme, locale (localStorage)", "Essentieel", "Onthoudt je thema- en taalvoorkeur.", "Tot je ze wist"],
         ["cdb-favorites (localStorage)", "Essentieel", "De producten die je zonder account met het hartje bewaart (alleen product-id's, max. 200).", "Tot je inlogt (dan gaan ze naar je account) of hem wist"],
+        ["cdb-basket (localStorage)", "Essentieel", "De producten en aantallen in je mandje zonder account (alleen product-id's, max. 100 regels).", "Tot je inlogt (dan gaan ze naar je account) of hem wist"],
         ["Google Analytics (_ga e.d.)", "Analytisch (toestemming)", "Meet websitegebruik. Alleen na 'Accepteren'.", "Tot 2 jaar"],
       ]
     : [
@@ -99,6 +100,7 @@ function CookieTable({ locale }: { locale: "nl" | "en" }) {
         ["cookie-consent (localStorage)", "Essential", "Remembers your cookie choice.", "Until you clear it"],
         ["theme, locale (localStorage)", "Essential", "Remembers your theme & language preference.", "Until you clear it"],
         ["cdb-favorites (localStorage)", "Essential", "The products you save with the heart without an account (product ids only, up to 200).", "Until you log in (they then move to your account) or clear it"],
+        ["cdb-basket (localStorage)", "Essential", "The products and quantities in your basket without an account (product ids only, up to 100 lines).", "Until you log in (they then move to your account) or clear it"],
         ["Google Analytics (_ga etc.)", "Analytics (consent)", "Measures site usage. Only after 'Accept'.", "Up to 2 years"],
       ];
   const head = locale === "nl"
@@ -159,7 +161,7 @@ export function PrivacyContent() {
         <Section title="2. What data we process">
           <ul className="list-disc space-y-2 pl-5">
             <li><strong className="text-foreground">Account data</strong> — if you create an account, our authentication provider Clerk processes your email address, a securely hashed password, and any profile details you provide (or that Google shares if you use Google sign-in). We only store an opaque account identifier in our own database.</li>
-            <li><strong className="text-foreground">Favourites &amp; basket</strong> — the products and quantities you save, linked to your account. Without an account, favourites are kept only in your browser (localStorage, key <code>cdb-favorites</code>); to show them with today&apos;s deals, their product ids are sent to our server and not stored there. When you log in, they move to your account and are removed from your browser.</li>
+            <li><strong className="text-foreground">Favourites &amp; basket</strong> — the products and quantities you save, linked to your account. Without an account, favourites and basket are kept only in your browser (localStorage, keys <code>cdb-favorites</code> and <code>cdb-basket</code>); to show them with today&apos;s deals and work out the cheapest stores, their product ids and quantities are sent to our server and not stored there. When you log in, they move to your account and are removed from your browser.</li>
             <li><strong className="text-foreground">Usage &amp; analytics</strong> — only if you accept analytics cookies, Google Analytics collects usage data (pages viewed, device/browser, interactions, approximate location from your IP).</li>
             <li><strong className="text-foreground">Technical &amp; security data</strong> — your IP address and request metadata are processed transiently to rate-limit and protect the service against abuse, and appear in our hosting provider&apos;s server logs.</li>
             <li><strong className="text-foreground">Preferences</strong> — your theme, language and cookie choice are stored locally in your browser (localStorage), not on our servers.</li>
@@ -259,7 +261,7 @@ export function PrivacyContent() {
       <Section title="2. Welke gegevens we verwerken">
         <ul className="list-disc space-y-2 pl-5">
           <li><strong className="text-foreground">Accountgegevens</strong> — als je een account aanmaakt, verwerkt onze authenticatiedienst Clerk je e-mailadres, een veilig versleuteld (gehasht) wachtwoord en eventuele profielgegevens die je opgeeft (of die Google deelt als je met Google inlogt). In onze eigen database slaan we alleen een niet-herleidbare account-identifier op.</li>
-          <li><strong className="text-foreground">Favorieten &amp; mandje</strong> — de producten en aantallen die je bewaart, gekoppeld aan je account. Zonder account staan favorieten alleen in je browser (localStorage, sleutel <code>cdb-favorites</code>); om ze met de acties van nu te tonen, gaan de product-id&apos;s naar onze server, die ze niet bewaart. Log je in, dan gaan ze naar je account en verdwijnen ze uit je browser.</li>
+          <li><strong className="text-foreground">Favorieten &amp; mandje</strong> — de producten en aantallen die je bewaart, gekoppeld aan je account. Zonder account staan favorieten en mandje alleen in je browser (localStorage, sleutels <code>cdb-favorites</code> en <code>cdb-basket</code>); om ze met de acties van nu te tonen en de goedkoopste winkels te berekenen, gaan de product-id&apos;s en aantallen naar onze server, die ze niet bewaart. Log je in, dan gaan ze naar je account en verdwijnen ze uit je browser.</li>
           <li><strong className="text-foreground">Gebruik &amp; statistieken</strong> — alleen als je analytische cookies accepteert, verzamelt Google Analytics gebruiksgegevens (bekeken pagina&apos;s, apparaat/browser, interacties, globale locatie op basis van je IP-adres).</li>
           <li><strong className="text-foreground">Technische &amp; beveiligingsgegevens</strong> — je IP-adres en verzoekgegevens worden kortstondig verwerkt om de dienst te beschermen tegen misbruik (rate limiting) en komen voor in de serverlogs van onze hostingpartij.</li>
           <li><strong className="text-foreground">Voorkeuren</strong> — je thema-, taal- en cookiekeuze worden lokaal in je browser bewaard (localStorage), niet op onze servers.</li>
