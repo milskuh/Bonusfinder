@@ -1,11 +1,7 @@
 "use client";
 
 // The favorites kept in this browser when signed out (src/lib/local-favorites.ts),
-// as a small store over localStorage: every component sees the same list, and a
-// change in another tab arrives through the `storage` event. Reading or writing
-// can fail (private mode, storage full, blocked): then the list is simply empty
-// or unchanged.
-import { useSyncExternalStore } from "react";
+// over the shared local store (local-store.ts).
 import {
   LOCAL_FAVORITES_KEY,
   addLocalFavorite,
@@ -14,68 +10,37 @@ import {
   serializeLocalFavorites,
   type AddResult,
 } from "@/lib/local-favorites";
+import { createLocalStore } from "./local-store";
 
 const EMPTY: string[] = [];
-const listeners = new Set<() => void>();
-let cache: { raw: string | null; ids: string[] } | null = null;
-
-function readRaw(): string | null {
-  try {
-    return window.localStorage.getItem(LOCAL_FAVORITES_KEY);
-  } catch {
-    return null;
-  }
-}
-
-/** The stored ids; the same array until the stored value changes. */
-function snapshot(): string[] {
-  const raw = readRaw();
-  if (!cache || cache.raw !== raw) cache = { raw, ids: parseLocalFavorites(raw) };
-  return cache.ids;
-}
-
-function write(ids: string[]): void {
-  try {
-    if (ids.length === 0) window.localStorage.removeItem(LOCAL_FAVORITES_KEY);
-    else window.localStorage.setItem(LOCAL_FAVORITES_KEY, serializeLocalFavorites(ids));
-  } catch {
-    // Storage blocked or full: nothing saved, nothing else to do.
-  }
-  listeners.forEach((l) => l());
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === null || e.key === LOCAL_FAVORITES_KEY) listener();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
-  };
-}
+const store = createLocalStore<string[]>({
+  key: LOCAL_FAVORITES_KEY,
+  parse: parseLocalFavorites,
+  serialize: serializeLocalFavorites,
+  isEmpty: (ids) => ids.length === 0,
+  empty: EMPTY,
+});
 
 /** This browser's favorites, newest first. Empty on the server and before hydration. */
 export function useLocalFavoriteIds(): string[] {
-  return useSyncExternalStore(subscribe, snapshot, () => EMPTY);
+  return store.use();
 }
 
 export function addLocalFavoriteId(id: string): AddResult {
-  const result = addLocalFavorite(snapshot(), id);
-  if (result.added) write(result.ids);
+  const result = addLocalFavorite(store.read(), id);
+  if (result.added) store.write(result.ids);
   return result;
 }
 
 export function removeLocalFavoriteId(id: string): void {
-  write(removeLocalFavorite(snapshot(), id));
+  store.write(removeLocalFavorite(store.read(), id));
 }
 
 /** Read once, outside React (the merge on sign-in). */
 export function readLocalFavoriteIds(): string[] {
-  return snapshot();
+  return store.read();
 }
 
 export function clearLocalFavorites(): void {
-  write([]);
+  store.write([]);
 }
