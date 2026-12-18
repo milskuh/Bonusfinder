@@ -12,6 +12,7 @@ import {
   matchParts,
   nearMatches,
   productCounts,
+  reportBrand,
   storesByProduct,
   suspectLinks,
   TOTAL_ROW,
@@ -188,6 +189,26 @@ test("nearMatches: same size, one without brand, the same words once the brand i
   const r = nearMatches([calve, plain], stores({ calve: ["ah"], plain: ["lidl"] }));
   assert.deepEqual(r.totals, { size: 0, words: 0, brand: 1 });
   assert.deepEqual(r.pairs[0], { kind: "brand", score: 1, a: "calve", b: "plain" });
+});
+
+test("reportBrand: brand first, else nameBrand, else none", () => {
+  assert.equal(reportBrand({ brand: "Calvé", nameBrand: "Unilever" }), "Calvé");
+  assert.equal(reportBrand({ brand: "  ", nameBrand: "Alpro" }), "Alpro");
+  assert.equal(reportBrand({ brand: null, nameBrand: null }), null);
+  assert.equal(reportBrand({ brand: null, nameBrand: " " }), null);
+});
+
+test("nearMatches: nameBrand stands in for an empty brand", () => {
+  // Same brand via nameBrand on one side and brand on the other → a "words" pair.
+  const a = product("a", "Alpro Sojadrink Houdbaar Naturel", { nameBrand: "Alpro", contentAmount: 1, contentUnit: "l" });
+  const b = product("b", "Alpro Sojadrink Houdbaar Naturel Ongezoet", { brand: "Alpro", contentAmount: 1, contentUnit: "l" });
+  assert.deepEqual(nearMatches([a, b], stores({ a: ["plus"], b: ["ah"] })).totals, { size: 0, words: 1, brand: 0 });
+  // nameBrand on one side, nothing on the other → a "brand" pair once "alpro" is left out.
+  const c = product("c", "Alpro Sojadrink Houdbaar", { nameBrand: "Alpro", contentAmount: 1, contentUnit: "l" });
+  const d = product("d", "Sojadrink Houdbaar", { contentAmount: 1, contentUnit: "l" });
+  const r = nearMatches([c, d], stores({ c: ["plus"], d: ["lidl"] }));
+  assert.deepEqual(r.totals, { size: 0, words: 0, brand: 1 });
+  assert.equal(r.pairs[0].score, 1);
 });
 
 test("nearMatches: a brandless product of another size is no brand pair", () => {

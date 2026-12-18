@@ -231,7 +231,7 @@ async function main() {
     "",
     "## 2. Bijna-matches (kandidaten voor de gouden testset)",
     "",
-    `Alleen producten met een lopende actie. Een paar dat bij beide alleen in dezelfde ene winkel ligt, telt niet: dat zijn twee artikelen. Per kant: naam · merk · nameBrand · verpakking · winkels · laagste prijs per eenheid.`,
+    `Alleen producten met een lopende actie. Een paar dat bij beide alleen in dezelfde ene winkel ligt, telt niet: dat zijn twee artikelen. "Merk" is het merkveld, of \`nameBrand\` als dat leeg is. Per kant: naam · merk · nameBrand · verpakking · winkels · laagste prijs per eenheid.`,
     "",
     table(
       ["Soort", "Paren"],

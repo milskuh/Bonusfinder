@@ -143,11 +143,21 @@ export interface NearMatches {
 }
 
 /**
+ * The brand the near-match kinds compare: `brand`, or when that is empty the
+ * brand part of the name (`nameBrand`). Most stores leave `brand` empty and
+ * only the name carries it. Null when neither is set.
+ */
+export function reportBrand(p: Pick<ReportProduct, "brand" | "nameBrand">): string | null {
+  return p.brand?.trim() || p.nameBrand?.trim() || null;
+}
+
+/**
  * Pairs of products that may be one article under two match keys:
  *   - size:  the same words, a different (or a missing) pack size;
  *   - words: the same pack size and brand, words overlapping at least 80%;
  *   - brand: the same pack size, one of the two without a brand, words
  *            overlapping at least 80% once the brand's words are left out.
+ * "Brand" is reportBrand(): `brand`, else `nameBrand`.
  * Only products with a running offer count (the keys of `storesOf`), and a pair
  * whose two products are both only at the same single store is skipped: one
  * store selling two sizes is two articles, not a missed match.
@@ -161,7 +171,8 @@ export function nearMatches(
     .filter((p) => storesOf.has(p.id))
     .map((p) => {
       const parts = matchParts(p);
-      const brandWords = p.brand ? matchParts({ name: p.brand, brand: null }).words : [];
+      const brand = reportBrand(p);
+      const brandWords = brand ? matchParts({ name: brand, brand: null }).words : [];
       return { p, ...parts, joined: parts.words.join(" "), brandWords };
     });
 
