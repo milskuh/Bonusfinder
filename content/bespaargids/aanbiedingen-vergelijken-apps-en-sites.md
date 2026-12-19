@@ -5,6 +5,8 @@ description: "Apps en sites voor supermarktaanbiedingen verschillen: winkel-apps
 date: 2026-12-17
 topic: supermarkten
 stores: [albert-heijn, jumbo, lidl, plus]
+image: /bespaargids/aanbiedingen-vergelijken-apps-en-sites/cover.webp
+imageAlt: "Illustratie: een supermarktfolder, een laptop en een telefoon met aanbiedingen naast elkaar."
 faq:
   - q: "Wat is de beste app voor supermarktaanbiedingen?"
     a: "De beste app voor supermarktaanbiedingen hangt af van wat je wilt weten. Voor persoonlijke aanbiedingen heb je de app van je eigen supermarkt nodig; om de acties van meer winkels naast elkaar te zien, past een vergelijker beter."

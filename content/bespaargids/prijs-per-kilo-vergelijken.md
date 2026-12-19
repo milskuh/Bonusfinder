@@ -5,6 +5,8 @@ description: "Prijs per kilo vergelijken laat zien of groot echt voordeliger is.
 date: 2026-12-12
 topic: besparen
 categories: [groente, koffie, huishouden]
+image: /bespaargids/prijs-per-kilo-vergelijken/cover.webp
+imageAlt: "Illustratie: een doosje met 6 eieren en een tray met 30 eieren, elk met een prijskaartje per ei."
 faq:
   - q: "Is een supermarkt verplicht de prijs per kilo te tonen?"
     a: "Een supermarkt moet bij de meeste verpakte producten naast de verkoopprijs ook de prijs per kilo, liter of meter vermelden. Voor een paar producten geldt een vrijstelling, bijvoorbeeld een verpakking met verschillende producten erin."

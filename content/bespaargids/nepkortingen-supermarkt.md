@@ -4,6 +4,8 @@ seoTitle: "Nepkortingen in de supermarkt herkennen"
 description: "Een nepkorting rekent vanaf een van-prijs die niet de laagste prijs van de afgelopen 30 dagen was. Zo herken je nepkortingen in de supermarktfolder."
 date: 2026-12-11
 topic: aanbiedingen
+image: /bespaargids/nepkortingen-supermarkt/cover.webp
+imageAlt: "Illustratie: een aanbiedingskaartje met een doorgestreepte van-prijs, naast een kalender van 30 dagen onder een vergrootglas."
 faq:
   - q: "Is een nepkorting verboden?"
     a: "Een nepkorting mag niet: bij een korting moet de winkel uitgaan van de laagste prijs die hij in de 30 dagen ervoor vroeg. Die regel staat sinds 1 januari 2023 in het Besluit prijsaanduiding producten, en de ACM houdt er toezicht op."

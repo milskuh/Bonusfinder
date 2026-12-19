@@ -5,6 +5,8 @@ description: "Een A-merk in de aanbieding is meestal nog duurder dan het huismer
 date: 2026-12-13
 topic: besparen
 categories: [koffie, snacks-snoep, huishouden]
+image: /bespaargids/a-merk-of-huismerk/cover.webp
+imageAlt: "Illustratie: een pak koffie van een A-merk met een kortingssticker naast een pak koffie van het huismerk."
 faq:
   - q: "Is een huismerk altijd goedkoper dan een A-merk?"
     a: "Een huismerk is meestal goedkoper, maar niet altijd. Bij koffie was een A-merk met korting in 2025 maar 2% duurder dan het huismerk, dus een flinke actie kan dat verschil goedmaken."

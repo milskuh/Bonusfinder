@@ -5,6 +5,8 @@ description: "Inslaan bij aanbiedingen loont alleen als je alles opmaakt voor de
 date: 2026-12-12
 topic: besparen
 categories: [houdbaar, drogisterij, huishouden]
+image: /bespaargids/inslaan-bij-aanbiedingen/cover.webp
+imageAlt: "Illustratie: een voorraadkast met gestapelde blikken en pakken pasta, een THT-label en een sticker 2+1 gratis."
 faq:
   - q: "Loont het om in te slaan bij aanbiedingen?"
     a: "Inslaan bij aanbiedingen loont als je het product toch had gekocht en alles opmaakt voor de datum. Koop je meer omdat het in de aanbieding is, dan geef je per saldo vaak meer uit."
