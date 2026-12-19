@@ -1,0 +1,2968 @@
+{
+ "version": 1,
+ "reviewed": "2026-12-19",
+ "judgedBy": "Claude Code; doubtful pairs decided by the owner on 19 December 2026 (reviewRules)",
+ "reviewRules": [
+  "Two labels are the same article when a shopper gets the same thing: same brand (or both unbranded), same variety, same pack size.",
+  "Unprocessed fresh fruit and vegetables (category GROENTE or FRUIT) sold loose, per piece or per bag, punnet or net, are the same article across stores even when a label carries the store's name or produce label (AH, PLUS, 1 de Beste, DAYLICIOUS, RYNECZEK LIDLA).",
+  "Organic (bio, biologisch) always stays a different article, also under the fresh-produce rule.",
+  "A store name on anything processed (cut, peeled, salad, jam, meat, sliced meats) is a house brand. House brands of two stores are never the same article, and a house brand is never the same as an unbranded label.",
+  "An A-brand label and a label without a brand are different: we cannot tell which brand the unbranded one is.",
+  "Zero, light, lactosevrij, halfvol, mager, 0.0% or alcoholvrij, bio and a flavour or variety each make a different article. 'Regular' and 'Originale' name the plain article.",
+  "Different pack sizes are different articles. Exceptions: loose produce priced per kilo or per 500 g (the size is a price unit), and a few grams of weighing noise on a weighed pack (0,748 vs 0,75 kg).",
+  "A multipack and a single item are different articles, also when the size per item is the same.",
+  "A promotion on several products ('Coca-Cola, Fanta of Sprite') is not the same article as one of them.",
+  "A pair is judged the same article only when both labels have a pack size. A label without a size is used only in a pair that differs for another reason (processed, house brand): whether two labels match on size cannot be known without it."
+ ],
+ "pairs": [
+  {
+   "id": "tyrrells-apostrophe",
+   "kind": "spelling",
+   "same": true,
+   "reason": "Same Tyrrell's 150 g bag; only the apostrophe differs.",
+   "a": {
+    "productId": "cmsy3u6ji00136hzpcjrio1fn",
+    "origin": "db",
+    "name": "Tyrrell's Chips",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.15,
+    "contentUnit": "kg",
+    "category": "SNACKS_SNOEP",
+    "stores": [
+     "dekamarkt"
+    ]
+   },
+   "b": {
+    "productId": "cmwa9rsum001m4e56miu9he4f",
+    "origin": "db",
+    "name": "Tyrrells Chips",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.15,
+    "contentUnit": "kg",
+    "category": "SNACKS_SNOEP",
+    "stores": [
+     "aldi",
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "jack-daniels-apostrophe",
+   "kind": "spelling",
+   "same": true,
+   "reason": "Same Jack Daniel's 70 cl bottle; only the apostrophe differs.",
+   "a": {
+    "productId": "cmw26hx8d0020vtxog1nmuz58",
+    "origin": "db",
+    "name": "Jack Daniel's",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.7,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "hoogvliet"
+    ]
+   },
+   "b": {
+    "productId": "cmw7auzz800014ewkc3mj9byl",
+    "origin": "db",
+    "name": "Jack Daniels",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.7,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "melba-toast-compound",
+   "kind": "spelling",
+   "same": true,
+   "reason": "Same Van der Meulen melba toast 120 g; written as one word or two.",
+   "a": {
+    "productId": "cmwkb2m3o001a4y2usry06biv",
+    "origin": "db",
+    "name": "Van Der Meulen Melba Toast",
+    "brand": null,
+    "nameBrand": "Van Der Meulen",
+    "contentAmount": 0.12,
+    "contentUnit": "kg",
+    "category": "OVERIG",
+    "stores": [
+     "aldi",
+     "dekamarkt",
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmxsjptxc00g32vu4jbjo07pg",
+    "origin": "db",
+    "name": "Van Der Meulen Melbatoast",
+    "brand": null,
+    "nameBrand": "Van Der Meulen",
+    "contentAmount": 0.12,
+    "contentUnit": "kg",
+    "category": "SNACKS_SNOEP",
+    "stores": [
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "lu-minicrackers-compound",
+   "kind": "spelling",
+   "same": true,
+   "reason": "Same LU Mini Crackers 250 g; written as one word or two.",
+   "a": {
+    "productId": "cmshp9sjg0011vt98ebl5qr1r",
+    "origin": "db",
+    "name": "Lu Mini Crackers",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.25,
+    "contentUnit": "kg",
+    "category": "BROOD_BANKET",
+    "stores": [
+     "aldi",
+     "dekamarkt"
+    ]
+   },
+   "b": {
+    "productId": "cmx1dtscy001621x3439y1oe6",
+    "origin": "db",
+    "name": "LU Minicrackers",
+    "brand": null,
+    "nameBrand": "LU",
+    "contentAmount": 0.25,
+    "contentUnit": "kg",
+    "category": "SNACKS_SNOEP",
+    "stores": [
+     "hoogvliet",
+     "plus"
+    ]
+   }
+  },
+  {
+   "id": "grants-apostrophe",
+   "kind": "spelling",
+   "same": true,
+   "reason": "Same Grant's whisky 1 l; only the apostrophe differs.",
+   "a": {
+    "productId": "cmt6pc8ub00amyyw9le271dsj",
+    "origin": "db",
+    "name": "Grant's",
+    "brand": "Grant's",
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "gall"
+    ]
+   },
+   "b": {
+    "productId": "cmx632by9001rvt1kwwtjc7wa",
+    "origin": "db",
+    "name": "Grants",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "hardys-apostrophe",
+   "kind": "spelling",
+   "same": true,
+   "reason": "Same Hardy's wine 75 cl; only the apostrophe differs.",
+   "a": {
+    "productId": "cmsdbvwyt001kvt4osdm80h08",
+    "origin": "db",
+    "name": "Hardy's",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.75,
+    "contentUnit": "l",
+    "category": "OVERIG",
+    "stores": []
+   },
+   "b": {
+    "productId": "cmwblu2ri001a4ex82xxx8c4x",
+    "origin": "db",
+    "name": "Hardys",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.75,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "nestle-minimix-compound",
+   "kind": "spelling",
+   "same": true,
+   "reason": "Same Nestlé Mini Mix, 25 pieces; accent and one word or two.",
+   "a": {
+    "productId": "cmsdbmakj015zvtokep1m2vez",
+    "origin": "db",
+    "name": "NESTLÉ mini mix",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 25,
+    "contentUnit": "stuk",
+    "category": "HOUDBAAR",
+    "stores": []
+   },
+   "b": {
+    "productId": "cmw26n7k602l0vtxogdvh9smc",
+    "origin": "db",
+    "name": "Nestle Minimix",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 25,
+    "contentUnit": "stuk",
+    "category": "SNACKS_SNOEP",
+    "stores": [
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "heksnkaas-compound",
+   "kind": "spelling",
+   "same": true,
+   "reason": "Same Heks'nkaas 275 g; written as one word or two.",
+   "a": {
+    "productId": "cmuc5299800x042yi7e58q58x",
+    "origin": "db",
+    "name": "Heks'nkaas",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.275,
+    "contentUnit": "kg",
+    "category": "OVERIG",
+    "stores": [
+     "dekamarkt"
+    ]
+   },
+   "b": {
+    "productId": "cmt8418yf00ueyyzlnk0zw6jm",
+    "origin": "db",
+    "name": "Heks'n Kaas",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.275,
+    "contentUnit": "kg",
+    "category": "KAAS",
+    "stores": [
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "hela-kruidenketchup-compound",
+   "kind": "spelling",
+   "same": true,
+   "reason": "Same Hela curry ketchup 800 ml; 'kruidenketchup' as one word or two.",
+   "a": {
+    "productId": "cmstsvhbs000r6huahnloq6z3",
+    "origin": "db",
+    "name": "Hela kruidenketchup curry",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.8,
+    "contentUnit": "l",
+    "category": "HOUDBAAR",
+    "stores": []
+   },
+   "b": {
+    "productId": "cmt9jzwn5006syyzhr795i24g",
+    "origin": "db",
+    "name": "Hela Kruiden ketchup curry",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.8,
+    "contentUnit": "l",
+    "category": "HOUDBAAR",
+    "stores": [
+     "dirk"
+    ]
+   }
+  },
+  {
+   "id": "koopmans-pannenkoekenmix",
+   "kind": "spelling",
+   "same": true,
+   "reason": "Same Koopmans pancake mix 400 g; 'mix voor pannenkoeken' and 'pannenkoekenmix' say the same.",
+   "a": {
+    "productId": "cmt2ezrwm00d6yytvuoi5a128",
+    "origin": "db",
+    "name": "Koopmans Mix voor pannenkoeken",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.4,
+    "contentUnit": "kg",
+    "category": "HOUDBAAR",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmxfcj4l7004a0jwt9l270fep",
+    "origin": "db",
+    "name": "Koopmans pannenkoekenmix",
+    "brand": null,
+    "nameBrand": "Koopmans",
+    "contentAmount": 0.4,
+    "contentUnit": "kg",
+    "category": "HOUDBAAR",
+    "stores": [
+     "dirk"
+    ]
+   }
+  },
+  {
+   "id": "johma-toastsalade",
+   "kind": "spelling",
+   "same": true,
+   "reason": "Same Johma bread and toast spread 175 g; '&' and a compound word.",
+   "a": {
+    "productId": "cmt84198b00ufyyzl253nmdjp",
+    "origin": "db",
+    "name": "Johma Brood & Toast Salade",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.175,
+    "contentUnit": "kg",
+    "category": "BROOD_BANKET",
+    "stores": [
+     "dekamarkt"
+    ]
+   },
+   "b": {
+    "productId": "cmuxmlgk700ah4cyzxxu8ew1x",
+    "origin": "db",
+    "name": "Johma brood- en toastsalade",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.175,
+    "contentUnit": "kg",
+    "category": "BROOD_BANKET",
+    "stores": [
+     "dirk"
+    ]
+   }
+  },
+  {
+   "id": "lays-ovenbaked",
+   "kind": "spelling",
+   "same": true,
+   "reason": "Same Lay's Oven Baked 150 g; apostrophe and one word or two.",
+   "a": {
+    "productId": "cmt9k0a1i007lyyzhvkttu7xc",
+    "origin": "db",
+    "name": "Lay's Oven Baked",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.15,
+    "contentUnit": "kg",
+    "category": "SNACKS_SNOEP",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmujb7vcu007c2gs9v0wlxtwi",
+    "origin": "db",
+    "name": "LAYS Ovenbaked",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.15,
+    "contentUnit": "kg",
+    "category": "SNACKS_SNOEP",
+    "stores": []
+   }
+  },
+  {
+   "id": "campina-langlekker",
+   "kind": "spelling",
+   "same": true,
+   "reason": "Same Campina Langlekker 1 l; written as one word or two.",
+   "a": {
+    "productId": "cmsdbvpiv0004vt4o61lhs5x0",
+    "origin": "db",
+    "name": "Campina Langlekker",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "OVERIG",
+    "stores": []
+   },
+   "b": {
+    "productId": "cmw26hnad000pvtxode1cphfy",
+    "origin": "db",
+    "name": "Campina Lang Lekker",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "ZUIVEL",
+    "stores": [
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "cocktailtrostomaten-compound",
+   "kind": "spelling",
+   "same": true,
+   "reason": "Same cherry vine tomatoes 500 g at one store; one word or two.",
+   "a": {
+    "productId": "cmwvr1kgn00051qwzjaxusrqk",
+    "origin": "db",
+    "name": "Cocktail trostomaten",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "hoogvliet"
+    ]
+   },
+   "b": {
+    "productId": "cmwbltjgt000b4ex8yc0x7ynj",
+    "origin": "db",
+    "name": "Cocktailtrostomaten",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "OVERIG",
+    "stores": [
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "wokgroenten-word-order",
+   "kind": "spelling",
+   "same": true,
+   "reason": "Same promotion at one store: wok or stir-fry vegetables 400 g, written in the other order.",
+   "a": {
+    "productId": "cmwlotgee00054y5f40fj6cj2",
+    "origin": "db",
+    "name": "Wok- of roerbakgroenten",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.4,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "dekamarkt",
+     "hoogvliet"
+    ]
+   },
+   "b": {
+    "productId": "cmwa9r9b400124e56psj0p853",
+    "origin": "db",
+    "name": "Roerbak- of Wokgroenten",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.4,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "karmeliet-word-order",
+   "kind": "word-order",
+   "same": true,
+   "reason": "Same Tripel Karmeliet crate of 12 x 25 cl (3 l); word order differs and one label adds '12 pack'.",
+   "a": {
+    "productId": "cmxfcj3p600490jwtrwlb1avn",
+    "origin": "db",
+    "name": "Karmeliet Tripel 12 pack",
+    "brand": null,
+    "nameBrand": "Karmeliet",
+    "contentAmount": 3,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmxe2ti2a000c0j02ialmgrbz",
+    "origin": "db",
+    "name": "Tripel Karmeliet",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 3,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "unox-knaks",
+   "kind": "synonym",
+   "same": true,
+   "reason": "Unox Knaks are Unox knakworsten, both 400 g; the brand is in the name on one label and in the brand field on the other.",
+   "a": {
+    "productId": "cms7rgjva000vvtjsyklycxsz",
+    "origin": "db",
+    "name": "UNOX Knaks",
+    "brand": null,
+    "nameBrand": "UNOX",
+    "contentAmount": 0.4,
+    "contentUnit": "kg",
+    "category": "HOUDBAAR",
+    "stores": [
+     "dekamarkt",
+     "dirk",
+     "hoogvliet",
+     "lidl"
+    ]
+   },
+   "b": {
+    "productId": "cmsdbkrjc00ftvtok975v8phv",
+    "origin": "db",
+    "name": "Knakworsten",
+    "brand": "UNOX",
+    "nameBrand": null,
+    "contentAmount": 0.4,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "aldi"
+    ]
+   }
+  },
+  {
+   "id": "coca-cola-regular",
+   "kind": "plain-variant",
+   "same": true,
+   "reason": "'Regular' is the plain Coca-Cola; same 1,5 l bottle.",
+   "a": {
+    "productId": "cmts4gbaj00ga4xvp449gwrdv",
+    "origin": "db",
+    "name": "Coca-Cola Regular",
+    "brand": "Coca Cola",
+    "nameBrand": null,
+    "contentAmount": 1.5,
+    "contentUnit": "l",
+    "category": "SODA",
+    "stores": [
+     "gall"
+    ]
+   },
+   "b": {
+    "productId": "cmsl3e2za001ovtpose8zr2cz",
+    "origin": "db",
+    "name": "Coca-Cola",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.5,
+    "contentUnit": "l",
+    "category": "SODA",
+    "stores": [
+     "dekamarkt",
+     "dirk",
+     "hoogvliet",
+     "plus"
+    ]
+   }
+  },
+  {
+   "id": "disaronno-originale",
+   "kind": "plain-variant",
+   "same": true,
+   "reason": "Disaronno Originale is the plain Disaronno; same 1 l bottle.",
+   "a": {
+    "productId": "cmxq2fzvk000h0j46zxbw41cv",
+    "origin": "db",
+    "name": "Disaronno Originale",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "DRANKEN",
+    "stores": [
+     "dekamarkt"
+    ]
+   },
+   "b": {
+    "productId": "cmshpbxt000huvt981pvpdjir",
+    "origin": "db",
+    "name": "Disaronno",
+    "brand": "Disaronno",
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "gall"
+    ]
+   }
+  },
+  {
+   "id": "spruiten-weight",
+   "kind": "weight-noise",
+   "same": true,
+   "reason": "Same 750 g bag of sprouts; 748 g is the weighed weight.",
+   "a": {
+    "productId": "cmujb73vz00632gs96ke0de3y",
+    "origin": "db",
+    "name": "Spruiten",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.75,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "aldi",
+     "lidl"
+    ]
+   },
+   "b": {
+    "productId": "cmuw8fjyi000o1outttywxnjy",
+    "origin": "db",
+    "name": "Spruiten",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.748,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "aldi"
+    ]
+   }
+  },
+  {
+   "id": "handsinaasappels-weight",
+   "kind": "weight-noise",
+   "same": true,
+   "reason": "Same 2 kg bag of oranges; 1,992 kg is the weighed weight.",
+   "a": {
+    "productId": "cmtdz1abn00062bxs3w2pqxca",
+    "origin": "db",
+    "name": "Handsinaasappels",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 2,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "aldi",
+     "lidl"
+    ]
+   },
+   "b": {
+    "productId": "cmtqoe9qr000n4x15y6r9qnus",
+    "origin": "db",
+    "name": "Handsinaasappels",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.992,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "aldi"
+    ]
+   }
+  },
+  {
+   "id": "perssinaasappels-weight",
+   "kind": "weight-noise",
+   "same": true,
+   "reason": "Same 2 kg bag of juicing oranges, weighed at 1,993 and 1,992 kg.",
+   "a": {
+    "productId": "cmuaphlu3000c42ye5flqkos3",
+    "origin": "db",
+    "name": "Perssinaasappels",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.993,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "aldi"
+    ]
+   },
+   "b": {
+    "productId": "cmu24zhwy001442zcb1edv2yg",
+    "origin": "db",
+    "name": "Perssinaasappels",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.992,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "aldi"
+    ]
+   }
+  },
+  {
+   "id": "elstar-weight",
+   "kind": "weight-noise",
+   "same": true,
+   "reason": "Same 1,5 kg bag of Elstar apples; 1,496 kg is the weighed weight.",
+   "a": {
+    "productId": "cmuaphli7000b42yeb50549ns",
+    "origin": "db",
+    "name": "Elstar appels",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.5,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "aldi"
+    ]
+   },
+   "b": {
+    "productId": "cmwstmyhl00131qwtq7odg2z7",
+    "origin": "db",
+    "name": "Elstar appels",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.496,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "aldi"
+    ]
+   }
+  },
+  {
+   "id": "jonagold-weight",
+   "kind": "weight-noise",
+   "same": true,
+   "reason": "Same 1,5 kg bag of Jonagold apples; 1,504 kg is the weighed weight.",
+   "a": {
+    "productId": "cmt6p4qm7000gyyw9qn80w2rw",
+    "origin": "db",
+    "name": "Hollandse Jonagold appels",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.5,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "aldi"
+    ]
+   },
+   "b": {
+    "productId": "cmswoc1zx000v6hukv05z3js0",
+    "origin": "db",
+    "name": "Hollandse Jonagold appels",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.504,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "aldi"
+    ]
+   }
+  },
+  {
+   "id": "lychees-los-plus",
+   "kind": "fresh-store-label",
+   "same": true,
+   "reason": "Loose lychees, 500 g; 'PLUS' only names the store.",
+   "a": {
+    "productId": "cmxilj6kq00d60jyqd870wfme",
+    "origin": "db",
+    "name": "PLUS Lychees los",
+    "brand": null,
+    "nameBrand": "PLUS",
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "plus"
+    ]
+   },
+   "b": {
+    "productId": "cmxq0td9v000bvtp42shdivc4",
+    "origin": "db",
+    "name": "Lychees los",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "blauwe-bessen-plus",
+   "kind": "fresh-store-label",
+   "same": true,
+   "reason": "Blueberries, 300 g punnet; 'PLUS' only names the store.",
+   "a": {
+    "productId": "cmskkouo00004vtq0zgfr4jim",
+    "origin": "db",
+    "name": "PLUS Blauwe bessen",
+    "brand": null,
+    "nameBrand": "PLUS",
+    "contentAmount": 0.3,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "plus"
+    ]
+   },
+   "b": {
+    "productId": "cmsy3u7mq00166hzpae7p17cj",
+    "origin": "db",
+    "name": "Blauwe Bessen",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.3,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "aldi",
+     "dekamarkt",
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "blauwe-bessen-ah",
+   "kind": "fresh-store-label",
+   "same": true,
+   "reason": "Blueberries, 300 g punnet; 'AH' only names the store.",
+   "a": {
+    "productId": "cmxsjg37i00052vu40qu5ku5b",
+    "origin": "db",
+    "name": "AH Blauwe bessen 300 gram",
+    "brand": null,
+    "nameBrand": "AH",
+    "contentAmount": 0.3,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "ah"
+    ]
+   },
+   "b": {
+    "productId": "cmsy3u7mq00166hzpae7p17cj",
+    "origin": "db",
+    "name": "Blauwe Bessen",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.3,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "aldi",
+     "dekamarkt",
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "blauwe-bessen-1-de-beste",
+   "kind": "fresh-store-label",
+   "same": true,
+   "reason": "Blueberries, 300 g punnet; '1 de Beste' is Dirk's produce label.",
+   "a": {
+    "productId": "cmtckomje00f42bydnke3bn31",
+    "origin": "db",
+    "name": "1 de Beste Blauwe bessen",
+    "brand": null,
+    "nameBrand": "1 de Beste",
+    "contentAmount": 0.3,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmsy3u7mq00166hzpae7p17cj",
+    "origin": "db",
+    "name": "Blauwe Bessen",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.3,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "aldi",
+     "dekamarkt",
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "blauwe-bessen-ah-plus",
+   "kind": "fresh-store-label",
+   "same": true,
+   "reason": "Blueberries, 300 g punnet at two stores that both put their name on it; follows from the two pairs above.",
+   "a": {
+    "productId": "cmxsjg37i00052vu40qu5ku5b",
+    "origin": "db",
+    "name": "AH Blauwe bessen 300 gram",
+    "brand": null,
+    "nameBrand": "AH",
+    "contentAmount": 0.3,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "ah"
+    ]
+   },
+   "b": {
+    "productId": "cmskkouo00004vtq0zgfr4jim",
+    "origin": "db",
+    "name": "PLUS Blauwe bessen",
+    "brand": null,
+    "nameBrand": "PLUS",
+    "contentAmount": 0.3,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "plus"
+    ]
+   }
+  },
+  {
+   "id": "jonagold-ryneczek-lidla",
+   "kind": "fresh-store-label",
+   "same": true,
+   "reason": "Jonagold apples, 1,5 kg bag; 'RYNECZEK LIDLA' is Lidl's produce label.",
+   "a": {
+    "productId": "cmwirmijy00pl4y2ycndmsb53",
+    "origin": "db",
+    "name": "RYNECZEK LIDLA Jonagold appels",
+    "brand": "RYNECZEK LIDLA",
+    "nameBrand": null,
+    "contentAmount": 1.5,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "lidl"
+    ]
+   },
+   "b": {
+    "productId": "cmxg667q80003vtloy8vsco7j",
+    "origin": "db",
+    "name": "Jonagold appels",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.5,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "spruiten-daylicious",
+   "kind": "fresh-store-label",
+   "same": true,
+   "reason": "Sprouts, 750 g bag; 'DAYLICIOUS' is Aldi's produce label.",
+   "a": {
+    "productId": "cmuaphk4m000a42yeil998lns",
+    "origin": "db",
+    "name": "Spruiten",
+    "brand": "DAYLICIOUS",
+    "nameBrand": null,
+    "contentAmount": 0.75,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "aldi"
+    ]
+   },
+   "b": {
+    "productId": "cmujb73vz00632gs96ke0de3y",
+    "origin": "db",
+    "name": "Spruiten",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.75,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "aldi",
+     "lidl"
+    ]
+   }
+  },
+  {
+   "id": "druiven-1-de-beste",
+   "kind": "fresh-store-label",
+   "same": true,
+   "reason": "Seedless red grapes, 500 g; '1 de Beste' is Dirk's produce label.",
+   "a": {
+    "productId": "cmt9jz9qz005myyzh3piqmuck",
+    "origin": "db",
+    "name": "1 de Beste Pitloze rode druiven",
+    "brand": null,
+    "nameBrand": "1 de Beste",
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmsdbku1m00gbvtokx71zkrkb",
+    "origin": "db",
+    "name": "Pitloze rode druiven",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "aldi",
+     "lidl"
+    ]
+   }
+  },
+  {
+   "id": "druiven-ryneczek-lidla",
+   "kind": "fresh-store-label",
+   "same": true,
+   "reason": "Seedless red grapes, 500 g; 'RYNECZEK LIDLA' is Lidl's produce label.",
+   "a": {
+    "productId": "cmv7kq4s200834c0ld7j07x60",
+    "origin": "db",
+    "name": "Rode pitloze druiven",
+    "brand": "RYNECZEK LIDLA",
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "lidl"
+    ]
+   },
+   "b": {
+    "productId": "cmsdbku1m00gbvtokx71zkrkb",
+    "origin": "db",
+    "name": "Pitloze rode druiven",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "aldi",
+     "lidl"
+    ]
+   }
+  },
+  {
+   "id": "lychees-los-price-unit",
+   "kind": "loose-price-unit",
+   "same": true,
+   "reason": "Loose lychees, weighed at the till; 1 kg and 500 g are the unit the price is given for, not a pack.",
+   "a": {
+    "productId": "cmxpq5h03000a0j296cpl5irt",
+    "origin": "db",
+    "name": "Lychees los",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmxq0td9v000bvtp42shdivc4",
+    "origin": "db",
+    "name": "Lychees los",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "cola-1-5-comma",
+   "kind": "size-notation",
+   "same": true,
+   "reason": "1,5 L in the name instead of a size field.",
+   "a": {
+    "productId": "cmsl3e2za001ovtpose8zr2cz",
+    "origin": "db",
+    "name": "Coca-Cola",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.5,
+    "contentUnit": "l",
+    "category": "SODA",
+    "stores": [
+     "dekamarkt",
+     "dirk",
+     "hoogvliet",
+     "plus"
+    ]
+   },
+   "b": {
+    "productId": null,
+    "origin": "variant",
+    "name": "Coca-Cola 1,5 L",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "SODA",
+    "stores": []
+   }
+  },
+  {
+   "id": "cola-1-5-dot",
+   "kind": "size-notation",
+   "same": true,
+   "reason": "1.5l written with a dot and no space, no hyphen in the brand.",
+   "a": {
+    "productId": "cmsl3e2za001ovtpose8zr2cz",
+    "origin": "db",
+    "name": "Coca-Cola",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.5,
+    "contentUnit": "l",
+    "category": "SODA",
+    "stores": [
+     "dekamarkt",
+     "dirk",
+     "hoogvliet",
+     "plus"
+    ]
+   },
+   "b": {
+    "productId": null,
+    "origin": "variant",
+    "name": "Coca Cola 1.5l",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "SODA",
+    "stores": []
+   }
+  },
+  {
+   "id": "cola-1500-ml",
+   "kind": "size-notation",
+   "same": true,
+   "reason": "1500 ml is 1,5 l.",
+   "a": {
+    "productId": "cmsl3e2za001ovtpose8zr2cz",
+    "origin": "db",
+    "name": "Coca-Cola",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.5,
+    "contentUnit": "l",
+    "category": "SODA",
+    "stores": [
+     "dekamarkt",
+     "dirk",
+     "hoogvliet",
+     "plus"
+    ]
+   },
+   "b": {
+    "productId": null,
+    "origin": "variant",
+    "name": "Coca-Cola 1500 ml",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "SODA",
+    "stores": []
+   }
+  },
+  {
+   "id": "hertog-jan-6x330ml",
+   "kind": "size-notation",
+   "same": true,
+   "reason": "6 x 330 ml is 6 x 33 cl.",
+   "a": {
+    "productId": "cmwbm2h8i00w94ex8mewokgr4",
+    "origin": "db",
+    "name": "Hertog Jan Pilsener 6x33 cl",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.98,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": null,
+    "origin": "variant",
+    "name": "Hertog Jan Pilsener 6 x 330 ml",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "ALCOHOL",
+    "stores": []
+   }
+  },
+  {
+   "id": "lu-250-g",
+   "kind": "size-notation",
+   "same": true,
+   "reason": "250 g in the name instead of a size field.",
+   "a": {
+    "productId": "cmshp9sjg0011vt98ebl5qr1r",
+    "origin": "db",
+    "name": "Lu Mini Crackers",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.25,
+    "contentUnit": "kg",
+    "category": "BROOD_BANKET",
+    "stores": [
+     "aldi",
+     "dekamarkt"
+    ]
+   },
+   "b": {
+    "productId": null,
+    "origin": "variant",
+    "name": "LU Mini Crackers 250 g",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "BROOD_BANKET",
+    "stores": []
+   }
+  },
+  {
+   "id": "unox-brand-in-name",
+   "kind": "brand-in-name",
+   "same": true,
+   "reason": "Brand in the brand field on one label, in the name on the other.",
+   "a": {
+    "productId": "cmsdbkrjc00ftvtok975v8phv",
+    "origin": "db",
+    "name": "Knakworsten",
+    "brand": "UNOX",
+    "nameBrand": null,
+    "contentAmount": 0.4,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "aldi"
+    ]
+   },
+   "b": {
+    "productId": null,
+    "origin": "variant",
+    "name": "Unox Knakworsten 400 g",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "VLEES",
+    "stores": []
+   }
+  },
+  {
+   "id": "hero-jam-brand-field",
+   "kind": "brand-in-name",
+   "same": true,
+   "reason": "Brand in the name on one label, in the brand field on the other.",
+   "a": {
+    "productId": "cmtjj1x5x00a72bzljo3jrcmi",
+    "origin": "db",
+    "name": "Hero jam",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.35,
+    "contentUnit": "kg",
+    "category": "ONTBIJT",
+    "stores": [
+     "dekamarkt",
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": null,
+    "origin": "variant",
+    "name": "Jam",
+    "brand": "Hero",
+    "nameBrand": null,
+    "contentAmount": 0.35,
+    "contentUnit": "kg",
+    "category": "ONTBIJT",
+    "stores": []
+   }
+  },
+  {
+   "id": "san-pellegrino-size",
+   "kind": "size",
+   "same": false,
+   "reason": "33 cl and 75 cl bottles.",
+   "a": {
+    "productId": "cmsdbk8td00ccvtokvqy8o4ko",
+    "origin": "db",
+    "name": "San Pellegrino",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.33,
+    "contentUnit": "l",
+    "category": "SODA",
+    "stores": [
+     "hoogvliet"
+    ]
+   },
+   "b": {
+    "productId": "cmsrib4xu00ttvt0oo4igvfg4",
+    "origin": "db",
+    "name": "San Pellegrino",
+    "brand": "San Pellegrino",
+    "nameBrand": null,
+    "contentAmount": 0.75,
+    "contentUnit": "l",
+    "category": "SODA",
+    "stores": [
+     "gall"
+    ]
+   }
+  },
+  {
+   "id": "disaronno-size",
+   "kind": "size",
+   "same": false,
+   "reason": "1 l and 70 cl bottles.",
+   "a": {
+    "productId": "cmshpbxt000huvt981pvpdjir",
+    "origin": "db",
+    "name": "Disaronno",
+    "brand": "Disaronno",
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "gall"
+    ]
+   },
+   "b": {
+    "productId": "cmts4bvdl001n4xvpxt4pndor",
+    "origin": "db",
+    "name": "Disaronno",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.7,
+    "contentUnit": "l",
+    "category": "DRANKEN",
+    "stores": [
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "smirnoff-size",
+   "kind": "size",
+   "same": false,
+   "reason": "1 l and 70 cl bottles.",
+   "a": {
+    "productId": "cmswojzmb00qd6hukqhcenlk8",
+    "origin": "db",
+    "name": "Smirnoff",
+    "brand": "Smirnoff",
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "gall"
+    ]
+   },
+   "b": {
+    "productId": "cmxq0tsz4002hvtp4nolrgkvc",
+    "origin": "db",
+    "name": "Smirnoff",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.7,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "hertog-ijs-size",
+   "kind": "size",
+   "same": false,
+   "reason": "900 ml and 750 ml tubs.",
+   "a": {
+    "productId": "cmsri7ysm0029vt0ohmjc5z9w",
+    "origin": "db",
+    "name": "Hertog ijs",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.9,
+    "contentUnit": "l",
+    "category": "DIEPVRIES",
+    "stores": [
+     "dekamarkt",
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmtdz1u9r00132bxselt72kj8",
+    "origin": "db",
+    "name": "Hertog ijs",
+    "brand": null,
+    "nameBrand": "Hertog",
+    "contentAmount": 0.75,
+    "contentUnit": "l",
+    "category": "DIEPVRIES",
+    "stores": [
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "rundergehakt-size",
+   "kind": "size",
+   "same": false,
+   "reason": "1,1 kg and 500 g packs.",
+   "a": {
+    "productId": "cmsqvklok0034vt60659qkfib",
+    "origin": "db",
+    "name": "Rundergehakt",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.1,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "aldi",
+     "lidl"
+    ]
+   },
+   "b": {
+    "productId": "cmxo1uizb000r0jwtu24re5i7",
+    "origin": "db",
+    "name": "Rundergehakt",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "kipfilet-size",
+   "kind": "size",
+   "same": false,
+   "reason": "125 g and 600 g packs.",
+   "a": {
+    "productId": "cmshp9r8a000tvt98afmj2mbf",
+    "origin": "db",
+    "name": "Kipfilet",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.125,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "dekamarkt"
+    ]
+   },
+   "b": {
+    "productId": "cmsv99map005q6hvppa5i9i9y",
+    "origin": "db",
+    "name": "Kipfilet",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.6,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": []
+   }
+  },
+  {
+   "id": "spruiten-size",
+   "kind": "size",
+   "same": false,
+   "reason": "500 g and 750 g bags; a pack, not a price per kilo.",
+   "a": {
+    "productId": "cmujb0o4j001j2gs9xq0gxld2",
+    "origin": "db",
+    "name": "Spruiten",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "jumbo"
+    ]
+   },
+   "b": {
+    "productId": "cmujb73vz00632gs96ke0de3y",
+    "origin": "db",
+    "name": "Spruiten",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.75,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "aldi",
+     "lidl"
+    ]
+   }
+  },
+  {
+   "id": "bio-aardappelen-size",
+   "kind": "size",
+   "same": false,
+   "reason": "1 kg and 4 kg bags.",
+   "a": {
+    "productId": "cmxo1uese000p0jwtqjaqbe2n",
+    "origin": "db",
+    "name": "Biologische Aardappelen",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "dekamarkt"
+    ]
+   },
+   "b": {
+    "productId": "cmxpq5jii000b0j29gswoqpcm",
+    "origin": "db",
+    "name": "Biologische Aardappelen",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 4,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "dirk"
+    ]
+   }
+  },
+  {
+   "id": "lychees-net-size",
+   "kind": "size",
+   "same": false,
+   "reason": "A 300 g net and a 250 g pack: packs, not loose fruit, so the weight counts.",
+   "a": {
+    "productId": "cmxsjg4ar00072vu4afa3auq0",
+    "origin": "db",
+    "name": "Online only: AH Lychees net 300 gram",
+    "brand": null,
+    "nameBrand": "AH",
+    "contentAmount": 0.3,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "ah"
+    ]
+   },
+   "b": {
+    "productId": "cmxmqlenf000m0j301nmbpljy",
+    "origin": "db",
+    "name": "Lychees",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.25,
+    "contentUnit": "kg",
+    "category": "OVERIG",
+    "stores": [
+     "aldi"
+    ]
+   }
+  },
+  {
+   "id": "grolsch-multipack",
+   "kind": "multipack",
+   "same": false,
+   "reason": "A 6 x 50 cl pack and one 50 cl can.",
+   "a": {
+    "productId": "cmwlp673z00th4y5fimong7xu",
+    "origin": "db",
+    "name": "Grolsch Pilsener 6x50 cl",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 3,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmu3k7smz009v42yegndltk91",
+    "origin": "db",
+    "name": "Grolsch Pilsener",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "dirk"
+    ]
+   }
+  },
+  {
+   "id": "hertog-jan-multipack",
+   "kind": "multipack",
+   "same": false,
+   "reason": "A 6 x 33 cl pack and one 50 cl can.",
+   "a": {
+    "productId": "cmwbm2h8i00w94ex8mewokgr4",
+    "origin": "db",
+    "name": "Hertog Jan Pilsener 6x33 cl",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.98,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmsri90xr00fmvt0o41l3v34m",
+    "origin": "db",
+    "name": "Hertog Jan Pilsener",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "texels-multipack",
+   "kind": "multipack",
+   "same": false,
+   "reason": "A 6 x 30 cl pack and one 30 cl bottle.",
+   "a": {
+    "productId": "cmwlp6a7300tn4y5flwesg5vr",
+    "origin": "db",
+    "name": "Texels Skuumkoppe 6 x 30 cl",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.8,
+    "contentUnit": "l",
+    "category": "DRANKEN",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmw26p3ew02zivtxonaulgm2v",
+    "origin": "db",
+    "name": "Texels Skuumkoppe",
+    "brand": "Texels",
+    "nameBrand": null,
+    "contentAmount": 0.3,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "gall"
+    ]
+   }
+  },
+  {
+   "id": "red-bull-4-pack",
+   "kind": "multipack",
+   "same": false,
+   "reason": "A 4-pack of 250 ml cans and one 250 ml can: same size per can, not the same article.",
+   "a": {
+    "productId": "cmx8aatt300070j32hghgx64h",
+    "origin": "db",
+    "name": "Alle Red Bull 250 ml 4-pack",
+    "brand": null,
+    "nameBrand": "Red Bull",
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "SODA",
+    "stores": [
+     "ah"
+    ]
+   },
+   "b": {
+    "productId": "cmssvqzag001u6hziorpfih23",
+    "origin": "db",
+    "name": "Alle Red Bull 250 ml*",
+    "brand": null,
+    "nameBrand": "Red Bull",
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "SODA",
+    "stores": [
+     "ah"
+    ]
+   }
+  },
+  {
+   "id": "cola-6x33-vs-1-5",
+   "kind": "multipack",
+   "same": false,
+   "reason": "6 x 33 cl cans and a 1,5 l bottle.",
+   "a": {
+    "productId": "cmsl3e2za001ovtpose8zr2cz",
+    "origin": "db",
+    "name": "Coca-Cola",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.5,
+    "contentUnit": "l",
+    "category": "SODA",
+    "stores": [
+     "dekamarkt",
+     "dirk",
+     "hoogvliet",
+     "plus"
+    ]
+   },
+   "b": {
+    "productId": null,
+    "origin": "variant",
+    "name": "Coca-Cola 6 x 33 cl",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "SODA",
+    "stores": []
+   }
+  },
+  {
+   "id": "karvan-zero",
+   "kind": "variant",
+   "same": false,
+   "reason": "Zero and the regular syrup.",
+   "a": {
+    "productId": "cms5btm2f000gvt6cpz595mje",
+    "origin": "db",
+    "name": "Karvan Cévitam Zero",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.6,
+    "contentUnit": "l",
+    "category": "DRANKEN",
+    "stores": [
+     "dirk",
+     "hoogvliet"
+    ]
+   },
+   "b": {
+    "productId": "cmskkpncg0056vtq0zfh7sptx",
+    "origin": "db",
+    "name": "Karvan Cévitam",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.6,
+    "contentUnit": "l",
+    "category": "DRANKEN",
+    "stores": [
+     "dekamarkt",
+     "hoogvliet",
+     "plus"
+    ]
+   }
+  },
+  {
+   "id": "hero-cassis-zero",
+   "kind": "variant",
+   "same": false,
+   "reason": "Zero and the regular drink.",
+   "a": {
+    "productId": "cmx1dyjp3009e21x3qhdp32lp",
+    "origin": "db",
+    "name": "Hero Cassis Zero",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.25,
+    "contentUnit": "l",
+    "category": "SODA",
+    "stores": []
+   },
+   "b": {
+    "productId": "cms7rgrad002avtjs59s35egr",
+    "origin": "db",
+    "name": "HERO Cassis",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.25,
+    "contentUnit": "l",
+    "category": "SODA",
+    "stores": [
+     "lidl"
+    ]
+   }
+  },
+  {
+   "id": "cola-zero",
+   "kind": "variant",
+   "same": false,
+   "reason": "Coca-Cola Zero and the regular Coca-Cola.",
+   "a": {
+    "productId": "cmsl3e2za001ovtpose8zr2cz",
+    "origin": "db",
+    "name": "Coca-Cola",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.5,
+    "contentUnit": "l",
+    "category": "SODA",
+    "stores": [
+     "dekamarkt",
+     "dirk",
+     "hoogvliet",
+     "plus"
+    ]
+   },
+   "b": {
+    "productId": null,
+    "origin": "variant",
+    "name": "Coca-Cola Zero 1,5 L",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "SODA",
+    "stores": []
+   }
+  },
+  {
+   "id": "chocomel-halfvol",
+   "kind": "variant",
+   "same": false,
+   "reason": "Halfvol (semi-skimmed) and the regular Chocomel.",
+   "a": {
+    "productId": "cmwrcxj3o006z1q0q4bdzeecx",
+    "origin": "db",
+    "name": "Chocomel halfvol",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "ZUIVEL",
+    "stores": []
+   },
+   "b": {
+    "productId": "cmwlotxh5000u4y5fr462cmh1",
+    "origin": "db",
+    "name": "Chocomel",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "ZUIVEL",
+    "stores": [
+     "dekamarkt",
+     "dirk",
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "gehakt-mager",
+   "kind": "variant",
+   "same": false,
+   "reason": "Lean and regular minced meat.",
+   "a": {
+    "productId": "cmw26kejc014rvtxomzkdlppp",
+    "origin": "db",
+    "name": "Mager half-om-half gehakt",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "aldi"
+    ]
+   },
+   "b": {
+    "productId": "cmwhcabum00al4y46oi2v8c05",
+    "origin": "db",
+    "name": "- Half-om-half gehakt",
+    "brand": "-",
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "aldi"
+    ]
+   }
+  },
+  {
+   "id": "texels-alcoholvrij",
+   "kind": "variant",
+   "same": false,
+   "reason": "0.0% and the regular beer.",
+   "a": {
+    "productId": "cmt9jzpz8006iyyzhf8p039t6",
+    "origin": "db",
+    "name": "Texels Skuumkoppe 0.0% 6x300ml",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.8,
+    "contentUnit": "l",
+    "category": "DRANKEN",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmwlp6a7300tn4y5flwesg5vr",
+    "origin": "db",
+    "name": "Texels Skuumkoppe 6 x 30 cl",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1.8,
+    "contentUnit": "l",
+    "category": "DRANKEN",
+    "stores": [
+     "dirk"
+    ]
+   }
+  },
+  {
+   "id": "hertog-jan-alcoholvrij",
+   "kind": "variant",
+   "same": false,
+   "reason": "Alcohol-free and the regular beer, both 7,2 l.",
+   "a": {
+    "productId": "cmudkbesx00ar2grtfc0cba2i",
+    "origin": "db",
+    "name": "Hertog Jan Pilsener alcoholvrij 24 x 30cl",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 7.2,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cms83cs6d001tvtp4sm7eq1mv",
+    "origin": "db",
+    "name": "Hertog Jan Pilsener",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 7.2,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "dirk"
+    ]
+   }
+  },
+  {
+   "id": "stelz-alcoholvrij",
+   "kind": "variant",
+   "same": false,
+   "reason": "Alcohol-free and the regular drink.",
+   "a": {
+    "productId": "cmshpbwdu00hkvt9889g2w46g",
+    "origin": "db",
+    "name": "Stëlz Iced Tea Lemon Alcoholvrij",
+    "brand": "STËLZ",
+    "nameBrand": null,
+    "contentAmount": 0.25,
+    "contentUnit": "l",
+    "category": "SODA",
+    "stores": [
+     "gall"
+    ]
+   },
+   "b": {
+    "productId": "cmts4g13q00g54xvpf4uumz4v",
+    "origin": "db",
+    "name": "Stëlz Iced Tea Lemon",
+    "brand": "STËLZ",
+    "nameBrand": null,
+    "contentAmount": 0.25,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "gall"
+    ]
+   }
+  },
+  {
+   "id": "melk-lactosevrij",
+   "kind": "variant",
+   "same": false,
+   "reason": "Lactose-free and regular milk.",
+   "a": {
+    "productId": "cmsdbkuz200ghvtok60crpxfj",
+    "origin": "db",
+    "name": "Lactosevrije halfvolle houdbare melk",
+    "brand": "MILSANI",
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "ZUIVEL",
+    "stores": [
+     "aldi"
+    ]
+   },
+   "b": {
+    "productId": null,
+    "origin": "variant",
+    "name": "Halfvolle houdbare melk",
+    "brand": "MILSANI",
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "ZUIVEL",
+    "stores": []
+   }
+  },
+  {
+   "id": "kokosmelk-light",
+   "kind": "variant",
+   "same": false,
+   "reason": "Light and regular coconut milk.",
+   "a": {
+    "productId": "cmxfcj5ry004c0jwt335trjoy",
+    "origin": "db",
+    "name": "NUTCO Kokosmelk light 5% vet",
+    "brand": null,
+    "nameBrand": "NUTCO",
+    "contentAmount": 0.4,
+    "contentUnit": "l",
+    "category": "HOUDBAAR",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": null,
+    "origin": "variant",
+    "name": "NUTCO Kokosmelk 400 ml",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "HOUDBAAR",
+    "stores": []
+   }
+  },
+  {
+   "id": "dentastix-light",
+   "kind": "variant",
+   "same": false,
+   "reason": "Light and regular dog snacks.",
+   "a": {
+    "productId": "cmszj9p3l00af6hzb4pb9bs7y",
+    "origin": "db",
+    "name": "Pedigree Dentastix light",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 7,
+    "contentUnit": "stuk",
+    "category": "HUISDIER",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": null,
+    "origin": "variant",
+    "name": "Pedigree Dentastix 7 stuks",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "HUISDIER",
+    "stores": []
+   }
+  },
+  {
+   "id": "wortels-bio",
+   "kind": "organic",
+   "same": false,
+   "reason": "Organic and regular carrots.",
+   "a": {
+    "productId": "cmw26lk0q01u2vtxo6djloivv",
+    "origin": "db",
+    "name": "Bio wortels",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "lidl"
+    ]
+   },
+   "b": {
+    "productId": "cmsdbkub600gdvtok5njbip5o",
+    "origin": "db",
+    "name": "Wortels",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "aldi"
+    ]
+   }
+  },
+  {
+   "id": "kastanjechampignons-bio",
+   "kind": "organic",
+   "same": false,
+   "reason": "Organic and regular chestnut mushrooms; organic stays apart, also with a store label.",
+   "a": {
+    "productId": "cmwvrev2500w91qwzuah64pjb",
+    "origin": "db",
+    "name": "Bio+ Kastanje champignons bio",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.25,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmwstmy2v00121qwtel9vbshw",
+    "origin": "db",
+    "name": "Kastanjechampignons",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.25,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "aldi"
+    ]
+   }
+  },
+  {
+   "id": "druiven-bio",
+   "kind": "organic",
+   "same": false,
+   "reason": "Organic and regular grapes.",
+   "a": {
+    "productId": "cmtp9a3n300964xy9o0gnsfxx",
+    "origin": "db",
+    "name": "Bio pitloze druiven",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": []
+   },
+   "b": {
+    "productId": "cmti5i4sx00uy2brgx99eoo4f",
+    "origin": "db",
+    "name": "Pitloze Druiven",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "optimel-flavour",
+   "kind": "flavour",
+   "same": false,
+   "reason": "Raspberry and strawberry.",
+   "a": {
+    "productId": "cmxld5161000xp11fwhi564fz",
+    "origin": "db",
+    "name": "Optimel drink yoghurt framboos",
+    "brand": null,
+    "nameBrand": "Optimel",
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "ZUIVEL",
+    "stores": [
+     "lidl"
+    ]
+   },
+   "b": {
+    "productId": "cmxld5099000wp11f1cy8h7ck",
+    "origin": "db",
+    "name": "Optimel drink yoghurt aardbei",
+    "brand": null,
+    "nameBrand": "Optimel",
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "ZUIVEL",
+    "stores": [
+     "lidl"
+    ]
+   }
+  },
+  {
+   "id": "la-trappe-blond-dubbel",
+   "kind": "flavour",
+   "same": false,
+   "reason": "Blond and dubbel are different beers.",
+   "a": {
+    "productId": "cmshpc3au00ivvt9866odjlca",
+    "origin": "db",
+    "name": "La Trappe Blond",
+    "brand": "La Trappe",
+    "nameBrand": null,
+    "contentAmount": 0.33,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "gall"
+    ]
+   },
+   "b": {
+    "productId": "cmshpc3m400ixvt982xb54oqs",
+    "origin": "db",
+    "name": "La Trappe dubbel",
+    "brand": "La Trappe",
+    "nameBrand": null,
+    "contentAmount": 0.33,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "gall"
+    ]
+   }
+  },
+  {
+   "id": "la-trappe-dubbel-tripel",
+   "kind": "flavour",
+   "same": false,
+   "reason": "Dubbel and tripel are different beers.",
+   "a": {
+    "productId": "cmshpc3m400ixvt982xb54oqs",
+    "origin": "db",
+    "name": "La Trappe dubbel",
+    "brand": "La Trappe",
+    "nameBrand": null,
+    "contentAmount": 0.33,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "gall"
+    ]
+   },
+   "b": {
+    "productId": "cmts4fhes00fm4xvp9w0vn2ea",
+    "origin": "db",
+    "name": "La Trappe tripel",
+    "brand": "La Trappe",
+    "nameBrand": null,
+    "contentAmount": 0.33,
+    "contentUnit": "l",
+    "category": "ALCOHOL",
+    "stores": [
+     "gall"
+    ]
+   }
+  },
+  {
+   "id": "appelsientje-flavour",
+   "kind": "flavour",
+   "same": false,
+   "reason": "Orange and mango.",
+   "a": {
+    "productId": "cmxld57j40010p11f0r15z6vd",
+    "origin": "db",
+    "name": "Appelsientje fruitdrink sinaasappel",
+    "brand": null,
+    "nameBrand": "Appelsientje",
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "FRUIT",
+    "stores": [
+     "lidl"
+    ]
+   },
+   "b": {
+    "productId": "cmxld58w70013p11f6d7qw9nk",
+    "origin": "db",
+    "name": "Appelsientje fruitdrink mango",
+    "brand": null,
+    "nameBrand": "Appelsientje",
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "FRUIT",
+    "stores": [
+     "lidl"
+    ]
+   }
+  },
+  {
+   "id": "hero-tova-flavour",
+   "kind": "flavour",
+   "same": false,
+   "reason": "Strawberry and chocolate sauce.",
+   "a": {
+    "productId": "cmxld4tso000ip11fgy5a1c5q",
+    "origin": "db",
+    "name": "Hero Tova dessertsaus aardbei",
+    "brand": null,
+    "nameBrand": "Hero Tova",
+    "contentAmount": 0.125,
+    "contentUnit": "l",
+    "category": "HOUDBAAR",
+    "stores": [
+     "lidl"
+    ]
+   },
+   "b": {
+    "productId": "cmxld4u92000jp11fmqe1gxih",
+    "origin": "db",
+    "name": "Hero Tova dessertsaus chocolade",
+    "brand": null,
+    "nameBrand": "Hero Tova",
+    "contentAmount": 0.125,
+    "contentUnit": "l",
+    "category": "HOUDBAAR",
+    "stores": [
+     "lidl"
+    ]
+   }
+  },
+  {
+   "id": "lays-naturel",
+   "kind": "flavour",
+   "same": false,
+   "reason": "Naturel is one flavour; 'Lay's chips' without a flavour is the whole range.",
+   "a": {
+    "productId": "cmxpiefl2003e0juszcobrr7q",
+    "origin": "db",
+    "name": "Lay's Chips naturel",
+    "brand": null,
+    "nameBrand": "Lay's",
+    "contentAmount": 0.37,
+    "contentUnit": "kg",
+    "category": "SNACKS_SNOEP",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmxqeahy9000b0jv6hu119i25",
+    "origin": "db",
+    "name": "Lay's chips",
+    "brand": null,
+    "nameBrand": "Lay's",
+    "contentAmount": 0.37,
+    "contentUnit": "kg",
+    "category": "SNACKS_SNOEP",
+    "stores": [
+     "dirk"
+    ]
+   }
+  },
+  {
+   "id": "rundergehakt-ah-plus",
+   "kind": "house-brand",
+   "same": false,
+   "reason": "AH and PLUS minced beef: two stores' own brands.",
+   "a": {
+    "productId": "cmxsjg5e100092vu4xqrjlwo2",
+    "origin": "db",
+    "name": "AH Rundergehakt 500 gram",
+    "brand": null,
+    "nameBrand": "AH",
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "ah"
+    ]
+   },
+   "b": {
+    "productId": "cmugfv9pq00cn2gxs39ezipwl",
+    "origin": "db",
+    "name": "PLUS Rundergehakt",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": []
+   }
+  },
+  {
+   "id": "haring-ah-plus",
+   "kind": "house-brand",
+   "same": false,
+   "reason": "AH and PLUS herring: two stores' own brands.",
+   "a": {
+    "productId": "cmsizqz1y000jvtvgfmvyklrz",
+    "origin": "db",
+    "name": "AH Hollandse Nieuwe haring met uitjes 2 stuks",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "VIS",
+    "stores": []
+   },
+   "b": {
+    "productId": "cmskkoyk2000uvtq0n5zx4sti",
+    "origin": "db",
+    "name": "PLUS Hollandse Nieuwe Haring 2st met uitjes",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "VIS",
+    "stores": [
+     "plus"
+    ]
+   }
+  },
+  {
+   "id": "rundergehakt-ah-jumbo",
+   "kind": "house-brand",
+   "same": false,
+   "reason": "AH and Jumbo minced beef: two stores' own brands.",
+   "a": {
+    "productId": "cmxsjg5e100092vu4xqrjlwo2",
+    "origin": "db",
+    "name": "AH Rundergehakt 500 gram",
+    "brand": null,
+    "nameBrand": "AH",
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "ah"
+    ]
+   },
+   "b": {
+    "productId": null,
+    "origin": "variant",
+    "name": "Jumbo Rundergehakt 500 g",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "VLEES",
+    "stores": []
+   }
+  },
+  {
+   "id": "rundergehakt-ah-unbranded",
+   "kind": "house-brand",
+   "same": false,
+   "reason": "Meat is processed: 'AH' is a house brand here, not just the store's name.",
+   "a": {
+    "productId": "cmxsjg5e100092vu4xqrjlwo2",
+    "origin": "db",
+    "name": "AH Rundergehakt 500 gram",
+    "brand": null,
+    "nameBrand": "AH",
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "ah"
+    ]
+   },
+   "b": {
+    "productId": "cmxo1uizb000r0jwtu24re5i7",
+    "origin": "db",
+    "name": "Rundergehakt",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "carpaccio-ah-unbranded",
+   "kind": "house-brand",
+   "same": false,
+   "reason": "Meat is processed: 'AH' is a house brand here, not just the store's name.",
+   "a": {
+    "productId": "cmxsjg7km000d2vu4um8y3ymn",
+    "origin": "db",
+    "name": "AH Carpaccio",
+    "brand": null,
+    "nameBrand": "AH",
+    "contentAmount": 0.12,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "ah"
+    ]
+   },
+   "b": {
+    "productId": "cmunlvwd000jm2gxxf6640enx",
+    "origin": "db",
+    "name": "Carpaccio",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.12,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "vleeswaren-1-de-beste",
+   "kind": "house-brand",
+   "same": false,
+   "reason": "Sliced meats: '1 de Beste' is Dirk's own brand.",
+   "a": {
+    "productId": "cmsri7q13000rvt0oo0iu0uql",
+    "origin": "db",
+    "name": "1 de Beste Flinterdunne vleeswaren",
+    "brand": null,
+    "nameBrand": "1 de Beste",
+    "contentAmount": 0.1,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmsri8uum00eovt0olydllzbo",
+    "origin": "db",
+    "name": "Flinterdunne Vleeswaren",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.1,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "dekamarkt",
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "champignons-gesneden-1-de-beste",
+   "kind": "processed-store-label",
+   "same": false,
+   "reason": "Sliced mushrooms are processed: the store label counts as a house brand.",
+   "a": {
+    "productId": "cmxczs3ag00sl0j51z0fiia68",
+    "origin": "db",
+    "name": "1 de Beste Gesneden champignons",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.25,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmx4rej7400bn212vwc8oksrs",
+    "origin": "db",
+    "name": "Gesneden Champignons",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "GROENTE",
+    "stores": [
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "gesneden-fruit-plus",
+   "kind": "processed-store-label",
+   "same": false,
+   "reason": "Cut fruit is processed: the store label counts as a house brand.",
+   "a": {
+    "productId": "cmskkowlv000hvtq0y0zfi98x",
+    "origin": "db",
+    "name": "PLUS Kies & Mix Vers gesneden fruit",
+    "brand": null,
+    "nameBrand": "PLUS Kies & Mix",
+    "contentAmount": 0.15,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "plus"
+    ]
+   },
+   "b": {
+    "productId": "cmsdblcir00jzvtokziwva0zp",
+    "origin": "db",
+    "name": "Gesneden fruit",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "FRUIT",
+    "stores": [
+     "aldi"
+    ]
+   }
+  },
+  {
+   "id": "fruitsalade-daylicious",
+   "kind": "processed-store-label",
+   "same": false,
+   "reason": "Fruit salad is processed: the store label counts as a house brand.",
+   "a": {
+    "productId": "cmsqvkijy002ivt60kvdqvzfh",
+    "origin": "db",
+    "name": "Fruitsalade",
+    "brand": "DAYLICIOUS",
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "FRUIT",
+    "stores": [
+     "aldi"
+    ]
+   },
+   "b": {
+    "productId": "cms5apf3g0001vticwemte491",
+    "origin": "db",
+    "name": "Fruitsalade",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": null,
+    "contentUnit": null,
+    "category": "GROENTE",
+    "stores": [
+     "hoogvliet"
+    ]
+   }
+  },
+  {
+   "id": "kastanjechampignons-gesneden",
+   "kind": "processed-store-label",
+   "same": false,
+   "reason": "Sliced and whole chestnut mushrooms, 250 g each.",
+   "a": {
+    "productId": "cmt9jz8yr005lyyzhq23fty6q",
+    "origin": "db",
+    "name": "1 de Beste Kastanje champignons gesneden",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.25,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmwstmy2v00121qwtel9vbshw",
+    "origin": "db",
+    "name": "Kastanjechampignons",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.25,
+    "contentUnit": "kg",
+    "category": "GROENTE",
+    "stores": [
+     "aldi"
+    ]
+   }
+  },
+  {
+   "id": "knakworsten-unox-unbranded",
+   "kind": "brand-vs-unbranded",
+   "same": false,
+   "reason": "Unox and a label without a brand: we cannot tell which brand the other is.",
+   "a": {
+    "productId": "cmsdbkrjc00ftvtok975v8phv",
+    "origin": "db",
+    "name": "Knakworsten",
+    "brand": "UNOX",
+    "nameBrand": null,
+    "contentAmount": 0.4,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "aldi"
+    ]
+   },
+   "b": {
+    "productId": "cmsdbm6bn0153vtok38vnbmyq",
+    "origin": "db",
+    "name": "Knakworsten",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.4,
+    "contentUnit": "kg",
+    "category": "HOUDBAAR",
+    "stores": [
+     "lidl"
+    ]
+   }
+  },
+  {
+   "id": "turkse-pizza-firat",
+   "kind": "brand-vs-unbranded",
+   "same": false,
+   "reason": "Firat and a label without a brand.",
+   "a": {
+    "productId": "cmsi072w2006yvt2sda6iduyw",
+    "origin": "db",
+    "name": "Firat Turkse pizza",
+    "brand": null,
+    "nameBrand": "Firat",
+    "contentAmount": 0.24,
+    "contentUnit": "kg",
+    "category": "VLEES",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmt8412de00ttyyzl2cpafnkk",
+    "origin": "db",
+    "name": "Turkse Pizza",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.24,
+    "contentUnit": "kg",
+    "category": "DIEPVRIES",
+    "stores": [
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "zalmfilet-hoogland",
+   "kind": "brand-vs-unbranded",
+   "same": false,
+   "reason": "Hoogland and a label without a brand.",
+   "a": {
+    "productId": "cmuc5223300wj42yisr4he0q0",
+    "origin": "db",
+    "name": "Hoogland Zalmfilet Met Huid",
+    "brand": null,
+    "nameBrand": "Hoogland",
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "VIS",
+    "stores": [
+     "dekamarkt"
+    ]
+   },
+   "b": {
+    "productId": "cmt9jzda2005qyyzhyrv8mgzi",
+    "origin": "db",
+    "name": "Zalmfilet met huid 4 st.",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "kg",
+    "category": "VIS",
+    "stores": [
+     "dirk"
+    ]
+   }
+  },
+  {
+   "id": "vers-sap-rio-doro",
+   "kind": "brand-vs-unbranded",
+   "same": false,
+   "reason": "Rio d'Oro and a label without a brand.",
+   "a": {
+    "productId": "cmxmqmnpj003t0j30du811tnw",
+    "origin": "db",
+    "name": "Vers sap",
+    "brand": "RIO D'ORO",
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "l",
+    "category": "DRANKEN",
+    "stores": [
+     "aldi"
+    ]
+   },
+   "b": {
+    "productId": "cmum7fbt600112gy52dixhwg5",
+    "origin": "db",
+    "name": "Vers Sap",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.5,
+    "contentUnit": "l",
+    "category": "DRANKEN",
+    "stores": [
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "kaasblokjes-bits-bites",
+   "kind": "brand-vs-unbranded",
+   "same": false,
+   "reason": "Bits & Bites and a label without a brand.",
+   "a": {
+    "productId": "cmsri7yaw0026vt0op9l3bkcp",
+    "origin": "db",
+    "name": "Bits & Bites Kaasblokjes",
+    "brand": null,
+    "nameBrand": "Bits & Bites",
+    "contentAmount": 0.13,
+    "contentUnit": "kg",
+    "category": "KAAS",
+    "stores": [
+     "dirk"
+    ]
+   },
+   "b": {
+    "productId": "cmti5iel000va2brgpunb8b10",
+    "origin": "db",
+    "name": "Kaasblokjes",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.13,
+    "contentUnit": "kg",
+    "category": "KAAS",
+    "stores": [
+     "dekamarkt"
+    ]
+   }
+  },
+  {
+   "id": "cola-fanta-sprite-range",
+   "kind": "range",
+   "same": false,
+   "reason": "A promotion on three drinks and one of them.",
+   "a": {
+    "productId": "cms5btjsb0001vt6cbo1ejqtg",
+    "origin": "db",
+    "name": "Coca-Cola, Fanta of Sprite",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "SODA",
+    "stores": [
+     "dekamarkt",
+     "dirk",
+     "hoogvliet"
+    ]
+   },
+   "b": {
+    "productId": "cmxgmfsun000r0jwuu05h3t64",
+    "origin": "db",
+    "name": "Coca-Cola",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 1,
+    "contentUnit": "l",
+    "category": "SODA",
+    "stores": [
+     "aldi"
+    ]
+   }
+  },
+  {
+   "id": "frambozen-of-bessen-range",
+   "kind": "range",
+   "same": false,
+   "reason": "A promotion on raspberries or blueberries and blueberries alone.",
+   "a": {
+    "productId": "cmuc522nr00wk42yipclseck7",
+    "origin": "db",
+    "name": "Frambozen of Blauwe Bessen",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.3,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "dekamarkt"
+    ]
+   },
+   "b": {
+    "productId": "cmsy3u7mq00166hzpae7p17cj",
+    "origin": "db",
+    "name": "Blauwe Bessen",
+    "brand": null,
+    "nameBrand": null,
+    "contentAmount": 0.3,
+    "contentUnit": "kg",
+    "category": "FRUIT",
+    "stores": [
+     "aldi",
+     "dekamarkt",
+     "hoogvliet"
+    ]
+   }
+  }
+ ]
+}
