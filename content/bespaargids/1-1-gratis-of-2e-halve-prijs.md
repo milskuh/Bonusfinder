@@ -5,6 +5,8 @@ description: "1+1 gratis is 50% korting per stuk, 2+1 gratis 33% en 2e halve pri
 date: 2026-12-11
 topic: aanbiedingen
 categories: [huishouden, drogisterij, snacks-snoep]
+image: /bespaargids/1-1-gratis-of-2e-halve-prijs/cover.webp
+imageAlt: "Illustratie: twee blikken tomaten op een schap met een rode sticker 1+1 gratis."
 faq:
   - q: "Is 1+1 gratis hetzelfde als 50% korting?"
     a: "1+1 gratis geeft per stuk 50% korting, maar alleen als je twee stuks koopt en gebruikt. Bij 50% korting betaal je de helft voor één product; bij 1+1 gratis betaal je de volle prijs voor één en krijg je de tweede erbij."

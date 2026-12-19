@@ -12,6 +12,7 @@ half-broken goes live. Check locally with `npm run build` or `npm test`.
 1. Save it as `content/bespaargids/<slug>.md`. The file name is the URL: lower-case words
    joined by hyphens, no dates or stop words needed (`hoe-werkt-1-1-gratis.md`).
 2. Put images in `public/bespaargids/<slug>/` and refer to them as `/bespaargids/<slug>/foto.jpg`.
+   The cover image (frontmatter `image`) is `public/bespaargids/<slug>/cover.webp`, 1280 × 720, WebP.
 3. Open a PR. The post shows up on `/bespaargids`, in the sitemap, the RSS feed
    (`/bespaargids/rss.xml`) and `llms.txt` once it is merged.
 

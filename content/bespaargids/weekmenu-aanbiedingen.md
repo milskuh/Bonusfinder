@@ -5,6 +5,8 @@ description: "Een weekmenu rond de aanbiedingen maak je in vijf stappen, van fol
 date: 2026-12-14
 topic: koken
 categories: [vlees, vis, groente]
+image: /bespaargids/weekmenu-aanbiedingen/cover.webp
+imageAlt: "Illustratie: een weekmenu op de koelkast naast een folder met aanbiedingen."
 faq:
   - q: "Hoe maak je een goedkoop weekmenu?"
     a: "Een goedkoop weekmenu maak je door eerst de aanbiedingen voor vlees, vis en groente te kiezen en daar je avondeten omheen te plannen. Gebruik ook wat je al in huis hebt, en plan een avond met restjes."

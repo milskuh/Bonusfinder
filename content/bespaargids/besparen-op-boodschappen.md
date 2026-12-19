@@ -4,6 +4,8 @@ seoTitle: "Besparen op boodschappen met aanbiedingen"
 description: "Besparen op boodschappen met supermarktaanbiedingen: reken acties om naar korting per stuk en per kilo. Een doorsnee huishouden besteedt € 585 per maand."
 date: 2026-12-11
 topic: besparen
+image: /bespaargids/besparen-op-boodschappen/cover.webp
+imageAlt: "Illustratie: een boodschappenmandje met brood, een fles, een wortel en een appel, naast een kassabon met een regel korting."
 faq:
   - q: "Hoeveel geeft een huishouden gemiddeld uit aan boodschappen?"
     a: "Een doorsnee Nederlands huishouden gaf tussen september 2024 en augustus 2025 ongeveer € 585 per maand uit aan boodschappen, volgens ABN AMRO. Dat is zo'n € 150 per week. De bank baseerde dat op de banktransacties van ongeveer 150.000 huishoudens."
